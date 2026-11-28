@@ -276,6 +276,16 @@
 | 想知道「我把哪些会话共享给了谁 / 谁共享了会话给我 / 成员组都有谁」只能逐个会话点开，且成员无法自己退出共享 | 新增 `GET /api/v2/access`（owned 含 shares / incoming 含 role+owner_email / groups / totals）；新增 `DELETE /api/v2/sessions/{id}/share` 让成员退出自己的共享（所有者退出 422、陌生人 403）；新增 `frontend/app/settings/access/page.tsx` + 顶栏「权限」入口 | 后端 8 例外加真 Cookie 冒烟；前端 `/settings/access` SSR 断言三分区与入口；`session_repo.list_owned_sessions/list_incoming_shares/shares_by_session` 避免 N+1 |
 | 发布验证 | 后端全量 `Ran 825 tests / OK`；前端 `314/314` + `tsc --noEmit` 0 错；`PRE_RELEASE_OK 8 步 / 178.4s`；真 Cookie 冒烟 28 项（含成员退出后 403、旧列表 `my_role`）；真 Chrome `ACCESS_CDP_OK` 13 项；停栈后 `npm run build` exit 0（12 条路由）再 `start.bat` 拉起，构建后冒烟 10 项全 200 | 提交 `4bcef3a`（功能）、`2c9334f`（验收证据）；截图 `docs/browser-qa/e2e/access-*.png`；备份 `BACKUP_OK 20261126-144004` |
 
+## 第 48 批（B 维单文件治理：contracts/runner/audit/command_service 拆分，2026-11-28）
+
+| 项目 | 结果 |
+| --- | --- |
+| 目标 | rubric B 维 70 分锚点为「存在 >1500 行文件」；本轮把 5 个超限文件拆到 ≤1500 行（多数包件 ≤800 行） |
+| 拆分 | `domain/contracts.py` 1812 → 包（7 子模块，最大 504 行，239 个导出名逐名一致）；`workflows/runner.py` 2044 → 1457（抽出 `services/budget_tracker.py` 509 + `workflows/runner_support.py` 160）；`workflows/audit.py` 1885 → 1461（抽出 `workflows/audit_pure.py` 407 + `audit_prompts.py` 110）；`services/command_service.py` 2619 → 1271（抽出 `command_support.py` 491 / `control_intents.py` 455 / `command_cancel.py` 464 / `loop_commands.py` 572） |
+| 等价证据 | 后端 `Ran 928 tests / OK`（每次拆分后都跑全量）；`contracts` 拆分前落盘 `__all__`=239、拆分后逐名比对一致；历史导入路径全部保留（`__init__`/再导出） |
+| 提交 | `82f2a00`（contracts）、`00cf31b`（runner）、`72e87f4`（audit）、`8b65493`（command_service），CI 三次绿灯 |
+| 遗留 | `frontend/store/sessionStore.ts` 2459 行仍超限（需把 run-stream/optimistic 闭包工厂化，风险高于后端，单独排期） |
+
 ## 第 47 批（R4 评分卡：快照失败可见 + 历史压平 + 文档自证 + 跨进程 flake，2026-11-28）
 
 | 问题 | 修复 | 验证 |
@@ -302,7 +312,7 @@
 | --- | --- | --- |
 | 容器内 SQLite 在三条闸门上被制度化放行：部署自检判 warn、体检第二步 warn 不阻断、`/health/ready` 的 `blocking_reasons` 为空 —— 「披露」不等于「关闭」，任何监控都无法据此报警 | `scripts/check_deploy_environment.py::check_database` 在平台环境（`SPACE_ID`/`SPACE_HOST` 存在）缺 `DATABASE_URL` 时判 **fail**（退出码 1 → 体检阻断），只有显式 `ACCEPT_EPHEMERAL_STORAGE=1` 才降级为 warn 并点名「已显式接受数据丢失」；`backend/main.py::_readiness()` 新增 `degraded_reasons` 与 `persistent` 字段（状态码仍 200，避免 HF 判定不健康反复重启） | `backend/tests/test_deploy_env_check.py` 4 例（平台缺 URL→FAIL、显式接受→WARN、本机缺 URL 仍 WARN、CORS 不受影响）；`backend/tests/test_platform_readiness.py` 2 例（`degraded_reasons == warnings` 且 `persistent is False`；设了 URL 时 `persistent is True`） |
 | README 里的 `python scripts/check_deploy_environment.py --env-file backend/.env` 在 Windows 默认 GBK 控制台直接崩：`UnicodeEncodeError: 'gbk' codec can't encode character '\u2713'`（只有 `--json` 通路正常） | 输出图标改 ASCII `[OK]`/`[!]`/`[X]`；新增 `_tolerate_console_encoding()` 对 stdout/stderr 设 `errors="replace"` 并在 `main()` 首行调用 | `backend/tests/test_deploy_env_check.py` 2 例（`PYTHONIOENCODING=gbk` 下文本通路不含 `UnicodeEncodeError` 且含 `[OK]`；JSON 通路最后一行可 `json.loads`） |
-| 持久化只在纸面上：`/health/ready` 说 `persistence.durable=true`，却仍 `persistent=false`；且 `DATABASE_URL` 为空时快照静默失效 | `snapshot_config` 无 URL 时回退 `backend/data/app.db`；`_readiness()` 的 `persistent` 改为跟随 `persistence.durable`；Space 变量 `DB_SNAPSHOT_REPO` + secret `DB_SYNC_TOKEN` | 线上 `RESTART46 OK 5/5`：Space 重启（容器重建）后同账号仍可登录、重启前的会话 `99b3cde8ff144eb88e2102ac04c5fd52` 仍在；`/health/ready` 返回 `persistence.kind=snapshot` + `persistent=true` + `worst_case_loss_seconds=120` |
+| 持久化不再只在纸面上（第 46 批 `RESTART46 OK 5/5`）、单文件治理 4/5 达标（第 48 批）与 `持久化只在纸面上：`/health/ready` 说 `persistence.durable=true`，却仍 `persistent=false`；且 `DATABASE_URL` 为空时快照静默失效 | `snapshot_config` 无 URL 时回退 `backend/data/app.db`；`_readiness()` 的 `persistent` 改为跟随 `persistence.durable`；Space 变量 `DB_SNAPSHOT_REPO` + secret `DB_SYNC_TOKEN` | 线上 `RESTART46 OK 5/5`：Space 重启（容器重建）后同账号仍可登录、重启前的会话 `99b3cde8ff144eb88e2102ac04c5fd52` 仍在；`/health/ready` 返回 `persistence.kind=snapshot` + `persistent=true` + `worst_case_loss_seconds=120` |
 | 文档把后端用例数写成 874（真值 885），R3 评分卡据此扣 G 维 1 分 | 6 个文件 8 处 874→885，并在 `docs/v4-release-checklist.md` 第 9 行补第 44/45 批用例来源 | `scripts/verify_docs_refs.py --strict` 26 文件 0 断链；后端全量 `Ran 885 tests / OK`（第 46 批后为 913） |
 
 ## 第 44 批（可运维性：请求号贯通 + 部署变量自检，2026-11-27）

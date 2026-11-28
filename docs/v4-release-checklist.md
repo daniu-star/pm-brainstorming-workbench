@@ -142,6 +142,19 @@ CI 配置见 `.github/workflows/ci.yml`（backend：安装依赖 → 全量测�
 **平台层限制（2026-11-27 线上实测）**：经 Vercel 反代到 HF Space 时，客户端没有自带 `X-Request-ID` 的情况下，服务端新建的 id **不会出现在响应头里**（Vercel 会重写响应头，只保留它自己的 `X-Proxied-Path`/`X-Proxied-Replica`）；但错误体里的 `request_id` 与服务端日志里的 `[rid=...]` 始终可用，排障链路不受影响。客户端自带 `X-Request-ID`（或带 `Idempotency-Key`）时，响应头与错误体都会原样沿用该 id。
 
 
+## 6.8.1 单文件行数治理（第 48 批）
+
+rubric B 维把「存在 >1500 行文件」定为 70 分锚点，因此本轮把 4 个后端超限文件拆分为包/辅助模块：
+
+| 原文件 | 行数 | 拆分后 | 新增模块 |
+| --- | --- | --- | --- |
+| `backend/domain/contracts.py` | 1812 | 包（最大 504） | `constants/enums/models_product/commands/share/loop/views` |
+| `backend/workflows/runner.py` | 2044 | 1457 | `services/budget_tracker.py`、`workflows/runner_support.py` |
+| `backend/workflows/audit.py` | 1885 | 1461 | `workflows/audit_pure.py`、`workflows/audit_prompts.py` |
+| `backend/services/command_service.py` | 2619 | 1271 | `command_support.py`、`control_intents.py`、`command_cancel.py`、`loop_commands.py` |
+
+等价性证据：每次拆分后跑后端全量 `Ran 928 tests / OK`；`domain/contracts` 拆分前把 `__all__`（239 个名字）落盘、拆分后逐名比对一致；所有历史导入路径由 `__init__.py`/再导出保持。`frontend/store/sessionStore.ts`（2459 行）仍是唯一超限文件，需把 run-stream 闭包工厂化，单独排期。
+
 ## 6.8 线上必须同源接入（第 42 批，P0）
 
 线上前端（Vercel）访问后端必须走同源 `/backend` 反代，**不能**直连 HF Space 域名：
