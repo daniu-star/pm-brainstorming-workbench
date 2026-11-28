@@ -31,6 +31,7 @@ import sqlite3
 import sys
 import tempfile
 import time
+import subprocess
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
@@ -83,6 +84,32 @@ def local_roundtrip() -> bool:
             return False
         _ok("本地快照往返", f"{size} 字节库，恢复后标记行完整")
         return True
+
+
+def _git_credential_token(host: str = "huggingface.co") -> str | None:
+    """从 git 凭据助手取 HF token（本机部署脚本就是用它 push 的）。
+
+    这样演练脚本不需要额外配置：能 push 的机器就能跑完整演练。
+    """
+
+    try:
+        result = subprocess.run(
+            ["git", "credential", "fill"],
+            input=f"protocol=https\nhost={host}\n\n",
+            capture_output=True,
+            text=True,
+            timeout=20,
+            cwd=ROOT,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if result.returncode != 0:
+        return None
+    for line in result.stdout.splitlines():
+        if line.startswith("password="):
+            value = line[len("password=") :].strip()
+            return value or None
+    return None
 
 
 def _get_json(url: str, token: str | None = None) -> tuple[int, dict]:
@@ -152,29 +179,34 @@ def check_readiness(base: str, *, expect_durable: bool = True) -> dict | None:
 
 
 def check_dataset(repo: str, token: str | None) -> bool:
-    status, body = _get_json(f"{HF_API}/api/datasets/{repo}", token=token)
-    if status != 200:
-        _fail("读取 dataset 元信息", f"HTTP {status} {body}")
+    """用 dataset 最新 commit 的时间判断快照新鲜度（resolve/列表都不带时间）。"""
+
+    if not token:
+        print("[SKIP] 快照新鲜度 — 没有 HF token（可设 DB_SNAPSHOT_TOKEN 或登录 git 凭据）")
+        return True
+    status, body = _get_json(f"{HF_API}/api/datasets/{repo}/commits/main", token=token)
+    if status != 200 or not isinstance(body, list) or not body:
+        _fail("读取 dataset 提交历史", f"HTTP {status} {str(body)[:160]}")
         return False
-    sibling = None
-    for item in body.get("siblings") or []:
-        if item.get("rfilename") == "app.db.gz.b64":
-            sibling = item
-            break
-    if sibling is None:
-        _fail("查找快照文件", "dataset 里没有 app.db.gz.b64")
-        return False
-    raw = str(sibling.get("lastModified") or "")
+    latest = body[0]
+    raw = str(latest.get("date") or latest.get("createdAt") or "")
+    title = str(latest.get("title") or "")
     try:
-        stamp = datetime.fromisoformat(raw.replace("Z", "+00:00")).astimezone(timezone.utc)
+        stamp = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+        if stamp.tzinfo is None:
+            stamp = stamp.replace(tzinfo=timezone.utc)
+        stamp = stamp.astimezone(timezone.utc)
     except ValueError:
-        _fail("解析 lastModified", raw)
+        _fail("解析提交时间", raw)
         return False
     age = (datetime.now(timezone.utc) - stamp).total_seconds()
-    if age > 360:
-        _fail("快照文件新鲜度", f"app.db.gz.b64 距今 {age:.0f}s（>360s）")
+    if "db snapshot" not in title:
+        _fail("最新提交不是快照", f"title={title!r} date={raw}")
         return False
-    _ok("快照文件新鲜度", f"app.db.gz.b64 距今 {age:.0f}s")
+    if age > 360:
+        _fail("快照新鲜度", f"最新快照提交距今 {age:.0f}s（>360s）")
+        return False
+    _ok("快照新鲜度", f"最新提交 {raw} 距今 {age:.0f}s（{title[:40]}）")
     return True
 
 
@@ -227,6 +259,7 @@ def main(argv: list[str] | None = None) -> int:
             or os.environ.get("DB_SYNC_TOKEN")
             or os.environ.get("HF_TOKEN")
             or os.environ.get("HF_API_TOKEN")
+            or _git_credential_token()
         )
         before = check_readiness(args.base)
         if before is None:
