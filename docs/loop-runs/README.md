@@ -286,6 +286,18 @@
 | R5 P2⑥：`/health/detail` 未登录 401，匿名监控看不到 worker/llm 诊断 | 这是有意的鉴权（诊断会暴露队列与模型状态）；已在文档明确「匿名探活用 `/health/live`+`/health/ready`，需要 worker/llm 诊断用 `/ops` 页（登录态）或带 Cookie 调 `/health/detail`」 | `/health/live`、`/health/ready` 无需登录且线上 200（演练脚本即用它们） |
 | 结论 | 代码侧已无 >1500 行文件（唯一超过 1500 行的是历史 PRD 文档 `PM_Brainstorm_产品与UIUX重构_PRD_V3.0_源码实测版.md` 3929 行，属文档不计入 B 维）；B 维 100 分锚点（单文件 ≤800）仍未达成，当前最大代码文件 `frontend/lib/loopView.ts` 1466、`backend/workflows/audit.py` 1462 | 下一轮若继续抬 B 维，优先拆 `loopView.ts`（纯函数簇）与 `loop.py` 1377 |
 
+## 第 55 批（R7 通过 + 三项 P2 收口，2026-11-29）
+
+R7 独立评测（只读子代理，基线 `fbb2bac`）：A100 / B95 / C92 / D94 / E90 / F100 / G98 / H100 → **加权 95.55**，闸门总分≥95、A≥95、D≥90、P0=0 全部 PASS，评测组签字。R7 同时留了 3 条 P2，本轮逐条修：
+
+| 问题 | 修复 | 验证 |
+| --- | --- | --- |
+| 文档仍把 loop 页写成 877（同文件另一行已写 632） | 改为实测 **632** | `git ls-files` 行数复核 + `verify_docs_refs.py --strict` 0 断链 |
+| `<<<USER_INPUT` 定界符未转义：用户文本里粘贴 `<<<USER_INPUT` / `USER_INPUT` 可提前闭合围栏，让注入话术看起来像围栏外指令 | `backend/services/context_builder.py` 新增 `_neutralize_fence()`：先把 `<<<USER_INPUT` 去令牌化为 `<<USER_INPUT`，再把残余 `USER_INPUT` 变为 `USER-INPUT`，人类消息围栏内只插入去令牌化后的文本 | 新增 `test_user_text_containing_fence_is_neutralized`（断言每个人类消息恰好一对真定界符、用户原文令牌已中和、正文仍完整保留）；`tests.test_context_builder` 27 例 OK |
+| 审计参考文本读取失败静默退化为空引用（报告可能少证据却不提示） | `backend/workflows/audit_support.py::_reference_texts` 捕获后 `logger.warning("event=audit.reference_texts_failed session_id=…", exc_info=True)` 再返回空映射（仍是尽力而为，但可诊断） | `import main` OK + 后端全量 `Ran 934 tests / OK` |
+
+其余 P2（AI 生成标识只覆盖审计报告、53 处宽泛 `except Exception`）作为已知债务记入 `docs/v4-release-checklist.md`，不影响签字结论。
+
 ## 第 54 批（上线与复测：全量拆分落地，2026-11-29）
 
 | 项目 | 证据 |
@@ -302,7 +314,7 @@
 | --- | --- | --- |
 | R6 复评 B 维 85：仍有 23 个代码文件 >800 行（最大 `frontend/store/sessionStore.ts` 1412、`backend/workflows/loop.py` 1377、`backend/tests/test_loop_workflow.py` 1282、`backend/tests/test_audit_workflow.py` 1278、`frontend/app/session/[id]/audit/page.tsx` 1277、`backend/services/command_service.py` 1271 等），而 B 维 100 分要求 0 个 >800 | 7 路并行拆分（按不重叠文件域）：① 后端仓储层 `run_repo/database/audit_repo/session_repo/import_json_sessions` → 14 个新模块（最大 `database_schema.py` 744）；② `command_service.py` → `command_sync.py`(517)/`command_outcome.py`(310)，主文件 489；③ `workflows/loop.py` → `loop_support/loop_stage/loop_round/loop_state/loop_prompts`（barrel 456）、`brainstorm.py` → `brainstorm_support/brainstorm_role/brainstorm_prompts`（barrel 395）；④ 4 个后端测试文件各按用例簇拆成 2-3 个文件 + support 模块；⑤ `sessionStore.ts` → `sessionCommands/sessionLegacy/sessionLoop`（store 581）、`session-store.test.cjs` → core/flows + helpers；⑥ audit 页 → `AuditUiKit`/`AuditViews`（页面 769）、`auditView.ts` → 5 个纯函数模块 + barrel、`LoopViews.tsx` → `LoopArtifactViews.tsx`（491）、loop 页 → `LoopBars.tsx`（页面 632）；⑦ `lib/api.ts` → `apiTransport/apiTypes`（api 353）、`contracts.generated.ts` → 5 个域文件 + barrel（25） | 全仓 `git ls-files -co '*.py' '*.ts' '*.tsx' '*.cjs' '*.js' \| xargs wc -l` 中 **无 >800 行文件**（B100 锚点消除）；后端 `Ran 933 tests / OK`；前端 **334 pass / 0 fail**、`tsc --noEmit` 0 错；`tests.test_contract_parity` 13 例 OK（读取逻辑改为按文件名顺序拼接 `frontend/lib/contracts*.generated.ts`，断言语义未改） |
 | C 维：R6 实测首屏 FCP 中位数 1300–2012ms（冷启 2.8–3.1s），「<2s 稳定」不达标 | ① `keep-warm.yml` 增加 `GET /` 前端预热步骤（原来只预热 `/backend/health`）；② 首页把 `HistoryDrawer` 改为 `next/dynamic({ ssr: false })` 懒加载，减少首屏 JS；③ 文档按「冷启（首次 TCP/TLS + 未缓存 JS）/ 预热后」双数字如实记录 | 预热后 6 次实测 `612–948ms`（中位数 **746ms `FCP_OK`**），首次冷连 `2368ms`（TTFB 1001ms）；脚本 `scripts/measure_fcp.py` 可复跑 |
-| G 维：R6 指出 2 处文档数字不实（`docs/v4-release-notes.md` 写 928 / `docs/loop-runs/README.md` 写 878） | 统一为实测值：后端用例 **932→933**、loop 页 **877** | `python scripts/verify_docs_refs.py --strict` → 26 文件 0 断链 |
+| G 维：R6 指出 2 处文档数字不实（`docs/v4-release-notes.md` 写 928 / `docs/loop-runs/README.md` 写 878） | 统一为实测值：后端用例 **932→933**、loop 页 **632** | `python scripts/verify_docs_refs.py --strict` → 26 文件 0 断链 |
 
 ## 第 52 批（B 维继续：loopView 纯函数拆包，2026-11-29）
 

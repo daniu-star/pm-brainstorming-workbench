@@ -29,6 +29,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import time
 from typing import Any, Iterable, Sequence
 
@@ -71,6 +72,9 @@ from domain.contracts import (
 from domain.errors import AppError, ErrorCode
 from services.context_builder import build_context
 from pydantic import Field
+
+logger = logging.getLogger(__name__)
+
 
 __all__ = [
     "QUESTION_MAX_OUTPUT_TOKENS",
@@ -204,6 +208,9 @@ def _reference_texts(ctx: Any) -> tuple[dict[str, str], dict[str, str]]:
     try:
         return session_repo.load_reference_texts(db, session_id)
     except Exception:  # noqa: BLE001 - 标注是尽力而为，不能阻塞报告生成
+        logger.warning(
+            "event=audit.reference_texts_failed session_id=%s", session_id, exc_info=True
+        )
         return {}, {}
 
 
