@@ -30,6 +30,7 @@
     "lib/stateGuards.ts",
     "lib/teamGroups.ts",
     "store/sessionStore.ts",
+    "store/sessionModel.ts",
     "lib/loopSandbox.ts",
     "lib/ops.ts"
   ]
