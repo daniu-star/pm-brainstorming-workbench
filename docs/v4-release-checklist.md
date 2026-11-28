@@ -153,7 +153,7 @@ rubric B 维把「存在 >1500 行文件」定为 70 分锚点，因此本轮把
 | `backend/workflows/audit.py` | 1885 | 1461 | `workflows/audit_pure.py`、`workflows/audit_prompts.py` |
 | `backend/services/command_service.py` | 2619 | 1271 | `command_support.py`、`control_intents.py`、`command_cancel.py`、`loop_commands.py` |
 
-等价性证据：每次拆分后跑后端全量 `Ran 928 tests / OK`；`domain/contracts` 拆分前把 `__all__`（239 个名字）落盘、拆分后逐名比对一致；所有历史导入路径由 `__init__.py`/再导出保持。前端 `frontend/store/sessionStore.ts` 2460 → 2201 行（常量/纯函数/类型抽到 `frontend/store/sessionModel.ts`，362 行，34 个名字再导出），但仍是唯一 >1500 行文件，需把 run-stream 簇（406 行、20 个闭包依赖）工厂化，单独排期。
+等价性证据：每次拆分后跑后端全量 `Ran 928 tests / OK`；`domain/contracts` 拆分前把 `__all__`（239 个名字）落盘、拆分后逐名比对一致；所有历史导入路径由 `__init__.py`/再导出保持。前端 `frontend/store/sessionStore.ts` 2460 → **1412 行**：`sessionModel.ts`（362 行，常量/纯函数/类型）、`runStream.ts`（513 行，SSE 事件流/快照收尾/轮询，`createRunStream(deps)` 注入 20 个闭包依赖）、`sessionHydration.ts`（329 行，画布/消息/审计/闭环加载）、`sessionMessages.ts`（220 行，消息合并与乐观消息）四个模块，历史导出面不变；前端 334 用例 + `tsc --noEmit` 通过（提交 `78c28cb`、`e59919c`）。至此第 48 批五个重点文件全部 <1500 行。
 
 ## 6.8 线上必须同源接入（第 42 批，P0）
 
