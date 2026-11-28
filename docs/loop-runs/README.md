@@ -284,7 +284,8 @@
 | 拆分 | `domain/contracts.py` 1812 → 包（7 子模块，最大 504 行，239 个导出名逐名一致）；`workflows/runner.py` 2044 → 1457（抽出 `services/budget_tracker.py` 509 + `workflows/runner_support.py` 160）；`workflows/audit.py` 1885 → 1461（抽出 `workflows/audit_pure.py` 407 + `audit_prompts.py` 110）；`services/command_service.py` 2619 → 1271（抽出 `command_support.py` 491 / `control_intents.py` 455 / `command_cancel.py` 464 / `loop_commands.py` 572） |
 | 等价证据 | 后端 `Ran 928 tests / OK`（每次拆分后都跑全量）；`contracts` 拆分前落盘 `__all__`=239、拆分后逐名比对一致；历史导入路径全部保留（`__init__`/再导出） |
 | 提交 | `82f2a00`（contracts）、`00cf31b`（runner）、`72e87f4`（audit）、`8b65493`（command_service），CI 三次绿灯 |
-| 遗留 | `frontend/store/sessionStore.ts` 2459 行仍超限（需把 run-stream/optimistic 闭包工厂化，风险高于后端，单独排期） |
+| 前端 | `frontend/store/sessionStore.ts` 2460 → 2201 行：常量/纯函数/会话类型抽到 `frontend/store/sessionModel.ts`（362 行），34 个名字由 store 再导出；前端 334 用例 + `tsc` 通过（提交 `78c28cb`） |
+| 遗留 | `frontend/store/sessionStore.ts` 仍 >1500 行（下一步需把 run-stream 簇 406 行抽成独立的工厂模块——携带 20 个闭包依赖，风险高于后端，单独排期） |
 
 ## 第 47 批（R4 评分卡：快照失败可见 + 历史压平 + 文档自证 + 跨进程 flake，2026-11-28）
 
