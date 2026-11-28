@@ -1,0 +1,455 @@
+"""命令服务的控制意图（结束/取消审计的意图落库与对账）。
+
+原始说明：命令服务：V4 唯一写入入口（PRD FR-01/FR-03/FR-07、§5.3、§7.2）。
+
+职责边界：
+* 校验权限、phase、``expected_session_version``、``request_id`` 与输入哈希后，
+  在**同一事务**内完成「用户消息 + 序号 + Run 占位 + 会话版本」；
+* 维护 IdempotencyRecord（owner + request_id 唯一，同键不同输入 → 409）；
+* 同步命令（不调用模型的纯状态变更）在同一事务内直接完成并返回 ``succeeded`` 回执；
+* ``apply_outcome`` 是 Worker 唯一的提交入口：结果 + 产品状态 + 消息 + 事件 +
+  Run 终结 + 会话版本必须一次提交（PRD §5.3「同事务」不变量）；
+* 控制意图（end_audit / cancel_audit）先落库再执行，取消优先于未完成的结束。
+
+本模块是**纯同步**的（不 await、不读网络）；模型调用只发生在 workflows/runner。
+"""
+from __future__ import annotations
+
+import json
+import logging
+import time
+from dataclasses import dataclass, field
+from typing import Any, Callable, Iterable
+
+from sqlalchemy import func, select
+from sqlalchemy.exc import OperationalError
+
+from domain import contracts as C
+from domain import state_machine as SM
+from domain.contracts import (
+    Action,
+    Assessment,
+    AuditStatus,
+    BriefField,
+    BriefFieldStatus,
+    BriefStatus,
+    CommandRequest,
+    ControlReceipt,
+    ControlStatus,
+    DecisionStatus,
+    EndReason,
+    EventType,
+    MessageStage,
+    MessageStatus,
+    ProductBrief,
+    ProductState,
+    RoleCode,
+    RunEvent,
+    RunReceipt,
+    RunStatus,
+    RunView,
+    SenderKind,
+    SessionPhase,
+    SessionView,
+    StartAuditRecovery,
+    StepStatus,
+    canonical_json,
+    input_hash,
+    new_id,
+    parse_command,
+    utc_now_iso,
+)
+from core.config import settings
+from domain.errors import AppError, ErrorCode
+from repositories import audit_repo, loop_repo, run_repo, session_repo
+from services import quota_service
+from repositories.database import (
+    AuditRow,
+    ControlIntentRow,
+    IdempotencyRow,
+    RunRow,
+    SessionRow,
+)
+
+logger = logging.getLogger(__name__)
+
+#: 不调用模型、可在命令事务内直接完成的动作（PRD FR-01 / 团队约定）。
+SYNC_ACTIONS: frozenset[Action] = frozenset(
+    {
+        Action.confirm_brief,
+        Action.skip_clarification,
+        Action.revise_brief,
+        Action.add_evidence,
+        Action.confirm_decision,
+        Action.correct_audit_assessment,
+    }
+)
+
+#: 需要 Worker 执行的异步动作。
+ASYNC_ACTIONS: frozenset[Action] = frozenset(
+    {
+        Action.clarify,
+        Action.brainstorm,
+        Action.start_audit,
+        Action.answer_audit,
+        Action.rebuild_legacy,
+        Action.start_loop,
+        Action.loop_decision,
+    }
+)
+
+#: run action → TaskKind 映射（Worker 的 dispatch 依据）。
+ACTION_TASK_KIND: dict[Action, C.TaskKind] = {
+    Action.clarify: C.TaskKind.clarify,
+    Action.brainstorm: C.TaskKind.brainstorm,
+    Action.start_audit: C.TaskKind.audit_open,
+    Action.answer_audit: C.TaskKind.audit_answer,
+    Action.rebuild_legacy: C.TaskKind.rebuild_legacy,
+    Action.end_audit: C.TaskKind.audit_report,
+    Action.cancel_audit: C.TaskKind.audit_report,
+    Action.start_loop: C.TaskKind.loop_round,
+    Action.loop_decision: C.TaskKind.loop_round,
+}
+
+
+# --------------------------------------------------------------------------- #
+# runner 与本模块之间的结果契约（团队接口见 docs/v4-m1-interfaces.md §4.1）
+# --------------------------------------------------------------------------- #
+from services.command_support import (
+    OutgoingMessage,
+    RunOutcome,
+    session_to_view,
+    run_to_view,
+    _await_idempotent,
+    _claim_idempotency_with_retry,
+    _control_receipt,
+    _count_messages,
+    _ensure_expected_version,
+    _ensure_no_active_run,
+    _ensure_queue_budget,
+    _events_url,
+    _lookup_idempotent,
+    _rate_limit_ok,
+    _receipt,
+    _receipt_from_run,
+    _replay_record,
+    _require_session,
+    _session_view,
+    _store_idempotent,
+    default_budget,
+    _set_run_fields,
+    _loop_budget,
+    _loop_event,
+)
+
+
+def _submit_control(
+    db,
+    *,
+    session: SessionRow,
+    parsed: C.ParsedCommand,
+    owner_email: str,
+    now_iso: str,
+    now_epoch: int,
+) -> tuple[ControlIntentRow, AuditRow]:
+    action = parsed.action
+    audit_id = parsed.payload["audit_id"]
+    audit = audit_repo.require_audit(db, audit_id, owner_email=owner_email)
+    if audit.session_id != session.id:
+        raise AppError(ErrorCode.FORBIDDEN, "审计不属于该会话")
+    audit_status = AuditStatus(audit.status)
+    if audit_status in (AuditStatus.completed, AuditStatus.cancelled):
+        raise AppError(ErrorCode.AUDIT_CLOSED, "审计已结束")
+
+    active_run = run_repo.active_run_for_session(db, session.id)
+
+    if action is Action.cancel_audit:
+        pending = audit_repo.pending_end_intent(db, audit.id)
+        if pending is not None:
+            audit_repo.update_control(
+                db,
+                pending,
+                status=ControlStatus.failed,
+                error_code=ErrorCode.CONTROL_SUPERSEDED,
+                now_iso=now_iso,
+            )
+        SM.validate_audit_transition(audit_status, AuditStatus.cancelled)
+        control = audit_repo.create_control_intent(
+            db,
+            session_id=session.id,
+            audit_id=audit.id,
+            owner_email=owner_email,
+            request_id=parsed.request_id,
+            action=action.value,
+            target_run_id=active_run.id if active_run else None,
+            now_iso=now_iso,
+        )
+        audit_repo.update_audit(
+            db,
+            audit,
+            now_iso=now_iso,
+            status=AuditStatus.cancelled,
+            end_reason=EndReason.cancelled,
+            close_requested=1,
+            closing_control_id=control.id,
+        )
+        if active_run is not None:
+            _request_cancel(db, active_run, now_iso=now_iso, audit=cancel_audit_event(audit))
+            audit_repo.update_control(
+                db, control, status=ControlStatus.scheduled, now_iso=now_iso
+            )
+        else:
+            audit_repo.update_control(
+                db, control, status=ControlStatus.applied, now_iso=now_iso
+            )
+            session_repo.touch_session(
+                db,
+                session,
+                now_iso=now_iso,
+                phase=SM.phase_after_audit_end(EndReason.cancelled),
+                active_run_id=None,
+            )
+        session_repo.touch_session(db, session, now_iso=now_iso, current_control_id=control.id)
+        session_repo.bump_session_version(db, session)
+        return control, audit
+
+    # end_audit：重复提交复用未完成意图
+    existing = audit_repo.pending_end_intent(db, audit.id)
+    if existing is not None:
+        return existing, audit
+
+    control = audit_repo.create_control_intent(
+        db,
+        session_id=session.id,
+        audit_id=audit.id,
+        owner_email=owner_email,
+        request_id=parsed.request_id,
+        action=action.value,
+        target_run_id=active_run.id if active_run else None,
+        now_iso=now_iso,
+    )
+    SM.validate_audit_transition(audit_status, AuditStatus.closing)
+    audit_repo.update_audit(
+        db,
+        audit,
+        now_iso=now_iso,
+        status=AuditStatus.closing,
+        end_reason=EndReason.completed,
+        close_requested=1,
+        closing_control_id=control.id,
+    )
+    if active_run is not None:
+        _request_cancel(db, active_run, now_iso=now_iso, audit=cancel_audit_event(audit))
+        audit_repo.update_control(db, control, status=ControlStatus.scheduled, now_iso=now_iso)
+    else:
+        closing_run = _create_closing_run(
+            db,
+            session=session,
+            audit=audit,
+            control=control,
+            owner_email=owner_email,
+            now_iso=now_iso,
+            now_epoch=now_epoch,
+        )
+        audit_repo.update_control(
+            db,
+            control,
+            status=ControlStatus.scheduled,
+            related_run_id=closing_run.id,
+            now_iso=now_iso,
+        )
+    session_repo.touch_session(
+        db, session, now_iso=now_iso, current_control_id=control.id
+    )
+    session_repo.bump_session_version(db, session)
+    return control, audit
+
+
+def cancel_audit_event(audit: AuditRow) -> dict[str, Any]:
+    """取消请求触发的审计事件负载（供 runner / 控制器复用）。"""
+
+    return {"audit_id": audit.id, "status": "cancelled"}
+
+
+def _request_cancel(db, run: RunRow, *, now_iso: str, audit: dict[str, Any] | None = None) -> None:
+    """请求取消 Run：queued/interrupted 立即终结，running 标 cancel_requested 由 Worker 收尾。
+
+    PRD FR-03：状态机允许 queued → cancelled；没有 Worker 会再领取的排队任务
+    必须当场终结，否则会留下永远不结束的占位（AC-30）。
+    """
+
+    from sqlalchemy import update as sa_update
+
+    status = RunStatus(run.status)
+    if status in (RunStatus.queued, RunStatus.interrupted):
+        _set_run_fields(
+            db, run, status=RunStatus.cancelled.value, finished_at=now_iso, lease_owner=None
+        )
+        run_repo.append_event(
+            db,
+            session_id=run.session_id,
+            run_id=run.id,
+            type=EventType.run_cancelled.value,
+            payload={"status": RunStatus.cancelled.value, "reason": "control_cancelled", "audit": audit or {}},
+            now_iso=now_iso,
+        )
+        session = session_repo.get_session(db, run.session_id)
+        if session is not None:
+            if session.active_run_id == run.id:
+                session_repo.touch_session(db, session, now_iso=now_iso, active_run_id=None)
+            session_repo.bump_session_version(db, session)
+        return
+
+    db.execute(
+        sa_update(RunRow)
+        .where(RunRow.id == run.id, RunRow.status.in_(["running", "cancel_requested"]))
+        .values(status=RunStatus.cancel_requested.value)
+    )
+    db.refresh(run)
+    run_repo.append_event(
+        db,
+        session_id=run.session_id,
+        run_id=run.id,
+        type=EventType.audit_updated.value,
+        payload={"audit": audit or {}, "control": "cancel_requested"},
+        now_iso=now_iso,
+    )
+
+
+def _create_closing_run(
+    db,
+    *,
+    session: SessionRow,
+    audit: AuditRow,
+    control: ControlIntentRow,
+    owner_email: str,
+    now_iso: str,
+    now_epoch: int,
+) -> RunRow:
+    run = run_repo.create_run(
+        db,
+        session_id=session.id,
+        owner_email=owner_email,
+        request_id=f"control:{control.id}:{new_id()[:8]}",
+        action=Action.end_audit.value,
+        input_hash=input_hash(Action.end_audit.value, f"audit:{audit.id}", {}, audit.product_version),
+        base_session_version=session.session_version,
+        base_product_version=audit.product_version,
+        budget=default_budget(output_tokens=C.MAX_SYNTHESIS_OUTPUT_TOKENS),
+        now_iso=now_iso,
+        deadline_at=now_epoch + C.RUN_TIMEOUT_SECONDS,
+        queue_deadline_at=now_epoch + C.QUEUE_WAIT_LIMIT_SECONDS,
+        audit_id=audit.id,
+        base_audit_version=audit.audit_version,
+        run_id=new_id(),
+    )
+    session_repo.touch_session(db, session, now_iso=now_iso, active_run_id=run.id)
+    return run
+
+
+def reconcile_control_intents(db, *, now_iso: str | None = None, now_epoch: int | None = None) -> list[str]:
+    """扫描器：旧 Run 终结后建唯一 closing Run / 完成取消（PRD FR-07）。
+
+    由 Worker 每轮调用；返回本轮处理的 control_id 列表。
+    """
+
+    now_iso = now_iso or utc_now_iso()
+    now_epoch = int(now_epoch if now_epoch is not None else time.time())
+    touched: list[str] = []
+    controls = db.execute(
+        select(ControlIntentRow).where(
+            ControlIntentRow.status.in_(
+                [ControlStatus.accepted.value, ControlStatus.scheduled.value]
+            )
+        )
+    ).scalars().all()
+    for control in controls:
+        audit = audit_repo.get_audit(db, control.audit_id)
+        if audit is None:
+            audit_repo.update_control(
+                db, control, status=ControlStatus.failed, error_code=ErrorCode.NOT_FOUND, now_iso=now_iso
+            )
+            touched.append(control.id)
+            continue
+        session = session_repo.get_session(db, control.session_id)
+        if session is None:
+            continue
+        active = run_repo.active_run_for_session(db, session.id)
+        if active is not None:
+            continue
+
+        if control.action == Action.cancel_audit.value:
+            if AuditStatus(audit.status) not in (AuditStatus.cancelled, AuditStatus.completed):
+                try:
+                    audit_repo.update_audit(
+                        db,
+                        audit,
+                        now_iso=now_iso,
+                        status=AuditStatus.cancelled,
+                        end_reason=EndReason.cancelled,
+                    )
+                except AppError:  # pragma: no cover - 已终态
+                    pass
+            audit_repo.update_control(db, control, status=ControlStatus.applied, now_iso=now_iso)
+            session_repo.touch_session(
+                db,
+                session,
+                now_iso=now_iso,
+                phase=SM.phase_after_audit_end(EndReason.cancelled),
+                active_run_id=None,
+            )
+            touched.append(control.id)
+            continue
+
+        # end_audit：若已有 closing run 在跑或已终态则跳过
+        if control.related_run_id:
+            related = run_repo.get_run(db, control.related_run_id)
+            if related is not None and not SM.is_terminal_run(RunStatus(related.status)):
+                continue
+            if related is not None and RunStatus(related.status) is RunStatus.failed:
+                audit_repo.update_control(
+                    db,
+                    control,
+                    status=ControlStatus.failed,
+                    error_code=related.error_code or ErrorCode.INTERNAL,
+                    now_iso=now_iso,
+                )
+                touched.append(control.id)
+                continue
+            if related is not None:
+                continue
+        # 控制意图可能先于「审计置 closing」落库（命令层崩溃/扫描器补跑）：这里补一次
+        # 状态推进，否则 closing Run 会在 audit 仍 active 时被 Worker 领走，
+        # 审计状态机与报告生成都缺少前置条件（AC-36）。
+        if C.AuditStatus(audit.status) in (
+            C.AuditStatus.created,
+            C.AuditStatus.opening,
+            C.AuditStatus.active,
+        ):
+            audit = audit_repo.update_audit(
+                db,
+                audit,
+                now_iso=now_iso,
+                status=C.AuditStatus.closing,
+                end_reason=C.EndReason.completed,
+                close_requested=1,
+                closing_control_id=control.id,
+            )
+        closing = _create_closing_run(
+            db,
+            session=session,
+            audit=audit,
+            control=control,
+            owner_email=control.owner_email,
+            now_iso=now_iso,
+            now_epoch=now_epoch,
+        )
+        audit_repo.update_control(
+            db,
+            control,
+            status=ControlStatus.scheduled,
+            related_run_id=closing.id,
+            now_iso=now_iso,
+        )
+        touched.append(control.id)
+    return touched
