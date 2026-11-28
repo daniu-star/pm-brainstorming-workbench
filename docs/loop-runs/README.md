@@ -286,6 +286,16 @@
 | R5 P2⑥：`/health/detail` 未登录 401，匿名监控看不到 worker/llm 诊断 | 这是有意的鉴权（诊断会暴露队列与模型状态）；已在文档明确「匿名探活用 `/health/live`+`/health/ready`，需要 worker/llm 诊断用 `/ops` 页（登录态）或带 Cookie 调 `/health/detail`」 | `/health/live`、`/health/ready` 无需登录且线上 200（演练脚本即用它们） |
 | 结论 | 代码侧已无 >1500 行文件（唯一超过 1500 行的是历史 PRD 文档 `PM_Brainstorm_产品与UIUX重构_PRD_V3.0_源码实测版.md` 3929 行，属文档不计入 B 维）；B 维 100 分锚点（单文件 ≤800）仍未达成，当前最大代码文件 `frontend/lib/loopView.ts` 1466、`backend/workflows/audit.py` 1462 | 下一轮若继续抬 B 维，优先拆 `loopView.ts`（纯函数簇）与 `loop.py` 1377 |
 
+## 第 54 批（上线与复测：全量拆分落地，2026-11-29）
+
+| 项目 | 证据 |
+| --- | --- |
+| 后端部署 | `python scripts/deploy_hf_space.py --message "deploy: b-dim full split (all code files <=800 lines)"` → Space 提交 `dad9d1d6e`（父 `b00313bc5`，221 文件），`runtime.stage=RUNNING`；线上 `/backend/health/ready` = `{"status":"ok","persistent":true,"snapshot":{"uploads":2,"failures":0,"stale":false,"last_ok_age_seconds":27.4,"retries":0}}` |
+| 前端部署 | Vercel 随 `fbb2bac` 自动重建；`https://www.brainstorming.top/` HTML 已不再含 SSR 的「历史会话」文案（第 53 批把 `HistoryDrawer` 改 `next/dynamic({ssr:false})`），`/settings/access`、`/settings/llm`、`/ops` 均 200 |
+| 首屏性能 | `scripts/measure_fcp.py --runs 3 --budget 2000`：首次 `FCP 2028ms`（Vercel 冷边 + 首次连后端），随后 `808ms`、`580ms` → **中位数 808ms `FCP_OK`**（对比 R6 的 1300–2012ms） |
+| 发版体检 | `scripts/pre_release_check.py` → **`PRE_RELEASE_OK 9 步 / 177.3s`**（docs 26 文件 0 断链、deploy-env 7 项 0 必修、backend-import、backend-tests 933 OK、frontend-types、frontend-tests、browser-e2e 3/3、backup-drill `20261129-031932` sessions=35 messages=46、db-report 628.0KB） |
+| 本地栈 | `http://127.0.0.1:8001/health`=200、`http://127.0.0.1:3001/`=200（`scripts/launch.ps1 -NoBrowser` 拉起） |
+
 ## 第 53 批（B 维 100 分锚点：全仓单文件 ≤800 行，2026-11-29）
 
 | 问题 | 修复 | 验证 |
