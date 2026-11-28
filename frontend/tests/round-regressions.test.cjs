@@ -257,7 +257,9 @@ test("artifactTabs：历史轮产物按 round.artifacts 标记可用，不依赖
 });
 
 test("loop 页：有轮次切换、按轮取产物与「对比上一轮」入口", () => {
-  const source = read("app/session/[id]/loop/page.tsx");
+  // 页面与领域视图在第八批拆分（LoopViews / LoopUiKit），断言按"页面 + 视图"整体检查
+  const source =
+    read("app/session/[id]/loop/page.tsx") + read("components/loop/LoopViews.tsx");
   assert.match(source, /selectRound\(/, "选中轮次必须经 selectRound 回落");
   assert.match(source, /roundSwitcherOptions\(/, "轮次切换条");
   assert.match(source, /对比上一轮/);

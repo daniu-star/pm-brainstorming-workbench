@@ -276,13 +276,28 @@
 | 想知道「我把哪些会话共享给了谁 / 谁共享了会话给我 / 成员组都有谁」只能逐个会话点开，且成员无法自己退出共享 | 新增 `GET /api/v2/access`（owned 含 shares / incoming 含 role+owner_email / groups / totals）；新增 `DELETE /api/v2/sessions/{id}/share` 让成员退出自己的共享（所有者退出 422、陌生人 403）；新增 `frontend/app/settings/access/page.tsx` + 顶栏「权限」入口 | 后端 8 例外加真 Cookie 冒烟；前端 `/settings/access` SSR 断言三分区与入口；`session_repo.list_owned_sessions/list_incoming_shares/shares_by_session` 避免 N+1 |
 | 发布验证 | 后端全量 `Ran 825 tests / OK`；前端 `314/314` + `tsc --noEmit` 0 错；`PRE_RELEASE_OK 8 步 / 178.4s`；真 Cookie 冒烟 28 项（含成员退出后 403、旧列表 `my_role`）；真 Chrome `ACCESS_CDP_OK` 13 项；停栈后 `npm run build` exit 0（12 条路由）再 `start.bat` 拉起，构建后冒烟 10 项全 200 | 提交 `4bcef3a`（功能）、`2c9334f`（验收证据）；截图 `docs/browser-qa/e2e/access-*.png`；备份 `BACKUP_OK 20261126-144004` |
 
+## 第 50 批（B 维收口：Loop 页与审计测试拆分 + 文档更正，2026-11-29）
+
+| 问题 | 修复 | 验证 |
+| --- | --- | --- |
+| R5 P1①：仓库里仍有 2 个 >1500 行代码文件 —— `frontend/app/session/[id]/loop/page.tsx` 1704 行、`backend/tests/test_audit_workflow.py` 1568 行，B 维 70 分锚点没有真正消除 | Loop 页拆成「视觉原子 + 领域视图 + 页面编排」三层：新增 `frontend/components/loop/LoopUiKit.tsx`（136 行：色板映射 + `Badge`/`Section`/`EmptyHint`/`StringList`/`Spinner`/`ProgressBar`/`BTN_*`）与 `frontend/components/loop/LoopViews.tsx`（807 行：概要与回合对比、阶段时间线、MVP/验证/原型/测试/评分卡、产物面板），页面只留启动表单 + 决策条 + 编排，**1704 → 878 行**；审计测试拆出 `backend/tests/test_audit_workflow_report.py`（353 行，`run_audit_report` 8 例），主文件 **1568 → 1278 行** | 前端 `334/334` + `tsc --noEmit` 0 错；后端 `Ran 932 tests / OK`；`tests/round-regressions.test.cjs` 的「loop 页」断言改为按「页面 + 视图」整体检查（组件拆分不改变行为断言） |
+| R5 P2④：文档 4 处数字不实（checklist 写 sessionStore「2459 行…仍是唯一超限文件」、loop-runs README 写「5 个文件都 ≤1500」但当时 sessionStore 仍 2201 等） | `docs/v4-release-checklist.md` §6.8.1 与 `docs/loop-runs/README.md` 第 48 批表格改为实测数（sessionStore 1412），补第 50 批拆分行并点名当轮仍超限的 `frontend/app/session/[id]/loop/page.tsx` 与 `backend/tests/test_audit_workflow.py`；全库用例计数统一为 932 | `python scripts/verify_docs_refs.py --strict` → 26 文件 0 断链 |
+| 结论 | 代码侧已无 >1500 行文件（唯一超过 1500 行的是历史 PRD 文档 `PM_Brainstorm_产品与UIUX重构_PRD_V3.0_源码实测版.md` 3929 行，属文档不计入 B 维）；B 维 100 分锚点（单文件 ≤800）仍未达成，当前最大代码文件 `frontend/lib/loopView.ts` 1466、`backend/workflows/audit.py` 1462 | 下一轮若继续抬 B 维，优先拆 `loopView.ts`（纯函数簇）与 `loop.py` 1377 |
+
+## 第 49 批（R5 评分卡：快照重试 + ready 降级 + 可复跑演练，2026-11-29）
+
+| 问题 | 修复 | 验证 |
+| --- | --- | --- |
+| R5 P0-1：线上 `/backend/health/ready` 实测 `persistent:false`、`snapshot.stale:true`、`failures:4`、`last_ok_age_seconds:319.1`（>承诺 120s）、`last_error=TimeoutError` —— 一次 HF 读超时就记永久失败，且顶层 `status` 仍报 `ok`，监控漏报；同时「重启后数据仍在」只有作者文档、没有可复跑证据 | `SnapshotUploader`：上传重试 3 次（单次 60s、退避 1.5s），只有瞬时错误（5xx / 超时 / 连接错误）才重试，4xx 立即判永久失败；`status()` 新增 `attempts`/`retries`/`last_error_kind`；`_readiness()` 在 `durable=false` 时把顶层 `status` 降为 `degraded`；新增 `scripts/persistence_drill.py`（本地 SQLite 快照往返 + 线上断言 + dataset 提交新鲜度 + `--restart` 重启复核，token 可用 `git credential fill` 兜底） | `backend/tests/test_db_snapshot_retry.py` 4 例（瞬时重试成功、三次超时判失败、403 不重试、状态字段暴露）→ 后端 `Ran 932 tests / OK`；部署 `b00313bc5` 后线上新字段出现（`retries:0`、`last_error_kind:null`），容器重建时 `uploads 0 → 1` 且 `stale=false`；本机 `PERSISTENCE_DRILL_OK`；线上 `--remote --skip-local` → `PERSISTENCE_DRILL_OK`（`last_ok_age=84.9s`、最新快照提交距今 116s） |
+| R5 P0-1 附带：演练脚本早期版本取 dataset 元信息失败（列表接口无 `lastModified`、resolve HEAD 无 `Last-Modified`） | 改为读 `/api/datasets/{repo}/commits/main` 的最新提交时间与标题（要求标题含 `db snapshot`、距今 ≤360s）；无 token 时打印 `[SKIP]` 而不是判失败 | 线上演练 3 项全 `[OK]`；脚本修正提交 `53f64e0` |
+
 ## 第 48 批（B 维单文件治理：contracts/runner/audit/command_service 拆分，2026-11-28）
 
 | 项目 | 结果 |
 | --- | --- |
 | 目标 | rubric B 维 70 分锚点为「存在 >1500 行文件」；本轮把 5 个超限文件拆到 ≤1500 行（多数包件 ≤800 行） |
 | 拆分 | `domain/contracts.py` 1812 → 包（7 子模块，最大 504 行，239 个导出名逐名一致）；`workflows/runner.py` 2044 → 1457（抽出 `services/budget_tracker.py` 509 + `workflows/runner_support.py` 160）；`workflows/audit.py` 1885 → 1461（抽出 `workflows/audit_pure.py` 407 + `audit_prompts.py` 110）；`services/command_service.py` 2619 → 1271（抽出 `command_support.py` 491 / `control_intents.py` 455 / `command_cancel.py` 464 / `loop_commands.py` 572） |
-| 等价证据 | 后端 `Ran 928 tests / OK`（每次拆分后都跑全量）；`contracts` 拆分前落盘 `__all__`=239、拆分后逐名比对一致；历史导入路径全部保留（`__init__`/再导出） |
+| 等价证据 | 后端 `Ran 928 tests / OK`（每次拆分后都跑全量；第 49 批补 4 例快照重试后为 932）；`contracts` 拆分前落盘 `__all__`=239、拆分后逐名比对一致；历史导入路径全部保留（`__init__`/再导出） |
 | 提交 | `82f2a00`（contracts）、`00cf31b`（runner）、`72e87f4`（audit）、`8b65493`（command_service），CI 三次绿灯 |
 | 前端 | `frontend/store/sessionStore.ts` 2460 → **1412 行**，拆成四个模块：`frontend/store/sessionModel.ts`（362 行，常量/纯函数/会话类型）、`frontend/store/runStream.ts`（513 行，SSE 事件流 + 快照收尾 + 轮询兜底，`createRunStream(deps)` 工厂注入 20 个闭包依赖）、`frontend/store/sessionHydration.ts`（329 行，画布/消息分页/审计/闭环快照加载）、`frontend/store/sessionMessages.ts`（220 行，消息合并/乐观消息/失败回滚）；历史导出面不变，前端 334 用例 + `tsc` 通过（提交 `78c28cb`、`e59919c`） |
 | 结论 | 五个重点大文件 **全部 <1500 行**（最大 `backend/workflows/audit.py` 1461 / `runner.py` 1457 / `sessionStore.ts` 1412）→ rubric B 维的 70 分锚点（存在 >1500 行文件）已消除；B 维拿到 100 分还要求单文件 ≤800 行，属于下一轮余量 |
@@ -388,7 +403,7 @@
 | 独立评分 R2 | `loop/rounds/R2/scorecard.md`：**88.30 → FAIL**（A95/B70/C86/**D90**/E90/**F100**/**G86**/H92）。已关闭：CI 恒红、应用侧 CORS 通配；未关闭：P0-1 线上无持久卷（需挂卷或换外部库）、P1 平台代理层凭据反射、日志缺 `request_id` |
 | 结论 | 线上「报错」类缺陷已清零（根因是构建期 API 基址为跨域 + 平台代理拦预检）；评分闸门仍未过，差在 **P0-1 基础设施决策**（用户侧）与 B 维 5 个 >1500 行文件的大重构（需单独排期，一次改动风险高于收益） |
 
-当前基线：**后端 928 用例 OK / 前端 334 用例 + `tsc --noEmit` 0 错 / 真实浏览器 e2e AC-01+AC-19+AC-31+AC-33 PASS / 回滚演练 ROLLBACK_DRILL_OK / AC-20 真模型端到端 7 个未验证节点（人工核对） / 完整用户旅程真模型端到端 53,910 tokens / 结项报告真实模型路径 `generated_by=model` + 摘要落库（562 字） / 文档引用体检 601 条 0 断链（CI 已接入） / Worker 卡死诊断（`stalled`+`hint`）与前端排队提示 / 备份 `BACKUP_OK`+`VERIFY_OK`+`RESTORE_DRILL_OK` / 发版体检 `PRE_RELEASE_OK`（9 步，含 deploy-env 与 db-report） / 磁盘清理脚本（报告 + `--apply`） / 中间载荷 90 天保留策略 + `db_maintenance.py report|vacuum` / 账户级配额（429 `ACCOUNT_QUOTA_EXCEEDED` + `GET /api/v2/quota`） / 账户自带模型密钥（428 `LLM_CONFIG_REQUIRED` + 整屏配置引导 + 密钥加密只回末 4 位，真 Chrome 实测 `BYOK_GATE_CDP_OK`） / 团队工作区成员组（组=名单、共享行=授权，应用幂等） / Loop 执行沙箱（fail-closed + argv 直传 + 超时强杀 + 产物留档）与 `/ops` 运维健康页（storage/queues/sandbox 三块） / 共享可见性与权限总览（`my_role` 贯通 v2 与旧接口、`GET /api/v2/access`、成员退出共享、真 Chrome `ACCESS_CDP_OK` 13 项） / 生产构建 `npm run build` exit 0（12 条路由） / 生产 API 基址强制同源 `/backend`（跨域预检被平台代理拦截，登录与写操作曾 100% 失败） / 网络韧性（4 次尝试 + 首跳 12s + 抖动退避 + 顶栏重试进度 + SSE 断线转轮询） / 平台加固（`--proxy-headers`、邮箱维度限流、`/health/live`+`/health/ready`） / 请求号贯通（响应头 + 错误体 + 每条日志 `[rid=...]`，见 `core/log_context.py`） / 部署变量自检 `scripts/check_deploy_environment.py`（7 项 ok/warn/fail，体检第 2 步）**。
+当前基线：**后端 932 用例 OK / 前端 334 用例 + `tsc --noEmit` 0 错 / 真实浏览器 e2e AC-01+AC-19+AC-31+AC-33 PASS / 回滚演练 ROLLBACK_DRILL_OK / AC-20 真模型端到端 7 个未验证节点（人工核对） / 完整用户旅程真模型端到端 53,910 tokens / 结项报告真实模型路径 `generated_by=model` + 摘要落库（562 字） / 文档引用体检 601 条 0 断链（CI 已接入） / Worker 卡死诊断（`stalled`+`hint`）与前端排队提示 / 备份 `BACKUP_OK`+`VERIFY_OK`+`RESTORE_DRILL_OK` / 发版体检 `PRE_RELEASE_OK`（9 步，含 deploy-env 与 db-report） / 磁盘清理脚本（报告 + `--apply`） / 中间载荷 90 天保留策略 + `db_maintenance.py report|vacuum` / 账户级配额（429 `ACCOUNT_QUOTA_EXCEEDED` + `GET /api/v2/quota`） / 账户自带模型密钥（428 `LLM_CONFIG_REQUIRED` + 整屏配置引导 + 密钥加密只回末 4 位，真 Chrome 实测 `BYOK_GATE_CDP_OK`） / 团队工作区成员组（组=名单、共享行=授权，应用幂等） / Loop 执行沙箱（fail-closed + argv 直传 + 超时强杀 + 产物留档）与 `/ops` 运维健康页（storage/queues/sandbox 三块） / 共享可见性与权限总览（`my_role` 贯通 v2 与旧接口、`GET /api/v2/access`、成员退出共享、真 Chrome `ACCESS_CDP_OK` 13 项） / 生产构建 `npm run build` exit 0（12 条路由） / 生产 API 基址强制同源 `/backend`（跨域预检被平台代理拦截，登录与写操作曾 100% 失败） / 网络韧性（4 次尝试 + 首跳 12s + 抖动退避 + 顶栏重试进度 + SSE 断线转轮询） / 平台加固（`--proxy-headers`、邮箱维度限流、`/health/live`+`/health/ready`） / 请求号贯通（响应头 + 错误体 + 每条日志 `[rid=...]`，见 `core/log_context.py`） / 部署变量自检 `scripts/check_deploy_environment.py`（7 项 ok/warn/fail，体检第 2 步）**。
 
 ## 第 22 批（发版前一键体检，2026-11-24）
 
