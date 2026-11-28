@@ -163,7 +163,9 @@ class PersistenceWarningTests(V2ApiTestBase):
             "os.environ", {"SPACE_ID": "demo/space", "DATABASE_URL": ""}, clear=False
         ):
             body = self.client.get("/health/ready").json()
-        self.assertEqual(body["status"], "ok")
+        # 第 49 批：数据不可持久时顶层 status 必须是 degraded（R5 P1）——
+        # 只看 status 的监控不能把「重启丢数据」当成完全健康。
+        self.assertEqual(body["status"], "degraded")
         self.assertEqual(body["blocking_reasons"], [])
         self.assertFalse(body["persistent"])
         self.assertEqual(body["degraded_reasons"], body["warnings"])

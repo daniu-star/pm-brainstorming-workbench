@@ -61,8 +61,13 @@ SNAPSHOT_FILENAME = "app.db.gz.b64"
 SQLITE_MAGIC = b"SQLite format 3\x00"
 DEFAULT_INTERVAL_SECONDS = 120
 MIN_INTERVAL_SECONDS = 30
-#: 单次上传超时：库通常几百 KB，20s 足够；失败只记日志不阻塞业务。
-UPLOAD_TIMEOUT_SECONDS = 30
+#: 单次上传超时：库通常几百 KB，正常 1-3s；HF 抖动时会更慢（第 49 批）。
+UPLOAD_TIMEOUT_SECONDS = 60
+#: 上传重试次数：HF 的 commit 偶发 read timeout（第 49 批实测线上出现），
+#: 一次抖动就记失败会让 /health/ready 误报「持久化不可用」，所以先退避重试。
+UPLOAD_ATTEMPTS = 3
+#: 重试间隔（秒）：第 n 次重试等 n * 该值，总耗时仍远小于一个快照周期。
+UPLOAD_RETRY_BACKOFF_SECONDS = 1.5
 DOWNLOAD_TIMEOUT_SECONDS = 30
 #: 每成功上传多少次，把私有 dataset 的提交历史压平一次（第 47 批，R4 P2）。
 #: 快照是整文件覆盖，历史留着没有价值，只会让仓库越长越大。
@@ -284,6 +289,11 @@ class SnapshotUploader:
         self.last_error: str | None = None
         #: 连续失败次数（成功一次即清零）。
         self.consecutive_failures = 0
+        #: 累计上传尝试次数与其中「因瞬时错误重试」的次数（第 49 批，可观测）。
+        self.attempts = 0
+        self.retries = 0
+        #: 最近一次失败的性质：transient（网络抖动/5xx，可重试）/ permanent（权限等）。
+        self.last_error_kind: str | None = None
         #: 距上次压平历史成功了多少次上传（第 47 批）。
         self.squashes = 0
         self._uploads_since_squash = 0
@@ -314,25 +324,38 @@ class SnapshotUploader:
             "consecutive_failures": self.consecutive_failures,
             "last_ok_age_seconds": None if age is None else round(age, 1),
             "last_error": self.last_error,
+            "last_error_kind": self.last_error_kind,
+            "attempts": self.attempts,
+            "retries": self.retries,
             "squashes": self.squashes,
             "squash_every": int(self._config.get("squash_every") or DEFAULT_SQUASH_EVERY),
             "last_squash_error": self.last_squash_error,
             "stale": stale,
         }
 
-    def record_failure(self, reason: str) -> str:
-        """统一登记失败：计数 + 记录原因（返回传入的 reason 便于 flush 直接返回）。"""
+    def record_failure(self, reason: str, *, kind: str = "permanent") -> str:
+        """统一登记失败：计数 + 记录原因与性质（返回 reason 便于 flush 直接返回）。"""
 
         self.failures += 1
         self.consecutive_failures += 1
         self.last_error = reason
+        self.last_error_kind = kind
         return reason
 
     def record_success(self) -> None:
         self.uploads += 1
         self.consecutive_failures = 0
         self.last_error = None
+        self.last_error_kind = None
         self.last_ok_at = time.time()
+
+    @staticmethod
+    def _is_transient(exc: BaseException) -> bool:
+        """网络抖动类错误可重试；HTTP 4xx（权限/参数）重试也不会好。"""
+
+        if isinstance(exc, urllib.error.HTTPError):
+            return int(getattr(exc, "code", 0) or 0) >= 500
+        return isinstance(exc, (TimeoutError, ConnectionError, urllib.error.URLError, OSError))
 
     # -- 生命周期 -------------------------------------------------------- #
 
@@ -427,18 +450,53 @@ class SnapshotUploader:
             logger.debug("event=db_snapshot.%s skipped=unchanged", reason)
             return "skipped: 内容未变化"
 
-        try:
-            body = build_commit_body(
-                text, summary=f"db snapshot {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())} ({size} bytes)"
-            )
-            request = _request(
-                snapshot_commit_url(str(self._config["repo"])),
-                token=str(self._config["token"]),
-                data=body,
-                content_type="application/x-ndjson",
-            )
-            with self._urlopen(request, timeout=UPLOAD_TIMEOUT_SECONDS) as response:  # type: ignore[union-attr]
-                raw = response.read().decode("utf-8", "replace")
+        repo = str(self._config["repo"])
+        summary = f"db snapshot {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())} ({size} bytes)"
+        body = build_commit_body(text, summary=summary)
+        request = _request(
+            snapshot_commit_url(repo),
+            token=str(self._config["token"]),
+            data=body,
+            content_type="application/x-ndjson",
+        )
+        last_exc: BaseException | None = None
+        for attempt in range(1, UPLOAD_ATTEMPTS + 1):
+            self.attempts += 1
+            if attempt > 1:
+                self.retries += 1
+                logger.info(
+                    "event=db_snapshot.%s retry attempt=%s/%s last=%s",
+                    reason,
+                    attempt,
+                    UPLOAD_ATTEMPTS,
+                    type(last_exc).__name__ if last_exc else "-",
+                )
+            try:
+                with self._urlopen(request, timeout=UPLOAD_TIMEOUT_SECONDS) as response:  # type: ignore[union-attr]
+                    raw = response.read().decode("utf-8", "replace")
+            except urllib.error.HTTPError as exc:
+                detail = exc.read().decode("utf-8", "replace")[:200] if hasattr(exc, "read") else ""
+                message = f"failed: HTTP {exc.code} {detail}".strip()
+                if self._is_transient(exc) and attempt < UPLOAD_ATTEMPTS:
+                    last_exc = exc
+                    time.sleep(UPLOAD_RETRY_BACKOFF_SECONDS * attempt)
+                    continue
+                result = self.record_failure(
+                    message, kind="transient" if self._is_transient(exc) else "permanent"
+                )
+                logger.warning("event=db_snapshot.%s %s", reason, result)
+                return result
+            except Exception as exc:  # noqa: BLE001
+                message = f"failed: {type(exc).__name__}: {exc}"
+                transient = self._is_transient(exc)
+                if transient and attempt < UPLOAD_ATTEMPTS:
+                    last_exc = exc
+                    time.sleep(UPLOAD_RETRY_BACKOFF_SECONDS * attempt)
+                    continue
+                result = self.record_failure(message, kind="transient" if transient else "permanent")
+                logger.warning("event=db_snapshot.%s %s", reason, result)
+                return result
+
             commit = ""
             try:
                 commit = str(json.loads(raw).get("commitOid", ""))[:8]
@@ -451,15 +509,14 @@ class SnapshotUploader:
             result = f"uploaded: {size} 字节 -> {len(text)} 字符 commit={commit or '?'}"
             logger.info("event=db_snapshot.%s ok=%s", reason, result)
             return result
-        except urllib.error.HTTPError as exc:
-            detail = exc.read().decode("utf-8", "replace")[:200] if hasattr(exc, "read") else ""
-            result = self.record_failure(f"failed: HTTP {exc.code} {detail}".strip())
-            logger.warning("event=db_snapshot.%s %s", reason, result)
-            return result
-        except Exception as exc:  # noqa: BLE001
-            result = self.record_failure(f"failed: {type(exc).__name__}: {exc}")
-            logger.warning("event=db_snapshot.%s %s", reason, result)
-            return result
+
+        # 理论上到不了这里；保底也要把失败登记上去。
+        result = self.record_failure(
+            f"failed: 重试 {UPLOAD_ATTEMPTS} 次仍失败（{type(last_exc).__name__ if last_exc else 'unknown'}）",
+            kind="transient",
+        )
+        logger.warning("event=db_snapshot.%s %s", reason, result)
+        return result
 
 
 def upload_snapshot(

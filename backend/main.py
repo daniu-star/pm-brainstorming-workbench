@@ -561,8 +561,11 @@ def _readiness() -> dict:
             f"（距上次成功 {age} 秒）：最近一次错误 {snapshot.get('last_error')}。"
             "在此期间重启会丢回上一个成功快照"
         )
+    durable = bool(persistence.get("durable"))
     return {
-        "status": "ok" if not reasons else "degraded",
+        # 「能跑」不等于「数据安全」：持久化退化（快照连续失败/临时盘）时
+        # 顶层 status 必须是 degraded，否则只看 status 的监控会漏报（R5 P1）。
+        "status": "ok" if (not reasons and durable) else "degraded",
         "blocking_reasons": reasons,
         "warnings": warnings,
         # 「能跑，但有已知降级」：与 blocking_reasons 区分开，避免把「数据会丢」
@@ -570,7 +573,7 @@ def _readiness() -> dict:
         "degraded_reasons": warnings,
         # persistent 表示「重启后数据能不能回来」（第 46 批）：快照方案能回来，
         # 所以要跟着 persistence.durable 走；warnings 仍然保留，说明最坏丢多少。
-        "persistent": bool(persistence.get("durable")),
+        "persistent": durable,
         # 数据落在哪儿（第 46 批）：外部数据库 / 周期快照 / 容器内临时盘，一眼可辨。
         "persistence": persistence,
     }
