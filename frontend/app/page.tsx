@@ -17,7 +17,13 @@ import {
   UserIcon,
 } from "@/components/icons";
 import { NavButtons } from "@/components/NavButtons";
-import { HistoryDrawer } from "@/components/HistoryDrawer";
+import dynamic from "next/dynamic";
+
+// 历史抽屉只在点击后出现：延迟加载可减少首屏 JS（冷启动 FCP 的关键路径）。
+const HistoryDrawer = dynamic(
+  () => import("@/components/HistoryDrawer").then((mod) => mod.HistoryDrawer),
+  { ssr: false }
+);
 import { useSessionStore } from "@/store/sessionStore";
 
 const QUICK_STARTS = [

@@ -9,15 +9,11 @@
 所有写库函数都兼容 ``domain.contracts`` 的枚举入参（写入前取 ``.value``），
 也接受同值字符串，便于服务层/测试按需传参。
 """
+
 from __future__ import annotations
 
 import json
 import logging
-from typing import Any, Iterable
-
-from sqlalchemy import func, select
-from sqlalchemy.dialects.sqlite import insert as sqlite_insert
-from sqlalchemy.orm import Session
 
 from domain.contracts import (
     AUDIT_DIMENSIONS,
@@ -35,7 +31,12 @@ from domain.contracts import (
     canonical_json,
     new_id,
 )
-from domain.errors import AppError, ErrorCode
+
+from domain.errors import (
+    AppError,
+    ErrorCode,
+)
+
 from repositories.database import (
     AuditAssessmentRevisionRow,
     AuditQuestionRow,
@@ -46,107 +47,56 @@ from repositories.database import (
     SessionRow,
 )
 
-logger = logging.getLogger(__name__)
+from sqlalchemy import (
+    func,
+    select,
+)
 
-UNSET: object = object()
-"""哨兵：区分“保持原值”与“显式置空”。"""
+from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
-_OPEN_AUDIT_STATUSES: tuple[str, ...] = ("created", "opening", "active", "closing")
-_PENDING_END_STATUSES: tuple[str, ...] = ("accepted", "scheduled")
+from sqlalchemy.orm import Session
 
-
-# --------------------------------------------------------------------------- #
-# 内部工具
-# --------------------------------------------------------------------------- #
-
-
-def _value(raw: Any) -> Any:
-    """枚举/字符串统一取标量值；None 原样返回。"""
-
-    if raw is None:
-        return None
-    return getattr(raw, "value", raw)
-
-
-def _plain(payload: Any) -> Any:
-    """把 pydantic 模型/模型列表转换为可 JSON 序列化的原生结构。"""
-
-    if isinstance(payload, (list, tuple)):
-        return [_plain(item) for item in payload]
-    dump = getattr(payload, "model_dump", None)
-    if callable(dump):
-        return dump(mode="json")
-    return payload
-
-
-def _json_text(payload: Any) -> str:
-    return canonical_json(_plain(payload))
-
-
-def _email_matches(stored: str | None, given: str) -> bool:
-    return (stored or "").strip().lower() == (given or "").strip().lower()
-
-
-def _enum_values(enum_cls: Any) -> frozenset[str]:
-    return frozenset(item.value for item in enum_cls)
-
-
-_ERROR_CODE_VALUES: frozenset[str] = frozenset(
-    value for value in vars(ErrorCode).values() if isinstance(value, str)
+from typing import (
+    Any,
+    Iterable,
 )
 
 
-def _valid_end_reason(value: str) -> bool:
-    """``end_reason`` 接受 :class:`EndReason`，或 closing 阶段失败时记录的稳定错误码。
+from repositories.audit_common import (  # noqa: F401
+    UNSET,
+    _ERROR_CODE_VALUES,
+    _OPEN_AUDIT_STATUSES,
+    _PENDING_END_STATUSES,
+    _email_matches,
+    _enum_values,
+    _json_text,
+    _load_dict,
+    _load_list,
+    _parse_end_reason,
+    _plain,
+    _valid_end_reason,
+    _value,
+    logger,
+)
 
-    正常结束原因是小写枚举值，``ErrorCode`` 全大写，两者不会混淆；错误码只在
-    ``closing -> failed``（报告生成失败）时写入，作为恢复重试与追查的锚点。
-    """
+from repositories.audit_report import (  # noqa: F401
+    _remark_report_numbers,
+    audit_to_snapshot,
+    list_report_revisions,
+    save_report_revision,
+)
 
-    return value in _enum_values(EndReason) or value in _ERROR_CODE_VALUES
+from repositories.audit_control import (  # noqa: F401
+    create_control_intent,
+    get_control,
+    get_control_by_request,
+    pending_end_intent,
+    update_control,
+)
 
-
-def _parse_end_reason(raw: str | None) -> EndReason | None:
-    """把库里可能存着错误码的 ``end_reason`` 转成对外的 :class:`EndReason`。
-
-    对外快照没有错误码字段，遇到错误码时降级为 ``failed``（语义即“审计失败”）；
-    错误码本身仍保留在 ``audits.end_reason`` 里供恢复逻辑判断。
-    """
-
-    if not raw:
-        return None
-    try:
-        return EndReason(str(raw))
-    except ValueError:
-        logger.warning("审计 end_reason 是失败错误码（%s），快照降级为 failed", raw)
-        return EndReason.failed
-
-
-def _load_list(text: str | None) -> list[Any]:
-    if not text:
-        return []
-    try:
-        value = json.loads(text)
-    except ValueError:  # pragma: no cover - 旧数据损坏时降级为空列表
-        logger.warning("审计 JSON 列不是合法数组，已降级为空：%r", text[:80])
-        return []
-    return value if isinstance(value, list) else []
-
-
-def _load_dict(text: str | None) -> dict[str, Any] | None:
-    if not text:
-        return None
-    try:
-        value = json.loads(text)
-    except ValueError:  # pragma: no cover - 旧数据损坏时降级为空
-        logger.warning("审计 JSON 列不是合法对象，已忽略：%r", text[:80])
-        return None
-    return value if isinstance(value, dict) else None
-
-
-# --------------------------------------------------------------------------- #
-# 审计实例
-# --------------------------------------------------------------------------- #
+from repositories.audit_scoring import (  # noqa: F401
+    report_quality_stats,
+)
 
 
 def create_audit(
@@ -534,335 +484,6 @@ def add_assessment_revision(
     db.flush()
     return row.id
 
-
-def save_report_revision(
-    db: Session,
-    *,
-    audit_id: str,
-    audit_version: int,
-    report: dict[str, Any],
-    generated_by: str = "model",
-    now_iso: str,
-) -> str:
-    """追加一版审计报告，返回修订 ID（旧报告永不覆盖）。"""
-
-    row = AuditReportRevisionRow(
-        id=new_id(),
-        audit_id=audit_id,
-        audit_version=int(audit_version),
-        report_json=canonical_json(_plain(report or {})),
-        generated_by=generated_by,
-        created_at=now_iso,
-    )
-    db.add(row)
-    db.flush()
-    return row.id
-
-
-def list_report_revisions(db: Session, audit_id: str) -> list[AuditReportRevisionRow]:
-    """按生成时间升序返回报告修订列表。"""
-
-    stmt = (
-        select(AuditReportRevisionRow)
-        .where(AuditReportRevisionRow.audit_id == audit_id)
-        .order_by(AuditReportRevisionRow.created_at.asc(), AuditReportRevisionRow.id.asc())
-    )
-    return list(db.execute(stmt).scalars())
-
-
-# --------------------------------------------------------------------------- #
-# 审计快照
-# --------------------------------------------------------------------------- #
-
-
-def _remark_report_numbers(
-    db: Session, session_id: str, report: Any
-) -> Any:
-    """按**当前**消息/证据重新标注报告里的数字（第 29 批）。
-
-    报告是那一刻的快照，但用户可能在报告生成**之后**补了证据。若只在生成时标注，
-    补完来源徽标也不会消失，闭环断在这里。这里在读取时用同一套确定性规则重算：
-    不调模型、不改报告文字，只更新 ``unverified_numbers`` / ``verification_suggestion``。
-    兜底报告（``generated_by=fallback``）不参与：其中的计数来自结构化记录。
-    """
-
-    from repositories import session_repo  # 局部导入避免仓储间循环依赖
-    from services import number_guard
-
-    if getattr(report, "generated_by", "model") != "model":
-        return report
-    try:
-        message_texts, evidence_texts = session_repo.load_reference_texts(db, session_id)
-    except Exception:  # noqa: BLE001 - 重算是增强，失败时保留落库时的标注
-        return report
-    reference = chr(10).join([*message_texts.values(), *evidence_texts.values()])
-    numbers, suggestion = number_guard.audit_report_texts(
-        texts=[
-            *list(report.supported_points),
-            *list(report.unresolved_gaps),
-            *list(report.recommended_experiments),
-            report.limitations,
-            report.summary,
-        ],
-        source_text=reference,
-    )
-    if numbers == list(report.unverified_numbers) and suggestion == report.verification_suggestion:
-        return report
-    return report.model_copy(
-        update={"unverified_numbers": numbers, "verification_suggestion": suggestion}
-    )
-
-
-def audit_to_snapshot(db: Session, audit: AuditRow) -> AuditSnapshot:
-    """把审计行组装为 ``AuditSnapshot``（dimension_states + 可选报告）。
-
-    审计失败时额外查询该审计最近一次 failed Run，把 ``error_code`` /
-    ``error_message`` 透出到快照（PRD-03：失败原因不能只留在 Run 上）。
-    非 failed 状态不查询，保持常规读取路径的查询次数不变。
-    """
-
-    dimensions: list[DimensionState] = []
-    for raw in _load_list(audit.dimension_states_json):
-        if not isinstance(raw, dict):
-            logger.warning("审计维度状态不是对象，已跳过（audit=%s）", audit.id)
-            continue
-        try:
-            dimensions.append(DimensionState.model_validate(raw))
-        except ValueError:
-            logger.warning("审计维度状态校验失败，已跳过（audit=%s）", audit.id)
-
-    report: AuditReport | None = None
-    raw_report = _load_dict(audit.report_json)
-    if raw_report is not None:
-        try:
-            report = AuditReport.model_validate(raw_report)
-        except ValueError:
-            logger.warning("审计报告 JSON 校验失败，快照降级为无报告（audit=%s）", audit.id)
-        if report is not None:
-            # 报告落库后用户可能补了来源：读取时按当前证据重算标注（第 29 批）。
-            report = _remark_report_numbers(db, audit.session_id, report)
-
-    last_error_code: str | None = None
-    last_error_message: str | None = None
-    if AuditStatus(audit.status) is AuditStatus.failed:
-        latest_failed = db.execute(
-            select(RunRow)
-            .where(
-                RunRow.audit_id == audit.id,
-                RunRow.status == RunStatus.failed.value,
-            )
-            .order_by(RunRow.created_at.desc(), RunRow.id.desc())
-            .limit(1)
-        ).scalar_one_or_none()
-        if latest_failed is not None:
-            last_error_code = latest_failed.error_code
-            last_error_message = latest_failed.error_message
-
-    return AuditSnapshot(
-        id=audit.id,
-        session_id=audit.session_id,
-        product_version=audit.product_version,
-        audit_version=audit.audit_version,
-        status=AuditStatus(audit.status),
-        question_count=audit.question_count,
-        end_reason=_parse_end_reason(audit.end_reason),
-        active_question_id=audit.active_question_id,
-        pending_continuation=bool(audit.pending_continuation),
-        close_requested=bool(audit.close_requested),
-        closing_control_id=audit.closing_control_id,
-        dimension_states=dimensions,
-        report=report,
-        last_error_code=last_error_code,
-        last_error_message=last_error_message,
-        created_at=audit.created_at,
-        updated_at=audit.updated_at,
-    )
-
-
-# --------------------------------------------------------------------------- #
-# 控制意图（结束/取消审计）
-# --------------------------------------------------------------------------- #
-
-
-def create_control_intent(
-    db: Session,
-    *,
-    session_id: str,
-    audit_id: str,
-    owner_email: str,
-    request_id: str,
-    action: Any,
-    target_run_id: str | None = None,
-    now_iso: str,
-) -> ControlIntentRow:
-    """登记结束/取消审计的控制意图；同 owner+request_id 幂等返回原行。"""
-
-    action_value = _value(action)
-    if action_value not in (Action.end_audit.value, Action.cancel_audit.value):
-        raise AppError(ErrorCode.INVALID_REQUEST, f"未知控制动作：{action_value!r}")
-
-    control_id_value = new_id()
-    # (owner_email, request_id) 唯一：冲突时不插入，随后回读原行做幂等判断。
-    stmt = (
-        sqlite_insert(ControlIntentRow)
-        .values(
-            id=control_id_value,
-            session_id=session_id,
-            audit_id=audit_id,
-            owner_email=owner_email,
-            request_id=request_id,
-            action=str(action_value),
-            target_run_id=target_run_id,
-            status=ControlStatus.accepted.value,
-            related_run_id=None,
-            error_code=None,
-            created_at=now_iso,
-            updated_at=now_iso,
-        )
-        .on_conflict_do_nothing(index_elements=["owner_email", "request_id"])
-        .returning(ControlIntentRow.id)
-    )
-    inserted = db.execute(stmt).scalar_one_or_none()
-    if inserted is not None:
-        row = db.get(ControlIntentRow, inserted)
-        if row is None:  # pragma: no cover - 插入成功后必然可读回
-            raise AppError(
-                ErrorCode.NOT_FOUND,
-                "控制意图创建后无法读回",
-                details={"control_id": inserted},
-            )
-        return row
-
-    existing = get_control_by_request(db, owner_email, request_id)
-    if existing is None:  # pragma: no cover - 唯一冲突后必然可读回
-        raise AppError(
-            ErrorCode.INVALID_REQUEST,
-            "控制意图创建失败：request_id 冲突",
-            details={"request_id": request_id},
-        )
-    if existing.action != str(action_value):
-        raise AppError(
-            ErrorCode.IDEMPOTENCY_KEY_REUSED,
-            "同一 request_id 已用于不同控制动作",
-            details={"request_id": request_id, "original_action": existing.action},
-        )
-    return existing
-
-
-def get_control(db: Session, control_id: str) -> ControlIntentRow | None:
-    """按 ID 读取控制意图。"""
-
-    if not control_id:
-        return None
-    return db.get(ControlIntentRow, control_id)
-
-
-def get_control_by_request(db: Session, owner_email: str, request_id: str) -> ControlIntentRow | None:
-    """按 owner+request_id 读取控制意图（幂等键）。"""
-
-    normalized = (owner_email or "").strip().lower()
-    stmt = select(ControlIntentRow).where(
-        func.lower(ControlIntentRow.owner_email) == normalized,
-        ControlIntentRow.request_id == request_id,
-    )
-    return db.execute(stmt).scalar_one_or_none()
-
-
-def pending_end_intent(db: Session, audit_id: str) -> ControlIntentRow | None:
-    """返回审计中尚未完成的 end_audit 意图（accepted/scheduled）。"""
-
-    stmt = (
-        select(ControlIntentRow)
-        .where(
-            ControlIntentRow.audit_id == audit_id,
-            ControlIntentRow.action == Action.end_audit.value,
-            ControlIntentRow.status.in_(_PENDING_END_STATUSES),
-        )
-        .order_by(ControlIntentRow.created_at.desc(), ControlIntentRow.id.desc())
-        .limit(1)
-    )
-    return db.execute(stmt).scalar_one_or_none()
-
-
-def update_control(
-    db: Session,
-    control: ControlIntentRow,
-    *,
-    status: Any,
-    related_run_id: Any = UNSET,
-    error_code: Any = UNSET,
-    now_iso: str,
-) -> None:
-    """更新控制意图状态（可选关联 Run / 错误码）。"""
-
-    value = _value(status)
-    if value not in _enum_values(ControlStatus):
-        raise AppError(ErrorCode.INVALID_REQUEST, f"未知控制状态：{value!r}")
-    control.status = str(value)
-    if related_run_id is not UNSET:
-        control.related_run_id = None if related_run_id is None else str(related_run_id)
-    if error_code is not UNSET:
-        control.error_code = None if error_code is None else str(error_code)
-    control.updated_at = now_iso
-    db.add(control)
-    db.flush()
-
-
-def report_quality_stats(
-    db: Session, *, since_iso: str, limit: int = 500
-) -> dict[str, Any]:
-    """统计窗口内已产出报告的「数字可追溯」情况（第 30 批，只读）。
-
-    为什么放在仓储层：`/health/detail` 要一个「模型是不是老在编数字」的
-    信号，而报告正文的标注只在 `report_json` 里，必须先取出再解析。这里
-    只读、不做任何写入，也不触发重算（重算在 `audit_to_snapshot` 里发生）。
-    """
-
-    stmt = (
-        select(AuditRow)
-        .where(AuditRow.report_json.is_not(None), AuditRow.updated_at >= since_iso)
-        .order_by(AuditRow.updated_at.desc())
-        .limit(max(1, int(limit)))
-    )
-    reports = 0
-    model_reports = 0
-    fallback_reports = 0
-    annotated = 0
-    total_numbers = 0
-    samples: list[dict[str, Any]] = []
-
-    for audit in db.execute(stmt).scalars():
-        raw = _load_dict(audit.report_json)
-        if raw is None:
-            continue
-        reports += 1
-        generated_by = str(raw.get("generated_by") or "model")
-        if generated_by == "model":
-            model_reports += 1
-        else:
-            fallback_reports += 1
-        numbers = [str(value) for value in (raw.get("unverified_numbers") or [])]
-        if numbers:
-            annotated += 1
-            total_numbers += len(numbers)
-            if len(samples) < 5:
-                samples.append(
-                    {
-                        "audit_id": audit.id,
-                        "unverified_numbers": numbers[:10],
-                        "generated_by": generated_by,
-                    }
-                )
-
-    return {
-        "since": since_iso,
-        "scanned": reports,
-        "model_reports": model_reports,
-        "fallback_reports": fallback_reports,
-        "reports_with_unverified": annotated,
-        "unverified_numbers": total_numbers,
-        "samples": samples,
-    }
 
 
 __all__ = [

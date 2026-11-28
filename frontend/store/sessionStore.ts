@@ -15,115 +15,22 @@
  */
 
 import { create } from "zustand";
-import type { FeatureTree, Message, Role, SessionPhase as LegacyPhase, SessionSummary } from "@/lib/types";
-import { createSSEConnection, openRunEvents, type SSEEvent } from "@/lib/sse";
-import { messageActionForPhase } from "@/lib/phaseRouter";
-import {
-  api,
-  cancelRun as apiCancelRun,
-  errorMessage,
-  getAudit,
-  getCanvas,
-  getLoop,
-  ApiError,
-  getMessage as apiGetMessage,
-  getProductState,
-  getRun,
-  getRunSnapshot,
-  getSession,
-  isApiError,
-  isEndpointUnavailable,
-  listMessages,
-  isTransientFailure,
-  listSessionRuns,
-  newRequestId,
-  retryFailed as apiRetryFailed,
-  runEventsUrl,
-  sendCommand as apiSendCommand,
-} from "@/lib/api";
-import type {
-  Action,
-  AuditSnapshot,
-  CanvasProjection,
-  CommandReceipt,
-  ControlReceipt,
-  EvidenceKind,
-  LoopDecisionKind,
-  LoopDecisionPayload,
-  LoopSnapshot,
-  MessageStage,
-  MessageView,
-  ProductState,
-  RoleCode,
-  RunEvent,
-  RunReceipt,
-  RunSnapshot,
-  RunView,
-  SessionPhase as V2Phase,
-  SessionView,
-  StartAuditRecovery,
-  StartLoopPayload,
-  TargetRole,
-} from "@/lib/contracts.generated";
+import { ApiError, api, errorMessage, getRun, listMessages } from "@/lib/api";
 import { isTerminalRunStatus } from "@/lib/contracts.generated";
-import {
-  mergeLoopUpdate,
-  normalizeDecisionNote,
-  normalizeLoopSnapshot,
-  validateStartForm,
-} from "@/lib/loopView";
-import {
-  acceptLoopVersion,
-  acceptProductVersion,
-  isGuardCurrent,
-  mergeMessagesById,
-  shouldRefetchCanvas,
-  type SessionGuard,
-} from "@/lib/stateGuards";
+import type { Action } from "@/lib/contracts.generated";
+import { isGuardCurrent } from "@/lib/stateGuards";
+import type { SessionGuard } from "@/lib/stateGuards";
+import type { FeatureTree, SessionSummary } from "@/lib/types";
 import { toast } from "@/components/Toast";
+
 import { createRunStream } from "./runStream";
+import { createSessionCommands } from "./sessionCommands";
 import { createSessionHydration } from "./sessionHydration";
+import { createSessionLegacy } from "./sessionLegacy";
+import { createSessionLoop } from "./sessionLoop";
 import { createSessionMessages } from "./sessionMessages";
-
-// --------------------------------------------------------------------------- //
-// 常量 / 类型
-// --------------------------------------------------------------------------- //
-
-
-// ---- 常量/纯函数/类型集中到 store/sessionModel.ts（再导出保持历史导入路径） ---- //
-import {
-  INTERRUPT_MARK,
-  LOCAL_MESSAGE_PREFIX,
-  MAX_WARNINGS,
-  RETRYABLE_ERROR_RE,
-  VALID_PHASES,
-  emptyCanvas,
-  isControlReceipt,
-  isRetryableError,
-  isRunReceipt,
-  isStartAuditRecovery,
-  mapTargetRole,
-  mapV2Phase,
-  normalizePhase,
-  phaseToStage,
-  sleep,
-  toLegacyMessage,
-} from "./sessionModel";
-import type {
-  AddEvidenceInput,
-  AuditLoadError,
-  CanvasState,
-  CanvasStatus,
-  DecideLoopInput,
-  FailedSend,
-  LegacySessionPayload,
-  LoopLoadError,
-  MessagePageState,
-  RunState,
-  SendCommandOptions,
-  SessionState,
-  StartLoopInput,
-} from "./sessionModel";
+import { MAX_WARNINGS } from "./sessionModel";
+import type { FailedSend, SendCommandOptions, SessionState } from "./sessionModel";
 
 export type {
   AddEvidenceInput,
@@ -159,10 +66,7 @@ export {
 } from "./sessionModel";
 
 export const useSessionStore = create<SessionState>((set, get) => {
-  let abortController: AbortController | null = null;
-  let canvasUpdatePending = false;
   let lastSent: FailedSend | null = null;
-  let roleBuffers: Record<string, string> = {};
   let runStreamCancel: (() => void) | null = null;
 
   // ---- 轮询兜底（第 42 批） ---------------------------------------------- //
@@ -280,28 +184,22 @@ export const useSessionStore = create<SessionState>((set, get) => {
     }));
   }
 
-  function joinedStreamingContent(): string {
-    const roles = Object.keys(roleBuffers);
-    if (roles.length <= 1) return roleBuffers[roles[0]] ?? "";
-    return roles.map((role) => roleBuffers[role]).join("\n\n");
-  }
+  // ---- 消息簇（乐观消息 / 序列 / 合并） ---- //
+  // 命令簇依赖消息簇与加载簇，而消息簇又需要 dispatchCommand，故用惰性代理：
+  // 该回调只在运行时被调用，此时 commands 已初始化，不存在 TDZ 问题。
 
-  function resetStreamingBuffers(): void {
-    roleBuffers = {};
-  }
-
-  function markFailedIfRetryable(message: string | undefined): void {
-    if (lastSent && message && isRetryableError(message)) {
-      set({ lastFailedSend: lastSent });
-    }
-  }
-
-  const messageStore = createSessionMessages({ set, get, dispatchCommand, setError });
+  const messageStore = createSessionMessages({
+    set,
+    get,
+    setError,
+    dispatchCommand: (...args: never[]) =>
+      commands.dispatchCommand(
+        ...(args as unknown as [Action, object, SessionGuard, SendCommandOptions?])
+      ),
+  });
   const {
     pendingOptimistic,
-    syncLegacyMessages,
     mergeMessages,
-    dropConfirmedLocalMessages,
     settlePendingOptimistic,
     rollbackOptimisticMessage,
     bindOptimisticRun,
@@ -309,6 +207,7 @@ export const useSessionStore = create<SessionState>((set, get) => {
     minMessageSeq,
     findMessage,
     appendOptimisticUserMessage,
+    syncLegacyMessages,
   } = messageStore;
 
   const hydration = createSessionHydration({
@@ -362,398 +261,49 @@ export const useSessionStore = create<SessionState>((set, get) => {
   void runStream.statusForEvent;
   void runStream.parseSnapshotMessages;
 
-  function applyReceipt(receipt: CommandReceipt): void {
-    if (isStartAuditRecovery(receipt)) {
-      const runId = receipt.current_run_id ?? receipt.latest_run_id;
-      set((current) => ({
-        sessionView: current.sessionView
-          ? {
-              ...current.sessionView,
-              session_version: Math.max(
-                current.sessionView.session_version,
-                receipt.session_version
-              ),
-              current_audit_id: receipt.audit_id,
-            }
-          : current.sessionView,
-        isStreaming: Boolean(runId),
-      }));
-      if (runId) get().subscribeRun(runId);
-      else void hydrateAudit(receipt.audit_id, capture());
-      pushWarning("已有进行中的审计，已继续该审计");
-      return;
-    }
-    if (isControlReceipt(receipt)) {
-      set((current) => ({
-        // 控制回执没有可等待的 Run 时清零 streaming，否则输入框会一直处于禁用态
-        isStreaming: Boolean(receipt.related_run_id),
-        sessionView: current.sessionView
-          ? {
-              ...current.sessionView,
-              session_version: Math.max(
-                current.sessionView.session_version,
-                receipt.session_version
-              ),
-            }
-          : current.sessionView,
-      }));
-      // 结束/取消审计后后端会派生一个收尾 Run（生成报告）：订阅它，
-      // 完成后 finalizeRun 会重新拉会话与审计快照（无 related_run_id 时页面轮询兜底）
-      if (receipt.related_run_id) get().subscribeRun(receipt.related_run_id);
-      pushWarning("结束/取消审计请求已提交");
-      return;
-    }
-    if (isRunReceipt(receipt)) {
-      const runState: RunState = {
-        runId: receipt.run_id,
-        sessionId: receipt.session_id,
-        status: receipt.status,
-        action: receipt.action,
-        lastEventSeq: get().lastEventSeq[receipt.run_id] ?? 0,
-        errorCode: null,
-        errorMessage: null,
-      };
-      set((current) => ({
-        runs: { ...current.runs, [receipt.run_id]: runState },
-        activeRunId: receipt.run_id,
-        isStreaming: true,
-        error: null,
-        lastFailedRunId: null,
-        // 回执到位 = 这条命令已被后端接受，旧的「发送失败」重试条必须失效，
-        // 否则用户再点一次重试会重复发送（FE-01）
-        lastFailedSend: null,
-        sessionView: current.sessionView
-          ? {
-              ...current.sessionView,
-              session_version: Math.max(
-                current.sessionView.session_version,
-                receipt.session_version
-              ),
-              current_audit_id: receipt.audit_id ?? current.sessionView.current_audit_id,
-              active_run_id: receipt.run_id,
-            }
-          : current.sessionView,
-      }));
-      get().subscribeRun(receipt.run_id);
-      return;
-    }
-    // 未知回执形态：兜底刷新会话
-    void get().reloadSession();
-  }
+  // ---- 旧 SSE 通道（legacyMode） ---- //
+  const legacy = createSessionLegacy({
+    set,
+    get,
+    assertCurrent,
+    setError,
+    getLastSent: () => lastSent,
+    pendingOptimistic,
+    hydrateMessages,
+    hydrateProductAndCanvas,
+    hydrateAudit,
+    syncLegacyMessages,
+  });
 
-  async function dispatchCommand(
-    action: Action,
-    payload: object,
-    captured: SessionGuard,
-    options: SendCommandOptions = {}
-  ): Promise<CommandReceipt> {
-    const sessionId = captured.sessionId;
-    if (!sessionId) throw new Error("会话尚未加载");
-    const expected =
-      options.expectedSessionVersion ?? get().sessionView?.session_version ?? null;
-    try {
-      const receipt = await apiSendCommand(sessionId, action, payload as never, {
-        expectedSessionVersion: expected,
-        requestId: options.requestId,
-      });
-      if (!assertCurrent(captured)) return receipt;
-      applyReceipt(receipt);
-      // 回执到了：把乐观消息绑定到本次 Run；收尾时只有「已绑定但未确认」才算发送失败
-      if (options.localId && isRunReceipt(receipt)) {
-        bindOptimisticRun(options.localId, receipt.run_id);
-      }
-      return receipt;
-    } catch (error) {
-      if (assertCurrent(captured)) {
-        // 发送失败必须立刻精确回滚这条草稿，否则重试成功后会残留一条同内容占位，
-        // 被 Run 收尾的按内容对账误判成「消息发送未确认」（FE-01）。
-        if (options.localId) rollbackOptimisticMessage(sessionId, options.localId);
-        setError(errorMessage(error));
-        set({ isStreaming: false });
-        // 只有聊天发送失败才挂出「重试」条：普通命令失败不能复用上一条聊天内容重发
-        if (options.localId && lastSent) set({ lastFailedSend: lastSent });
-      }
-      throw error;
-    }
-  }
+  // ---- 命令动作簇 ---- //
+  const commands = createSessionCommands({
+    set,
+    get,
+    capture,
+    assertCurrent,
+    pushWarning,
+    setError,
+    hydrateAudit,
+    updateRunState,
+    bindOptimisticRun,
+    rollbackOptimisticMessage,
+    appendOptimisticUserMessage,
+    startLegacyStream: legacy.startLegacyStream,
+    getLastSent: () => lastSent,
+    setLastSent: (value) => {
+      lastSent = value;
+    },
+  });
 
-  // ---- 旧 SSE 处理（仅 legacyMode 使用） --------------------------------- //
-
-  async function autoUpdateCanvas(sessionId: string): Promise<void> {
-    if (canvasUpdatePending) return;
-    canvasUpdatePending = true;
-    try {
-      const tree = await api<FeatureTree>("/api/canvas/incremental", {
-        method: "POST",
-        body: JSON.stringify({ session_id: sessionId }),
-      });
-      set({ canvasTree: tree });
-    } catch {
-      // 旧画布增量更新是 best-effort，不打断聊天
-    } finally {
-      canvasUpdatePending = false;
-    }
-  }
-
-  function handleSSEEvent(event: SSEEvent): void {
-    switch (event.type) {
-      case "phase_change":
-        if (
-          event.phase === "coach" ||
-          event.phase === "interview" ||
-          event.phase === "brainstorm"
-        ) {
-          set({ phase: event.phase });
-        }
-        break;
-      case "role_start":
-        set({ streamingRole: event.role || null });
-        break;
-      case "token":
-        if (event.token) {
-          const role = event.role || "assistant";
-          roleBuffers[role] = (roleBuffers[role] || "") + event.token;
-          set({ streamingContent: joinedStreamingContent() });
-        }
-        break;
-      case "role_done": {
-        const role = event.role || "assistant";
-        const content =
-          typeof event.content === "string"
-            ? event.content
-            : roleBuffers[role] ?? get().streamingContent;
-        delete roleBuffers[role];
-        const state = get();
-        if (content) {
-          set({
-            messages: [
-              ...state.messages,
-              {
-                role: "assistant",
-                content,
-                role_name: event.role_name || event.role,
-                timestamp: new Date().toISOString(),
-              },
-            ],
-            streamingContent: joinedStreamingContent(),
-            streamingRole: Object.keys(roleBuffers)[0] ?? null,
-          });
-        } else {
-          set({
-            streamingContent: joinedStreamingContent(),
-            streamingRole: Object.keys(roleBuffers)[0] ?? null,
-          });
-        }
-        if (state.sessionId) void autoUpdateCanvas(state.sessionId);
-        break;
-      }
-      case "role_error": {
-        const role = event.role || "assistant";
-        const partial = roleBuffers[role];
-        delete roleBuffers[role];
-        const state = get();
-        if (partial) {
-          set({
-            messages: [
-              ...state.messages,
-              {
-                role: "assistant",
-                content: partial + INTERRUPT_MARK,
-                role_name: event.role_name || event.role,
-                timestamp: new Date().toISOString(),
-              },
-            ],
-            streamingContent: joinedStreamingContent(),
-            streamingRole: Object.keys(roleBuffers)[0] ?? null,
-            error: event.message || "生成中断",
-          });
-        } else {
-          set({ error: event.message || "生成中断" });
-        }
-        break;
-      }
-      case "dimensions_update":
-        if (Array.isArray(event.covered)) {
-          set({ coveredDimensions: event.covered.map((item) => String(item)) });
-        }
-        break;
-      case "error": {
-        const errRole = event.role || "assistant";
-        const partial =
-          roleBuffers[errRole] ||
-          (Object.keys(roleBuffers).length === 1 ? Object.values(roleBuffers)[0] : "");
-        resetStreamingBuffers();
-        const state = get();
-        if (partial) {
-          set({
-            messages: [
-              ...state.messages,
-              {
-                role: "assistant",
-                content: partial + INTERRUPT_MARK,
-                role_name: errRole,
-                timestamp: new Date().toISOString(),
-              },
-            ],
-            streamingContent: "",
-            streamingRole: null,
-            error: event.message || "未知错误",
-            isStreaming: false,
-          });
-        } else {
-          set({ error: event.message || "未知错误", isStreaming: false });
-        }
-        markFailedIfRetryable(event.message);
-        break;
-      }
-      default:
-        break;
-    }
-  }
-
-  function handleDone(): void {
-    const state = get();
-    const pending = Object.entries(roleBuffers).filter(([, content]) => content);
-    if (pending.length > 0) {
-      const extra: Message[] = pending.map(([role, content]) => ({
-        role: "assistant" as const,
-        content: content + INTERRUPT_MARK,
-        role_name: role,
-        timestamp: new Date().toISOString(),
-      }));
-      set({
-        messages: [...state.messages, ...extra],
-        streamingContent: "",
-        streamingRole: null,
-        isStreaming: false,
-      });
-    } else {
-      set({ isStreaming: false, streamingContent: "", streamingRole: null });
-    }
-    resetStreamingBuffers();
-    if (state.sessionId) void autoUpdateCanvas(state.sessionId);
-  }
-
-  function handleError(err: string): void {
-    setError(err);
-    set({ isStreaming: false });
-    resetStreamingBuffers();
-    if (lastSent) set({ lastFailedSend: lastSent });
-  }
-
-  function startLegacyStream(
-    endpoint: string,
-    body: Record<string, unknown>,
-    optimisticMessage?: string
-  ): void {
-    const state = get();
-    if (!state.sessionId) return;
-    if (abortController) abortController.abort();
-    resetStreamingBuffers();
-    set({
-      messages: optimisticMessage
-        ? [
-            ...state.messages,
-            { role: "user", content: optimisticMessage, timestamp: new Date().toISOString() },
-          ]
-        : state.messages,
-      isStreaming: true,
-      streamingContent: "",
-      error: null,
-    });
-    abortController = createSSEConnection(endpoint, body, handleSSEEvent, handleDone, handleError);
-  }
-
-  // ---- 会话加载 ---------------------------------------------------------- //
-
-  /**
-   * 恢复「上一次任务失败」：store 的 lastFailedRunId 只活在内存里，
-   * 刷新 / 重进页面后就丢，用户会看到「消息发出去却没有回复」而没有任何解释。
-   * 这里从后端最近任务里挑出失败的 Run，写回 runs[runId] + lastFailedRunId，
-   * ChatPanel 的错误条据此渲染失败原因与「重试上一步」。
-   */
-  async function hydrateFailedRun(sessionId: string, captured: SessionGuard): Promise<void> {
-    try {
-      const page = await listSessionRuns(sessionId, {
-        status: "failed,partial_succeeded",
-        limit: 5,
-      });
-      if (!assertCurrent(captured)) return;
-      const items = page.items ?? [];
-      if (items.length === 0) return;
-      const newest = items.reduce((acc, item) =>
-        item.created_at > acc.created_at ? item : acc
-      );
-      const restored: Record<string, RunState> = {};
-      for (const item of items) {
-        restored[item.id] = {
-          runId: item.id,
-          sessionId: item.session_id,
-          status: item.status,
-          action: item.action,
-          lastEventSeq: get().lastEventSeq[item.id] ?? 0,
-          errorCode: item.error_code ?? null,
-          errorMessage: item.error_message ?? null,
-          createdAt: item.created_at,
-        };
-      }
-      set((state) => ({
-        runs: { ...state.runs, ...restored },
-        lastFailedRunId: newest.id,
-      }));
-    } catch {
-      // 仅用于恢复入口：读取失败不阻塞主流程（阶段判断仍以 sessionView 为准）
-    }
-  }
-
-  async function hydrateV2(sessionId: string, captured: SessionGuard): Promise<void> {
-    const view = await getSession(sessionId);
-    if (!assertCurrent(captured)) return;
-    set({
-      sessionView: view,
-      phase: mapV2Phase(view.phase),
-      v2Phase: view.phase,
-      legacyMode: false,
-      sessionLoading: false,
-      errors: { ...get().errors, [sessionId]: null },
-    });
-    await hydrateMessages(sessionId, captured);
-    if (!assertCurrent(captured)) return;
-    await hydrateProductAndCanvas(sessionId, captured, {
-      productVersion: view.current_product_version,
-      canvasVersion: view.current_product_version,
-    });
-    if (!assertCurrent(captured)) return;
-    await hydrateFailedRun(sessionId, captured);
-    if (!assertCurrent(captured)) return;
-    if (view.current_audit_id) void hydrateAudit(view.current_audit_id, captured);
-    if (view.current_loop_id) void get().hydrateLoopById(view.current_loop_id);
-    if (view.active_run_id) get().subscribeRun(view.active_run_id);
-  }
-
-  async function hydrateLegacy(sessionId: string, captured: SessionGuard): Promise<void> {
-    const session = await api<LegacySessionPayload>(
-      `/api/session/${encodeURIComponent(sessionId)}`
-    );
-    if (!assertCurrent(captured)) return;
-    set({
-      legacyMode: true,
-      sessionView: null,
-      v2Phase: null,
-      productState: null,
-      productVersion: 0,
-      canvas: null,
-      canvasLoading: false,
-      sessionLoading: false,
-      sessionId: session.id,
-      phase: normalizePhase(session.phase),
-      messages: session.messages ?? [],
-      canvasTree: session.canvas_tree ?? null,
-      coveredDimensions: Array.isArray(session.interview_dimensions_covered)
-        ? session.interview_dimensions_covered.map((item) => String(item))
-        : [],
-    });
-  }
+  // ---- 闭环动作簇 ---- //
+  const loop = createSessionLoop({
+    set,
+    get,
+    capture,
+    assertCurrent,
+    dispatchCommand: commands.dispatchCommand,
+    fetchLoop,
+  });
 
   return {
     // ---- 初始状态 ----
@@ -809,225 +359,17 @@ export const useSessionStore = create<SessionState>((set, get) => {
     loopErrors: {},
 
     // ---- 旧 action ----
-    loadSession: async (id: string) => {
-      get().unsubscribe();
-      get().abortStream();
-      resetStreamingBuffers();
-      pendingOptimistic.clear();
-      const generation = get().generation + 1;
-      const captured: SessionGuard = { sessionId: id, generation };
-      set({
-        currentSessionId: id,
-        sessionId: id,
-        generation,
-        sessionLoading: true,
-        error: null,
-        lastFailedSend: null,
-        lastFailedRunId: null,
-        targetRole: "all",
-        streamingMessageId: null,
-        isStreaming: false,
-        streamingContent: "",
-        streamingRole: null,
-        subscribingRunId: null,
-        activeRunId: null,
-        legacyMode: false,
-        v2Phase: null,
-        // 会话级重置：sessionView / 画布 / 产品状态属于上一个会话，必须清空
-        // （canvases / productStates 是按 sessionId 键的缓存，保留以便切回时复用）
-        sessionView: null,
-        // messages 是「当前会话」的旧组件投影（syncLegacyMessages 写入）：必须一起清空，
-        // 否则切会话时会先渲染上一个会话的消息（UX-D4）
-        messages: [],
-        stateWarnings: [],
-        canvas: null,
-        canvasLoading: false,
-        isGeneratingCanvas: false,
-        productVersion: 0,
-        productState: null,
-        // 闭环是会话级视图：切会话时清空指针、加载态与快照缓存。
-        // 闭环快照内嵌 MVP 规格/评分卡/产物，跨会话复用只会把别人的闭环显示成
-        // 本会话历史（FE-DX-02）。
-        loopId: null,
-        loopLoading: false,
-        loopErrors: {},
-        loops: {},
-      });
-
-      try {
-        await hydrateV2(id, captured);
-      } catch (error) {
-        if (!assertCurrent(captured)) return;
-        if (isEndpointUnavailable(error)) {
-          try {
-            await hydrateLegacy(id, captured);
-          } catch (legacyError) {
-            if (assertCurrent(captured)) {
-              setError(errorMessage(legacyError));
-              set({ sessionLoading: false });
-            }
-          }
-        } else {
-          setError(errorMessage(error));
-          set({ sessionLoading: false });
-        }
-      }
-    },
-
-    sendMessage: (content: string, targetRole: Role | "all", options?: { requestId?: string }) => {
-      const state = get();
-      if (!state.sessionId) return;
-      // 重试复用首次的 request_id：响应丢失后重试不会让后端重复执行命令（FE-03）
-      const retryRequestId =
-        state.lastFailedSend &&
-        state.lastFailedSend.content === content &&
-        state.lastFailedSend.targetRole === targetRole
-          ? state.lastFailedSend.requestId
-          : undefined;
-      const requestId = options?.requestId ?? retryRequestId ?? newRequestId();
-      lastSent = { content, targetRole, requestId };
-
-      if (state.legacyMode) {
-        startLegacyStream(
-          "/api/brainstorm/message",
-          { session_id: state.sessionId, content, target_role: targetRole },
-          content
-        );
-        return;
-      }
-
-      const sessionId = state.currentSessionId;
-      if (!sessionId) return;
-      const optimistic = appendOptimisticUserMessage(sessionId, content, targetRole, requestId);
-      set({
-        isStreaming: true,
-        error: null,
-        streamingContent: "",
-        streamingRole: null,
-        streamingMessageId: null,
-      });
-      const captured = capture();
-      // 审计结束后旧 phase 仍是 interview，必须按 v2 阶段原值路由：
-      // 只有 auditing 才发 answer_audit，其余（含 audit_completed）发 brainstorm
-      const action: Action = state.v2Phase
-        ? messageActionForPhase(state.v2Phase)
-        : state.phase === "coach" || state.phase === "define"
-          ? "clarify"
-          : "brainstorm";
-      const payload: Record<string, unknown> =
-        action === "clarify"
-          ? { content }
-          : { content, target: mapTargetRole(targetRole) };
-      void dispatchCommand(action, payload, captured, {
-        requestId: optimistic.requestId,
-        localId: optimistic.localId,
-      }).catch(() => undefined);
-    },
-
-    sendToCoach: (content: string) => {
-      const state = get();
-      if (!state.sessionId) return;
-      if (state.legacyMode) {
-        startLegacyStream(
-          "/api/brainstorm/coach",
-          { session_id: state.sessionId, content },
-          content
-        );
-        return;
-      }
-      const sessionId = state.currentSessionId;
-      if (!sessionId) return;
-      // 兼容旧链接（?problem=）：会话创建时后端已写入同内容的 clarify 消息并启动首个 Run
-      // （backend/api/v2/common.py:397-429），这里再发一次会撞 SESSION_BUSY。
-      const duplicated = (state.messagesBySession[sessionId] ?? []).some(
-        (view) =>
-          view.sender_kind === "human" &&
-          view.stage === "clarify" &&
-          !view.id.startsWith(LOCAL_MESSAGE_PREFIX) &&
-          view.content === content
-      );
-      if (duplicated) return;
-      const optimistic = appendOptimisticUserMessage(sessionId, content);
-      set({ isStreaming: true, error: null, streamingContent: "", streamingRole: null });
-      void dispatchCommand("clarify", { content }, capture(), {
-        requestId: optimistic.requestId,
-        localId: optimistic.localId,
-      }).catch(() => undefined);
-    },
-
-    skipCoach: () => {
-      const state = get();
-      if (!state.sessionId) return;
-      if (state.legacyMode) {
-        get().sendMessage("（跳过引导，直接开始脑暴）", "all");
-        return;
-      }
-      set({ isStreaming: true, error: null });
-      void dispatchCommand("skip_clarification", {}, capture()).catch(() => undefined);
-    },
-
-    startInterview: () => {
-      const state = get();
-      if (!state.sessionId) return;
-      if (state.legacyMode) {
-        startLegacyStream("/api/interview/start", { session_id: state.sessionId });
-        return;
-      }
-      const productVersion =
-        state.productVersion || state.sessionView?.current_product_version || 1;
-      set({ isStreaming: true, error: null });
-      // 后端 StartAuditPayload 是 StrictModel(extra=forbid)：字段名必须是
-      // expected_product_version（早期写 product_version 会被 422 拒绝）
-      void dispatchCommand(
-        "start_audit",
-        { expected_product_version: productVersion },
-        capture()
-      ).catch(() => undefined);
-    },
-
-    answerInterview: async (answer: string): Promise<boolean> => {
-      const state = get();
-      if (!state.sessionId) return false;
-      if (state.legacyMode) {
-        startLegacyStream(
-          "/api/interview/respond",
-          { session_id: state.sessionId, answer },
-          answer
-        );
-        return true;
-      }
-      const captured = capture();
-      const sessionId = captured.sessionId;
-      if (!sessionId) return false;
-      const auditId = get().sessionView?.current_audit_id ?? null;
-      let audit: AuditSnapshot | null = auditId ? get().audits[auditId] ?? null : null;
-      try {
-        if (!audit && auditId) audit = await getAudit(auditId);
-      } catch (error) {
-        if (assertCurrent(captured)) setError(errorMessage(error));
-        return false;
-      }
-      if (!assertCurrent(captured)) return false;
-      const activeQuestionId = audit?.active_question_id ?? null;
-      if (!audit || !activeQuestionId) {
-        setError("当前没有待回答的审计问题");
-        return false;
-      }
-      set({ isStreaming: true, error: null });
-      const optimistic = appendOptimisticUserMessage(sessionId, answer);
-      try {
-        await dispatchCommand(
-          "answer_audit",
-          { audit_id: audit.id, question_id: activeQuestionId, answer },
-          captured,
-          { requestId: optimistic.requestId, localId: optimistic.localId }
-        );
-        return true;
-      } catch (error) {
-        if (assertCurrent(captured)) setError(errorMessage(error));
-        return false;
-      }
-    },
+    loadSession: (id: string) => legacy.loadSession(id),
+    sendMessage: commands.sendMessage,
+    sendToCoach: commands.sendToCoach,
+    skipCoach: commands.skipCoach,
+    startInterview: commands.startInterview,
+    answerInterview: commands.answerInterview,
+    sendCommand: commands.sendCommand,
+    cancelRun: commands.cancelRun,
+    retryFailedRun: commands.retryFailedRun,
+    addEvidence: commands.addEvidence,
+    abortStream: () => legacy.abortStream(),
 
     generateCanvas: async () => {
       const state = get();
@@ -1059,20 +401,6 @@ export const useSessionStore = create<SessionState>((set, get) => {
     clearError: () => setError(null),
     clearLastFailedSend: () => set({ lastFailedSend: null }),
 
-    abortStream: () => {
-      if (abortController) {
-        abortController.abort();
-        abortController = null;
-      }
-      resetStreamingBuffers();
-      set({
-        isStreaming: false,
-        streamingContent: "",
-        streamingRole: null,
-        streamingMessageId: null,
-      });
-    },
-
     fetchHistory: async () => {
       set({ historyLoading: true, historyError: null });
       try {
@@ -1093,19 +421,10 @@ export const useSessionStore = create<SessionState>((set, get) => {
     setTargetRole: (role) => set({ targetRole: role }),
     setCoachTriggered: (sessionId) => set({ coachTriggeredFor: sessionId }),
 
-    // ---- v2 action ----
     reloadSession: async () => {
       const sessionId = get().currentSessionId;
       if (!sessionId) return;
       await get().loadSession(sessionId);
-    },
-
-    sendCommand: async (action, payload, options = {}) => {
-      const captured = capture();
-      if (!captured.sessionId) throw new Error("会话尚未加载");
-      set({ isStreaming: true, error: null });
-      const receipt = await dispatchCommand(action, payload ?? {}, captured, options);
-      return receipt;
     },
 
     loadEarlierMessages: async () => {
@@ -1183,75 +502,6 @@ export const useSessionStore = create<SessionState>((set, get) => {
       get().subscribeRun(runId);
     },
 
-    cancelRun: async (runId?: string) => {
-      const state = get();
-      const targetId = runId ?? state.activeRunId ?? state.sessionView?.active_run_id ?? null;
-      if (!targetId) return false;
-      try {
-        const run = await apiCancelRun(targetId);
-        if (get().currentSessionId !== run.session_id) return false;
-        updateRunState(run.id, {
-          status: run.status,
-          action: run.action,
-          errorCode: run.error_code,
-          errorMessage: run.error_message,
-        });
-        return true;
-      } catch (error) {
-        // 调用方（loop/audit 页）必须能区分「已提交」与「失败」：
-        // 只 toast 不返回结果会让页面把 409/500 当成功提示（FE-DX-01）。
-        setError(errorMessage(error));
-        toast.error(errorMessage(error));
-        return false;
-      }
-    },
-
-    retryFailedRun: async (runId?: string) => {
-      const state = get();
-      const targetId = runId ?? state.lastFailedRunId ?? state.activeRunId ?? null;
-      if (!targetId) return false;
-      try {
-        const receipt = await apiRetryFailed(targetId, {
-          expectedSessionVersion: state.sessionView?.session_version ?? null,
-        });
-        if (get().currentSessionId !== receipt.session_id) return false;
-        applyReceipt(receipt);
-        return true;
-      } catch (error) {
-        setError(errorMessage(error));
-        toast.error(errorMessage(error));
-        return false;
-      }
-    },
-
-    addEvidence: async (input: AddEvidenceInput) => {
-      const captured = capture();
-      if (!captured.sessionId) return false;
-      const excerpt = input.excerpt.trim();
-      if (excerpt.length === 0) {
-        setError("证据内容不能为空");
-        return false;
-      }
-      try {
-        await dispatchCommand(
-          "add_evidence",
-          {
-            kind: input.kind ?? "user_statement",
-            title: input.title?.trim() || undefined,
-            excerpt,
-            source_uri: input.source_uri?.trim() || null,
-            source_date: input.source_date?.trim() || null,
-          },
-          captured
-        );
-        return true;
-      } catch (error) {
-        // dispatchCommand 已写入 error；这里补一条 toast，让用户知道这次录入没保存
-        toast.error(errorMessage(error));
-        return false;
-      }
-    },
-
     refreshCanvas: async (productVersion?: number) => {
       return refreshCanvas(productVersion);
     },
@@ -1260,102 +510,22 @@ export const useSessionStore = create<SessionState>((set, get) => {
       return hydrateAudit(auditId, capture());
     },
 
-    hydrateLoop: (snapshot: LoopSnapshot) => {
-      if (!snapshot || !snapshot.loop_id) return;
-      set((state) => {
-        const sessionId = state.currentSessionId;
-        const belongsToCurrent = !sessionId || !snapshot.session_id || snapshot.session_id === sessionId;
-        const previous = state.loops[snapshot.loop_id];
-        // loop_version 单调（FE-AUDIT-01）：一轮闭环内有多条 loop.updated、finalizeRun、
-        // 决策后刷新并发写回，旧响应后到会把 awaiting_decision 改回 running 并锁死决策键。
-        const acceptance = acceptLoopVersion(previous?.loop_version ?? 0, snapshot.loop_version);
-        if (!acceptance.accepted) {
-          return {
-            loopLoading: false,
-            stateWarnings: acceptance.warning
-              ? [...state.stateWarnings, acceptance.warning].slice(-MAX_WARNINGS)
-              : state.stateWarnings,
-          };
-        }
-        return {
-          loops: { ...state.loops, [snapshot.loop_id]: snapshot },
-          loopId: belongsToCurrent ? snapshot.loop_id : state.loopId,
-          loopLoading: false,
-          loopErrors: { ...state.loopErrors, [snapshot.loop_id]: null },
-        };
-      });
-    },
-
-    hydrateLoopById: async (loopId: string) => {
-      if (!loopId) return false;
-      const existing = get().loops[loopId];
-      set({ loopLoading: !existing });
-      return fetchLoop(loopId, capture());
-    },
-
-    startLoop: async (input: StartLoopInput = {}) => {
-      const captured = capture();
-      if (!captured.sessionId) throw new Error("会话尚未加载");
-      const state = get();
-      const form = validateStartForm({
-        scope: input.scope,
-        maxRounds: input.maxRounds,
-        targetScore: input.targetScore,
-        focus: input.focus,
-      });
-      // 契约 §4：expected_product_version 必须是当前产品版本，不能用 0/undefined，
-      // 否则后端会按「乐观锁基线 0」直接 VERSION_CONFLICT。
-      const productVersion =
-        state.productVersion || state.sessionView?.current_product_version || 1;
-      const payload: StartLoopPayload = {
-        scope: form.scope,
-        max_rounds: form.max_rounds,
-        target_score: form.target_score,
-        focus: form.focus,
-        expected_product_version: productVersion,
-      };
-      set({ isStreaming: true, error: null });
-      const receipt = await dispatchCommand("start_loop", payload, captured);
-      if (isRunReceipt(receipt) && receipt.loop_id) {
-        // 立刻把 current_loop_id 指到新闭环：否则页面在首轮 Run 结束前会按
-        // sessionView.current_loop_id 判定「当前闭环」失败，退化成「历史闭环 · 只读」，
-        // 决策/中止入口全部消失（loop-state-sync）。
-        set((prev) =>
-          prev.sessionView ? { sessionView: { ...prev.sessionView, current_loop_id: receipt.loop_id! } } : {},
-        );
-        await get().hydrateLoopById(receipt.loop_id);
-      }
-      return receipt;
-    },
-
-    decideLoop: async (input: DecideLoopInput) => {
-      const captured = capture();
-      if (!captured.sessionId) throw new Error("会话尚未加载");
-      const payload: LoopDecisionPayload = {
-        loop_id: input.loopId,
-        expected_loop_version: Math.max(1, Math.round(input.expectedLoopVersion)),
-        decision: input.decision,
-        note: normalizeDecisionNote(input.note),
-      };
-      set({ isStreaming: true, error: null });
-      const receipt = await dispatchCommand("loop_decision", payload, captured);
-      // ship/stop 的 Run 可能同步结束、iterate 会立刻推进轮次：回执后先刷新一次快照，
-      // 之后 Run 收尾时 finalizeRun 还会再刷一次（幂等）。
-      await get().hydrateLoopById(input.loopId);
-      return receipt;
-    },
+    // ---- 闭环 action ----
+    hydrateLoop: loop.hydrateLoop,
+    hydrateLoopById: loop.hydrateLoopById,
+    startLoop: loop.startLoop,
+    decideLoop: loop.decideLoop,
 
     clearStateWarnings: () => set({ stateWarnings: [] }),
 
     reset: () => {
       get().unsubscribe();
       get().abortStream();
-      resetStreamingBuffers();
+      legacy.resetStreams();
       seenEvents.clear();
       reconnectAttempts.clear();
       pendingOptimistic.clear();
       lastSent = null;
-      abortController = null;
       set((state) => ({
         generation: state.generation + 1,
         sessionId: null,

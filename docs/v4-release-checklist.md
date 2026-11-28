@@ -155,7 +155,9 @@ rubric B 维把「存在 >1500 行文件」定为 70 分锚点，因此本轮把
 
 等价性证据：每次拆分后跑后端全量 `Ran 928 tests / OK`；`domain/contracts` 拆分前把 `__all__`（239 个名字）落盘、拆分后逐名比对一致；所有历史导入路径由 `__init__.py`/再导出保持。前端 `frontend/store/sessionStore.ts` 2460 → **1412 行**：`sessionModel.ts`（362 行，常量/纯函数/类型）、`runStream.ts`（513 行，SSE 事件流/快照收尾/轮询，`createRunStream(deps)` 注入 20 个闭包依赖）、`sessionHydration.ts`（329 行，画布/消息/审计/闭环加载）、`sessionMessages.ts`（220 行，消息合并与乐观消息）四个模块，历史导出面不变；前端 334 用例 + `tsc --noEmit` 通过（提交 `78c28cb`、`e59919c`）。至此第 48 批五个重点文件全部 <1500 行。
 
-第 50 批继续清掉 R5 点名的两个 >1500 行文件：`frontend/app/session/[id]/loop/page.tsx` 1704 → **878**（新增 `frontend/components/loop/LoopUiKit.tsx` 136 行与 `LoopViews.tsx` 807 行），`backend/tests/test_audit_workflow.py` 1568 → **1278**（拆出 `tests/test_audit_workflow_report.py` 353 行）。代码侧已无 >1500 行文件（唯一超限的是历史 PRD 文档，不计入 B 维）；仍 >800 的最大代码文件为 `frontend/lib/loopView.ts` 1466、`backend/workflows/audit.py` 1462、`backend/workflows/runner.py` 1458。
+第 50 批继续清掉 R5 点名的两个 >1500 行文件：`frontend/app/session/[id]/loop/page.tsx` 1704 → **877**（新增 `frontend/components/loop/LoopUiKit.tsx` 136 行与 `LoopViews.tsx` 807 行），`backend/tests/test_audit_workflow.py` 1568 → **1278**（拆出 `tests/test_audit_workflow_report.py` 353 行）。代码侧已无 >1500 行文件（唯一超限的是历史 PRD 文档，不计入 B 维）；仍 >800 的最大代码文件为 `frontend/lib/loopView.ts` 1466、`backend/workflows/audit.py` 1462、`backend/workflows/runner.py` 1458。
+
+第 53 批把剩余 23 个 >800 行文件全部拆到 ≤800，把 B 维 100 分锚点清零：后端仓储层（`run_repo`/`database`/`audit_repo`/`session_repo`/`import_json_sessions`）、`command_service`、`workflows/loop.py` 与 `brainstorm.py`、4 个测试文件；前端 `sessionStore`、audit 页、`auditView`、loop 页、`LoopViews`、`lib/api.ts`、`contracts.generated.ts` 与 3 个测试文件（`contracts.generated.ts` 拆成 5 个域文件 + barrel，一致性测试改为拼接读取全部 `contracts*.generated.ts`）。拆分一律用 AST 取节点原文（含装饰器）并按自由变量重建 import，原文件保留再导出，历史导入路径不变。实测 `git ls-files '*.py' '*.ts' '*.tsx' '*.cjs' '*.js' | xargs wc -l` 已无 >800 行文件；后端 `Ran 933 tests / OK`、前端 334/334、`tsc --noEmit` 0 错、`tests.test_contract_parity` 13 例 OK。
 
 ## 6.8 线上必须同源接入（第 42 批，P0）
 

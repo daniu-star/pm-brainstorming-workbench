@@ -51,7 +51,13 @@ test("loop 页：失败轮次接上既有 retryFailedRun，而不是只能开新
 });
 
 test("audit 页：失败审计渲染原因与恢复入口", () => {
-  const source = readPage("audit");
+  // 失败恢复卡在拆分中移到 components/audit/AuditViews.tsx，断言按“页面 + 视图”整体检查
+  const source =
+    readPage("audit") +
+    fs.readFileSync(
+      path.join(__dirname, "..", "components", "audit", "AuditViews.tsx"),
+      "utf8"
+    );
   assert.match(
     source,
     /resolveAuditFailureRecoveryState\(\{/,

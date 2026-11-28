@@ -16,6 +16,8 @@
   "include": [],
   "files": [
     "app/session/[id]/audit/page.tsx",
+    "components/audit/AuditUiKit.tsx",
+    "components/audit/AuditViews.tsx",
     "app/session/[id]/loop/page.tsx",
     "app/settings/team/page.tsx",
     "app/settings/access/page.tsx",

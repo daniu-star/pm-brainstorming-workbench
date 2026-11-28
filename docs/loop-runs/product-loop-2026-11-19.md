@@ -176,7 +176,7 @@ node -e "…"   # 或直接在工作流工具里执行 skills/loop-engineering-p
 | 前端 | `frontend/lib/stateGuards.ts`、`frontend/store/sessionStore.ts` | 新增 `acceptLoopVersion`，`hydrateLoop` 拒绝更旧 `loop_version`（只写 `stateWarnings`，不覆盖快照、不移动 `loopId`）（FE-AUDIT-01） |
 | 前端 | `frontend/store/sessionStore.ts` | `startLoop` 回执先写 `sessionView.current_loop_id` 再 `hydrateLoopById`（loop-state-sync）；`cancelRun`/`retryFailedRun` 返回 `Promise<boolean>`，失败分支 `setError + toast.error` 后返回 false（FE-DX-01） |
 | 前端 | `frontend/app/session/[id]/loop/page.tsx`、`app/session/[id]/audit/page.tsx`、`components/chat/ChatPanel.tsx` | 所有重试/中止调用点按 `ok` 分支提示，失败不再显示成功 |
-| 测试 | `backend/tests/test_worker_controls.py`（新增 4 条）、`frontend/tests/session-store.test.cjs`（+4 条） | 覆盖「tick 驱动扫描器建 closing Run」、活跃 Run 时控制意图保持 pending、`_force_terminal` 收口闭环、迟到兜底不误关、`acceptLoopVersion` 拒绝旧版本、失败返回 false、新闭环指针切换 |
+| 测试 | `backend/tests/test_worker_controls.py`（新增 4 条）、`frontend/tests/session-store-flows.test.cjs`（原 `session-store.test.cjs` 第 53 批拆分后迁入，+4 条） | 覆盖「tick 驱动扫描器建 closing Run」、活跃 Run 时控制意图保持 pending、`_force_terminal` 收口闭环、迟到兜底不误关、`acceptLoopVersion` 拒绝旧版本、失败返回 false、新闭环指针切换 |
 
 - 热修后我的独立验证：**后端 `Ran 626 tests / OK`（54.2s）**；**前端 `tsc` exit 0、`npm test` 227/227 pass、0 skip**。
 - 仍未处理（留给下一轮）：SRV-02（step 先成功/结果后提交导致空成功）、FE-DX-02（跨会话闭环下拉）、

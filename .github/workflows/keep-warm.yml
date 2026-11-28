@@ -46,3 +46,20 @@ jobs:
           done
           echo "keep-warm failed: backend not reachable after 3 attempts" >&2
           exit 1
+      - name: GET / (frontend FCP path) with retries
+        shell: bash
+        run: |
+          set -uo pipefail
+          url="https://www.brainstorming.top/"
+          for attempt in 1 2 3; do
+            code=$(curl -sS -o /tmp/index.html -w '%{http_code}' --max-time 25 "$url" 2>/dev/null || echo "000")
+            bytes=$(wc -c </tmp/index.html 2>/dev/null || echo 0)
+            echo "attempt ${attempt}: http=${code} bytes=${bytes}"
+            if [ "$code" = "200" ] && [ "${bytes:-0}" -gt 1000 ]; then
+              echo "frontend warm ok"
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "frontend warm failed: landing page not reachable" >&2
+          exit 1

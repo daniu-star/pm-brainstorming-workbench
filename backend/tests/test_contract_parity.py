@@ -13,6 +13,7 @@ codegen）。手写镜像最容易出的问题不是「少写一个类型」，�
 
 解析策略
 --------
+- 契约文件已按域拆分，先按文件名排序拼接 `frontend/lib/contracts*.generated.ts`；
 - 先去掉 `//` 行注释与 `/* */` 块注释，避免注释里的引号干扰；
 - 用 `export const NAME = [ ... ] as const;` 非贪婪匹配取出数组体；
 - 数组体里抓单/双引号字符串字面量；
@@ -36,6 +37,21 @@ from domain import contracts as C
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 TS_CONTRACTS = REPO_ROOT / "frontend" / "lib" / "contracts.generated.ts"
+
+
+def _read_ts_contracts_text() -> str:
+    """读取并拼接 frontend/lib 下所有 contracts*.generated.ts。
+
+    第 52 批按「单文件 ≤800 行」把原 contracts.generated.ts 拆成
+    enums / product / loop / commands / views 等分域文件，barrel 只剩 `export *`；
+    因此这里按文件名排序拼接全部片段，再做正则解析（解析结果的键不会跨文件冲突）。
+    """
+
+    paths = sorted((REPO_ROOT / "frontend" / "lib").glob("contracts*.generated.ts"))
+    if not paths:
+        raise AssertionError(f"找不到前端契约文件：{TS_CONTRACTS}")
+    return "\n".join(path.read_text(encoding="utf-8") for path in paths)
+
 
 _COMMENT_BLOCK_RE = re.compile(r"/\*.*?\*/", re.DOTALL)
 _COMMENT_LINE_RE = re.compile(r"^\s*//.*$", re.MULTILINE)
@@ -87,7 +103,7 @@ class TsArrayParsingTests(unittest.TestCase):
 
     def setUp(self) -> None:
         self.assertTrue(TS_CONTRACTS.is_file(), f"找不到前端契约文件：{TS_CONTRACTS}")
-        self.text = TS_CONTRACTS.read_text(encoding="utf-8")
+        self.text = _read_ts_contracts_text()
         self.arrays = _parse_ts_arrays(self.text)
 
     def test_parses_expected_number_of_arrays(self) -> None:
@@ -165,7 +181,7 @@ class EnumParityTests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls) -> None:
-        cls.arrays = _parse_ts_arrays(TS_CONTRACTS.read_text(encoding="utf-8"))
+        cls.arrays = _parse_ts_arrays(_read_ts_contracts_text())
 
     def test_every_mapped_array_exists(self) -> None:
         missing = [name for name in self.ENUM_MAP if name not in self.arrays]
@@ -215,10 +231,10 @@ class ConstantParityTests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls) -> None:
-        cls.arrays = _parse_ts_arrays(TS_CONTRACTS.read_text(encoding="utf-8"))
+        cls.arrays = _parse_ts_arrays(_read_ts_contracts_text())
 
     def test_schema_version_matches(self) -> None:
-        match = re.search(r"export\s+const\s+SCHEMA_VERSION\s*=\s*(\d+)\s*;", TS_CONTRACTS.read_text(encoding="utf-8"))
+        match = re.search(r"export\s+const\s+SCHEMA_VERSION\s*=\s*(\d+)\s*;", _read_ts_contracts_text())
         self.assertIsNotNone(match, "前端未声明 SCHEMA_VERSION")
         self.assertEqual(int(match.group(1)), C.SCHEMA_VERSION)
 

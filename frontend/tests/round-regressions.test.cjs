@@ -105,7 +105,9 @@ test("resolveAuditStepFailureState：其它审计/其它状态不得误报", () 
 });
 
 test("audit 页：开场/回答失败卡展示原因与指引，并接上 retryFailedRun", () => {
-  const source = read("app/session/[id]/audit/page.tsx");
+  // 页面与视图在拆分中分离（AuditViews / AuditUiKit），断言按"页面 + 视图"整体检查
+  const source =
+    read("app/session/[id]/audit/page.tsx") + read("components/audit/AuditViews.tsx");
   assert.match(source, /resolveAuditStepFailureState\(\{/);
   assert.match(source, /failedRunBelongsToAudit/);
   assert.match(source, /stepFailure\.show/);
