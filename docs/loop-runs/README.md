@@ -286,6 +286,13 @@
 | R5 P2⑥：`/health/detail` 未登录 401，匿名监控看不到 worker/llm 诊断 | 这是有意的鉴权（诊断会暴露队列与模型状态）；已在文档明确「匿名探活用 `/health/live`+`/health/ready`，需要 worker/llm 诊断用 `/ops` 页（登录态）或带 Cookie 调 `/health/detail`」 | `/health/live`、`/health/ready` 无需登录且线上 200（演练脚本即用它们） |
 | 结论 | 代码侧已无 >1500 行文件（唯一超过 1500 行的是历史 PRD 文档 `PM_Brainstorm_产品与UIUX重构_PRD_V3.0_源码实测版.md` 3929 行，属文档不计入 B 维）；B 维 100 分锚点（单文件 ≤800）仍未达成，当前最大代码文件 `frontend/lib/loopView.ts` 1466、`backend/workflows/audit.py` 1462 | 下一轮若继续抬 B 维，优先拆 `loopView.ts`（纯函数簇）与 `loop.py` 1377 |
 
+## 第 52 批（B 维继续：loopView 纯函数拆包，2026-11-29）
+
+| 问题 | 修复 | 验证 |
+| --- | --- | --- |
+| B 维 100 分锚点要求单文件 ≤800 行，而 `frontend/lib/loopView.ts` 仍有 1466 行（本轮拆分后它已成为最大前端文件） | 按职责拆成 5 个纯函数模块并保留聚合出口：`lib/loopViewGuards.ts` 55 行（`isRecordValue`/`asString`/`asNumber`/`asBoolean`/`asStringArray`/`clampInt`/`isKnownValue` 等外部数据守卫）、`lib/loopViewLabels.ts` 283 行（枚举文案 + Tone 色板 + 各类 label/tone 映射）、`lib/loopViewNormalize.ts` 309 行（`normalizeMvpSpec/Validation/Prototype/TestReport/ScoreCard/Round/Snapshot`）、`lib/loopViewProgress.ts` 415 行（阶段/回合进度、回合对比、评分卡行）、`lib/loopViewDecisions.ts` 432 行（决策可用性、产物标签页、启动表单校验、入口状态）；`lib/loopView.ts` 变成 20 行再导出（历史导入路径 `@/lib/loopView` 不变） | `tsc --noEmit` 0 错；`node --test "tests/*.test.cjs"` **334 pass / 0 fail**；拆分前先按职责切段、再按 tsc 报错逐个补 `import`（`clampInt/asNumber` 等原本是私有函数 → 抽到 guards 模块导出，避免跨模块复制） |
+| 拆分踩坑（可复用） | ① 用 `header.index("import ")` 定位导入块会命中文件头注释里的「不 import React」而截断 docstring，导致后续全被吞进注释 → 必须按行首 `startswith("import ")` 定位；② 按固定行号切段会切在函数体中间（`scoreDimensionMaxTotal` 被切成两半），要先用 `export function` 行号确认边界 | 修完后 `tsc` 0 错、334 用例全绿 |
+
 ## 第 51 批（D 维：用户输入按不可信素材定界，2026-11-29）
 
 | 问题 | 修复 | 验证 |
