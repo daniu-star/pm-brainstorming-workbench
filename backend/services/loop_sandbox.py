@@ -301,12 +301,12 @@ def _kill_tree(proc: subprocess.Popen) -> None:
         else:
             # 子进程是以 start_new_session=True 起的，pgid == pid，只杀它自己的组。
             os.killpg(proc.pid, 9)
-    except Exception:  # pragma: no cover - 清理失败不应掩盖主流程
+    except Exception:  # noqa: BLE001 - 清理失败不应掩盖主流程
         logger.warning("沙箱进程树清理失败（pid=%s）", proc.pid)
     finally:
         try:
             proc.kill()
-        except Exception:  # pragma: no cover
+        except Exception:  # noqa: BLE001 - kill 失败时已尽力，不能覆盖主异常
             logger.warning("沙箱子进程 kill 失败（pid=%s）", proc.pid, exc_info=True)
 
 

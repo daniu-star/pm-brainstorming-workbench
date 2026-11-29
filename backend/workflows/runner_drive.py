@@ -125,7 +125,7 @@ def execute_run(
     """执行一个已被本 worker 领取（持有租约）的 Run。"""
     try:
         snapshot = _read_run_snapshot(run_id, worker_id=worker_id)
-    except Exception:
+    except Exception:  # noqa: BLE001 - 读不到 Run 快照就放弃本次执行（已记 exception）
         logger.exception("读取 Run 失败，放弃执行 run=%s", run_id)
         return
 
@@ -442,7 +442,7 @@ def _drive_run(
                 )
                 try:
                     current_message = _latest_human_message(db, run.session_id)
-                except Exception:  # pragma: no cover - 读取失败降级为无当前消息
+                except Exception:  # noqa: BLE001 - 读不到当前消息时降级为无消息
                     logger.exception("读取当前消息失败 run=%s", run_id)
                     current_message = None
 
@@ -491,7 +491,7 @@ def _drive_run(
                         run_repo.requeue_uncommitted_step(db, step, now_iso=_now_iso())
             except AppError:
                 raise
-            except Exception:  # pragma: no cover - 复位失败则交给下方正常失败路径
+            except Exception:  # noqa: BLE001 - 复位失败则交给下方正常失败路径
                 logger.exception("复位未提交步骤失败 run=%s key=%s", run_id, logical_key)
             step_status = StepStatus.failed
 
@@ -667,7 +667,7 @@ def _drive_run(
                 now=now,
             )
             return
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:  # noqa: BLE001 - 步骤执行期任何异常都必须把步骤收口为 failed（最后一道防线）
             workflow_db.close()
             _finish_step(
                 run_id=run_id,
@@ -682,7 +682,7 @@ def _drive_run(
         finally:
             try:
                 workflow_db.close()
-            except Exception:  # pragma: no cover
+            except Exception:  # noqa: BLE001 - 关连接失败不能掩盖主流程的异常
                 logger.warning("event=runner.workflow_db_close_failed run=%s", run_id, exc_info=True)
 
         # 工作流返回了非 RunOutcome（多半是契约误用）
@@ -740,7 +740,7 @@ def _drive_run(
         # 结果 usage 统一由 runner 的账本覆盖（工作流可留空）。
         try:
             outcome.usage = budget.as_dict()
-        except Exception:  # pragma: no cover - RunOutcome 为 dataclass，正常可写
+        except Exception:  # noqa: BLE001 - RunOutcome 是 dataclass，正常可写；失败只丢 usage
             # 账本覆盖失败说明工作流返回了非预期对象：继续跑会写进错误的用量，
             # 至少要把这里暴露出来（run 详情里的 usage 会因此缺失）。
             logger.warning("event=runner.usage_assign_failed run=%s", run_id, exc_info=True)
@@ -748,7 +748,7 @@ def _drive_run(
         warnings.extend(w for w in budget.warnings if w not in warnings)
         try:
             outcome.warnings = warnings
-        except Exception:  # pragma: no cover
+        except Exception:  # noqa: BLE001 - warnings 写入失败只影响诊断信息
             logger.warning("event=runner.warnings_assign_failed run=%s", run_id, exc_info=True)
 
         _attach_step_success_hook(outcome, run_id=run_id, logical_key=logical_key)

@@ -290,7 +290,7 @@ async def _moderate(ctx: Any, state: ProductState, warnings: list[str]) -> tuple
 
         try:
             result = SynthesisResult.model_validate(parsed)
-        except Exception as exc:  # pydantic ValidationError：字段协议不符
+        except ValueError as exc:  # pydantic ValidationError（继承 ValueError）：字段协议不符
             last_error = exc
             if attempt >= MAX_REPAIR_ROUNDS:
                 break
@@ -328,7 +328,7 @@ async def _review(
         return None, None
     except AppError:
         raise
-    except Exception as exc:  # 校验失败
+    except (KeyError, TypeError, ValueError) as exc:  # 评审输出解析/校验失败（结构不符）
         warnings.append(f"{reviewer.value} 复核输出不合法（不影响结论）：{str(exc)[:200]}")
         return None, None
 

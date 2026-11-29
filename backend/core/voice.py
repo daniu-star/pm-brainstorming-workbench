@@ -62,7 +62,7 @@ async def synthesize_speech(text: str, voice: str | None = None) -> bytes:
         audio_bytes = await asyncio.wait_for(collect_audio(), timeout=settings.tts_timeout_seconds)
     except TimeoutError as exc:
         raise VoiceUpstreamError("TTS 合成超时，请稍后重试") from exc
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - 第三方 TTS SDK 异常类型不可枚举，统一转 VoiceUpstreamError
         logger.warning("TTS upstream request failed: %s", type(exc).__name__)
         raise VoiceUpstreamError("TTS 服务暂时不可用") from exc
 

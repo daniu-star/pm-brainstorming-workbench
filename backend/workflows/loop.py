@@ -279,7 +279,7 @@ async def run_loop_round(ctx: Any) -> RunOutcome:
             warnings=warnings,
             usage=usage,
         )
-    except Exception as exc:  # pragma: no cover - 防御性
+    except Exception as exc:  # noqa: BLE001 - 防御性：闭环收口异常不能让主流程崩
         return _failed_outcome(
             code=ErrorCode.INTERNAL,
             message=f"预算检查失败：{exc}",

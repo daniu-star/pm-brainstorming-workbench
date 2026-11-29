@@ -590,7 +590,7 @@ class SnapshotUploader:
             return "skipped: 未配置"
         try:
             payload = self._payload()
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:  # noqa: BLE001 - 读库/编码快照任何一步失败都要记失败并继续服务
             result = self.record_failure(f"failed: {type(exc).__name__}: {exc}")
             logger.warning("event=db_snapshot.%s %s", reason, result)
             return result
@@ -641,7 +641,7 @@ class SnapshotUploader:
                 )
                 logger.warning("event=db_snapshot.%s %s", reason, result)
                 return result
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:  # noqa: BLE001 - 上传链路任何异常都要落到失败计数，不能让线程崩
                 message = f"failed: {type(exc).__name__}: {exc}"
                 transient = self._is_transient(exc)
                 if transient and attempt < UPLOAD_ATTEMPTS:

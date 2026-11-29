@@ -219,7 +219,7 @@ def _format_validation_error(exc: BaseException) -> str:
                 location = ".".join(str(part) for part in error.get("loc", ())) or "<root>"
                 parts.append(f"{location}: {error.get('msg')}")
             text = "; ".join(parts)
-        except Exception:  # pragma: no cover - 防御性
+        except Exception:  # noqa: BLE001 - 防御性：产物摘要生成失败降级为空
             text = ""
         if text:
             return text[:600]

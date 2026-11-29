@@ -209,7 +209,7 @@ def _format_validation_error(exc: BaseException) -> str:
                 location = ".".join(str(part) for part in error.get("loc", ())) or "<root>"
                 parts.append(f"{location}: {error.get('msg')}")
             text = "; ".join(parts)
-        except Exception:  # pragma: no cover - 防御性
+        except Exception:  # noqa: BLE001 - 防御性：额度账本字段异常不阻塞角色输出
             text = ""
         if text:
             return text[:600]

@@ -259,7 +259,7 @@ def _rate_limit_ok(db, owner_email: str, *, now_epoch: int) -> bool:
 
     try:
         from repositories import auth_repo as _auth_repo
-    except Exception:  # pragma: no cover - 并行开发期的兜底
+    except Exception:  # noqa: BLE001 - 并行开发期兜底：旧回执不完整时仍能返回
         logger.warning("auth_repo 不可用，跳过命令限流")
         return True
     return _auth_repo.hit_rate_limit(
@@ -355,7 +355,7 @@ def _replay_record(
             return recovery.model_copy(update={"reused": True})
         receipt = RunReceipt.model_validate(body)
         return receipt.model_copy(update={"reused": True})
-    except Exception:  # pragma: no cover - 历史版本兼容
+    except Exception:  # noqa: BLE001 - 历史版本回执字段兼容
         logger.warning(
             "幂等记录无法还原（request_id=%s），尝试用 Run 行重建", parsed.request_id, exc_info=True
         )

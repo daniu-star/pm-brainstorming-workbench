@@ -133,7 +133,7 @@ def _read_run_snapshot(run_id: str, *, worker_id: str) -> _RunSnapshot | None:
                         payload={"worker_id": worker_id},
                         now_iso=_now_iso(),
                     )
-            except Exception:  # pragma: no cover - 事件写入失败不阻塞执行
+            except Exception:  # noqa: BLE001 - 事件写入失败不阻塞执行，由后续提交兜底
                 logger.exception("写 run.started 事件失败 run=%s", run_id)
 
         return _RunSnapshot(
@@ -535,7 +535,7 @@ def _attach_step_success_hook(
 
     try:
         outcome.apply = _apply
-    except Exception:  # pragma: no cover - RunOutcome 为 dataclass，正常可写
+    except Exception:  # noqa: BLE001 - RunOutcome 是 dataclass，正常可写
         logger.exception("挂载步骤提交钩子失败 run=%s key=%s", run_id, logical_key)
 
 
@@ -613,7 +613,7 @@ def _start_step_attempt(
                 now_iso=_now_iso(),
             )
             return attempt_no
-    except Exception:  # noqa: BLE001
+    except Exception:  # noqa: BLE001 - 启动步骤失败只影响本次尝试，返回 None 让调用方重试
         logger.exception("启动步骤失败 run=%s key=%s", run_id, logical_key)
         return None
 

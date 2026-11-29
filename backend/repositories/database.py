@@ -303,7 +303,7 @@ def healthcheck() -> bool:
         with session_scope() as db:
             db.execute(text("SELECT 1"))
         return True
-    except Exception:  # pragma: no cover - 健康检查只返回布尔
+    except Exception:  # noqa: BLE001 - 健康检查只返回布尔，不让探测异常冒泡
         # 保留布尔返回（调用方只关心可用性），但落一条日志：否则「数据库挂了」
         # 在 /health 里只表现为 ready=false，日志里什么都看不到。
         logger.warning("event=db.healthcheck_failed", exc_info=True)

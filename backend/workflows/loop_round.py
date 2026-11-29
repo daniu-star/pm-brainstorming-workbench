@@ -161,7 +161,7 @@ def _deterministic_blockers(
             return loop_harness.validate_prototype(parsed, spec)
         if stage is LoopStage.test:
             return loop_harness.validate_test_report(parsed, spec)
-    except Exception as exc:  # pragma: no cover - 校验器自身异常按阻塞处理
+    except Exception as exc:  # noqa: BLE001 - 校验器自身异常按阻塞处理，交由上层判失败
         return [f"确定性校验失败：{_clip(str(exc), 200)}"]
     return []
 

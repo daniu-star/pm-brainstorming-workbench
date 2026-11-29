@@ -160,7 +160,7 @@ class RunWorker:
                 cutoff_iso = _iso_days_ago(C.EVENT_RETENTION_DAYS)
                 try:
                     compacted = int(run_repo.compact_events(db, before_iso=cutoff_iso))
-                except Exception:  # pragma: no cover - 压缩失败不应阻塞任务执行
+                except Exception:  # noqa: BLE001 - 压缩清理失败不应阻塞任务
                     logger.exception("event=worker.compact_failed worker=%s", self.worker_id)
                     compacted = 0
                 self._last_compaction = now_epoch
@@ -190,7 +190,7 @@ class RunWorker:
                             before_iso=_iso_days_ago(C.LLM_PAYLOAD_RETENTION_DAYS),
                         )
                         pruned_payloads = int(payload_stats.get("steps", 0))
-                except Exception:  # pragma: no cover - 清理失败不应阻塞任务执行
+                except Exception:  # noqa: BLE001 - 周期清理失败不应阻塞任务
                     logger.exception(
                         "event=worker.maintenance_failed worker=%s", self.worker_id
                     )

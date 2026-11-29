@@ -127,7 +127,7 @@ def _latest_human_message(db: Any, session_id: str) -> Any | None:
 
     try:
         from repositories import session_repo
-    except Exception:  # pragma: no cover - 仓储不可用时降级
+    except Exception:  # noqa: BLE001 - 仓储不可用时降级，调用方会判失败
         logger.exception("导入 session_repo 失败，无法读取当前消息")
         return None
 
@@ -154,7 +154,7 @@ def _has_terminal_event(db, run_repo, run_id: str) -> bool:
     terminal = {event.value for event in C.TERMINAL_EVENT_TYPES}
     try:
         events = run_repo.events_after(db, run_id, after_seq=0, limit=500)
-    except Exception:  # pragma: no cover - 查询失败按“未终结”处理，宁可重复也不漏
+    except Exception:  # noqa: BLE001 - 查询失败按未终结处理，宁可重复也不漏
         logger.exception("查询终结事件失败 run=%s", run_id)
         return False
     return any(str(getattr(event, "type", "")) in terminal for event in events)

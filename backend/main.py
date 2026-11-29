@@ -307,7 +307,7 @@ def _report_quality(
             **wide_status,
             "hint": f"{wide_status['hint']}（{short_window} 内样本不足，已回落到 {long_window}）",
         }
-    except Exception:  # pragma: no cover - 只在库异常时走到
+    except Exception:  # noqa: BLE001 - 库异常时健康检查仍需返回结构体
         logger.exception("event=health.report_quality_failed")
         return {"db": False, "window": short_window, "verdict": "unknown", "hint": None}
     finally:
@@ -383,7 +383,7 @@ def _worker_status() -> dict:
             "stalled": hint is not None,
             "hint": hint,
         }
-    except Exception:  # pragma: no cover - 诊断接口不应让健康检查崩溃
+    except Exception:  # noqa: BLE001 - 诊断接口失败不能让健康检查 500
         logger.exception("worker status unavailable")
         return {
             "db": False,
@@ -433,7 +433,7 @@ def _ops_storage() -> dict:
             "db_bytes": int(page_count) * int(page_size),
             "counts": counts,
         }
-    except Exception:  # pragma: no cover - 诊断接口不应让健康检查崩溃
+    except Exception:  # noqa: BLE001 - 读表行数失败时退化为 0，不能让 /ops 崩
         logger.exception("event=health.storage_failed")
         return {"db": False, "db_bytes": 0, "counts": {}}
 
@@ -473,7 +473,7 @@ def _ops_queues() -> dict:
             "running": running,
             "oldest_queued_age_seconds": oldest_age,
         }
-    except Exception:  # pragma: no cover
+    except Exception:  # noqa: BLE001 - 队列统计失败只影响展示，不阻塞健康检查
         logger.exception("event=health.queues_failed")
         return {"queued": 0, "running": 0, "oldest_queued_age_seconds": None}
 
@@ -485,7 +485,7 @@ def _ops_sandbox() -> dict:
         from services import loop_sandbox
 
         return loop_sandbox.sandbox_status().model_dump(mode="json")
-    except Exception:  # pragma: no cover
+    except Exception:  # noqa: BLE001 - 沙箱状态读取失败按未开启处理
         logger.exception("event=health.sandbox_failed")
         return {"enabled": False, "allowed_commands": [], "timeout_seconds": 0, "max_output_bytes": 0, "note": ""}
 

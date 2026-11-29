@@ -546,7 +546,7 @@ class LLMClient:
                     yield content
         except LLMError:
             raise
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:  # noqa: BLE001 - SDK 流式异常类型不可枚举，统一翻译成 LLMError 交给上层
             logger.warning("LLM 流式调用失败：%s", type(exc).__name__)
             raise _translate_exception(exc) from exc
 

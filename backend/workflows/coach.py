@@ -425,7 +425,7 @@ def _usage_dict(result: Any) -> dict | None:
             return as_dict()
         if isinstance(usage, dict):
             return dict(usage)
-    except Exception:  # pragma: no cover - usage 仅用于统计，不影响正确性
+    except Exception:  # noqa: BLE001 - usage 仅用于统计，写不进去不影响正确性
         logger.debug("读取 usage 失败", exc_info=True)
     return None
 

@@ -685,7 +685,7 @@ def _known_issue_ids(ctx: Any, audit: Any) -> list[str]:
 
     try:
         state = _load_state(ctx.db, _session_id(ctx), int(audit.product_version))
-    except Exception:  # pragma: no cover - 读取失败时退化为空引用
+    except Exception:  # noqa: BLE001 - 引用读取失败退化为空映射，报告照常生成
         # 退化本身是设计（宁可少给模型可引用 ID，也不阻断审计），但模型侧看到
         # 的引用集变小会影响评审质量，所以必须留痕，便于对照「评审为什么漏了问题」。
         logger.warning(
@@ -698,7 +698,7 @@ def _known_issue_ids(ctx: Any, audit: Any) -> list[str]:
     ids: list[str] = []
     try:
         ids.extend(str(item) for item in state.claim_ids())
-    except Exception:  # pragma: no cover - 模型实例缺失方法
+    except Exception:  # noqa: BLE001 - 模型实例可能没有该方法（第三方或测试替身）
         logger.warning(
             "event=audit.claim_ids_unavailable session_id=%s product_version=%s",
             _session_id(ctx),

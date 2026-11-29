@@ -235,7 +235,7 @@ def _question_id_from_run(ctx: Any) -> str:
         return ""
     try:
         row = _run_repo().get_run(ctx.db, run_id)
-    except Exception:  # pragma: no cover - 读取失败按缺失处理
+    except Exception:  # noqa: BLE001 - 读取失败按缺失处理，上层会重试
         # 缺失 question_id 会让答案落不到问题行上，必须能在日志里看到原因。
         logger.warning("event=audit.question_id_lookup_failed run_id=%s", run_id, exc_info=True)
         return ""
@@ -437,7 +437,7 @@ async def _structured(
 def _is_output_invalid(error: Exception) -> bool:
     try:
         cls = _llm_client_module().LLMOutputInvalidError
-    except Exception:  # pragma: no cover - llm_client 不可用
+    except Exception:  # noqa: BLE001 - llm_client 可能被替换或不可用，按无用量处理
         logger.warning("event=audit_support.output_invalid_probe_failed", exc_info=True)
         return False
     return isinstance(error, cls)
@@ -450,7 +450,7 @@ def _max_step_attempts() -> int:
         from workflows import runner
 
         value = int(getattr(runner, "MAX_STEP_ATTEMPTS", 1))
-    except Exception:  # pragma: no cover - runner 不可用
+    except Exception:  # noqa: BLE001 - runner 依赖可能缺失，按默认尝试次数处理
         # 回落到单次尝试会让「可重试的模型错误」直接失败，排查时必须能看到这条。
         logger.warning("event=audit_support.max_step_attempts_fallback", exc_info=True)
         return 1

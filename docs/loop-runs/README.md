@@ -390,6 +390,21 @@ R6/R7 留下的两条 P2 都在这批清掉，另外抓到并修了一个上线�
 | `monitor_probe.py` | `[OK] rc=0`（`ready=ok detail=ok persistent=True problems=[]`） |
 | 本地栈 | 重启后 8001/3001 均可用（新代码含持久化卡与收窄后的捕获类型） |
 
+## 第 60 批（异常可观测性收口：每处兜底都要写清理由，2026-11-29）
+
+延续第 59 批的思路：只收窄类型还不够——**日志只说明「出过事」，注释才说明「为什么可以吞」**。
+这批把生产代码里所有宽泛 `except Exception` 都标上原因，并用静态测试把这条规则固化下来。
+
+| 改动 | 说明 |
+| --- | --- |
+| 39 处宽泛捕获补理由 | 统一写成 `# noqa: BLE001 - <原因>`（例：`runner_drive.py` 的「读不到 Run 快照就放弃本次执行」、`db_snapshot.py` 的「上传链路任何异常都要落到失败计数，不能让线程崩」、`main.py` 的「诊断接口失败不能让健康检查 500」）；原来只有 `# pragma: no cover` 或只有 `# noqa: BLE001`（无原因）的全部补齐 |
+| 再收窄 2 处 | `backend/workflows/synthesis.py`：主持人与评审的结构校验改为 `ValueError` / `(KeyError, TypeError, ValueError)`，不再用宽泛捕获兜「解析失败」 |
+| 新增纪律测试 | `backend/tests/test_exception_hygiene.py` 增第三条断言 `test_broad_handler_carries_justification`：生产代码里每个 `except Exception` 必须带 `# noqa: BLE001 - 原因`（原因 ≥6 字符），否则测试失败；连同原有「禁止裸 except」「禁止纯吞」共三条 |
+
+- 后端全量 **960 用例 OK**（+1 条纪律测试）。
+- 设计取舍：「最后一道防线」类捕获（runner 步骤收口、健康检查兜底、第三方 SDK 异常翻译）保留宽泛类型——
+  这类地方需要的正是「绝不让异常穿出去」，但必须写明原因；能确定类型的解析/校验路径一律收窄。
+
 已知仍未做（下一轮候选）：真正零丢失仍需外部 Postgres（要用户提供托管库）。
 
 ## 第 55 批（R7 通过 + 三项 P2 收口，2026-11-29）
