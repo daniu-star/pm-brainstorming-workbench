@@ -378,6 +378,18 @@ R6/R7 留下的两条 P2 都在这批清掉，另外抓到并修了一个上线�
 
 - 后端全量 **959 用例 OK**（只收窄捕获类型，未增删用例）；前端 **339 用例 OK**（`+4`：匿名提示、持久化摘要、持久化明细、匿名缺字段不崩），`tsc` 0 错。
 
+### 第 59 批上线与验收（2026-11-29）
+
+| 项 | 结果 |
+| --- | --- |
+| GitHub | `d1b3fd3` → `origin/main` |
+| HF Space | `1cde0f720` → `RUNNING` |
+| `/backend/health/ready` | 200 `status=ok / persistent=true`（重建后 `uploads=0`，属容器刚恢复快照、尚未到首个上传周期） |
+| 匿名 `/backend/health/detail` | 200 `view=anonymous`；`persistence` 含 `write_triggered=true / write_debounce_seconds=5 / worst_case_loss_seconds=15 / snapshot{uploads,skipped,failures,stale,...}`；**无** `storage.counts`、**无** `sandbox.allowed_commands`、`redacted` 明列七项 |
+| 线上 `/ops` | Vercel 重建后 `page-*.js` 含「持久化 / 最坏丢失 / 写触发 / 当前未登录」，即新卡片与匿名提示已上线 |
+| `monitor_probe.py` | `[OK] rc=0`（`ready=ok detail=ok persistent=True problems=[]`） |
+| 本地栈 | 重启后 8001/3001 均可用（新代码含持久化卡与收窄后的捕获类型） |
+
 已知仍未做（下一轮候选）：真正零丢失仍需外部 Postgres（要用户提供托管库）。
 
 ## 第 55 批（R7 通过 + 三项 P2 收口，2026-11-29）
