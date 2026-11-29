@@ -236,6 +236,8 @@ def _question_id_from_run(ctx: Any) -> str:
     try:
         row = _run_repo().get_run(ctx.db, run_id)
     except Exception:  # pragma: no cover - 读取失败按缺失处理
+        # 缺失 question_id 会让答案落不到问题行上，必须能在日志里看到原因。
+        logger.warning("event=audit.question_id_lookup_failed run_id=%s", run_id, exc_info=True)
         return ""
     return str(getattr(row, "question_id", "") or "") if row is not None else ""
 
@@ -282,6 +284,7 @@ def _format_validation_error(error: Exception) -> str:
         try:
             items = errors()
         except Exception:  # pragma: no cover - pydantic 内部异常
+            logger.warning("event=audit.validation_errors_failed", exc_info=True)
             items = []
         parts = []
         for item in list(items)[:6]:
@@ -435,6 +438,7 @@ def _is_output_invalid(error: Exception) -> bool:
     try:
         cls = _llm_client_module().LLMOutputInvalidError
     except Exception:  # pragma: no cover - llm_client 不可用
+        logger.warning("event=audit_support.output_invalid_probe_failed", exc_info=True)
         return False
     return isinstance(error, cls)
 
@@ -447,6 +451,8 @@ def _max_step_attempts() -> int:
 
         value = int(getattr(runner, "MAX_STEP_ATTEMPTS", 1))
     except Exception:  # pragma: no cover - runner 不可用
+        # 回落到单次尝试会让「可重试的模型错误」直接失败，排查时必须能看到这条。
+        logger.warning("event=audit_support.max_step_attempts_fallback", exc_info=True)
         return 1
     return max(1, value)
 

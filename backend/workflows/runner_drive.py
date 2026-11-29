@@ -683,7 +683,7 @@ def _drive_run(
             try:
                 workflow_db.close()
             except Exception:  # pragma: no cover
-                pass
+                logger.warning("event=runner.workflow_db_close_failed run=%s", run_id, exc_info=True)
 
         # 工作流返回了非 RunOutcome（多半是契约误用）
         if not hasattr(outcome, "status"):
@@ -741,13 +741,15 @@ def _drive_run(
         try:
             outcome.usage = budget.as_dict()
         except Exception:  # pragma: no cover - RunOutcome 为 dataclass，正常可写
-            pass
+            # 账本覆盖失败说明工作流返回了非预期对象：继续跑会写进错误的用量，
+            # 至少要把这里暴露出来（run 详情里的 usage 会因此缺失）。
+            logger.warning("event=runner.usage_assign_failed run=%s", run_id, exc_info=True)
         warnings = list(getattr(outcome, "warnings", []) or [])
         warnings.extend(w for w in budget.warnings if w not in warnings)
         try:
             outcome.warnings = warnings
         except Exception:  # pragma: no cover
-            pass
+            logger.warning("event=runner.warnings_assign_failed run=%s", run_id, exc_info=True)
 
         _attach_step_success_hook(outcome, run_id=run_id, logical_key=logical_key)
 

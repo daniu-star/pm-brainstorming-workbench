@@ -19,6 +19,7 @@ import {
 import { errorMessage, isApiError } from "@/lib/api";
 import { decisionActionGate } from "@/lib/phaseRouter";
 import { toast } from "@/components/Toast";
+import { AiGeneratedBadge } from "@/components/common/AiGeneratedBadge";
 import type { CanvasBranch, CanvasNode, DecisionItem } from "@/lib/contracts.generated";
 
 // --------------------------------------------------------------------------- //
@@ -334,6 +335,7 @@ function CanvasV2() {
       <div className="shrink-0 flex items-center gap-2 px-5 py-3 border-b border-zinc-800/50">
         <BrainIcon size={14} className="text-brand-300" />
         <span className="text-sm text-zinc-400 font-medium">实时画布</span>
+        <AiGeneratedBadge title="画布内容由模型生成、经你确认后固化，仅供内部对齐；对外引用前请复核" />
         {version ? (
           <span className="text-[10px] text-zinc-500 px-1.5 py-0.5 rounded border border-zinc-700/50">
             v{version}

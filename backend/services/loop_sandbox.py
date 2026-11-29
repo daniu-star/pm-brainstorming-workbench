@@ -250,6 +250,9 @@ def run_sandbox(
             try:
                 out, err = proc.communicate(timeout=5)
             except subprocess.TimeoutExpired:  # pragma: no cover - 罕见：二次超时
+                # 强杀后仍拿不到输出：保留空输出继续收尾（不能因为取不到日志就抛），
+                # 但要记下来，否则「沙箱为什么没输出」永远查不到。
+                logger.warning("沙箱子进程二次超时，放弃读取输出（pid=%s）", proc.pid)
                 out, err = b"", b""
         duration_ms = int((time.monotonic() - started) * 1000)
         max_bytes = _max_output_bytes()
@@ -304,7 +307,7 @@ def _kill_tree(proc: subprocess.Popen) -> None:
         try:
             proc.kill()
         except Exception:  # pragma: no cover
-            pass
+            logger.warning("沙箱子进程 kill 失败（pid=%s）", proc.pid, exc_info=True)
 
 
 def outcome_to_payload(outcome: SandboxOutcome) -> dict:

@@ -133,6 +133,45 @@ test("MessageList 渲染 v2 消息：内容 / 角色名 / 阶段标签", () => {
   assert.match(html, /脑暴/, "brainstorm 阶段标签必须渲染");
 });
 
+test("模型产出的气泡带「AI 生成」标识，用户消息不带（合规可见性）", () => {
+  const view = (id, seq, senderKind, content, extra = {}) => ({
+    id,
+    session_id: "s1",
+    seq,
+    sender_kind: senderKind,
+    role_code: extra.role_code ?? null,
+    stage: extra.stage ?? "clarify",
+    content,
+    status: "completed",
+    run_id: null,
+    audit_id: null,
+    created_at: "2026-11-20T00:00:00Z",
+  });
+  resetStore({
+    currentSessionId: "s1",
+    messagesBySession: {
+      s1: [
+        view("m1", 1, "human", "我们做中小企业对账工具", {}),
+        view("m2", 2, "agent", "先确认一下：目标用户具体是财务还是老板？", {
+          role_code: "coach",
+          stage: "clarify",
+        }),
+      ],
+    },
+  });
+
+  const html = render(React.createElement(MessageList));
+  // 两条 agent 场景共用一个标识组件：这里只有 1 条 agent 消息 → 恰好 1 个标识；
+  // 用户消息不能被打上「AI 生成」（否则等于对用户自己写的话做虚假标注）。
+  assert.equal(
+    (html.match(/aria-label="AI 生成，需人工核对"/g) || []).length,
+    1,
+    "agent 消息应有且仅有一个 AI 生成标识"
+  );
+  assert.match(html, /aria-label="AI 生成，需人工核对"/, "标识必须带可读的 aria-label");
+  assert.match(html, /title="该内容由模型生成，请结合事实与数据核对后再使用"/, "标识必须带解释性 title");
+});
+
 test("MessageList 有更早消息时渲染「加载更早」按钮，没有时不渲染", () => {
   resetStore({
     currentSessionId: "s1",

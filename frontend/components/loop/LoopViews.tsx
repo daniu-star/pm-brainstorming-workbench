@@ -17,6 +17,7 @@ import {
   getLoopRound,
   isApiError,
 } from "@/lib/api";
+import { AiGeneratedBadge } from "@/components/common/AiGeneratedBadge";
 import type {
   LoopArtifactKind,
   LoopRoundView,
@@ -404,6 +405,7 @@ export function ArtifactPanel({
       extra={
         <>
           {isLiveRound ? null : <Badge text="历史轮次 · 只读" tone="amber" />}
+          <AiGeneratedBadge title="该产物由模型生成，未经真实环境验证前不要当作结论" />
           <span className="text-[10px] text-zinc-500">{artifactTitle(tab)}</span>
         </>
       }

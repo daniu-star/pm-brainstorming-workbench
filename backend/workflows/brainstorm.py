@@ -29,6 +29,10 @@
 
 from __future__ import annotations
 
+import logging
+
+logger = logging.getLogger(__name__)
+
 import time
 from dataclasses import dataclass, field
 from typing import Any
@@ -149,6 +153,13 @@ def _reused_role_run(ctx: Any, role_code: RoleCode) -> _RoleRun | None:
     try:
         result = RoleResult.model_validate(raw)
     except Exception:  # noqa: BLE001 - 父 step 产物不可解析时退化为重新调用该角色
+        # 退化是设计（宁可重跑角色，也不为一条坏缓存卡住整轮），但要留痕：
+        # 否则「重试为什么又调了一遍模型」在日志里看不到原因。
+        logger.warning(
+            "event=brainstorm.retry_scope_result_unreadable role=%s",
+            role_code,
+            exc_info=True,
+        )
         return None
     if result.role_code is not role_code:
         return None

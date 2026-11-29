@@ -28,6 +28,10 @@
 
 from __future__ import annotations
 
+import logging
+
+logger = logging.getLogger(__name__)
+
 import json
 import time
 from typing import Any, Iterable, Sequence
@@ -682,12 +686,25 @@ def _known_issue_ids(ctx: Any, audit: Any) -> list[str]:
     try:
         state = _load_state(ctx.db, _session_id(ctx), int(audit.product_version))
     except Exception:  # pragma: no cover - 读取失败时退化为空引用
+        # 退化本身是设计（宁可少给模型可引用 ID，也不阻断审计），但模型侧看到
+        # 的引用集变小会影响评审质量，所以必须留痕，便于对照「评审为什么漏了问题」。
+        logger.warning(
+            "event=audit.known_issue_ids_failed session_id=%s product_version=%s",
+            _session_id(ctx),
+            getattr(audit, "product_version", None),
+            exc_info=True,
+        )
         return []
     ids: list[str] = []
     try:
         ids.extend(str(item) for item in state.claim_ids())
     except Exception:  # pragma: no cover - 模型实例缺失方法
-        pass
+        logger.warning(
+            "event=audit.claim_ids_unavailable session_id=%s product_version=%s",
+            _session_id(ctx),
+            getattr(audit, "product_version", None),
+            exc_info=True,
+        )
     for issue in getattr(state, "unresolved_issues", None) or []:
         issue_id = getattr(issue, "id", None)
         if issue_id:

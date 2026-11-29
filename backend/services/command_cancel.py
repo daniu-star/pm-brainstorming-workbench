@@ -293,7 +293,14 @@ def retry_run(
         try:
             return RunReceipt.model_validate(body).model_copy(update={"reused": True})
         except Exception:  # pragma: no cover
-            pass
+            # 旧版本写入的回执可能缺字段（契约升级），退回「重新执行一次」是
+            # 可接受的降级，但要能查到这条记录，否则会误判成幂等表被破坏。
+            logger.warning(
+                "event=cancel_run.receipt_parse_failed run=%s request_id=%s",
+                run_id,
+                request_id,
+                exc_info=True,
+            )
 
     status = RunStatus(original.status)
     if status not in (RunStatus.failed, RunStatus.partial_succeeded):

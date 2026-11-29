@@ -31,6 +31,10 @@ from repositories.database import (
 
 from sqlalchemy import select
 
+import logging
+
+logger = logging.getLogger(__name__)
+
 
 def save_report_revision(
     db: Session,
@@ -91,6 +95,14 @@ def _remark_report_numbers(
     try:
         message_texts, evidence_texts = session_repo.load_reference_texts(db, session_id)
     except Exception:  # noqa: BLE001 - 重算是增强，失败时保留落库时的标注
+        # 不静默吞：读取失败会让「数字未验证」标注停在生成时的状态，
+        # 排查用户反馈「补了来源但徽标没消失」时必须能看到这条。
+        logger.warning(
+            "event=audit_report.recompute_refs_failed session_id=%s audit_id=%s",
+            session_id,
+            getattr(report, "audit_id", None),
+            exc_info=True,
+        )
         return report
     reference = chr(10).join([*message_texts.values(), *evidence_texts.values()])
     numbers, suggestion = number_guard.audit_report_texts(

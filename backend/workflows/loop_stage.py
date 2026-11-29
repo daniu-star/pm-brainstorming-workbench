@@ -5,6 +5,10 @@
 
 from __future__ import annotations
 
+import logging
+
+logger = logging.getLogger(__name__)
+
 import json
 
 from typing import Any
@@ -179,6 +183,15 @@ def _load_completed_stages(
             payload = json.loads(row.payload_json or "{}")
             parsed = STAGE_MODELS[stage].model_validate(payload)
         except Exception:  # pragma: no cover - 数据损坏时跳过，按未完成重跑
+            # 跳过是设计（按「未完成」重跑），但要留痕：阶段反复重跑时
+            # 日志里必须先看到「旧 payload 读不出来」这条，否则会误判成模型问题。
+            logger.warning(
+                "event=loop_stage.restore_failed loop_id=%s ordinal=%s stage=%s",
+                loop_id,
+                ordinal,
+                row.stage,
+                exc_info=True,
+            )
             continue
         completed[stage] = (parsed, artifact_ids.get(STAGE_ARTIFACT_KINDS[stage].value))
     return completed

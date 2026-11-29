@@ -286,6 +286,17 @@
 | R5 P2⑥：`/health/detail` 未登录 401，匿名监控看不到 worker/llm 诊断 | 这是有意的鉴权（诊断会暴露队列与模型状态）；已在文档明确「匿名探活用 `/health/live`+`/health/ready`，需要 worker/llm 诊断用 `/ops` 页（登录态）或带 Cookie 调 `/health/detail`」 | `/health/live`、`/health/ready` 无需登录且线上 200（演练脚本即用它们） |
 | 结论 | 代码侧已无 >1500 行文件（唯一超过 1500 行的是历史 PRD 文档 `PM_Brainstorm_产品与UIUX重构_PRD_V3.0_源码实测版.md` 3929 行，属文档不计入 B 维）；B 维 100 分锚点（单文件 ≤800）仍未达成，当前最大代码文件 `frontend/lib/loopView.ts` 1466、`backend/workflows/audit.py` 1462 | 下一轮若继续抬 B 维，优先拆 `loopView.ts`（纯函数簇）与 `loop.py` 1377 |
 
+## 第 56 批（已知债清理：AI 生成标识 + 异常可观测性，2026-11-29）
+
+R7 把「AI 生成标识只覆盖审计报告」「53 处宽泛 `except Exception`」列为已知债。本轮清账：
+
+| 问题 | 修复 | 验证 |
+| --- | --- | --- |
+| AI 标识只在审计报告里有，角色发言 / 画布 / 闭环产物都以「模型产出」呈现却没有标注 | 新增 `frontend/components/common/AiGeneratedBadge.tsx`（10px 琥珀色小徽标，带 `title` 解释与 `aria-label="AI 生成，需人工核对"`）；接到 `components/chat/MessageBubble.tsx`（AI 面试官提问 + 普通 agent 发言）、`components/canvas/CanvasPanel.tsx`（画布头部）、`components/loop/LoopViews.tsx`（产物面板 `Section extra`）；用户自己写的气泡不打标 | 新增渲染断言「agent 消息恰好 1 个标识、带 title/aria-label」；前端 **335 pass / 0 fail**、`tsc --noEmit` 0 错 |
+| 宽泛 `except Exception` 里有「纯吞」分支（`pass`/`continue`/`return 常量` 且无日志），故障不可观测（R7 P2⑤） | 逐处读上下文后补结构化日志：`repositories/audit_report.py`（数字复算读取失败）、`repositories/database.py::healthcheck`、`services/command_cancel.py`（旧回执解析失败）、`services/loop_sandbox.py`（二次超时 / kill 失败）、`workflows/loop_stage.py`（阶段回放 payload 损坏）、`workflows/runner_drive.py`（db close / usage 覆盖 / warnings 覆盖）、`workflows/audit.py::_known_issue_ids`、`workflows/audit_support.py`（question_id 读取 / pydantic `errors()` / 输出协议探测 / 尝试上限回落）、`workflows/brainstorm.py`（重试缓存不可解析） | 新增 `backend/tests/test_exception_hygiene.py`（AST 静态纪律：禁止裸 `except:`；禁止「纯吞」宽泛处理器），后端全量 **`Ran 936 tests / OK`** |
+
+已知仍未做（下一轮候选）：快照「最坏丢 120 秒」的强一致方案（等产品决策）、宽泛异常里可收窄为具体类型的几处、`/health/detail` 匿名可见性策略。
+
 ## 第 55 批（R7 通过 + 三项 P2 收口，2026-11-29）
 
 R7 独立评测（只读子代理，基线 `fbb2bac`）：A100 / B95 / C92 / D94 / E90 / F100 / G98 / H100 → **加权 95.55**，闸门总分≥95、A≥95、D≥90、P0=0 全部 PASS，评测组签字。R7 同时留了 3 条 P2，本轮逐条修：
