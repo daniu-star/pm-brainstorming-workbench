@@ -121,7 +121,7 @@ async def _generate_stage(
         _merge_usage(usage, _usage_from(llm_result))
         try:
             value = model.model_validate(parsed)
-        except Exception as exc:  # pydantic ValidationError
+        except ValueError as exc:  # pydantic ValidationError（继承自 ValueError）
             last_error = exc
             if attempt >= MAX_REPAIR_ROUNDS:
                 break

@@ -16,12 +16,15 @@ import {
   budgetSummary,
   getHealthDetail,
   llmSummary,
+  persistenceRows,
+  persistenceSummary,
   queueRows,
   reportQualitySummary,
   sandboxSummary,
   statusTone,
   STATUS_LABELS,
   storageRows,
+  visibilityNote,
   workerSummary,
   type HealthDetail,
   type OpsRow,
@@ -123,6 +126,8 @@ function OpsPageContent() {
   const worker = workerSummary(detail?.worker);
   const reportQuality = reportQualitySummary(detail?.report_quality);
   const sandbox = sandboxSummary(detail?.sandbox);
+  const persistence = persistenceSummary(detail?.persistence);
+  const anonymousNote = visibilityNote(detail);
 
   return (
     <main id="main-content" className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col gap-5 px-4 py-10">
@@ -152,7 +157,8 @@ function OpsPageContent() {
         </div>
         <p className="text-sm leading-6 text-zinc-400">
           只读聚合 <code className="rounded bg-black/40 px-1 text-[11px]">GET /health/detail</code>
-          ：Worker 存活、队列深度、存储用量、模型配置、报告质量与沙箱开关。
+          ：Worker 存活、队列深度、存储用量、持久化与写触发、模型配置、报告质量与沙箱开关。
+          未登录时只返回监控必需的脱敏子集。
           {loadedAt ? ` 最近读取：${formatTimestamp(loadedAt)}。` : ""}
         </p>
       </header>
@@ -161,6 +167,15 @@ function OpsPageContent() {
         <p role="alert" className="rounded-xl border border-red-700/40 bg-red-900/20 px-4 py-3 text-[11px] leading-relaxed text-red-300">
           {loadError}
           {loadError.includes("请先登录") || loadError.includes("登录") ? "（请先登录再访问 /ops）" : ""}
+        </p>
+      ) : null}
+
+      {anonymousNote ? (
+        <p
+          role="status"
+          className="rounded-xl border border-amber-500/30 bg-amber-400/10 px-4 py-3 text-[11px] leading-relaxed text-amber-200"
+        >
+          {anonymousNote}
         </p>
       ) : null}
 
@@ -192,6 +207,17 @@ function OpsPageContent() {
           tone={ready && !detail.storage?.db ? "red" : "zinc"}
         >
           <RowTable rows={storageRows(detail?.storage)} emptyText="读不到数据库用量" />
+        </Card>
+
+        <Card
+          title="持久化"
+          badge={ready ? (detail.persistence?.durable ? "已开启" : "会丢数据") : pendingText ?? "—"}
+          tone={ready ? persistence.tone : "zinc"}
+        >
+          <p className={`text-[11px] leading-relaxed ${TONE_TEXT[persistence.tone]}`}>
+            {persistence.text}
+          </p>
+          <RowTable rows={persistenceRows(detail?.persistence)} emptyText="读不到持久化状态" />
         </Card>
 
         <Card

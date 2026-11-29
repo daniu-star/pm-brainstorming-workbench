@@ -292,7 +292,7 @@ def retry_run(
         body = json.loads(existing.response_json or "{}").get("body") or {}
         try:
             return RunReceipt.model_validate(body).model_copy(update={"reused": True})
-        except Exception:  # pragma: no cover
+        except (AttributeError, TypeError, ValueError):  # pragma: no cover
             # 旧版本写入的回执可能缺字段（契约升级），退回「重新执行一次」是
             # 可接受的降级，但要能查到这条记录，否则会误判成幂等表被破坏。
             logger.warning(

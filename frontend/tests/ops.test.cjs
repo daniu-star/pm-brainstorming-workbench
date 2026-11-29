@@ -122,9 +122,83 @@ test("/ops 首屏有标题、读取中状态与排查清单", () => {
   assert.match(html, /运维健康/);
   assert.match(html, /读取中/);
   assert.match(html, /GET \/health\/detail|health\/detail/);
-  for (const title of ["Worker", "队列", "存储", "沙箱", "模型", "报告质量"]) {
+  for (const title of ["Worker", "队列", "存储", "持久化", "沙箱", "模型", "报告质量"]) {
     assert.match(html, new RegExp(title));
   }
   assert.match(html, /排查顺序/);
   assert.match(html, /刷新/);
+});
+
+test("visibilityNote 只在匿名视图提示字段被隐藏", () => {
+  assert.equal(ops.visibilityNote(null), null);
+  assert.equal(ops.visibilityNote({ view: "full" }), null);
+  assert.match(ops.visibilityNote({ view: "anonymous" }), /未登录/);
+  assert.match(ops.visibilityNote({ view: "anonymous" }), /模型配置/);
+});
+
+test("persistenceSummary 把模式、最坏丢失与 stale 讲清楚", () => {
+  const healthy = ops.persistenceSummary({
+    kind: "snapshot",
+    durable: true,
+    worst_case_loss_seconds: 15,
+    snapshot: { stale: false },
+  });
+  assert.equal(healthy.tone, "emerald");
+  assert.match(healthy.text, /SQLite 快照到私有 dataset · 最坏丢 15 秒/);
+
+  const stale = ops.persistenceSummary({
+    kind: "snapshot",
+    durable: true,
+    worst_case_loss_seconds: 120,
+    snapshot: { stale: true },
+  });
+  assert.equal(stale.tone, "amber");
+  assert.match(stale.text, /最近一次上传未确认/);
+
+  assert.equal(ops.persistenceSummary({ kind: "ephemeral", durable: false }).tone, "red");
+  assert.equal(ops.persistenceSummary(null).tone, "zinc");
+});
+
+test("persistenceRows 输出上传/跳过/失败与写触发防抖", () => {
+  const rows = ops.persistenceRows({
+    kind: "snapshot",
+    durable: true,
+    interval_seconds: 120,
+    write_triggered: true,
+    write_debounce_seconds: 5,
+    worst_case_loss_seconds: 15,
+    snapshot: {
+      enabled: true,
+      uploads: 12,
+      skipped: 3,
+      failures: 1,
+      consecutive_failures: 0,
+      last_ok_age_seconds: 27.4,
+      stale: false,
+      write_uploads: 9,
+    },
+  });
+  const map = Object.fromEntries(rows.map((row) => [row.key, row.value]));
+  assert.equal(map.kind, "SQLite 快照到私有 dataset");
+  assert.equal(map.loss, "15 秒");
+  assert.equal(map.last_ok, "27 秒前");
+  assert.equal(map.uploads, "12 次（写触发 9 次）");
+  assert.equal(map.skipped, "3 次");
+  assert.equal(map.failures, "1 次（连续 0 次）");
+  assert.match(map.write_triggered, /5 秒/);
+  assert.deepEqual(ops.persistenceRows(null), []);
+});
+
+test("匿名视图缺少 counts/allowed_commands 时不崩，也不假装有数据", () => {
+  assert.deepEqual(ops.storageRows({ db: true, db_bytes: 2048 }), [
+    { key: "db_bytes", label: "库大小", value: "2.0 KB" },
+  ]);
+  const sandbox = ops.sandboxSummary({
+    enabled: true,
+    timeout_seconds: 20,
+    max_output_bytes: 8192,
+    note: "",
+  });
+  assert.equal(sandbox.tone, "emerald");
+  assert.doesNotMatch(sandbox.text, /白名单/);
 });

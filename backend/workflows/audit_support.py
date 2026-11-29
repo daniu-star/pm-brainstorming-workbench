@@ -283,7 +283,7 @@ def _format_validation_error(error: Exception) -> str:
     if callable(errors):
         try:
             items = errors()
-        except Exception:  # pragma: no cover - pydantic 内部异常
+        except (AttributeError, TypeError, ValueError):  # pragma: no cover - pydantic 内部异常
             logger.warning("event=audit.validation_errors_failed", exc_info=True)
             items = []
         parts = []

@@ -213,7 +213,7 @@ async def _generate_role_result(
                 allowed_message_ids=allowed_message_ids,
                 message_seq_to_id=message_seq_to_id,
             )
-        except Exception as exc:  # pydantic ValidationError / role 不一致
+        except ValueError as exc:  # pydantic ValidationError、角色/引用不一致（均继承 ValueError）
             last_error = exc
             if attempt >= MAX_REPAIR_ROUNDS:
                 break

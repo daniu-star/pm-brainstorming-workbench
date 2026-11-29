@@ -369,7 +369,16 @@ R6/R7 留下的两条 P2 都在这批清掉，另外抓到并修了一个上线�
 | 写触发复验 | 发一封验证码（一次真实写）→ **3.7 秒**后 `write_uploads 0→1`、`uploads 1→2` |
 | 持久化演练 | `PERSISTENCE_DRILL_OK`（`uploads=2 failures=0 last_ok_age=31.7s`；dataset 最新快照 643072B，距今 34s） |
 
-已知仍未做（下一轮候选）：真正零丢失仍需外部 Postgres（要用户提供托管库）；宽泛异常里可收窄为具体类型的几处。
+## 第 59 批（运维页接匿名视图 + 宽泛异常收窄，2026-11-29）
+
+| 改动 | 说明 |
+| --- | --- |
+| `/ops` 页接入匿名脱敏数据 | `frontend/lib/ops.ts` 增 `OpsPersistenceBlock` 与 `HealthDetail.view/redacted/persistence`；新增 `visibilityNote()`（匿名时提示「模型配置、预算、表行数、命令白名单需登录」）、`persistenceSummary()`（模式 + 最坏丢失 + stale 判色）、`persistenceRows()`（上传/写触发/跳过/失败明细）；页面新增「持久化」卡片，并把「存储」「沙箱」块做成匿名视图缺字段时不崩、不假装有数据 |
+| 宽泛 `except Exception` 收窄（只改能确定类型的 5 处） | `backend/workflows/brainstorm_role.py`（角色/引用不一致 → `ValueError`）、`backend/workflows/loop_round.py`（pydantic 校验 → `ValueError`）、`backend/workflows/loop_stage.py`（阶段回放损坏 → `KeyError, ValueError`）、`backend/workflows/audit_support.py`（`errors()` 内部 → `AttributeError, TypeError, ValueError`）、`backend/services/command_cancel.py`（旧幂等回执解析 → `AttributeError, TypeError, ValueError`）；「最后一道防线」类宽泛捕获（runner 收口、健康检查兜底）保持原样并已带 `noqa`/日志 |
+
+- 后端全量 **959 用例 OK**（只收窄捕获类型，未增删用例）；前端 **339 用例 OK**（`+4`：匿名提示、持久化摘要、持久化明细、匿名缺字段不崩），`tsc` 0 错。
+
+已知仍未做（下一轮候选）：真正零丢失仍需外部 Postgres（要用户提供托管库）。
 
 ## 第 55 批（R7 通过 + 三项 P2 收口，2026-11-29）
 

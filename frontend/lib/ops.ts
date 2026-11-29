@@ -15,7 +15,8 @@ export type OpsTone = "zinc" | "emerald" | "amber" | "red";
 export interface OpsStorageBlock {
   db: boolean;
   db_bytes: number;
-  counts: Record<string, number>;
+  /** 各表行数；匿名视图不返回这一块，登录后才有。 */
+  counts?: Record<string, number>;
 }
 
 export interface OpsQueueBlock {
@@ -26,7 +27,8 @@ export interface OpsQueueBlock {
 
 export interface OpsSandboxBlock {
   enabled: boolean;
-  allowed_commands: string[];
+  /** 白名单只在登录后的全量视图里返回，匿名视图为 undefined。 */
+  allowed_commands?: string[];
   timeout_seconds: number;
   max_output_bytes: number;
   note: string;
@@ -56,8 +58,36 @@ export interface OpsReportQualityBlock {
   hint: string | null;
 }
 
+export interface OpsPersistenceSnapshot {
+  enabled?: boolean;
+  uploads?: number;
+  skipped?: number;
+  failures?: number;
+  consecutive_failures?: number;
+  last_ok_age_seconds?: number | null;
+  stale?: boolean;
+  write_uploads?: number;
+  last_write_flush_age_seconds?: number | null;
+}
+
+export interface OpsPersistenceBlock {
+  kind: string;
+  durable: boolean;
+  interval_seconds?: number;
+  write_triggered?: boolean;
+  write_debounce_seconds?: number;
+  worst_case_loss_seconds?: number;
+  snapshot?: OpsPersistenceSnapshot;
+}
+
 export interface HealthDetail {
   status: string;
+  /** `anonymous` = 未登录的脱敏子集；`full` = 登录后的全量。 */
+  view?: string;
+  /** 匿名视图被隐藏的字段名，用于页面解释「为什么少了几块」。 */
+  redacted?: string[];
+  note?: string;
+  persistence?: OpsPersistenceBlock;
   services?: Record<string, unknown>;
   worker?: OpsWorkerBlock;
   budget_profile?: string;
@@ -178,12 +208,19 @@ export function sandboxSummary(sandbox: OpsSandboxBlock | null | undefined): {
 } {
   if (!sandbox) return { text: "读不到沙箱配置", tone: "zinc" };
   if (!sandbox.enabled) return { text: "未开启（fail-closed）", tone: "zinc" };
-  const allowed = sandbox.allowed_commands.length > 0 ? sandbox.allowed_commands.join("、") : "空白名单";
+  const allowlist = sandbox.allowed_commands;
+  if (!allowlist) {
+    return {
+      text: `已开启 · 超时 ${sandbox.timeout_seconds} 秒 · 单次输出上限 ${formatBytes(sandbox.max_output_bytes)}`,
+      tone: "emerald",
+    };
+  }
+  const allowed = allowlist.length > 0 ? allowlist.join("、") : "空白名单";
   return {
     text: `已开启 · 白名单 ${allowed} · 超时 ${sandbox.timeout_seconds} 秒 · 单次输出上限 ${formatBytes(
       sandbox.max_output_bytes,
     )}`,
-    tone: sandbox.allowed_commands.length > 0 ? "emerald" : "amber",
+    tone: allowlist.length > 0 ? "emerald" : "amber",
   };
 }
 
@@ -210,6 +247,71 @@ export function budgetSummary(
   if (typeof limits.max_upstream_calls === "number") parts.push(`上游调用 ${limits.max_upstream_calls} 次`);
   if (typeof limits.max_output_tokens === "number") parts.push(`输出 ${limits.max_output_tokens} tokens`);
   return parts.length > 0 ? `${name} · ${parts.join(" · ")}` : name;
+}
+
+export const PERSISTENCE_LABELS: Record<string, string> = {
+  snapshot: "SQLite 快照到私有 dataset",
+  "local-file": "本地 SQLite 文件",
+  external: "外部数据库",
+  ephemeral: "临时盘（重启即清空）",
+};
+
+/** 匿名视图提示：登录后才有模型配置、预算、表行数、命令白名单与告警全文。 */
+export function visibilityNote(detail: Pick<HealthDetail, "view"> | null | undefined): string | null {
+  if (!detail || detail.view !== "anonymous") return null;
+  return "当前未登录：只显示监控必需字段（模型配置、预算、表行数、命令白名单与告警全文需登录后可见）。";
+}
+
+/** 持久化摘要：模式 + 最坏丢失窗口；`durable=false` 直接判红。 */
+export function persistenceSummary(block: OpsPersistenceBlock | null | undefined): {
+  text: string;
+  tone: OpsTone;
+} {
+  if (!block) return { text: "读不到持久化状态", tone: "zinc" };
+  const label = PERSISTENCE_LABELS[block.kind] ?? block.kind;
+  if (!block.durable) return { text: `${label} · 重启会丢数据`, tone: "red" };
+  const loss =
+    typeof block.worst_case_loss_seconds === "number"
+      ? `最坏丢 ${formatSeconds(block.worst_case_loss_seconds)}`
+      : "未声明丢失窗口";
+  const stale = block.snapshot?.stale ? "；最近一次上传未确认" : "";
+  return { text: `${label} · ${loss}${stale}`, tone: block.snapshot?.stale ? "amber" : "emerald" };
+}
+
+/** 持久化明细 → 行：模式、最坏丢失、最近确认、上传/跳过/失败、写触发防抖。 */
+export function persistenceRows(block: OpsPersistenceBlock | null | undefined): OpsRow[] {
+  if (!block) return [];
+  const rows: OpsRow[] = [{ key: "kind", label: "模式", value: PERSISTENCE_LABELS[block.kind] ?? block.kind }];
+  if (typeof block.worst_case_loss_seconds === "number") {
+    rows.push({ key: "loss", label: "最坏丢失", value: formatSeconds(block.worst_case_loss_seconds) });
+  }
+  const snap = block.snapshot;
+  if (snap) {
+    rows.push({ key: "last_ok", label: "最近确认", value: `${formatSeconds(snap.last_ok_age_seconds)}前` });
+    rows.push({
+      key: "uploads",
+      label: "快照上传",
+      value: `${snap.uploads ?? 0} 次（写触发 ${snap.write_uploads ?? 0} 次）`,
+    });
+    if (typeof snap.skipped === "number") {
+      rows.push({ key: "skipped", label: "内容未变跳过", value: `${snap.skipped} 次` });
+    }
+    if (snap.failures || snap.consecutive_failures) {
+      rows.push({
+        key: "failures",
+        label: "上传失败",
+        value: `${snap.failures ?? 0} 次（连续 ${snap.consecutive_failures ?? 0} 次）`,
+      });
+    }
+  }
+  if (block.write_triggered) {
+    rows.push({
+      key: "write_triggered",
+      label: "写触发防抖",
+      value: `${block.write_debounce_seconds ?? 0} 秒（另有周期兜底）`,
+    });
+  }
+  return rows;
 }
 
 export async function getHealthDetail(options: { signal?: AbortSignal } = {}): Promise<HealthDetail> {

@@ -182,7 +182,7 @@ def _load_completed_stages(
             stage = LoopStage(row.stage)
             payload = json.loads(row.payload_json or "{}")
             parsed = STAGE_MODELS[stage].model_validate(payload)
-        except Exception:  # pragma: no cover - 数据损坏时跳过，按未完成重跑
+        except (KeyError, ValueError):  # pragma: no cover - 数据损坏时跳过，按未完成重跑
             # 跳过是设计（按「未完成」重跑），但要留痕：阶段反复重跑时
             # 日志里必须先看到「旧 payload 读不出来」这条，否则会误判成模型问题。
             logger.warning(
