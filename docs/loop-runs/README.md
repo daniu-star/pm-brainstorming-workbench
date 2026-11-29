@@ -332,6 +332,18 @@ R7 把「AI 生成标识只覆盖审计报告」「53 处宽泛 `except Exceptio
 - 后端全量 **`Ran 952 tests in 168.471s / OK`**（936 + 写触发 14 + 编码稳定性 1 + 读数口径 1）。
 - README 环境变量表新增 `DB_SNAPSHOT_WRITE_DEBOUNCE_SECONDS`，并把「快照不是强一致，最坏丢一个周期」改写为写触发口径。
 
+上线与验收（第 57 批，全部在 `www.brainstorming.top` 真实环境取证）：
+
+| 项目 | 结果 |
+| --- | --- |
+| 后端 | HF Space 提交 `84c40b6f34ff`（223 文件）`runtime.stage=RUNNING`；`/backend/health/ready` 返回 `persistence.write_triggered=true`、`write_debounce_seconds=5`、`worst_case_loss_seconds=15`，warnings 文案为「提交后约 7 秒内落盘…最坏仍可能丢最近 15 秒内的写入」 |
+| 写触发生效 | 线上发一条登录验证码（一次真实写事务）→ **~5 秒后** `/health/ready` 的 `uploads 0→1`、`write_uploads 0→1`、`last_write_flush_age_seconds=5.3` → `WRITE_TRIGGER_OK` |
+| 重启存活 | 建会话（占位 Key，不调模型）→ 立刻取消 clarify Run → 等写触发落盘（`uploads 7→8`、`write_uploads 6→7`、`age=9.3s`）→ `POST /api/spaces/.../restart` → 容器重建后重新登录，`GET /api/v2/sessions/{id}` **200 且会话仍在** → `RESTART57_OK`（这也复现了「重建容器 = 空库 + 从 dataset 恢复快照」的路径） |
+| 演练脚本 | `python scripts/persistence_drill.py --remote --skip-local` → `PERSISTENCE_DRILL_OK`（`uploads=1 failures=0 retries=0 last_ok_age=18.1s`；dataset 最新提交 `2026-11-29T06:47:18Z` 距今 21s、643072B） |
+| 本地栈 | `http://127.0.0.1:8001/health`=200、`http://127.0.0.1:3001/`=200 |
+| 发版体检 | `scripts/pre_release_check.py` → `PRE_RELEASE_OK 9 步 / 189.5s`（backend-tests `Ran 952 tests / OK`、frontend-types 0 错、frontend-tests 通过、browser-e2e 3/3、backup-drill sessions=39 messages=54、db-report 628.0KB） |
+
+
 已知仍未做（下一轮候选）：真正零丢失仍需外部 Postgres（要用户提供托管库）；宽泛异常里可收窄为具体类型的几处；`/health/detail` 匿名可见性策略。
 
 ## 第 55 批（R7 通过 + 三项 P2 收口，2026-11-29）
