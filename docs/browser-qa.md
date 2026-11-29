@@ -280,3 +280,9 @@ curl.exe -s "https://www.brainstorming.top/_next/static/chunks/819-8c3bedec9b691
 | 页面无未捕获异常 | `page_errors` 为空 |
 
 截图：`docs/browser-qa/e2e/llm-config-offline-retry.png`。
+
+## 第 56 批：AI 生成标识（2026-11-29）
+
+- 脚本：临时 CDP 检查（种子会话写库 + 铸 Cookie + 占位模型 Key，不调用模型、不消耗额度）。
+- 断言：agent 气泡恰好 1 个 `aria-label="AI 生成，需人工核对"`；画布头部 1 个（`title` 以「画布」开头）；用户气泡 0 个；`page_errors` 为空。
+- 结果：`AI_BADGE_CDP_OK`；截图 `docs/browser-qa/e2e/ai-badge-chat.png`。
