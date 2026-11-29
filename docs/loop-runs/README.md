@@ -295,6 +295,15 @@ R7 把「AI 生成标识只覆盖审计报告」「53 处宽泛 `except Exceptio
 | AI 标识只在审计报告里有，角色发言 / 画布 / 闭环产物都以「模型产出」呈现却没有标注 | 新增 `frontend/components/common/AiGeneratedBadge.tsx`（10px 琥珀色小徽标，带 `title` 解释与 `aria-label="AI 生成，需人工核对"`）；接到 `components/chat/MessageBubble.tsx`（AI 面试官提问 + 普通 agent 发言）、`components/canvas/CanvasPanel.tsx`（画布头部）、`components/loop/LoopViews.tsx`（产物面板 `Section extra`）；用户自己写的气泡不打标 | 新增渲染断言「agent 消息恰好 1 个标识、带 title/aria-label」；前端 **335 pass / 0 fail**、`tsc --noEmit` 0 错；真浏览器（CDP，种子会话 + 占位 Key，不调模型）实测 `message_badges=1 / canvas_badge=1 / user_bubble_badges=0 / page_errors=[]` → `AI_BADGE_CDP_OK`，截图 `docs/browser-qa/e2e/ai-badge-chat.png` |
 | 宽泛 `except Exception` 里有「纯吞」分支（`pass`/`continue`/`return 常量` 且无日志），故障不可观测（R7 P2⑤） | 逐处读上下文后补结构化日志：`repositories/audit_report.py`（数字复算读取失败）、`repositories/database.py::healthcheck`、`services/command_cancel.py`（旧回执解析失败）、`services/loop_sandbox.py`（二次超时 / kill 失败）、`workflows/loop_stage.py`（阶段回放 payload 损坏）、`workflows/runner_drive.py`（db close / usage 覆盖 / warnings 覆盖）、`workflows/audit.py::_known_issue_ids`、`workflows/audit_support.py`（question_id 读取 / pydantic `errors()` / 输出协议探测 / 尝试上限回落）、`workflows/brainstorm.py`（重试缓存不可解析） | 新增 `backend/tests/test_exception_hygiene.py`（AST 静态纪律：禁止裸 `except:`；禁止「纯吞」宽泛处理器），后端全量 **`Ran 936 tests / OK`** |
 
+上线与验收（第 56 批）：
+
+| 项目 | 结果 |
+| --- | --- |
+| 前端 | `5ad4fd6` 推送后 Vercel 重建；线上会话路由的 JS 打包文件（哈希前缀 `445-08a5e`）已含 `AI 生成` / `需人工核对` 文案（curl 抽取 16 个路由打包文件逐个比对命中） |
+| 后端 | 代码与用例已就绪（`936 OK`），HF Space 推送因本机 `huggingface.co:443` 不可达（DNS 被污染成 `199.16.156.x`、DoH 复核同样可疑）连续失败；推送脚本会复用已生成的 Space 提交 `9d7fdc433`，网络恢复后一条命令即可补齐 |
+| 发版体检 | `scripts/pre_release_check.py` → `PRE_RELEASE_OK 9 步 / 195.2s`（backend-tests `Ran 936 tests / OK`、frontend-tests 通过、browser-e2e 3/3、backup-drill sessions=39 messages=54、db-report 628.0KB） |
+| 本地栈 | `http://127.0.0.1:8001/health`=200、`http://127.0.0.1:3001/`=200 |
+
 已知仍未做（下一轮候选）：快照「最坏丢 120 秒」的强一致方案（等产品决策）、宽泛异常里可收窄为具体类型的几处、`/health/detail` 匿名可见性策略。
 
 ## 第 55 批（R7 通过 + 三项 P2 收口，2026-11-29）
