@@ -687,20 +687,94 @@ def _url_host(value: str) -> str:
         return ""
 
 
-@app.get("/health/detail")
-async def health_detail(request: Request):
-    """详细健康检查：需登录（走正常认证，B070）。"""
-    email = verify_session_token(request.cookies.get(settings.auth_cookie_name))
-    if not email:
-        raise HTTPException(status_code=401, detail="请先使用邮箱登录")
+def _detail_status(services: dict, worker: dict, persistence: dict) -> str:
+    """``/health/detail`` 的顶层判定：与 ``/health/ready`` 同口径（第 58 批统一）。"""
+
+    healthy = (
+        all(services.values())
+        and bool(worker.get("db"))
+        and not worker.get("stalled")
+        and bool(persistence.get("durable", True))
+    )
+    return "ok" if healthy else "degraded"
+
+
+def _redact_persistence(persistence: dict) -> dict:
+    """去掉持久化里的私有仓库名（匿名监控不需要知道 dataset 名）。"""
+
+    redacted = {
+        key: value for key, value in persistence.items() if key not in {"repo", "path"}
+    }
+    snapshot = redacted.get("snapshot")
+    if isinstance(snapshot, dict):
+        redacted["snapshot"] = {
+            key: value for key, value in snapshot.items() if key in {
+                "enabled", "uploads", "skipped", "failures", "consecutive_failures",
+                "last_ok_age_seconds", "stale", "write_triggered", "write_debounce_seconds",
+                "write_uploads", "last_write_flush_age_seconds",
+            }
+        }
+    return redacted
+
+
+def _anonymous_health_detail() -> dict:
+    """匿名可读的诊断子集（第 58 批）。
+
+    R6 P2⑥：``/health/detail`` 原先对匿名一律 401，外部监控（Uptime Kuma、
+    第三方探活）只能看到 ``/health`` 的一行状态，Worker 卡死、存档失败这类
+    「能跑但坏了」的问题全被遮住。
+
+    这里只放「监控必需 + 不含业务数据」的字段：服务布尔值、队列深度、Worker
+    心跳/卡死判定、持久化模式（去掉私有 dataset 名）、库文件大小、沙箱是否开启。
+    模型配置、表行数、报告质量分布、允许的命令清单、告警全文仍然只对登录用户开放。
+    """
+
     services = _service_status()
     worker = _worker_status()
+    persistence = _redact_persistence(_persistence_mode())
+    queues = _ops_queues()
+    storage = _ops_storage()
+    sandbox = _ops_sandbox()
     return {
-        "status": "ok"
-        if all(services.values()) and worker.get("db") and not worker.get("stalled")
-        else "degraded",
+        "view": "anonymous",
+        "status": _detail_status(services, worker, persistence),
         "services": {**services, "worker": bool(worker.get("db"))},
         "worker": worker,
+        "queues": queues,
+        "persistence": persistence,
+        # 行数会暴露业务规模，匿名只给库大小
+        "storage": {"db": bool(storage.get("db")), "db_bytes": int(storage.get("db_bytes") or 0)},
+        # 允许的命令清单等于部署配置，匿名只给开关
+        "sandbox": {"enabled": bool(sandbox.get("enabled")), "note": sandbox.get("note") or ""},
+        "redacted": [
+            "llm",
+            "budget_profile",
+            "budget_limits",
+            "report_quality",
+            "storage.counts",
+            "sandbox.allowed_commands",
+            "warnings",
+        ],
+        "note": "匿名调用只返回监控必需字段；完整诊断请登录后访问。",
+    }
+
+
+@app.get("/health/detail")
+async def health_detail(request: Request):
+    """详细健康检查：匿名读脱敏子集，登录读全量（第 58 批）。"""
+
+    email = verify_session_token(request.cookies.get(settings.auth_cookie_name))
+    if not email:
+        return _anonymous_health_detail()
+    services = _service_status()
+    worker = _worker_status()
+    persistence = _persistence_mode()
+    return {
+        "view": "full",
+        "status": _detail_status(services, worker, persistence),
+        "services": {**services, "worker": bool(worker.get("db"))},
+        "worker": worker,
+        "persistence": persistence,
         "budget_profile": (settings.llm_budget_profile or "standard"),
         "budget_limits": C_budget_defaults(),
         # 模型层诊断（第 18 批）：联调时最常问的两个问题——「用的哪个模型」和

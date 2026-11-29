@@ -268,6 +268,56 @@ class SnapshotUploaderTests(unittest.TestCase):
             self.assertIn("本地库不存在", uploader.flush())
             self.assertEqual(fake.calls, [])
 
+    def test_unchanged_flush_refreshes_last_ok(self) -> None:
+        """第 58 批：闲了 2.5 小时后健康检查把「内容未变化」当失败的经历。
+
+        线上真实序列：两次成功上传后容器空闲约 8900 秒，周期快照每 120 秒都返回
+        ``skipped: 内容未变化``；因为这条分支不动 ``last_ok_at``，
+        ``stale`` 判定（``age > 3*interval``）一直成立 → ``durable=false`` →
+        ``/health/ready`` 503。远端其实一直是最新的。
+        """
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            local = Path(tmpdir) / "app.db"
+            self._make_db(local)
+            fake = _fake_urlopen(b'{"commitOid":"abc"}')
+            uploader = db_snapshot.SnapshotUploader(self._config(local_path=local), urlopen=fake)
+            self.assertTrue(uploader.flush().startswith("uploaded"))
+            # 模拟长时间空闲：把「最后确认」推到 3 倍周期之前
+            uploader.last_ok_at = time.time() - 120 * 4
+            self.assertTrue(uploader.status()["stale"], "前提：超过 3 倍周期时应判 stale")
+
+            result = uploader.flush()
+            self.assertEqual(result, "skipped: 内容未变化")
+            status = uploader.status()
+            self.assertFalse(status["stale"], "内容未变化也必须刷新「最后确认」时间")
+            self.assertLessEqual(float(status["last_ok_age_seconds"] or 0), 5.0)
+            # 跳过不增加真实上传次数，也不重置失败计数（没走网络）
+            self.assertEqual(uploader.uploads, 1)
+            self.assertEqual(uploader.skipped, 1)
+            self.assertEqual(len(fake.calls), 1)
+
+    def test_unchanged_flush_does_not_clear_consecutive_failures(self) -> None:
+        """远端刚失败过时，「本地与上次成功内容相同」不能把失败清零。"""
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            local = Path(tmpdir) / "app.db"
+            self._make_db(local)
+            fake = _fake_urlopen(b'{"commitOid":"abc"}')  # 本用例不会真的走网络
+            uploader = db_snapshot.SnapshotUploader(self._config(local_path=local), urlopen=fake)
+            # 先伪造「上次成功上传过同一份内容」
+            payload = uploader._payload()
+            assert payload is not None
+            uploader._last_digest = payload[0]
+            uploader.record_failure("failed: TimeoutError: boom", kind="transient")
+            uploader.record_failure("failed: TimeoutError: boom", kind="transient")
+            self.assertTrue(uploader.status()["stale"])
+
+            self.assertEqual(uploader.flush(), "skipped: 内容未变化")
+            status = uploader.status()
+            self.assertTrue(status["stale"], "连续失败未清零时仍应 stale")
+            self.assertEqual(status["consecutive_failures"], 2)
+
     def test_upload_then_unchanged_is_skipped(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
             local = Path(tmpdir) / "app.db"

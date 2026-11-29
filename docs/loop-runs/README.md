@@ -344,7 +344,20 @@ R7 把「AI 生成标识只覆盖审计报告」「53 处宽泛 `except Exceptio
 | 发版体检 | `scripts/pre_release_check.py` → `PRE_RELEASE_OK 9 步 / 189.5s`（backend-tests `Ran 952 tests / OK`、frontend-types 0 错、frontend-tests 通过、browser-e2e 3/3、backup-drill sessions=39 messages=54、db-report 628.0KB） |
 
 
-已知仍未做（下一轮候选）：真正零丢失仍需外部 Postgres（要用户提供托管库）；宽泛异常里可收窄为具体类型的几处；`/health/detail` 匿名可见性策略。
+## 第 58 批（可观测性补齐：匿名诊断视图 + 快照新鲜度口径修正，2026-11-29）
+
+R6/R7 留下的两条 P2 都在这批清掉，另外抓到并修了一个上线后才会暴露的真缺陷。
+
+| 问题 | 修复 | 验证 |
+| --- | --- | --- |
+| `/health/detail` 对匿名一律 401，第三方探活只能看 `/health` 一行状态，Worker 卡死/快照失败全被遮住（R6 P2⑥） | 新增 `_anonymous_health_detail()`：匿名可读「监控必需、不含业务数据」的子集（status / services / worker / queues / persistence / 库大小 / 沙箱开关），`view="anonymous"` + `redacted` 字段列明隐藏项（llm、预算、报告质量、表行数、命令白名单、告警全文）；登录后 `view="full"` 仍是全量；私有 dataset 名在匿名侧被剥掉 | `backend/tests/test_health_detail_visibility.py` 5 例（含「伪装 Space + 快照模式后匿名响应不含 repo 名、登录后才含」）；两处旧的 401 断言改为「200 + 脱敏」 |
+| 外部监控没有可直接跑的探针 | 新增 `scripts/monitor_probe.py`：不用登录读 `/health/ready` + `/health/detail`，输出一行 ASCII 摘要或 `--json`，退出码 0/1/2 = 健康/降级/连不上；`worker.stalled`、`persistent=false`、`ready≠ok` 都会被判降级 | 本地与线上各跑一次（线上首跑即抓到下面那条真故障） |
+| **（线上真缺陷）** 写触发之后，空闲期周期快照全返回 `skipped: 内容未变化`，而这条分支不动 `last_ok_at` → `last_ok_age` 涨过 `3×interval` → `stale=true` → `durable=false` → `/health/ready` **503** | `SnapshotUploader.record_verified()`：内容未变化 = 远端已被确认与本地一致，刷新 `last_ok_at`（但**不**清零连续失败计数、不计入 `uploads`）；`flush()` 的 skip 分支调用它 | 线上实测复现：`uploads=2, skipped=76, last_ok_age=8900s, stale=true, persistent=false`；修复后新增 `test_unchanged_flush_refreshes_last_ok`（把 `last_ok_at` 拨回 4 个周期 → flush 一次 skip → `stale=false`、age ≤5s）与 `test_unchanged_flush_does_not_clear_consecutive_failures`（连续失败时 skip 不能把 `stale` 抹掉） |
+
+- 后端全量 **`Ran 959 tests in 82.256s / OK`**（952 + 匿名可见性 5 + 新鲜度 2）。
+- `/health/ready` 与 `/health/detail` 顶层判定统一走 `_detail_status()`（服务布尔 + worker db/stalled + persistence.durable）。
+
+已知仍未做（下一轮候选）：真正零丢失仍需外部 Postgres（要用户提供托管库）；宽泛异常里可收窄为具体类型的几处。
 
 ## 第 55 批（R7 通过 + 三项 P2 收口，2026-11-29）
 

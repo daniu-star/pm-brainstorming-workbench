@@ -409,6 +409,7 @@ class SnapshotUploader:
             "skipped": self.skipped,
             "failures": self.failures,
             "consecutive_failures": self.consecutive_failures,
+            # 距「远端被确认与本地一致」的秒数：真上传和「内容未变化」都会刷新。
             "last_ok_age_seconds": None if age is None else round(age, 1),
             "last_error": self.last_error,
             "last_error_kind": self.last_error_kind,
@@ -444,6 +445,25 @@ class SnapshotUploader:
         self.last_error = None
         self.last_error_kind = None
         self.last_ok_at = time.time()
+
+    def record_verified(self) -> None:
+        """本地库与远端快照一致（本次不需要上传）也要算「刚确认过」。
+
+        第 58 批修的真缺陷：写触发之后，空闲期的周期快照全都返回
+        ``skipped: 内容未变化``，而这里以前完全不动 ``last_ok_at``，
+        于是 ``last_ok_age`` 一路涨过 ``3 * interval`` → ``stale=True`` →
+        ``durable=false`` → ``/health/ready`` 变成 503。
+
+        线上实测：两次真实上传后闲了约 2.5 小时，``skipped=76``、
+        ``last_ok_age=8900s``、``stale=true``、``persistent=false`` —— 数据其实
+        一直在远端，只是健康检查不知道。语义应当是「远端最后一次被确认为与本地
+        一致的时刻」，而不是「最后一次真正发生上传的时刻」。
+        """
+
+        self.last_ok_at = time.time()
+        if self.consecutive_failures == 0:
+            self.last_error = None
+            self.last_error_kind = None
 
     @staticmethod
     def _is_transient(exc: BaseException) -> bool:
@@ -580,6 +600,8 @@ class SnapshotUploader:
         text, size = payload
         if text == self._last_digest:
             self.skipped += 1
+            # 远端已有同一份内容 → 数据安全，刷新「最后确认」时间（第 58 批）。
+            self.record_verified()
             logger.debug("event=db_snapshot.%s skipped=unchanged", reason)
             return "skipped: 内容未变化"
 

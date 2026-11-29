@@ -117,6 +117,27 @@ HF 免费实例没有持久卷，容器一重启 `/app/data` 就没了。三条�
      会写清 `write_triggered` 与 `worst_case_loss_seconds`）；真要零丢失请用外部 Postgres；
 3. **什么都不配**——重启即清空，只适合演示；`/health/ready` 会返回 `persistent: false` 并在 `degraded_reasons` 里写明。
 
+### 怎么监控线上（第 58 批）
+
+`/health/detail` 以前对匿名一律 401，第三方探活（Uptime Kuma / 云监控 / cron）就只能看 `/health` 的一行状态，
+Worker 卡死、快照连续失败这类「能跑但坏了」的问题全被遮住。现在：
+
+- **匿名**可读脱敏子集：`status`、`services` 布尔值、`worker`（排队/运行/心跳/`stalled`/`hint`）、
+  `queues`、`persistence`（含 `durable` 与 `worst_case_loss_seconds`，但**不含私有 dataset 名**）、
+  库文件大小、沙箱是否开启；`redacted` 字段列明哪些没给。
+- **登录后**仍是全量：模型配置、预算档位、表行数、命令白名单、报告质量分布、告警全文。
+
+一条命令即可（不用登录，退出码 0/1/2 = 健康/降级/连不上）：
+
+```bash
+python scripts/monitor_probe.py                       # 探线上
+python scripts/monitor_probe.py --base http://127.0.0.1:8001
+python scripts/monitor_probe.py --json                # 供监控系统解析
+```
+
+`/health/ready` 与 `/health/detail` 的顶层 `status` 现在同口径：**持久化退化（快照 stale / 临时盘）也会降级**，
+不再只按「进程活着」判健康。
+
 ### 部署顺序
 
 1. 后端先上（Space build 完成、`/health` 返回 200）；

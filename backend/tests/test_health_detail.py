@@ -45,9 +45,18 @@ class HealthDetailTests(V2ApiTestBase):
         self.assertEqual(body.get("budget_profile"), settings.llm_budget_profile or "standard")
         self.assertIn("max_upstream_calls", body.get("budget_limits") or {})
 
-    def test_detail_requires_login(self) -> None:
+    def test_anonymous_detail_is_redacted_but_readable(self) -> None:
+        """第 58 批：匿名不再 401，但只拿到监控必需字段。"""
+
         resp = self.client.get("/health/detail")
-        self.assertEqual(resp.status_code, 401)
+        self.assertEqual(resp.status_code, 200, resp.text)
+        body = resp.json()
+        self.assertEqual(body.get("view"), "anonymous")
+        self.assertNotIn("llm", body)
+        self.assertNotIn("budget_limits", body)
+        self.assertIn("worker", body)
+        self.assertIn("persistence", body)
+        self.assertIn("redacted", body)
 
     def test_worker_block_reports_stall_consistently(self) -> None:
         resp = self.get("/health/detail")
