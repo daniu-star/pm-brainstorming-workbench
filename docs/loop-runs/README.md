@@ -405,6 +405,16 @@ R6/R7 留下的两条 P2 都在这批清掉，另外抓到并修了一个上线�
 - 设计取舍：「最后一道防线」类捕获（runner 步骤收口、健康检查兜底、第三方 SDK 异常翻译）保留宽泛类型——
   这类地方需要的正是「绝不让异常穿出去」，但必须写明原因；能确定类型的解析/校验路径一律收窄。
 
+### 第 60 批上线与验收（2026-11-29）
+
+| 项 | 结果 |
+| --- | --- |
+| GitHub | `f2da988` → `origin/main` |
+| HF Space | `e2ad75f18` → `RUNNING` |
+| `/backend/health/ready` | 200 `status=ok / persistent=true / stale=false` |
+| `monitor_probe.py` | `[OK] rc=0`（`ready=ok detail=ok persistent=True problems=[]`） |
+| 本地栈 | 8001/3001 已用新代码重启（含收窄后的 `synthesis` 捕获与 39 处原因标注） |
+
 已知仍未做（下一轮候选）：真正零丢失仍需外部 Postgres（要用户提供托管库）。
 
 ## 第 55 批（R7 通过 + 三项 P2 收口，2026-11-29）
