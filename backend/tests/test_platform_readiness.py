@@ -190,7 +190,12 @@ class PersistenceWarningTests(V2ApiTestBase):
             self.assertEqual(main._persistence_warnings(), [])
 
     def test_snapshot_mode_counts_as_persistent_with_worst_case_loss(self) -> None:
-        """第 46 批：SQLite 周期快照到私有 dataset 也是「能回来」，但要说出代价。"""
+        """第 46 批：SQLite 周期快照到私有 dataset 也是「能回来」，但要说出代价。
+
+        第 57 批起有写触发快照（默认防抖 5 秒），最坏丢窗从「一个周期 120 秒」
+        变成 ``min(interval, debounce + 10)`` = 15 秒；上报的数字必须跟着变，
+        否则健康接口会拿旧口径骗监控。
+        """
 
         env = {
             "SPACE_ID": "demo/space",
@@ -206,6 +211,26 @@ class PersistenceWarningTests(V2ApiTestBase):
         self.assertTrue(body["persistent"], body)
         self.assertEqual(body["persistence"]["kind"], "snapshot")
         self.assertEqual(body["persistence"]["repo"], "owner/pm-brainstorm-db")
+        self.assertTrue(body["persistence"]["write_triggered"], body["persistence"])
+        self.assertEqual(body["persistence"]["write_debounce_seconds"], 5)
+        self.assertEqual(body["persistence"]["worst_case_loss_seconds"], 15)
+        self.assertTrue(any("15 秒" in w for w in warnings), warnings)
+
+    def test_snapshot_mode_without_write_trigger_reports_full_interval(self) -> None:
+        """写触发被显式关掉（负数）时，最坏丢窗必须老实回到一个完整周期。"""
+
+        env = {
+            "SPACE_ID": "demo/space",
+            "DATABASE_URL": "",
+            "DB_SNAPSHOT_REPO": "owner/pm-brainstorm-db",
+            "DB_SYNC_TOKEN": "hf_demo",
+            "DB_SNAPSHOT_INTERVAL_SECONDS": "120",
+            "DB_SNAPSHOT_WRITE_DEBOUNCE_SECONDS": "-1",
+        }
+        with mock.patch.dict("os.environ", env, clear=False):
+            body = self.client.get("/health/ready").json()
+            warnings = main._persistence_warnings()
+        self.assertFalse(body["persistence"]["write_triggered"], body["persistence"])
         self.assertEqual(body["persistence"]["worst_case_loss_seconds"], 120)
         self.assertTrue(any("120 秒" in w for w in warnings), warnings)
 

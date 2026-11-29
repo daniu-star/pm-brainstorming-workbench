@@ -42,7 +42,7 @@ from sqlalchemy.orm import (
     sessionmaker,
 )
 
-from typing import Iterator
+from typing import Callable, Iterator
 
 
 from repositories.database_schema import (  # noqa: F401
@@ -130,6 +130,10 @@ def _build_engine(url: str) -> Engine:
     engine = create_engine(url, **kwargs)
     if url.startswith("sqlite"):
         event.listen(engine, "connect", _apply_sqlite_pragmas)
+    # 第 57 批：把「这次事务写过东西」变成提交回调（供写触发快照使用）。
+    event.listen(engine, "before_cursor_execute", _track_write_statement)
+    event.listen(engine, "commit", _on_engine_commit)
+    event.listen(engine, "rollback", _on_engine_rollback)
     return engine
 
 
@@ -164,6 +168,84 @@ def get_session_factory() -> sessionmaker[Session]:
         configure()
     assert _session_factory is not None
     return _session_factory
+
+
+# --------------------------------------------------------------------------- #
+# 提交回调（第 57 批）：把「真的写入了什么」变成可观察事件
+# --------------------------------------------------------------------------- #
+#
+# 周期快照的代价是最坏丢一个周期的写入。第 57 批把「有提交」这件事暴露出来，
+# 让快照模块可以做到「写后几秒内就落盘」，把最坏丢窗从 120s 压到个位数秒。
+#
+# 为什么用 Session 事件而不是在 session_scope 里 if 判断：
+# - 业务代码也有自己 new_session() + commit() 的地方（Worker 每个任务一个），
+#   只改 session_scope 会漏掉这些写；
+# - before_flush 能看到「真的有改动」（new/dirty/deleted 非空），
+#   纯读事务不会误触发上传。
+#
+# 回调本身必须是「极快的纯本地动作」（把标记文件写个时间戳），
+# 绝不能在这里做网络上传或数据库操作：它在 flush 之后、commit 之前执行。
+
+
+#: 认作「写」的 SQL 首关键字（覆盖 ORM flush 与 Core execute 两类写入路径）。
+_WRITE_VERBS = (
+    "INSERT",
+    "UPDATE",
+    "DELETE",
+    "REPLACE",
+    "CREATE",
+    "DROP",
+    "ALTER",
+    "TRUNCATE",
+)
+_commit_hooks: list[Callable[[], None]] = []
+_hooks_lock = threading.Lock()
+
+
+def register_commit_hook(hook: Callable[[], None]) -> None:
+    """注册「提交成功后的回调」；重复注册同一函数是幂等的（便于热重载/测试）。"""
+
+    with _hooks_lock:
+        if hook not in _commit_hooks:
+            _commit_hooks.append(hook)
+
+
+def unregister_commit_hook(hook: Callable[[], None]) -> None:
+    with _hooks_lock:
+        if hook in _commit_hooks:
+            _commit_hooks.remove(hook)
+
+
+def _track_write_statement(conn, cursor, statement, parameters, context, executemany) -> None:  # noqa: ANN001
+    """在连接上记一句「这次事务出现过写」；只按 SQL 首个关键字判断，不解析语义。"""
+
+    head = (statement or "").lstrip()[:16].upper()
+    for verb in _WRITE_VERBS:
+        if head.startswith(verb):
+            conn.info["_had_writes"] = True
+            return
+
+
+def _notify_commit_hooks() -> None:
+    with _hooks_lock:
+        hooks = tuple(_commit_hooks)
+    for hook in hooks:
+        try:
+            hook()
+        except Exception:  # noqa: BLE001 - 标记失败不能拖垮业务事务
+            logger.warning("event=db.commit_hook_failed hook=%r", hook, exc_info=True)
+
+
+def _on_engine_commit(conn) -> None:  # noqa: ANN001
+    """只有「写过东西且提交成功」才通知；纯读事务不会触发快照。"""
+
+    if conn.info.pop("_had_writes", False):
+        _notify_commit_hooks()
+
+
+def _on_engine_rollback(conn) -> None:  # noqa: ANN001
+    # 回滚说明这次改动没落盘，别让快照误以为有写入。
+    conn.info.pop("_had_writes", None)
 
 
 @contextmanager
@@ -266,6 +348,8 @@ __all__ = [
     "healthcheck",
     "initialize_database",
     "new_session",
+    "register_commit_hook",
     "reset_for_tests",
     "session_scope",
+    "unregister_commit_hook",
 ]

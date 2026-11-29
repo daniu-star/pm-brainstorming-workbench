@@ -529,6 +529,19 @@ class SnapshotSquashTests(unittest.TestCase):
 
 
 class SnapshotFileFormatTests(unittest.TestCase):
+    def test_encoding_is_time_independent(self) -> None:
+        """第 57 批：编码必须与压缩时刻无关，否则「内容未变化就跳过」永远不生效。
+
+        ``gzip.compress`` 默认把当前时间写进 GZIP 头，同一份库隔一秒压出来就不一样；
+        全量套件里跨秒跑到「第二次 flush」时会真的发生，于是空转也要推一次。
+        """
+
+        raw = b"SQLite format 3\x00" + b"payload" * 100
+        first = db_snapshot.encode_snapshot(raw)
+        time.sleep(1.1)
+        second = db_snapshot.encode_snapshot(raw)
+        self.assertEqual(first, second)
+
     def test_gzip_wrapper_is_valid(self) -> None:
         # 明确钉住「gzip + base64」这个格式，避免有人顺手改成裸 base64 后线上体积暴涨。
         raw = b"SQLite format 3\x00" + b"x" * 1000

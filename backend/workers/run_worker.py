@@ -319,6 +319,15 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     configure_logging(getattr(logging, str(args.log_level).upper(), logging.INFO))
+    # 第 57 批：Worker 与 Web 是两个进程，Worker 写完也要在库旁边留标记，
+    # Web 的快照线程才会在几秒内把这次写入落盘（而不是等下一个周期）。
+    try:
+        from core.db_snapshot import install_write_marker, snapshot_config
+
+        if install_write_marker(snapshot_config()):
+            logger.info("event=worker.snapshot_write_marker_installed")
+    except Exception:  # noqa: BLE001 - 标记装不上不能拖垮 Worker 启动
+        logger.exception("event=worker.snapshot_write_marker_failed")
     worker = RunWorker(
         worker_id=args.worker_id,
         interval=args.interval,

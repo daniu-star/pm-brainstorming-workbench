@@ -61,9 +61,15 @@ async def lifespan(app: FastAPI):
 
     # 快照持久化（第 46 批）：HF 免费实例没有持久卷，靠私有 dataset 仓库兜底。
     # 未配置 DB_SNAPSHOT_REPO/TOKEN 时 start() 就是 no-op，本地开发完全不受影响。
-    from core.db_snapshot import SnapshotUploader, snapshot_config
+    from core.db_snapshot import SnapshotUploader, install_write_marker, snapshot_config
 
-    uploader = SnapshotUploader(snapshot_config())
+    _snapshot_config = snapshot_config()
+    # 第 57 批：把「提交成功」接到落盘标记上（Worker 进程也会装）。
+    try:
+        install_write_marker(_snapshot_config)
+    except Exception:  # noqa: BLE001 - 标记装不上只影响落盘及时性，不能挡住启动
+        logger.exception("event=db_snapshot.write_marker_failed")
+    uploader = SnapshotUploader(_snapshot_config)
     if uploader.enabled:
         logger.info("event=db_snapshot.enabled repo=%s", uploader._config.get("repo"))  # noqa: SLF001
     # 第 47 批：健康接口要能看到「快照到底成没成」，所以留一个模块级引用。
@@ -525,11 +531,21 @@ def _persistence_warnings() -> list[str]:
             config = snapshot_config()
             if config["enabled"]:
                 interval = int(config["interval_seconds"])  # type: ignore[arg-type]
-                warnings.append(
-                    f"运行在 Hugging Face Space 且未设置 DATABASE_URL：数据靠每 {interval} 秒的"
-                    f" SQLite 快照恢复到私有 dataset（{config['repo']}）。快照不是强一致，"
-                    f"最坏会丢失最近 {interval} 秒内的写入"
-                )
+                raw_debounce = config.get("write_debounce_seconds", -1)
+                debounce = -1 if raw_debounce is None else int(raw_debounce)  # type: ignore[arg-type]
+                if debounce >= 0:
+                    warnings.append(
+                        f"运行在 Hugging Face Space 且未设置 DATABASE_URL：数据靠 SQLite 快照"
+                        f"恢复到私有 dataset（{config['repo']}）。提交后约 {debounce + 2} 秒内落盘"
+                        f"（写触发快照），另有每 {interval} 秒的周期快照兜底；上传失败会退避重试，"
+                        f"最坏仍可能丢最近 {min(interval, debounce + 10)} 秒内的写入"
+                    )
+                else:
+                    warnings.append(
+                        f"运行在 Hugging Face Space 且未设置 DATABASE_URL：数据靠每 {interval} 秒的"
+                        f" SQLite 快照恢复到私有 dataset（{config['repo']}）。快照不是强一致，"
+                        f"最坏会丢失最近 {interval} 秒内的写入"
+                    )
             else:
                 warnings.append(
                     "运行在 Hugging Face Space 且未设置 DATABASE_URL：SQLite 位于容器内，"
@@ -597,12 +613,19 @@ def _persistence_mode() -> dict:
 
             config = snapshot_config()
             if config["enabled"]:
+                interval = int(config["interval_seconds"])  # type: ignore[arg-type]
+                raw_debounce = config.get("write_debounce_seconds", -1)
+                debounce = -1 if raw_debounce is None else int(raw_debounce)  # type: ignore[arg-type]
+                write_triggered = debounce >= 0
                 mode = {
                     "kind": "snapshot",
                     "durable": True,
                     "repo": config["repo"],
-                    "interval_seconds": config["interval_seconds"],
-                    "worst_case_loss_seconds": config["interval_seconds"],
+                    "interval_seconds": interval,
+                    # 第 57 批：写触发把最坏丢窗从「一个周期」压到「防抖 + 上传耗时」。
+                    "write_triggered": write_triggered,
+                    "write_debounce_seconds": debounce,
+                    "worst_case_loss_seconds": min(interval, debounce + 10) if write_triggered else interval,
                 }
                 # 第 47 批（R4 P1）：持久化的「声明」必须跟「实测」对齐——
                 # 快照连续失败或久未成功时，durable 不能继续报 true。

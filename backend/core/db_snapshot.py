@@ -73,6 +73,14 @@ DOWNLOAD_TIMEOUT_SECONDS = 30
 #: 快照是整文件覆盖，历史留着没有价值，只会让仓库越长越大。
 DEFAULT_SQUASH_EVERY = 50
 SQUASH_TIMEOUT_SECONDS = 30
+#: 第 57 批：写触发快照的防抖窗口（秒）。提交后等这么久再上传，
+#: 避免一次命令里的连续写（Run + 状态 + 消息 + 事件）打出多次上传。
+#: 设成负数表示关闭写触发、回到纯周期快照。
+DEFAULT_WRITE_DEBOUNCE_SECONDS = 5
+MAX_WRITE_DEBOUNCE_SECONDS = 300
+#: 「有写入待落盘」的标记文件：放在库旁边，跨进程可见（Web 与 Worker 是
+#: 两个进程，Worker 写完没法直接通知 Web 里的上传线程，只能靠这个文件）。
+DIRTY_MARKER_NAME = "db_snapshot.dirty"
 
 UrlOpen = Callable[..., object]
 
@@ -113,6 +121,14 @@ def snapshot_config(env: dict[str, str] | None = None) -> dict[str, object]:
     except ValueError:
         interval = DEFAULT_INTERVAL_SECONDS
     interval = max(MIN_INTERVAL_SECONDS, interval)
+    raw_debounce = (source.get("DB_SNAPSHOT_WRITE_DEBOUNCE_SECONDS") or "").strip()
+    try:
+        debounce = int(raw_debounce) if raw_debounce else DEFAULT_WRITE_DEBOUNCE_SECONDS
+    except ValueError:
+        debounce = DEFAULT_WRITE_DEBOUNCE_SECONDS
+    # 0 表示「提交后立刻尝试上传」；负数表示关闭写触发（只保留周期快照）。
+    if debounce >= 0:
+        debounce = min(MAX_WRITE_DEBOUNCE_SECONDS, debounce)
     database_url = (source.get("DATABASE_URL") or "").strip()
     local_path = (source.get("DB_SNAPSHOT_PATH") or "").strip()
     if not local_path:
@@ -125,8 +141,61 @@ def snapshot_config(env: dict[str, str] | None = None) -> dict[str, object]:
         "repo": repo,
         "token": token,
         "interval_seconds": interval,
+        "write_debounce_seconds": debounce,
         "local_path": local_path,
     }
+
+
+def dirty_marker_path(config: dict[str, object]) -> Path:
+    """「有写入待落盘」标记文件的位置：跟库放同一个目录（容器里是 /app/data）。"""
+
+    return Path(str(config["local_path"])).parent / DIRTY_MARKER_NAME
+
+
+def mark_dirty_marker(path: Path, *, now: float | None = None) -> None:
+    """写一个 epoch 时间戳；用「临时文件 + 原子替换」避免读到半截内容。"""
+
+    stamp = time.time() if now is None else now
+    tmp = path.with_name(path.name + ".tmp")
+    try:
+        tmp.write_text(f"{stamp:.3f}", encoding="utf-8")
+        os.replace(tmp, path)
+    except OSError:  # noqa: BLE001 - 标记失败只影响落盘及时性，不能影响业务
+        logger.debug("event=db_snapshot.mark_failed path=%s", path, exc_info=True)
+
+
+def read_dirty_marker(path: Path) -> float | None:
+    """读标记时间戳；文件不存在/内容损坏都返回 ``None``（当作没有待落盘写入）。"""
+
+    try:
+        text = path.read_text(encoding="utf-8").strip()
+    except OSError:
+        return None
+    try:
+        return float(text)
+    except ValueError:
+        return None
+
+
+def install_write_marker(config: dict[str, object]) -> bool:
+    """把「提交成功」接到标记文件上（第 57 批）。
+
+    Web 与 Worker 是两个进程：两边都装这个回调，谁写了谁就在库里留个时间戳，
+    Web 里的快照线程定期看这个时间戳，发现新写入就在防抖窗口后上传。
+    未启用快照时直接返回 False（本地开发不产生任何额外 IO）。
+    """
+
+    if not config.get("enabled"):
+        return False
+    path = dirty_marker_path(config)
+
+    def _mark() -> None:
+        mark_dirty_marker(path)
+
+    from repositories import database  # 延迟导入：避免模块级循环依赖
+
+    database.register_commit_hook(_mark)
+    return True
 
 
 def sqlite_path_from_database_url(url: str) -> str:
@@ -160,9 +229,15 @@ def snapshot_squash_url(repo: str) -> str:
 
 
 def encode_snapshot(raw: bytes) -> str:
-    """gzip + base64：HF 拒收二进制，文本文件才推得上去。"""
+    """gzip + base64：HF 拒收二进制，文本文件才推得上去。
 
-    return base64.b64encode(gzip.compress(raw, 6)).decode("ascii")
+    ``mtime=0`` 不是随手写的：``gzip.compress`` 默认把当前时间写进 GZIP 头，
+    同一份库隔一秒压缩出来的 base64 就不一样，``flush()`` 里「内容与上次相同
+    就跳过」的判定会永远不成立——表现为空转也要每周期提交一次（第 57 批全量
+    回归暴露：单独跑绿、套件里跨秒就红）。固定成 0 后快照文本才可直接比对新旧。
+    """
+
+    return base64.b64encode(gzip.compress(raw, 6, mtime=0)).decode("ascii")
 
 
 def decode_snapshot(text: str) -> bytes:
@@ -298,6 +373,18 @@ class SnapshotUploader:
         self.squashes = 0
         self._uploads_since_squash = 0
         self.last_squash_error: str | None = None
+        #: 第 57 批：写触发快照（提交后防抖上传，把最坏丢窗压到个位数秒）。
+        # 注意：防抖 0 是合法值（提交后立即上传），不能用 ``or -1`` 兜底，
+        # 否则 0 会被当成假值退化成「关闭」（第 57 批测试抓到的真 bug）。
+        raw_debounce = config.get("write_debounce_seconds", -1)
+        self._write_debounce = -1.0 if raw_debounce is None else float(raw_debounce)
+        self._marker_path = dirty_marker_path(config) if self.enabled else None
+        self._poll_seconds = float(config.get("_poll_seconds", 1.0) or 1.0)  # noqa: SLF001 - 测试可注入
+        #: 已处理过的最新标记时间戳（单调递增，用来判断「又写了新的」）。
+        self.last_handled_mark: float | None = None
+        #: 写触发上传的次数与最近一次写触发落盘时刻。
+        self.write_uploads = 0
+        self.last_write_flush_at: float | None = None
 
     @property
     def enabled(self) -> bool:
@@ -331,6 +418,15 @@ class SnapshotUploader:
             "squash_every": int(self._config.get("squash_every") or DEFAULT_SQUASH_EVERY),
             "last_squash_error": self.last_squash_error,
             "stale": stale,
+            # 第 57 批：写触发是否开启、防抖多长、以及写触发上传过几次。
+            "write_triggered": self._write_debounce >= 0,
+            "write_debounce_seconds": self._write_debounce,
+            "write_uploads": self.write_uploads,
+            "last_write_flush_age_seconds": (
+                None
+                if self.last_write_flush_at is None
+                else round(max(0.0, time.time() - self.last_write_flush_at), 1)
+            ),
         }
 
     def record_failure(self, reason: str, *, kind: str = "permanent") -> str:
@@ -362,15 +458,52 @@ class SnapshotUploader:
     def start(self) -> None:
         if not self.enabled or self._thread is not None:
             return
+        # 第 57 批：先把「此刻已有的标记」记成已处理，再起线程。
+        # 这件事必须同步做：若放进线程里做，启动瞬间真的发生了写入时，
+        # 那次写入会被当成「上一个容器留下的陈旧标记」吞掉（不再上传）。
+        if self._marker_path is not None:
+            self.last_handled_mark = read_dirty_marker(self._marker_path)
         interval = float(self._config.get("interval_seconds") or DEFAULT_INTERVAL_SECONDS)
         self._thread = threading.Thread(target=self._run, args=(interval,), name="db-snapshot", daemon=True)
         self._thread.start()
         logger.info("event=db_snapshot.start interval=%ss repo=%s", interval, self._config.get("repo"))
 
     def _run(self, interval: float) -> None:
-        # 首次延迟一个周期：启动瞬间服务还在处理恢复/建表，抢 IO 没意义。
-        while not self._stop.wait(interval):
-            self.flush(reason="periodic")
+        """主循环：周期快照 + 写触发快照（第 57 批）。
+
+        写触发的做法：每 ``poll`` 秒看一次标记文件（跨进程时间戳），发现有新写入
+        就先等满防抖窗口再上传，把「一次业务命令里的 4-5 次写」合并成一次提交。
+        上传失败不推进 ``last_handled_mark``，下一个轮询再试（失败已由 flush 记账）。
+        """
+
+        poll = max(0.2, self._poll_seconds)
+        last_periodic = time.monotonic()
+        pending_mark: float | None = None
+        pending_since: float | None = None
+        # 游标由 start() 在起线程前同步记录（见那里的注释）。
+        while not self._stop.wait(poll):
+            now = time.monotonic()
+            if self._write_debounce >= 0 and self._marker_path is not None:
+                mark = read_dirty_marker(self._marker_path)
+                if mark is not None and (self.last_handled_mark is None or mark > self.last_handled_mark):
+                    if pending_mark is None or mark > pending_mark:
+                        pending_mark = mark
+                    if pending_since is None:
+                        pending_since = now
+                    if now - pending_since >= self._write_debounce:
+                        result = self.flush(reason="write")
+                        handled = result.startswith("uploaded") or result == "skipped: 内容未变化"
+                        if handled:
+                            self.last_handled_mark = pending_mark
+                            self.last_write_flush_at = time.time()
+                            pending_mark = None
+                            pending_since = None
+                        else:
+                            # 失败：重新计时，避免每 poll 秒就打一次远端。
+                            pending_since = now
+            if now - last_periodic >= interval:
+                self.flush(reason="periodic")
+                last_periodic = now
 
     def stop(self, *, flush: bool = True) -> None:
         self._stop.set()
@@ -504,6 +637,9 @@ class SnapshotUploader:
                 pass
             self._last_digest = text
             self.record_success()
+            if reason == "write":
+                self.write_uploads += 1
+                self.last_write_flush_at = time.time()
             self._uploads_since_squash += 1
             self._maybe_squash()
             result = f"uploaded: {size} 字节 -> {len(text)} 字符 commit={commit or '?'}"

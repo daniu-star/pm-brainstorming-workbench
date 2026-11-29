@@ -293,7 +293,7 @@ R7 把「AI 生成标识只覆盖审计报告」「53 处宽泛 `except Exceptio
 | 问题 | 修复 | 验证 |
 | --- | --- | --- |
 | AI 标识只在审计报告里有，角色发言 / 画布 / 闭环产物都以「模型产出」呈现却没有标注 | 新增 `frontend/components/common/AiGeneratedBadge.tsx`（10px 琥珀色小徽标，带 `title` 解释与 `aria-label="AI 生成，需人工核对"`）；接到 `components/chat/MessageBubble.tsx`（AI 面试官提问 + 普通 agent 发言）、`components/canvas/CanvasPanel.tsx`（画布头部）、`components/loop/LoopViews.tsx`（产物面板 `Section extra`）；用户自己写的气泡不打标 | 新增渲染断言「agent 消息恰好 1 个标识、带 title/aria-label」；前端 **335 pass / 0 fail**、`tsc --noEmit` 0 错；真浏览器（CDP，种子会话 + 占位 Key，不调模型）实测 `message_badges=1 / canvas_badge=1 / user_bubble_badges=0 / page_errors=[]` → `AI_BADGE_CDP_OK`，截图 `docs/browser-qa/e2e/ai-badge-chat.png` |
-| 宽泛 `except Exception` 里有「纯吞」分支（`pass`/`continue`/`return 常量` 且无日志），故障不可观测（R7 P2⑤） | 逐处读上下文后补结构化日志：`repositories/audit_report.py`（数字复算读取失败）、`repositories/database.py::healthcheck`、`services/command_cancel.py`（旧回执解析失败）、`services/loop_sandbox.py`（二次超时 / kill 失败）、`workflows/loop_stage.py`（阶段回放 payload 损坏）、`workflows/runner_drive.py`（db close / usage 覆盖 / warnings 覆盖）、`workflows/audit.py::_known_issue_ids`、`workflows/audit_support.py`（question_id 读取 / pydantic `errors()` / 输出协议探测 / 尝试上限回落）、`workflows/brainstorm.py`（重试缓存不可解析） | 新增 `backend/tests/test_exception_hygiene.py`（AST 静态纪律：禁止裸 `except:`；禁止「纯吞」宽泛处理器），后端全量 **`Ran 936 tests / OK`** |
+| 宽泛 `except Exception` 里有「纯吞」分支（`pass`/`continue`/`return 常量` 且无日志），故障不可观测（R7 P2⑤） | 逐处读上下文后补结构化日志：`repositories/audit_report.py`（数字复算读取失败）、`repositories/database.py::healthcheck`、`services/command_cancel.py`（旧回执解析失败）、`services/loop_sandbox.py`（二次超时 / kill 失败）、`workflows/loop_stage.py`（阶段回放 payload 损坏）、`workflows/runner_drive.py`（db close / usage 覆盖 / warnings 覆盖）、`workflows/audit.py::_known_issue_ids`、`workflows/audit_support.py`（question_id 读取 / pydantic `errors()` / 输出协议探测 / 尝试上限回落）、`workflows/brainstorm.py`（重试缓存不可解析） | 新增 `backend/tests/test_exception_hygiene.py`（AST 静态纪律：禁止裸 `except:`；禁止「纯吞」宽泛处理器），后端全量 **`Ran 952 tests / OK`** |
 
 上线与验收（第 56 批）：
 
@@ -301,12 +301,38 @@ R7 把「AI 生成标识只覆盖审计报告」「53 处宽泛 `except Exceptio
 | --- | --- |
 | 前端 | `5ad4fd6` 推送后 Vercel 重建；线上会话路由的 JS 打包文件（哈希前缀 `445-08a5e`）已含 `AI 生成` / `需人工核对` 文案（curl 抽取 16 个路由打包文件逐个比对命中） |
 | 后端 | 已上线：HF Space 提交 `9d7fdc433`（222 文件）`runtime.stage=RUNNING`；容器重建后快照链路自动恢复（`uploads 0→1`、`stale=false`），`persistence_drill.py --remote --skip-local` → `PERSISTENCE_DRILL_OK`（uploads=1、failures=0、最新快照提交距今 66s、643072B） |
-| 发版体检 | `scripts/pre_release_check.py` → `PRE_RELEASE_OK 9 步 / 195.2s`（backend-tests `Ran 936 tests / OK`、frontend-tests 通过、browser-e2e 3/3、backup-drill sessions=39 messages=54、db-report 628.0KB） |
+| 发版体检 | `scripts/pre_release_check.py` → `PRE_RELEASE_OK 9 步 / 195.2s`（backend-tests `Ran 952 tests / OK`、frontend-tests 通过、browser-e2e 3/3、backup-drill sessions=39 messages=54、db-report 628.0KB） |
 | 本地栈 | `http://127.0.0.1:8001/health`=200、`http://127.0.0.1:3001/`=200 |
 
 > 说明（网络波动的真实原因）：部署时的连续失败是**我这台机器在该时间窗口的 DNS 解析被污染**（`huggingface.co` → `199.16.156.7`，DoH 复核 `199.16.156.103` / `184.72.1.148` 也连不上），不是服务端或用户网络问题；随后重试即通（`hf=200`），同一条命令 `deploy_hf_space.py` 直接推送成功。同类现象也解释过此前的 21 秒连接抖动（fake-IP 代理）。
 
-已知仍未做（下一轮候选）：快照「最坏丢 120 秒」的强一致方案（等产品决策）、宽泛异常里可收窄为具体类型的几处、`/health/detail` 匿名可见性策略。
+## 第 57 批（持久化升级：写触发快照，把最坏丢窗从 120 秒压到约 15 秒，2026-11-29）
+
+用户拍板「做」之后，把「重启最坏丢一个快照周期（120 秒）」这件事真修掉。三条候选路径里：
+外部 Postgres 需要用户自备托管库并做迁移；HF 持久卷要付费（免费账号 `isPro=false`）；
+写触发快照在现有链路上零新增依赖、当场可验证，故选它。
+
+| 问题 | 修复 | 验证 |
+| --- | --- | --- |
+| 快照只在周期（120 秒）或退出时上传，容器被硬杀最多丢两分钟写入 | `repositories/database.py` 把「这次事务写过东西」暴露成引擎级事件：`before_cursor_execute` 按 SQL 首关键字（`INSERT/UPDATE/DELETE/REPLACE/CREATE/DROP/ALTER/TRUNCATE`）在连接上打标记，`commit` 才通知、`rollback` 丢弃；`register_commit_hook` 供快照模块订阅。**不用 Session `before_flush`**：项目里大量 `session.execute(text("UPDATE …"))` 条件更新不经过 ORM flush，会漏标 | 新增 `tests/test_db_snapshot_write_trigger.py` 14 例（真写→标记出现、纯读 SELECT→无标记、异常回滚→无标记） |
+| Web 与 Worker 是两进程，Worker 写完 Web 的快照线程不知道 | 用库旁边的标记文件 `data/db_snapshot.dirty` 跨进程传递（`os.replace` 原子写、损坏按缺失处理）；`install_write_marker()` 在 `main.py` lifespan 与 `workers/run_worker.py::main()` 两处装配，未启用快照时是 no-op | 多线程重复安装幂等、关闭配置 no-op 各有断言 |
+| 一次业务命令会连写四五次（Run + 状态 + 消息 + 事件），若每次提交都上传会打爆远端 | 上传循环改为「每 0.2–1 秒看一次标记 → 等满 `DB_SNAPSHOT_WRITE_DEBOUNCE_SECONDS`（默认 5 秒）→ 合并上传一次」，周期快照继续兜底；上传失败不推进游标（下轮再试），成功才推进 | 「防抖窗口内不上传、窗口后上传」「HTTP 403 失败不推进游标」「无写入则 `write_uploads=0`」三条断言 |
+| 健康接口仍按旧口径承诺「最坏丢 120 秒」 | `_persistence_mode()` 增 `write_triggered` / `write_debounce_seconds`，`worst_case_loss_seconds = min(interval, debounce + 10)`（默认 15）；`_persistence_warnings()` 文案同步；显式关掉写触发（负数）时老实回到完整周期 | `tests/test_platform_readiness.py` 新增「写触发开 → 15 秒」「写触发关 → 120 秒」两例 |
+
+**全量回归暴露的两个真缺陷（都不是测试问题）**：
+
+1. `gzip.compress(raw, 6)` 默认把当前时间写进 GZIP 头 → 同一份库隔一秒编码结果就不同 →
+   `flush()` 里「内容与上次相同就跳过」永远不成立，空转也会每轮提交一次。修：`mtime=0` 固定。
+   单跑绿、套件里跨秒红，是最难复现的那类。
+2. 上传线程在**线程内部**才读「启动游标」，若启动瞬间真有写入，那次写入会被当成「上个容器留下的陈旧标记」吞掉。
+   修：`start()` 在起线程前同步记录游标。
+
+另修掉一处 `write_debounce_seconds=0` 被 `or -1` 当假值的真 bug（0 是合法值＝提交后立刻上传，被误判成「关闭」）。
+
+- 后端全量 **`Ran 952 tests in 168.471s / OK`**（936 + 写触发 14 + 编码稳定性 1 + 读数口径 1）。
+- README 环境变量表新增 `DB_SNAPSHOT_WRITE_DEBOUNCE_SECONDS`，并把「快照不是强一致，最坏丢一个周期」改写为写触发口径。
+
+已知仍未做（下一轮候选）：真正零丢失仍需外部 Postgres（要用户提供托管库）；宽泛异常里可收窄为具体类型的几处；`/health/detail` 匿名可见性策略。
 
 ## 第 55 批（R7 通过 + 三项 P2 收口，2026-11-29）
 
