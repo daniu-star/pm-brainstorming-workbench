@@ -357,6 +357,18 @@ R6/R7 留下的两条 P2 都在这批清掉，另外抓到并修了一个上线�
 - 后端全量 **`Ran 959 tests in 82.256s / OK`**（952 + 匿名可见性 5 + 新鲜度 2）。
 - `/health/ready` 与 `/health/detail` 顶层判定统一走 `_detail_status()`（服务布尔 + worker db/stalled + persistence.durable）。
 
+### 第 58 批上线与验收（2026-11-29）
+
+| 项 | 结果 |
+| --- | --- |
+| GitHub | `82b2420`（后端 959 用例）→ `origin/main` |
+| HF Space | `bebd50c11` → `RUNNING`（224 文件） |
+| `/backend/health/ready` | **200** `status=ok / persistent=true / durable=true / stale=false`，`worst_case_loss_seconds=15`，`write_triggered=true`（修复前同一 URL 是 **503 + `skipped=76` / `last_ok_age=8900s` / `durable=false`**） |
+| 匿名 `/backend/health/detail` | **200** `view=anonymous`，含 services/worker/queues/persistence/库大小/沙箱开关，`redacted` 列明隐藏项；匿名响应里**没有**私有 dataset 名（修复前 401） |
+| `scripts/monitor_probe.py` | 线上 `[OK]`，`rc=0`；`--json` 输出 `ready=ok detail=ok persistent=true problems=[]` |
+| 写触发复验 | 发一封验证码（一次真实写）→ **3.7 秒**后 `write_uploads 0→1`、`uploads 1→2` |
+| 持久化演练 | `PERSISTENCE_DRILL_OK`（`uploads=2 failures=0 last_ok_age=31.7s`；dataset 最新快照 643072B，距今 34s） |
+
 已知仍未做（下一轮候选）：真正零丢失仍需外部 Postgres（要用户提供托管库）；宽泛异常里可收窄为具体类型的几处。
 
 ## 第 55 批（R7 通过 + 三项 P2 收口，2026-11-29）
