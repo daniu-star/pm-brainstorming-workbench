@@ -436,6 +436,17 @@ R6/R7 留下的两条 P2 都在这批清掉，另外抓到并修了一个上线�
 - 线上默认保持开启（`HEALTH_DETAIL_ANONYMOUS` 未设置），因此第三方面向 www.brainstorming.top 的探针仍可用；
   关闭态由单测覆盖，避免为了验证关闭态在线上重启容器、扰动快照游标。
 
+### 第 61 批上线与验收（2026-11-30）
+
+| 项 | 结果 |
+| --- | --- |
+| GitHub | `5ecb4b6` → `origin/main` |
+| HF Space | `01b555557` → `RUNNING`（224 文件，父 `e2ad75f18`） |
+| `/backend/health/ready` | 200 `status=ok / persistent=true / persistence.kind=snapshot / stale=false` |
+| `/backend/health/detail`（匿名） | 200 `view=anonymous`、`status=ok`，字段集合与第 58 批一致（`note/persistence/queues/redacted/sandbox/services/status/storage/view/worker`） |
+| `monitor_probe.py` | 线上 `[OK] rc=0`；`--json` = `{"ok":true,"problems":[],"persistent":true,"view":"anonymous","ready":"ok"}` |
+| 部署备注 | 本机 DNS 再次进入污染窗口（`huggingface.co` → `199.16.156.7`，直连 21s 失败）；改用本机代理 `HTTPS_PROXY=http://127.0.0.1:12000` 后一次推送成功——**不是代码或服务端问题** |
+
 ## 第 55 批（R7 通过 + 三项 P2 收口，2026-11-29）
 
 R7 独立评测（只读子代理，基线 `fbb2bac`）：A100 / B95 / C92 / D94 / E90 / F100 / G98 / H100 → **加权 95.55**，闸门总分≥95、A≥95、D≥90、P0=0 全部 PASS，评测组签字。R7 同时留了 3 条 P2，本轮逐条修：
