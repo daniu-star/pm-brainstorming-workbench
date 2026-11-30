@@ -99,9 +99,55 @@ def default_database_url() -> str:
     """默认使用 backend/data/app.db；测试可用 DATABASE_URL 或 configure() 覆盖。"""
     configured = os.environ.get("DATABASE_URL")
     if configured:
-        return configured
+        return normalize_database_url(configured)
     DEFAULT_DATA_DIR.mkdir(parents=True, exist_ok=True)
     return f"sqlite+pysqlite:///{DEFAULT_DB_FILE.as_posix()}"
+
+
+def normalize_database_url(url: str) -> str:
+    """把托管平台给的 Postgres 串统一成 psycopg3 驱动（第 62 批）。
+
+    Neon / Supabase / Railway 控制台复制的连接串是 ``postgresql://…`` 或
+    ``postgres://…``，SQLAlchemy 默认据此去找 psycopg2；本项目只装 psycopg3，
+    所以这里改写成 ``postgresql+psycopg://``——用户把平台给的串直接粘进
+    ``DATABASE_URL`` 就能用，不用记驱动名。
+
+    其余 URL（``sqlite+pysqlite://``、``postgresql+psycopg://`` 本身）原样返回。
+    """
+
+    raw = (url or "").strip()
+    for prefix in ("postgres://", "postgresql://", "postgresql+psycopg2://"):
+        if raw.startswith(prefix):
+            return "postgresql+psycopg://" + raw[len(prefix) :]
+    return raw
+
+
+def _pool_kwargs(url: str) -> dict:
+    """外部数据库的连接池参数。
+
+    默认池子刻意开得很小：HF Space 免费实例只有 2 vCPU / 512MB，每个 uvicorn
+    worker 都持有一个连接池，池子大了只会把数据库的 ``max_connections`` 吃满
+    （Neon/Supabase 免费档通常 20~60 个连接）。真的需要更大并发时用
+    ``DATABASE_POOL_SIZE`` / ``DATABASE_MAX_OVERFLOW`` 调。
+    """
+
+    def _int(name: str, default: int, minimum: int) -> int:
+        raw = (os.environ.get(name) or "").strip()
+        try:
+            return max(minimum, int(raw)) if raw else default
+        except ValueError:
+            return default
+
+    if url.startswith("sqlite"):
+        return {}
+    return {
+        "pool_size": _int("DATABASE_POOL_SIZE", 5, 1),
+        "max_overflow": _int("DATABASE_MAX_OVERFLOW", 5, 0),
+        "pool_timeout": 30,
+        # 托管库通常几分钟就掐掉空闲连接；先于服务端回收，避免拿到死连接。
+        "pool_recycle": 1800,
+        "connect_args": {"connect_timeout": 10},
+    }
 
 
 def _apply_sqlite_pragmas(dbapi_connection, _connection_record) -> None:  # noqa: ANN001
@@ -124,9 +170,12 @@ _engine_url: str | None = None
 
 
 def _build_engine(url: str) -> Engine:
+    url = normalize_database_url(url)
     kwargs: dict = {"future": True, "pool_pre_ping": True}
     if url.startswith("sqlite"):
         kwargs["connect_args"] = {"check_same_thread": False, "timeout": 30}
+    else:
+        kwargs.update(_pool_kwargs(url))
     engine = create_engine(url, **kwargs)
     if url.startswith("sqlite"):
         event.listen(engine, "connect", _apply_sqlite_pragmas)
@@ -348,6 +397,7 @@ __all__ = [
     "healthcheck",
     "initialize_database",
     "new_session",
+    "normalize_database_url",
     "register_commit_hook",
     "reset_for_tests",
     "session_scope",

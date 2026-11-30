@@ -48,6 +48,8 @@ Space 的 *Settings → Variables and secrets* 里至少要有：
 | `DB_SNAPSHOT_REPO` / `DB_SNAPSHOT_TOKEN` | 可选。免费实例没有持久卷时，把 SQLite 周期快照推送到私有 dataset（如 `owner/pm-brainstorm-db`），启动时先恢复再建表；令牌可复用 Space secret `DB_SYNC_TOKEN`。**写触发快照让提交后几秒内落盘，周期快照兜底；上传连续失败时 `/health/ready` 会降级为 `degraded`** |
 | `DB_SNAPSHOT_INTERVAL_SECONDS` | 快照周期（兜底），默认 `120`，下限 `30` |
 | `DB_SNAPSHOT_WRITE_DEBOUNCE_SECONDS` | 写触发快照的防抖窗口，默认 `5`；`0` = 提交后立刻上传，负数 = 关闭写触发（只保留周期快照） |
+| `DATABASE_URL` | 可选。指向外部 Postgres（`postgresql://…` 即可，驱动名会自动纠正）；设置后数据落在托管库，快照机制自动关闭 |
+| `DATABASE_POOL_SIZE` / `DATABASE_MAX_OVERFLOW` | 可选。外部 Postgres 的连接池大小，默认 `5` / `5`；免费档连接数有限时别再调大 |
 | `CORS_ORIGINS` | 兜底用；同源反代下 CORS 不参与，但直连调试时需要 `https://www.brainstorming.top` |
 
 > 从 V3 升级上来时的变量名：V4 仍兼容旧的 `JWT_SECRET` / `SMTP_FROM_EMAIL`（代码里自动回退），
@@ -55,9 +57,11 @@ Space 的 *Settings → Variables and secrets* 里至少要有：
 
 ### 持久化
 
-SQLite 默认落在镜像内的 `/app/data` 目录（`app.db`）。HF Space 免费实例**没有持久卷**，重启会回到干净库；
-要长期保存数据，把 `DATABASE_URL` 指向外部数据库（如托管 Postgres，SQLAlchemy 直接可用），
-或把 `/app/data` 挂成持久卷。
+SQLite 默认落在镜像内的 `/app/data` 目录（`app.db`）。HF Space 免费实例**没有持久卷**，重启会回到干净库。
+要长期保存数据，两条路：
+
+- **换成外部 Postgres（推荐，可做到零丢失）**：见下面「换成外部 Postgres（第 62 批）」；
+- **保留 SQLite + 快照**：把快照推到私有 dataset，见「免费实例如何保住数据（第 46 批）」。
 
 ### 手动构建与本地验证
 
@@ -116,6 +120,63 @@ HF 免费实例没有持久卷，容器一重启 `/app/data` 就没了。三条�
    - 代价：仍是**最终一致**而不是强一致，容器被硬杀最多丢最近十来秒的写入（`/health/ready` 的 `persistence.kind=snapshot`
      会写清 `write_triggered` 与 `worst_case_loss_seconds`）；真要零丢失请用外部 Postgres；
 3. **什么都不配**——重启即清空，只适合演示；`/health/ready` 会返回 `persistent: false` 并在 `degraded_reasons` 里写明。
+
+### 换成外部 Postgres（第 62 批，约 5 分钟）
+
+目标：数据放进真正的托管库，容器重启、重建、被删都不丢。项目只在启动时读 `DATABASE_URL`，
+换库不改代码；连接池默认 5 + 5，避免把免费档连接数打满。
+
+#### 1. 建一个免费库（二选一）
+
+**Neon（推荐）**
+
+1. 打开 <https://neon.tech> → GitHub 登录 → *Create project*（区域选近的，如 Singapore）；
+2. 项目页 *Connection string* 选 **Pooled connection**（主机名带 `-pooler`），复制形如
+   `postgresql://user:pass@ep-xxx-pooler.ap-southeast-1.aws.neon.tech/neondb?sslmode=require` 的串；
+3. 免费档够用；库空闲会休眠，冷启动约 1 秒。
+
+**Supabase**
+
+1. <https://supabase.com> → *New project*（记下数据库密码）；
+2. *Project Settings → Database → Connection string → URI*，把 `[YOUR-PASSWORD]` 换成真实密码；
+3. 优先用 **Transaction pooler**（端口 `6543`）的串，免费档连接数更宽裕。
+
+> 连接串里的 `postgresql://` 不用手改成 `postgresql+psycopg://`——第 62 批起代码会自动纠正驱动名。
+
+#### 2. 先在本机干跑一次迁移（不碰线上）
+
+```bash
+cd backend
+../.venv/Scripts/python.exe ../scripts/migrate_sqlite_to_postgres.py \
+  --source data/app.db \
+  --target "postgresql://user:pass@host/db?sslmode=require" \
+  --dry-run
+```
+
+行数看起来对，就去掉 `--dry-run` 真迁。脚本按外键顺序整库复制、复制后逐表核对行数，
+成功输出 `MIGRATE_OK tables=N rows=M`；源库以只读方式打开。目标库非空时会拒绝写入，
+要覆盖必须显式加 `--truncate`。
+
+#### 3. 配到 Space 上并验证
+
+*Settings → Variables and secrets* 加 secret `DATABASE_URL`（值就是上面的串），然后 *Restart space*。
+启动日志会显示快照被跳过（外部库不需要快照），随后 `[container] db-ready`。验证：
+
+```bash
+curl -s https://www.brainstorming.top/backend/health/ready
+```
+
+期望 `persistence` 是 `{"kind": "external", "durable": true}`，且**不再有** `snapshot` 子块。
+
+#### 4. 线上已有数据怎么迁过去
+
+线上数据此刻在私有 dataset 的快照里。用 `python scripts/persistence_drill.py` 能拉最新快照并校验，
+把快照解码出的 sqlite 作为 `--source` 再按第 2 步迁；或把连接串发我，我直接用线上快照迁一次并核对行数。
+
+#### 5. 回滚
+
+删掉 Space 的 `DATABASE_URL` secret 并重启 → 自动回到 SQLite + dataset 快照；原快照文件还在，
+不会因为切过 Postgres 而丢。切换前后两边数据不自动同步，回滚前请确认哪一边是最新的。
 
 ### 怎么监控线上（第 58 批）
 

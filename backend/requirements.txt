@@ -6,6 +6,10 @@ python-multipart==0.0.20
 # 数据层（PRD ADR-03：SQLAlchemy 2.x Repository + Alembic 迁移）
 SQLAlchemy==2.1.9
 alembic==1.20.1
+# 外部 Postgres 驱动（第 62 批）：托管平台给的 postgresql:// 串在
+# repositories/database.normalize_database_url() 里改写成 postgresql+psycopg://，
+# 所以这里只装 psycopg3；binary 轮子省掉容器里编译 libpq 的麻烦。
+psycopg[binary]>=3.2,<4
 
 # 配置与序列化
 pydantic==2.10.4

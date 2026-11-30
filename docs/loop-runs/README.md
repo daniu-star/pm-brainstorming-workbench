@@ -447,6 +447,34 @@ R6/R7 留下的两条 P2 都在这批清掉，另外抓到并修了一个上线�
 | `monitor_probe.py` | 线上 `[OK] rc=0`；`--json` = `{"ok":true,"problems":[],"persistent":true,"view":"anonymous","ready":"ok"}` |
 | 部署备注 | 本机 DNS 再次进入污染窗口（`huggingface.co` → `199.16.156.7`，直连 21s 失败）；改用本机代理 `HTTPS_PROXY=http://127.0.0.1:12000` 后一次推送成功——**不是代码或服务端问题** |
 
+## 第 62 批（外部 Postgres：粘串即用 + 整库迁移脚本，2026-11-30）
+
+用户问「这个postgres怎么建构？」——此前「要零丢失就换外部 Postgres」只写在文档里，
+代码里既没有 PG 驱动、也没有连接池参数，更没有把已有数据搬过去的脚本。这批把它做成真能用的路径：
+用户只要建一个免费库、把连接串填进 Space，剩下的（驱动名、池大小、建表、迁移、验证、回滚）都不用手动处理。
+
+| 改动 | 说明 |
+| --- | --- |
+| 驱动名归一化 | `backend/repositories/database.py::normalize_database_url()`：把托管平台复制的 `postgres://`、`postgresql://`、`postgresql+psycopg2://` 统一改成 `postgresql+psycopg://`（项目只装 psycopg3，不归一化时 SQLAlchemy 会去找 psycopg2 并报错） |
+| 连接池 | `_pool_kwargs()`：非 SQLite 时 `pool_size=5`、`max_overflow=5`（env `DATABASE_POOL_SIZE` / `DATABASE_MAX_OVERFLOW` 可调，带下限钳制）、`pool_recycle=1800`、`pool_timeout=30`、`connect_args={"connect_timeout":10}`；SQLite 分支完全不变 |
+| 依赖 | `backend/requirements.txt` 增 `psycopg[binary]>=3.2,<4`，镜像重建即装，用户不用手装 |
+| 迁移脚本 | 新增 `scripts/migrate_sqlite_to_postgres.py`：`--source`（路径或 URL，默认 `backend/data/app.db`）、`--target`（默认 `DATABASE_URL`）、`--truncate`、`--batch`、`--dry-run`、`--json`；源库以只读 URI 打开，按外键顺序整库复制，复制后逐表核对行数，成功打印 `MIGRATE_OK tables=N rows=M`，失败只给一行 `[FAIL]` 与退出码 1/2 |
+| 快照自动关 | `db_snapshot.snapshot_config()` 对非 SQLite 返回 `enabled=False`：外部库本身就是持久化，不再往 dataset 传快照；`/health/ready` 的 `persistence.kind` 变 `external`、`durable=true` |
+| 文档 | `README.md` 新增「换成外部 Postgres（第 62 批，约 5 分钟）」：Neon / Supabase 建库 → 本机干跑迁移 → 配 Space secret → 验证 → 线上数据迁移 → 回滚；环境变量表补 `DATABASE_URL` / `DATABASE_POOL_SIZE` / `DATABASE_MAX_OVERFLOW` 三行 |
+
+- 测试：新增 `backend/tests/test_postgres_switch.py` **21 例**——驱动归一化 5、连接池 4、外部库快照禁用 2、
+  `sqlite→sqlite` 真实迁移 6（含 truncate 幂等、非空目标拒绝、dry-run 不写、布尔值宽松转换）、
+  PG 引擎构造（`dialect.name=postgresql` / `driver=psycopg` / `pool.size()=5`，不连库）与 SQLite WAL 保持 2、失败路径 2。
+  后端全量 **985 用例 OK**（`Ran 985 tests in 88.842s`）。
+- 迁移脚本踩到的两个真坑：① SQLite 只读 URI 少写 `uri=true` 时，`file:` 会被当成文件名的一部分，报
+  `unable to open database file`；② 迁移结束不 `dispose()` 两个 engine 时，Windows 会锁住源 sqlite 文件
+  （测试临时目录报 `WinError 32`）。两处都已在脚本里修掉并写成注释。
+- 本机限制（不影响交付）：装 `psycopg[binary]` 需绕开不可写的 `%TEMP%`（改用仓库内 `--cache-dir` + 阿里云镜像）；
+  Docker Desktop 已安装但 daemon 未启动，故真实 PG 连接留给用户提供连接串后验证；
+  本地用 `sqlite→sqlite` 覆盖整条迁移逻辑，用引擎构造覆盖 PG 方言与池参数。
+- 已知仍未做：Postgres 的 `create_all` 建表是幂等的，但没有引入 Alembic 版本库（后续加列仍需 `_additive_schema_upgrade`
+  的 SQLite 分支之外的迁移策略）；切换前后两库不做双向同步，回滚时以哪一边为准需人工确认。
+
 ## 第 55 批（R7 通过 + 三项 P2 收口，2026-11-29）
 
 R7 独立评测（只读子代理，基线 `fbb2bac`）：A100 / B95 / C92 / D94 / E90 / F100 / G98 / H100 → **加权 95.55**，闸门总分≥95、A≥95、D≥90、P0=0 全部 PASS，评测组签字。R7 同时留了 3 条 P2，本轮逐条修：
