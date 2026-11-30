@@ -487,6 +487,12 @@ R6/R7 留下的两条 P2 都在这批清掉，另外抓到并修了一个上线�
     `GET …/messages` 取回 3 条消息 → 读写都通。
   - 端口 `5433` 是刻意选的：`5433` 避开本机可能占用的 `5432`；容器名 `pm-pg62`，验证完可用
     `docker rm -f pm-pg62` 清掉。
+- **「重启不丢」本机实证（第 62 批后续）**：同一台本地 Postgres（`pmbrainstorm_switch`）上
+  用 `DATABASE_URL=<PG>` 起一份 API（`:8002`）→ 建一条会话 `79dab9e0…`（建完立即 `POST /api/v2/runs/{id}/cancel`
+  取消 clarify Run，不消耗模型额度）→ `Stop-Process` 杀掉全部 `*8002*` 进程（`/health` 变 000）→
+  重启同一份 API → `GET /api/v2/sessions/79dab9e0…` 仍能读回
+  （`problem_statement` 全文、`phase=clarifying`、`session_version=2`），`/health/ready` 一直是
+  `kind=external / durable=true`。对照：同样的重启在 SQLite+快照方案下，容器内库会被清空（这就是要换库的原因）。
 - 新增 `scripts/switch_to_postgres.py`（第 62 批后续）：默认拉私有 dataset 最新快照当源 → 校验
   `PRAGMA integrity_check` → 复用 `copy_all` 迁移 → 并排复核 8 张关键表行数 → 打印「配 secret / 重启 /
   验证 / 回滚」四步；`--source local` 用本机库、`--dry-run` 只统计、`--json` 给流水线。
