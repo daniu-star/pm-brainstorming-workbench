@@ -230,6 +230,55 @@ class MigrationCopyTests(unittest.TestCase):
         self.assertEqual(self.module.coerce_value(7, name_col), "7")
         self.assertIsNone(self.module.coerce_value(None, count_col))
 
+class SchemaPortabilityTests(unittest.TestCase):
+    def test_heartbeat_column_is_textual(self) -> None:
+        """``run_claim`` 往 ``heartbeat_at`` 写 ISO 时间串；声明成 Integer 时 SQLite 能容忍、
+        Postgres 会直接报 "invalid input syntax for type integer"（第 62 批真机迁移发现）。"""
+
+        from sqlalchemy import String
+
+        from repositories.database_schema import RunRow
+
+        column = RunRow.__table__.c.heartbeat_at
+        self.assertIsInstance(column.type, String)
+
+    def test_iso_heartbeat_round_trips_through_orm(self) -> None:
+        from sqlalchemy import Boolean, DateTime, Integer, String
+
+        from repositories.database_schema import RunRow
+
+        marker = "2026-11-30T15:00:00Z"
+        table = RunRow.__table__
+        # 只填「必填且无默认」的列：这些列在真实写入时由仓储层提供，这里给占位值，
+        # 断言点只有 heartbeat_at 能否以文本形式存回。
+        values: dict[str, object] = {"id": "run-heartbeat", "heartbeat_at": marker}
+        for column in table.columns:
+            if column.name in values or column.nullable:
+                continue
+            if column.default is not None or column.server_default is not None:
+                continue
+            if isinstance(column.type, Integer):
+                values[column.name] = 0
+            elif isinstance(column.type, Boolean):
+                values[column.name] = False
+            elif isinstance(column.type, DateTime):
+                values[column.name] = None
+            elif isinstance(column.type, String):
+                values[column.name] = "x"
+            else:
+                values[column.name] = "{}"
+        with tempfile.TemporaryDirectory() as tmp:
+            engine = create_engine(f"sqlite+pysqlite:///{pathlib.Path(tmp, 'h.db').as_posix()}", future=True)
+            try:
+                db.initialize_database(engine)
+                with engine.begin() as conn:
+                    conn.execute(table.insert(), values)
+                with engine.connect() as conn:
+                    stored = conn.execute(select(table.c.heartbeat_at).where(table.c.id == "run-heartbeat")).scalar()
+                self.assertEqual(stored, marker)
+            finally:
+                engine.dispose()
+
 
 class ExternalEngineTests(unittest.TestCase):
     def test_postgres_url_builds_psycopg_engine_without_connecting(self) -> None:

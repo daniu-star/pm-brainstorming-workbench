@@ -472,6 +472,21 @@ R6/R7 留下的两条 P2 都在这批清掉，另外抓到并修了一个上线�
 - 本机限制（不影响交付）：装 `psycopg[binary]` 需绕开不可写的 `%TEMP%`（改用仓库内 `--cache-dir` + 阿里云镜像）；
   Docker Desktop 已安装但 daemon 未启动，故真实 PG 连接留给用户提供连接串后验证；
   本地用 `sqlite→sqlite` 覆盖整条迁移逻辑，用引擎构造覆盖 PG 方言与池参数。
+- **本机真 Postgres 端到端验证（第 62 批）**：本机 Docker 里有现成的 `postgres:16` 镜像，起容器
+  `pm-pg62`（`127.0.0.1:5433`，库 `pmbrainstorm`）后：
+  - `migrate_sqlite_to_postgres.py --source data/app.db --target postgresql://postgres:pgpass@127.0.0.1:5433/pmbrainstorm`
+    → `MIGRATE_OK tables=27 rows=287`；用 `psql` 复核 `sessions=39 / messages=54 / runs=29 / steps=26`，与源库一致。
+  - 迁移第一次失败，暴露出一个被 SQLite 动态类型掩盖的**真缺陷**：`runs.heartbeat_at` 在模型里声明成
+    `Integer`，但 `repositories/run_claim.py` 写入的是 ISO 时间串；Postgres 直接报
+    `column "heartbeat_at" is of type integer but expression is of type character varying`。
+    改成 `String(32)`（`repositories/database_schema.py`）后重迁通过，并在 PG 上实测 `run_claim.renew_lease()`
+    写回 `heartbeat_at="2026-11-30T15:39:46Z"` 成功（这条在 SQLite 上永远不会报错，所以一直没被发现）。
+  - 用 `DATABASE_URL=<PG>` 起一份 API（`:8002`）验证：`/health/ready` 返回
+    `{"status":"ok","persistent":true,"persistence":{"kind":"external","durable":true}}`（**没有** `snapshot` 子块）；
+    用迁移前账号的会话令牌读 `GET /api/v2/sessions` 能取回迁移过去的会话（`132f87f4…`，`phase=auditing`），
+    `GET …/messages` 取回 3 条消息 → 读写都通。
+  - 端口 `5433` 是刻意选的：`5433` 避开本机可能占用的 `5432`；容器名 `pm-pg62`，验证完可用
+    `docker rm -f pm-pg62` 清掉。
 - 已知仍未做：Postgres 的 `create_all` 建表是幂等的，但没有引入 Alembic 版本库（后续加列仍需 `_additive_schema_upgrade`
   的 SQLite 分支之外的迁移策略）；切换前后两库不做双向同步，回滚时以哪一边为准需人工确认。
 

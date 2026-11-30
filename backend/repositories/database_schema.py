@@ -154,7 +154,11 @@ class RunRow(Base):
     lease_owner = Column(String(128), nullable=True)
     lease_epoch = Column(Integer, nullable=False, default=0, server_default="0")
     lease_expires_at = Column(Integer, nullable=True)
-    heartbeat_at = Column(Integer, nullable=True)
+    # 第 62 批：这里以前声明成 Integer，但 run_claim 写入的是 ISO 时间串
+    # （``utc_now_iso()``）。SQLite 是动态类型，文本塞进 INTEGER 列不会报错，
+    # 于是这个错一直被掩盖；换到 Postgres 后第一条心跳就会
+    # "invalid input syntax for type integer"，所以改成字符串列。
+    heartbeat_at = Column(String(32), nullable=True)
     deadline_at = Column(Integer, nullable=True)
     queue_deadline_at = Column(Integer, nullable=True)
     parent_run_id = Column(String(64), nullable=True)
