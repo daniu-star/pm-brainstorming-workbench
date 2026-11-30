@@ -44,3 +44,6 @@ backend/chrome-e2e-*.log
 browser-e2e-*/
 .tmp_*.log
 .tmp_*.json
+
+# 后台作业用 nohup 拉起服务时会生成（内容无价值）
+nohup.out
