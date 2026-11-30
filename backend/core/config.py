@@ -152,6 +152,13 @@ class Settings(BaseSettings):
     #: 沙箱工作目录的父目录；空 → 系统临时目录（每次运行建独立子目录并清理）。
     loop_sandbox_workdir: str = ""
 
+    # 匿名诊断视图（第 58 批）的开关（第 61 批）：``/health/detail`` 默认允许匿名
+    # 读脱敏子集，方便 Uptime Kuma 之类的第三方探活看到 Worker 心跳/持久化状态。
+    # 但队列深度、库大小也属于部署内部信息——不想对外暴露的部署可以置
+    # ``HEALTH_DETAIL_ANONYMOUS=false``，此后匿名请求得到 401，只留 ``/health``
+    # 与 ``/health/ready`` 两个「能跑吗」级别的探活端点。
+    health_detail_anonymous: bool = True
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def _split_cors_origins(cls, value):

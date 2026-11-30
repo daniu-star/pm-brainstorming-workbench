@@ -761,10 +761,23 @@ def _anonymous_health_detail() -> dict:
 
 @app.get("/health/detail")
 async def health_detail(request: Request):
-    """详细健康检查：匿名读脱敏子集，登录读全量（第 58 批）。"""
+    """详细健康检查：匿名读脱敏子集，登录读全量（第 58 批）。
+
+    子集本身也含队列深度/库大小这类部署内部信息，因此第 61 批加了开关
+    ``HEALTH_DETAIL_ANONYMOUS``：关掉后匿名请求退回 401，只留 ``/health``
+    与 ``/health/ready`` 供第三方探活（这两个端点不含内部规模信息）。
+    """
 
     email = verify_session_token(request.cookies.get(settings.auth_cookie_name))
     if not email:
+        if not settings.health_detail_anonymous:
+            payload = error_payload(
+                ErrorCode.UNAUTHENTICATED,
+                "请先使用邮箱登录",
+                request_id=getattr(request.state, "request_id", ""),
+            )
+            payload["detail"] = "请先使用邮箱登录"  # 旧前端兼容
+            return JSONResponse(status_code=401, content=payload)
         return _anonymous_health_detail()
     services = _service_status()
     worker = _worker_status()

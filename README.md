@@ -126,6 +126,9 @@ Worker 卡死、快照连续失败这类「能跑但坏了」的问题全被遮�
   `queues`、`persistence`（含 `durable` 与 `worst_case_loss_seconds`，但**不含私有 dataset 名**）、
   库文件大小、沙箱是否开启；`redacted` 字段列明哪些没给。
 - **登录后**仍是全量：模型配置、预算档位、表行数、命令白名单、报告质量分布、告警全文。
+- **不想对外暴露就关掉**（第 61 批）：`HEALTH_DETAIL_ANONYMOUS=false` → 匿名请求退回 401，
+  只留 `/health` 与 `/health/ready` 两个「能跑吗」级别的端点（这两个不含队列深度/库大小）；
+  `scripts/monitor_probe.py` 会把 401 记成 `detail=protected`，只按 ready 判定，不算降级。
 
 一条命令即可（不用登录，退出码 0/1/2 = 健康/降级/连不上）：
 
@@ -294,6 +297,7 @@ Open http://localhost:3000
 | `LOOP_SANDBOX_MAX_OUTPUT_BYTES` | 单次 stdout/stderr 保留上限（超出截断并标 `truncated`） | `8192` |
 | `LLM_EMBEDDING_MODEL` | Embedding model | `text-embedding-3-small` |
 | `CORS_ORIGINS` | Comma-separated allowed frontend origins | local ports 3000/3001 |
+| `HEALTH_DETAIL_ANONYMOUS` | Anonymous `/health/detail` switch. `true` — third-party probes can read the redacted monitoring subset (worker/queues/persistence, no dataset name, no table counts); `false` — anonymous gets 401 and only `/health` + `/health/ready` stay public (`monitor_probe.py` then reports `detail=protected` instead of degraded) | `true` |
 | `STT_API_KEY` | Optional API key for server-side speech recognition | (browser fallback when omitted) |
 | `STT_BASE_URL` | OpenAI-compatible audio API base URL | `https://api.openai.com/v1` |
 | `STT_MODEL` | Audio transcription model | `whisper-1` |

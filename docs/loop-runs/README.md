@@ -417,6 +417,25 @@ R6/R7 留下的两条 P2 都在这批清掉，另外抓到并修了一个上线�
 
 已知仍未做（下一轮候选）：真正零丢失仍需外部 Postgres（要用户提供托管库）。
 
+## 第 61 批（匿名诊断视图可开关：不想对外暴露队列深度就关掉，2026-11-30）
+
+第 58 批让匿名能读到「监控必需」子集，但那个子集里也有队列深度、库文件大小这类部署内部信息。
+有些部署（自建/私有化）不希望外部看见跑了多少任务，所以这批把匿名视图整体做成可配置开关，
+默认保持第 58 批行为，关掉后只留两个「能跑吗」级别的端点。
+
+| 改动 | 说明 |
+| --- | --- |
+| `HEALTH_DETAIL_ANONYMOUS` | `backend/core/config.py` 新增 `health_detail_anonymous: bool = True`；`backend/main.py::health_detail` 在无 Cookie 时先看开关：关闭则返回 401（统一错误体 `UNAUTHENTICATED`，且不回显任何字段名），开启则照旧返回脱敏子集 |
+| 探针语义 | `scripts/monitor_probe.py` 把 detail 的 401 记为 `detail="protected"` + `detail_protected=true`，`problems()` 不再把它当降级，只按 `/health/ready` 判定；非 `--json` 输出额外打印一行说明 |
+| 测试 | `backend/tests/test_health_detail_visibility.py` 新增 `AnonymousDetailSwitchTests` 4 例：默认开、关闭后 401 且不含 `view/worker/queues/persistence/storage/sandbox/redacted`、关闭后 `/health` 与 `/health/ready` 仍匿名可读且不含 `queues`/`storage`、登录视图不受开关影响 |
+| 文档 | `README.md` 环境变量表与「怎么监控线上」小节各补一条；`docs/v4-release-checklist.md` 后端计数 `960 → 964` |
+
+- 后端全量 **964 用例 OK**（`Ran 964 tests in 96.357s`）。
+- 设计取舍：开关只影响**匿名**可见性，`/health` 与 `/health/ready` 永远匿名可读——探活不需要业务规模，
+  但必须能在不登录的情况下判断「进程活着、Worker 没卡、持久化没退化」；彻底断掉外部探活能力等于把可观测性关掉。
+- 线上默认保持开启（`HEALTH_DETAIL_ANONYMOUS` 未设置），因此第三方面向 www.brainstorming.top 的探针仍可用；
+  关闭态由单测覆盖，避免为了验证关闭态在线上重启容器、扰动快照游标。
+
 ## 第 55 批（R7 通过 + 三项 P2 收口，2026-11-29）
 
 R7 独立评测（只读子代理，基线 `fbb2bac`）：A100 / B95 / C92 / D94 / E90 / F100 / G98 / H100 → **加权 95.55**，闸门总分≥95、A≥95、D≥90、P0=0 全部 PASS，评测组签字。R7 同时留了 3 条 P2，本轮逐条修：

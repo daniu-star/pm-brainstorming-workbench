@@ -109,5 +109,56 @@ class AnonymousDetailTests(V2ApiTestBase):
         self.assertEqual(full["sandbox"]["allowed_commands"], ["python", "node"])
 
 
+class AnonymousDetailSwitchTests(V2ApiTestBase):
+    """第 61 批：匿名诊断视图可以整体关掉（``HEALTH_DETAIL_ANONYMOUS=false``）。
+
+    队列深度、库大小也是部署内部信息；不想暴露的部署关掉后，匿名只能看
+    ``/health`` 与 ``/health/ready`` 两个「能跑吗」级别的端点。
+    """
+
+    def setUp(self) -> None:  # noqa: D401 - 保持与父类 setUp 一致
+        super().setUp()
+        self._original = settings.health_detail_anonymous
+
+    def tearDown(self) -> None:
+        settings.health_detail_anonymous = self._original
+        super().tearDown()
+
+    def test_default_is_open(self) -> None:
+        settings.health_detail_anonymous = True
+        resp = self.client.get("/health/detail")
+        self.assertEqual(resp.status_code, 200, resp.text)
+        self.assertEqual(resp.json()["view"], "anonymous")
+
+    def test_disabled_returns_401_without_internal_fields(self) -> None:
+        settings.health_detail_anonymous = False
+        resp = self.client.get("/health/detail")
+        self.assertEqual(resp.status_code, 401, resp.text)
+        body = resp.json()
+        self.assertEqual(body.get("error", {}).get("code"), "UNAUTHENTICATED")
+        self.assertEqual(body.get("error", {}).get("message"), "请先使用邮箱登录")
+        # 关掉之后连「有哪些字段」都不该泄露。
+        for key in ("view", "worker", "queues", "persistence", "storage", "sandbox", "redacted"):
+            self.assertNotIn(key, body)
+
+    def test_ready_and_health_stay_public_when_detail_is_disabled(self) -> None:
+        settings.health_detail_anonymous = False
+        for path in ("/health", "/health/ready"):
+            with self.subTest(path=path):
+                resp = self.client.get(path)
+                self.assertIn(resp.status_code, (200, 503), resp.text)
+                body = resp.json()
+                # 探活端点仍给出可用性判定，但不含队列深度/库大小。
+                self.assertIn("status", body)
+                self.assertNotIn("queues", body)
+                self.assertNotIn("storage", body)
+
+    def test_logged_in_view_unaffected_by_switch(self) -> None:
+        settings.health_detail_anonymous = False
+        resp = self.get("/health/detail")
+        self.assertEqual(resp.status_code, 200, resp.text)
+        self.assertEqual(resp.json()["view"], "full")
+
+
 if __name__ == "__main__":  # pragma: no cover
     unittest.main()

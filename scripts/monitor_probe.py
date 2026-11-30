@@ -4,7 +4,9 @@
 背景：``/health`` 只回一行状态，Worker 卡死、快照连续失败这类「能跑但坏了」
 的问题在外面完全看不见；``/health/detail`` 以前对匿名 401，第三方探活（Uptime
 Kuma / 云监控 / cron）没法用。第 58 批起 ``/health/detail`` 对匿名开放脱敏子集，
-这个脚本就是那个子集的消费者。
+这个脚本就是那个子集的消费者。若部署方把匿名视图关掉
+（``HEALTH_DETAIL_ANONYMOUS=false``），detail 会返回 401，本脚本把它记为
+``detail="protected"``，只按 ``/health/ready`` 判定健康——策略选择不是故障。
 
 用法：
 
@@ -65,6 +67,11 @@ def collect(base: str, timeout: float) -> dict:
     except urllib.error.HTTPError as exc:
         out["detail_status"] = exc.code
         out["detail"] = None
+        if exc.code == 401:
+            # 第 61 批：部署方可以把匿名诊断视图关掉（HEALTH_DETAIL_ANONYMOUS=false）。
+            # 这时 401 是「策略选择」而不是故障，探针只按 /health/ready 判定。
+            out["detail"] = "protected"
+            out["detail_protected"] = True
         return out
     except (urllib.error.URLError, TimeoutError, OSError) as exc:
         out["detail_status"] = 0
@@ -102,7 +109,7 @@ def problems(report: dict) -> list[str]:
         found.append(f"ready={report.get('ready')} status={report.get('ready_status')}")
     if report.get("persistent") is False:
         found.append("persistent=false（重启会丢数据）")
-    if report.get("detail") not in (None, "ok"):
+    if report.get("detail") not in (None, "ok", "protected"):
         found.append(f"detail={report.get('detail')}")
     worker = report.get("worker") or {}
     if worker.get("stalled"):
@@ -142,6 +149,8 @@ def main() -> int:
         f"sandbox={report.get('sandbox_enabled')}"
     )
     print(line)
+    if report.get("detail_protected"):
+        print("  - detail 受保护（部署把 HEALTH_DETAIL_ANONYMOUS 关了），只按 /health/ready 判定")
     for item in found:
         print(f"  - {item}")
     return 0 if not found else 1
