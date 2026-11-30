@@ -487,6 +487,11 @@ R6/R7 留下的两条 P2 都在这批清掉，另外抓到并修了一个上线�
     `GET …/messages` 取回 3 条消息 → 读写都通。
   - 端口 `5433` 是刻意选的：`5433` 避开本机可能占用的 `5432`；容器名 `pm-pg62`，验证完可用
     `docker rm -f pm-pg62` 清掉。
+- 新增 `scripts/switch_to_postgres.py`（第 62 批后续）：默认拉私有 dataset 最新快照当源 → 校验
+  `PRAGMA integrity_check` → 复用 `copy_all` 迁移 → 并排复核 8 张关键表行数 → 打印「配 secret / 重启 /
+  验证 / 回滚」四步；`--source local` 用本机库、`--dry-run` 只统计、`--json` 给流水线。
+  本机实测：`--source local` 干跑 `SWITCH_DRY_RUN_OK tables=27 rows=284`；对全新 PG 库
+  `pmbrainstorm_switch` 真迁 → `SWITCH_OK rows=284`，8 张表行数一致（39/54/46/29/26/29/11/5）。
 - 已知仍未做：Postgres 的 `create_all` 建表是幂等的，但没有引入 Alembic 版本库（后续加列仍需 `_additive_schema_upgrade`
   的 SQLite 分支之外的迁移策略）；切换前后两库不做双向同步，回滚时以哪一边为准需人工确认。
 

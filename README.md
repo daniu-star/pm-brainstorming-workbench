@@ -157,6 +157,18 @@ cd backend
 成功输出 `MIGRATE_OK tables=N rows=M`；源库以只读方式打开。目标库非空时会拒绝写入，
 要覆盖必须显式加 `--truncate`。
 
+更省事的是「一条命令版」`scripts/switch_to_postgres.py`：它默认**直接拉线上最新快照**当源
+（`--source online`，需要 HF token，本机 git 凭据里有就能用），迁移后再并排复核
+`sessions/messages/product_states/runs/steps/events/loops/audits` 八张表的行数，不一致直接失败，
+最后打印「配 secret → 重启 → 验证 → 回滚」四步：
+
+```bash
+./.venv/Scripts/python.exe -X utf8 scripts/switch_to_postgres.py --dry-run   # 先干跑
+./.venv/Scripts/python.exe -X utf8 scripts/switch_to_postgres.py             # 真迁 + 复核
+```
+
+（本机开发库不想等下载时加 `--source local`；要指定某个 sqlite 文件用 `--source local --source-file <路径>`。）
+
 #### 3. 配到 Space 上并验证
 
 *Settings → Variables and secrets* 加 secret `DATABASE_URL`（值就是上面的串），然后 *Restart space*。
@@ -170,8 +182,15 @@ curl -s https://www.brainstorming.top/backend/health/ready
 
 #### 4. 线上已有数据怎么迁过去
 
-线上数据此刻在私有 dataset 的快照里。用 `python scripts/persistence_drill.py` 能拉最新快照并校验，
-把快照解码出的 sqlite 作为 `--source` 再按第 2 步迁；或把连接串发我，我直接用线上快照迁一次并核对行数。
+线上数据此刻在私有 dataset 的快照里。直接跑一条命令即可（默认就是拉快照当源）：
+
+```bash
+./.venv/Scripts/python.exe -X utf8 scripts/switch_to_postgres.py \
+  --target "postgresql://user:pass@host/db?sslmode=require"
+```
+
+成功会打印 `SWITCH_OK tables=27 rows=N verified=sessions/.../audits` 和接下来四步；
+失败会明确说是「下载快照失败 / 迁移失败 / 行数不一致」中的哪一种。
 
 #### 5. 回滚
 

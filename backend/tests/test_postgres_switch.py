@@ -331,3 +331,86 @@ class MigrationFailureTests(unittest.TestCase):
 
 if __name__ == "__main__":  # pragma: no cover
     unittest.main()
+
+
+def _load_switch_module():
+    path = ROOT / "scripts" / "switch_to_postgres.py"
+    spec = importlib.util.spec_from_file_location("switch_to_postgres", path)
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class SwitchScriptTests(unittest.TestCase):
+    """一键切换脚本：参数校验、失败退出码、干跑只统计不写目标。"""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.module = _load_switch_module()
+
+    @staticmethod
+    def _source_db(tmp: pathlib.Path) -> str:
+        url = "sqlite+pysqlite:///" + pathlib.Path(tmp, "source.db").as_posix()
+        engine = create_engine(url, future=True)
+        db.initialize_database(engine)
+        factory = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False, future=True)
+        with factory() as session:
+            session_repo.create_session(
+                session,
+                owner_email="switch@example.com",
+                problem_statement="切换脚本干跑测试",
+            )
+            session.commit()
+        engine.dispose()
+        return str(pathlib.Path(tmp, "source.db"))
+
+    def test_sqlite_target_is_rejected(self) -> None:
+        # 切库脚本只服务「SQLite → Postgres」，目标给 sqlite 说明用户搞错了命令。
+        code = self.module.main(
+            ["--source", "local", "--target", "sqlite+pysqlite:///switch-target.db"]
+        )
+        self.assertEqual(code, 2)
+
+    def test_missing_local_source_returns_one(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_text:
+            missing = pathlib.Path(tmp_text, "missing.db")
+            code = self.module.main(
+                [
+                    "--source",
+                    "local",
+                    "--source-file",
+                    str(missing),
+                    "--target",
+                    "postgresql://u:p@127.0.0.1:1/db",
+                ]
+            )
+        self.assertEqual(code, 1)
+
+    def test_dry_run_counts_rows_and_writes_nothing(self) -> None:
+        import contextlib
+        import io
+        import json as jsonlib
+
+        with tempfile.TemporaryDirectory() as tmp_text:
+            source = self._source_db(pathlib.Path(tmp_text))
+            stdout = io.StringIO()
+            with contextlib.redirect_stdout(stdout):
+                code = self.module.main(
+                    [
+                        "--source",
+                        "local",
+                        "--source-file",
+                        source,
+                        # 端口 1 一定连不上：能跑完说明干跑确实没碰目标库。
+                        "--target",
+                        "postgresql://u:p@127.0.0.1:1/db",
+                        "--dry-run",
+                        "--json",
+                    ]
+                )
+        self.assertEqual(code, 0)
+        payload = jsonlib.loads(stdout.getvalue().strip().splitlines()[-1])
+        self.assertTrue(payload["dry_run"])
+        self.assertEqual(payload["counts"]["sessions"], 1)
+        self.assertGreater(payload["rows"], 0)
