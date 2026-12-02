@@ -470,6 +470,12 @@ Postgres 是 `column ... does not exist`，两者都表现为接口 500 —— �
   后端全量 **995 用例 OK**（`Ran 995 tests in 144.833s`，PG 用例在无 `PM_TEST_PG_URL` 时按 `skipUnless` 跳过）。
 - 真 Postgres 证据：本机 `pm-pg62`（`127.0.0.1:5433`）上 `PM_TEST_PG_URL=postgresql://postgres:pgpass@127.0.0.1:5433/pmbrainstorm_switch`
   → `Ran 5 tests / OK`（含 `test_adds_column_and_type_on_postgres`），确认 `psycopg3` 驱动 + `ALTER TABLE` 语法在 PG 上可用。
+- 上线与验收（2026-12-02）：Space 提交 `912919cd3`（父 `5ce9b760e`，226 文件）→ `RUNNING`；
+  线上 `/backend/health/ready` 返回 `status=ok / persistent=true / persistence.kind=snapshot`，
+  `scripts/monitor_probe.py` 的 `problems` 为空 —— 说明在「已有 27 张表、列都齐」的线上库上，
+  新启动路径的 `add_missing_columns` 是空操作（没有误判、没有多余 ALTER，也没有写 `added_columns` 告警）。
+  线上仍走快照方案，因为 Space 没有配 `DATABASE_URL`（切库仍是用户给连接串后的一条命令）。
+
 - 与「正式迁移」的关系：这是**最小自愈**，不是迁移框架。需要改类型/删列/改约束/回填数据时，仍然要人工写 DDL；
   `add_missing_columns` 只保证「只加列」这种最频繁、最安全的演进不需要停机与手工操作。
 
