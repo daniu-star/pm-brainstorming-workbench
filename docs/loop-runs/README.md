@@ -447,6 +447,21 @@ R6/R7 留下的两条 P2 都在这批清掉，另外抓到并修了一个上线�
 | `monitor_probe.py` | 线上 `[OK] rc=0`；`--json` = `{"ok":true,"problems":[],"persistent":true,"view":"anonymous","ready":"ok"}` |
 | 部署备注 | 本机 DNS 再次进入污染窗口（`huggingface.co` → `199.16.156.7`，直连 21s 失败）；改用本机代理 `HTTPS_PROXY=http://127.0.0.1:12000` 后一次推送成功——**不是代码或服务端问题** |
 
+## 第 63 批（外部 Postgres 支持上线 + 28 小时空闲稳定性观测，2026-12-02）
+
+第 62 批的代码（psycopg3 驱动、连接池参数、整库迁移脚本）已推送上线；这批只做部署与观测，
+不新增功能，目的是确认「上线后线上仍走快照方案、且第 58 批修的新鲜度口径在长时间空闲下不误报」。
+
+| 项 | 结果 |
+| --- | --- |
+| 待推送 Space 提交 | `5ce9b760e`（含 `psycopg[binary]` 依赖，树 `7fe869fd0c8f…`） |
+| 部署方式 | 首次直接推送失败（`Failed to connect to huggingface.co:443`），改用 `HTTPS_PROXY=http://127.0.0.1:12000` 后一次成功；Space 由 `RUNNING_APP_STARTING` 转 `RUNNING`，`sha=5ce9b760e` |
+| 部署后 `/backend/health/ready` | `status=ok / persistent=true / persistence.kind=snapshot / durable=true / worst_case_loss_seconds=15`（Space 没有配 `DATABASE_URL`，仍走 SQLite 快照，符合预期） |
+| 空闲 28 小时后 | `snapshot.uploads=1 / skipped=864 / failures=0 / consecutive_failures=0 / stale=false / last_ok_age_seconds≈8` —— 「内容未变化」的周期快照会持续刷新「最近一次与远端一致」的时间，第 58 批那个「空闲即 stale → `/ready` 降级」的误判没有再出现 |
+| 写触发 | `write_triggered=true / write_debounce_seconds=5 / write_uploads=0`（长时间无业务写入，符合预期；`last_write_flush_age_seconds≈3050` 是容器重建后那次上传的时间点） |
+| 匿名诊断 | `/backend/health/detail` 匿名仍返回 `view=anonymous`，`persistence` 块无 `repo` 路径、无表行数、无命令白名单 |
+| 重试脚本教训 | 后台部署重试循环（`.run/deploy62c.sh`）60 次全部失败，日志显示它用**直连** `curl https://huggingface.co/` 判断连通；本机直连 DNS 被污染（解析到 `66.220.147.11`），只有经本机代理 `127.0.0.1:12000` 才通。教训：自动重试脚本的连通性探测必须走与真正推送相同的出口（这次就是探测失败 → 永远不推） |
+
 ## 第 62 批（外部 Postgres：粘串即用 + 整库迁移脚本，2026-11-30）
 
 用户问「这个postgres怎么建构？」——此前「要零丢失就换外部 Postgres」只写在文档里，
