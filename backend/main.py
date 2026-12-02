@@ -411,8 +411,18 @@ def _ops_storage() -> dict:
     try:
         engine = _database.get_engine()
         with engine.connect() as conn:
-            page_count = conn.exec_driver_sql("PRAGMA page_count").scalar() or 0
-            page_size = conn.exec_driver_sql("PRAGMA page_size").scalar() or 0
+            if engine.dialect.name == "sqlite":
+                page_count = conn.exec_driver_sql("PRAGMA page_count").scalar() or 0
+                page_size = conn.exec_driver_sql("PRAGMA page_size").scalar() or 0
+                db_bytes = int(page_count) * int(page_size)
+            else:
+                # 第 65 批：切到外部 Postgres 后 PRAGMA 不存在，之前这里整块被
+                # except 吞掉、/ops 显示「库不可用」，属误报。改用 PG 自己的
+                # 库大小函数（只读、不锁表）。
+                db_bytes = int(
+                    conn.exec_driver_sql("SELECT pg_database_size(current_database())").scalar()
+                    or 0
+                )
         counts: dict[str, int] = {}
         with _database.session_scope() as db:
             for name, model in (
@@ -430,7 +440,7 @@ def _ops_storage() -> dict:
                 )
         return {
             "db": True,
-            "db_bytes": int(page_count) * int(page_size),
+            "db_bytes": int(db_bytes),
             "counts": counts,
         }
     except Exception:  # noqa: BLE001 - 读表行数失败时退化为 0，不能让 /ops 崩

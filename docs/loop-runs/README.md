@@ -447,6 +447,24 @@ R6/R7 留下的两条 P2 都在这批清掉，另外抓到并修了一个上线�
 | `monitor_probe.py` | 线上 `[OK] rc=0`；`--json` = `{"ok":true,"problems":[],"persistent":true,"view":"anonymous","ready":"ok"}` |
 | 部署备注 | 本机 DNS 再次进入污染窗口（`huggingface.co` → `199.16.156.7`，直连 21s 失败）；改用本机代理 `HTTPS_PROXY=http://127.0.0.1:12000` 后一次推送成功——**不是代码或服务端问题** |
 
+## 第 65 批（线上切到外部 Postgres：Neon 免费档，零丢失路径落地，2026-12-02）
+
+用户授权「你自行打开，自行操作，我给你权限」后：我拉起一个**可见且可远程接管**的 Chrome（调试端口 9333、持久 profile `.run/neon-profile`），
+用户本人完成 GitHub 登录 + 2FA（这一步必须本人），之后**全程由我接管**：建项目 → 取连接串 → 整库迁移 → 配 Space secret → 重启 → 验证。
+
+| 项 | 结果 |
+| --- | --- |
+| Neon 项目 | `pm-brainstorm-workbench`（project id `damp-thunder-12893772`，region `AWS US East 1 (N. Virginia)`，Postgres **18.7**，Free plan，默认 `production` 分支） |
+| 连接串获取 | 在控制台创建 Personal API key 后，用 `GET /api/v2/projects/{id}/connection_uri?database_name=pmbrainstorm&role_name=pmbrainstorm_owner&pooled=true` 取 **pooled** 串；串只落在本机 `.run/neon.env` 与 `.run/neon_uri.json`（`.run/` 已 gitignore），**不进仓库、不贴对话** |
+| 连通性 | 本机 psycopg3 直连成功（`server: PostgreSQL 18.7`、`database=pmbrainstorm`、初始 0 张用户表） |
+| 迁移 | `scripts/switch_to_postgres.py --source online`：拉私有 dataset 最新快照（628KB、`integrity=ok`、`sessions=38`）→ `MIGRATE_OK tables=27 rows=297` → 八表复核 `sessions 38 / messages 49 / product_states 45 / runs 28 / steps 23 / events 34 / loops 11 / audits 5` 全一致 → `SWITCH_OK` |
+| 切线上 | `POST /api/spaces/{repo}/secrets` 写 `DATABASE_URL`（200）→ `POST /api/spaces/{repo}/restart`（200，`stage=RUNNING_BUILDING`）→ 轮询 `/backend/health/ready`：`kind=snapshot` → **`kind=external / durable=true / persistent=true`**，且响应里**没有** `snapshot` 子块 |
+| 应用确实在写 PG | 迁移后调 `POST /api/auth/email/code`（一次真实登录写事务）→ Neon 里 `auth_codes` 出现 1 行（`created_at=1796209608`），证明 Web 进程写的是 Neon，而不是容器内 SQLite |
+| 应用确实在读 PG | `/health/detail` 的 `worker.db=true`（healthcheck 的 `SELECT 1` 打到 PG）、`queues` 的 queued/running 计数来自 `runs` 表（均为 0，库里没有进行中的 Run，符合预期） |
+| `/ops` 库大小误报修复 | 切 PG 后 `_ops_storage()` 里 `PRAGMA page_count` 在 PG 上抛异常 → 被 `except` 吞掉 → `/ops` 显示「库不可用、0 字节」。改为按 dialect 分支：SQLite 用 `PRAGMA page_count * page_size`，其他用 `SELECT pg_database_size(current_database())`；新增 `OpsStorageDialectTests.test_storage_uses_pg_database_size_on_postgres`（桩 engine，断言 PG 分支只走 `pg_database_size`）；后端全量 `Ran 996 tests in 93.226s / OK (skipped=1)` |
+| 回滚 | 删掉 Space secret `DATABASE_URL` → 重启 → 自动回到 dataset 快照（数据回到切换前最后一个快照；dataset 与快照文件都没删） |
+| 仍未做 | HF 的 Space 日志接口（`/api/spaces/{repo}/logs`）本机全部 404（只有 `/api/spaces/{repo}/metrics` 的 SSE 可用），所以「从日志取验证码 → 跑一遍登录」暂时无法自动化；登录验证留给用户在浏览器里做（验证码显示在 Space 的 Logs 页），或后续配 `EMAIL_PROXY_URL` 真发邮件 |
+
 ## 第 64 批（跨方言「补新增列」自愈：切到 Postgres 后不会因加列而崩，2026-12-02）
 
 引出问题：第 62 批让「换个连接串就能用 Postgres」，但项目**没有 Alembic 版本目录**，

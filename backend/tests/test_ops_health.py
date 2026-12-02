@@ -76,5 +76,51 @@ class OpsHealthTests(V2ApiTestBase):
         self.assertIn("queued", body.get("queues") or {})
 
 
+class _Scalar:
+    def __init__(self, value):
+        self._value = value
+
+    def scalar(self):
+        return self._value
+
+
+class _FakePgConnection:
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        return False
+
+    def exec_driver_sql(self, sql: str):
+        # 只有 pg_database_size 会被调用；PRAGMA 在 PG 上会直接报错。
+        if "pg_database_size" in sql:
+            return _Scalar(12_345_678)
+        raise AssertionError(f"Postgres 上不应执行：{sql}")
+
+
+class _FakePgEngine:
+    class dialect:  # noqa: D106 - 简化桩
+        name = "postgresql"
+
+    def connect(self):
+        return _FakePgConnection()
+
+
+class OpsStorageDialectTests(V2ApiTestBase):
+    """第 65 批：切到外部 Postgres 后 /ops 的库大小不再误报为 0。"""
+
+    def test_storage_uses_pg_database_size_on_postgres(self) -> None:
+        from unittest import mock
+
+        import main as app_main
+
+        with mock.patch.object(database, "get_engine", return_value=_FakePgEngine()):
+            storage = app_main._ops_storage()
+        self.assertTrue(storage["db"])
+        self.assertEqual(storage["db_bytes"], 12_345_678)
+        # 行数仍然来自真实库（sqlite 测试库），说明只替换了大小计算这一处。
+        self.assertIn("sessions", storage["counts"])
+
+
 if __name__ == "__main__":  # pragma: no cover
     unittest.main()

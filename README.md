@@ -123,6 +123,12 @@ HF 免费实例没有持久卷，容器一重启 `/app/data` 就没了。三条�
 
 ### 换成外部 Postgres（第 62 批，约 5 分钟）
 
+> **现状（第 65 批）**：线上（`www.brainstorming.top` + HF Space）已经切到 Neon 免费档的 Postgres
+> （project `pm-brainstorm-workbench`，region `AWS US East 1`，Postgres 18.7，pooled 连接串），
+> `/backend/health/ready` 现在返回 `persistence.kind=external / durable=true`。
+> 整库迁移结果：27 张表 / 297 行，`sessions 38 / messages 49 / product_states 45 / runs 28` 全部核对一致。
+> 回滚方法：删掉 Space 的 `DATABASE_URL` secret 再重启，就会自动回到 dataset 快照方案。
+
 目标：数据放进真正的托管库，容器重启、重建、被删都不丢。项目只在启动时读 `DATABASE_URL`，
 换库不改代码；连接池默认 5 + 5，避免把免费档连接数打满。
 
