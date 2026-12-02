@@ -33,6 +33,7 @@ from core.log_context import (
     reset_request_id,
 )
 from domain.errors import ErrorCode
+from services.activity_gate import touch_activity
 from sqlalchemy import func as _func, select as _select
 
 # 统一日志格式：时间 / 级别 / 模块 / 请求号（B074；请求号见第 44 批）。
@@ -130,6 +131,11 @@ async def require_authenticated_api(request: Request, call_next):
     # CORS 预检不带 cookie，直接放行交给 CORSMiddleware 处理（B003）。
     if request.method == "OPTIONS":
         return await call_next(request)
+
+    # 第 66 批：把「有真人访问」写到本地标记文件，Worker 据此决定要不要轮询数据库。
+    # 健康检查探针不算活动，否则外部监控会把托管库一直钉在运行状态、烧掉免费额度。
+    if not request.url.path.startswith("/health"):
+        touch_activity()
 
     # 请求号：优先用调用方传入的，缺失则生成一个（第 44 批）。
     # 它同时进入 request.state（错误体用）、日志上下文（每条日志带 rid）与响应头，

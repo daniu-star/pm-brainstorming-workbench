@@ -29,6 +29,7 @@ from typing import Any, Sequence
 
 from domain import contracts as C
 from domain.contracts import utc_now_iso
+from services.activity_gate import ActivityGate, DEFAULT_IDLE_AFTER_SECONDS
 
 logger = logging.getLogger("workers.run_worker")
 
@@ -86,14 +87,55 @@ class RunWorker:
         worker_id: str | None = None,
         interval: float = 2.0,
         max_runs: int = 0,
+        idle_after_seconds: float | None = None,
     ) -> None:
         self.worker_id = worker_id or default_worker_id()
         self.interval = max(0.1, float(interval))
         self.max_runs = max(0, int(max_runs))
+        if idle_after_seconds is None:
+            raw_idle = os.environ.get("WORKER_IDLE_AFTER_SECONDS", "")
+            idle_after_seconds = (
+                float(raw_idle) if raw_idle.strip() else DEFAULT_IDLE_AFTER_SECONDS
+            )
+        self.idle_after_seconds = float(idle_after_seconds)
+        self._gate = ActivityGate(idle_after_seconds=self.idle_after_seconds)
+        # 启动后的第一轮无条件执行：把上个容器留下的 running/queued Run 收口，
+        # 不能因为「重启瞬间没有活动」把恢复逻辑也一起睡掉。
+        self._boot_ticks = 1
+        self._idle_logged = False
+        self._idle_skips = 0
         self._stop = threading.Event()
         self.processed = 0
         self._last_compaction = 0.0
         self._last_maintenance = 0.0
+
+    # -- 空闲闸门 ---------------------------------------------------------- #
+
+    def should_poll(self) -> bool:
+        """本轮是否应该去数据库找活干（启动首轮除外）。"""
+        if self._boot_ticks > 0:
+            return True
+        return not self._gate.idle()
+
+    def _note_idle(self) -> None:
+        self._idle_skips += 1
+        if not self._idle_logged:
+            self._idle_logged = True
+            logger.info(
+                "event=worker.idle_pause worker=%s idle_after_seconds=%s age_seconds=%s",
+                self.worker_id,
+                self.idle_after_seconds,
+                "unknown",
+            )
+
+    def _note_active(self) -> None:
+        if self._idle_logged:
+            self._idle_logged = False
+            logger.info(
+                "event=worker.idle_resume worker=%s idle_skips=%s",
+                self.worker_id,
+                self._idle_skips,
+            )
 
     # -- 生命周期 ---------------------------------------------------------- #
 
@@ -109,10 +151,18 @@ class RunWorker:
         logger.info("event=worker.start worker=%s interval=%s max_runs=%s",
                     self.worker_id, self.interval, self.max_runs or "∞")
         while not self._stop.is_set():
-            try:
-                claimed = self.tick()
-            except Exception:  # noqa: BLE001 - 单轮失败不应杀死 Worker
-                logger.exception("event=worker.tick_failed worker=%s", self.worker_id)
+            if self.should_poll():
+                if self._boot_ticks > 0:
+                    self._boot_ticks -= 1
+                self._note_active()
+                try:
+                    claimed = self.tick()
+                except Exception:  # noqa: BLE001 - 单轮失败不应杀死 Worker
+                    logger.exception("event=worker.tick_failed worker=%s", self.worker_id)
+                    claimed = False
+            else:
+                # 空闲：完全不碰数据库，让托管库 scale to zero（第 66 批）。
+                self._note_idle()
                 claimed = False
 
             if claimed:
@@ -308,6 +358,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="PM Brainstorming Run Worker")
     parser.add_argument("--once", action="store_true", help="只运行一轮，无任务时正常退出")
     parser.add_argument("--interval", type=float, default=2.0, help="空转轮询间隔（秒）")
+    parser.add_argument(
+        "--idle-after",
+        type=float,
+        default=None,
+        help="无活动多少秒后停止轮询（默认读 WORKER_IDLE_AFTER_SECONDS，600；0=关闭）",
+    )
     parser.add_argument("--worker-id", default=None, help="Worker ID（默认 hostname-pid）")
     parser.add_argument("--max-runs", type=int, default=0, help="最多执行多少个 Run（0=不限）")
     parser.add_argument(
@@ -332,6 +388,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         worker_id=args.worker_id,
         interval=args.interval,
         max_runs=args.max_runs,
+        idle_after_seconds=args.idle_after,
     )
 
     previous_handler: Any = None

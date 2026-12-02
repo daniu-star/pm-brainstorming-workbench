@@ -447,6 +447,23 @@ R6/R7 留下的两条 P2 都在这批清掉，另外抓到并修了一个上线�
 | `monitor_probe.py` | 线上 `[OK] rc=0`；`--json` = `{"ok":true,"problems":[],"persistent":true,"view":"anonymous","ready":"ok"}` |
 | 部署备注 | 本机 DNS 再次进入污染窗口（`huggingface.co` → `199.16.156.7`，直连 21s 失败）；改用本机代理 `HTTPS_PROXY=http://127.0.0.1:12000` 后一次推送成功——**不是代码或服务端问题** |
 
+## 第 66 批（Worker 空闲闸门：让托管库能 scale to zero，避免烧光免费额度，2026-12-02）
+
+切到 Neon 后算了一笔账：Free 档 **100 CU-hours/项目/月**，最小计算规格 `0.25 CU`，
+一个月 730 小时全醒着就是 `0.25 × 730 ≈ 182 CU-hours` —— **免费额度撑不到月底**，
+额度耗尽后计算被停用，站点会直接 500。根因是 `workers/run_worker.py` 每 2 秒
+`SELECT` 一次待领取 Run，而 Neon 要连续 5 分钟无查询才休眠，等于永不休眠。
+
+| 项 | 结果 |
+| --- | --- |
+| 新模块 | `backend/services/activity_gate.py`：`touch_activity()`（Web 侧 touch 标记，进程内 5 秒防抖）、`activity_age()`、`ActivityGate.idle()/seconds_until_idle()`、`default_marker_path()`（`ACTIVITY_MARKER_PATH` → `DATA_DIR` → `backend/data/activity.marker`） |
+| Web 侧 | `backend/main.py` 的鉴权中间件里，除 `/health*` 外的每个请求都 `touch_activity()`（健康检查探针不算活动，否则外部监控会把库钉在运行状态） |
+| Worker 侧 | `RunWorker(idle_after_seconds=…)`：新增 `should_poll()`；空闲时**完全不碰数据库**（跳过 `recover_expired_leases`/`claim_next_run` 等全部 SQL），只 `Event.wait(interval)`；启动后第一轮无条件执行（收口上个容器遗留的 `running/queued` Run）；进入/退出空闲各打一条 `event=worker.idle_pause` / `event=worker.idle_resume`，不刷屏 |
+| 配置 | `WORKER_IDLE_AFTER_SECONDS`（默认 `600`，`0`/负数 = 关闭）、`ACTIVITY_MARKER_PATH`；CLI 新增 `--idle-after`；本地 SQLite 部署不受影响（默认也能关） |
+| 预期效果 | 只在真人访问时计费：按每天用 2 小时算 ≈ `0.25 × 60 = 15 CU-hours/月`，远低于 100；空闲期库自动休眠、计费为 0 |
+| 测试 | `backend/tests/test_activity_gate.py` 14 例（标记 touch/防抖/路径回退、缺失标记判空闲、近期活动不空闲、闸门关闭、`seconds_until_idle`、Worker 启动首轮仍轮询、活动出现后恢复、env 默认值、`idle_pause`/`idle_resume` 各只打一次）；后端全量 **`Ran 1010 tests in 90.458s / OK (skipped=1)`** |
+| 代价 | 库休眠后首次访问有约 1–3 秒冷启动（前端首请求 12 秒超时 + 重试，用户基本无感）；Worker 停止轮询期间不处理排队任务，但排队一定来自某次 HTTP 请求（会 touch 标记），所以最多晚 `interval` 秒 |
+
 ## 第 65 批（线上切到外部 Postgres：Neon 免费档，零丢失路径落地，2026-12-02）
 
 用户授权「你自行打开，自行操作，我给你权限」后：我拉起一个**可见且可远程接管**的 Chrome（调试端口 9333、持久 profile `.run/neon-profile`），
@@ -462,6 +479,8 @@ R6/R7 留下的两条 P2 都在这批清掉，另外抓到并修了一个上线�
 | 应用确实在写 PG | 迁移后调 `POST /api/auth/email/code`（一次真实登录写事务）→ Neon 里 `auth_codes` 出现 1 行（`created_at=1796209608`），证明 Web 进程写的是 Neon，而不是容器内 SQLite |
 | 应用确实在读 PG | `/health/detail` 的 `worker.db=true`（healthcheck 的 `SELECT 1` 打到 PG）、`queues` 的 queued/running 计数来自 `runs` 表（均为 0，库里没有进行中的 Run，符合预期） |
 | `/ops` 库大小误报修复 | 切 PG 后 `_ops_storage()` 里 `PRAGMA page_count` 在 PG 上抛异常 → 被 `except` 吞掉 → `/ops` 显示「库不可用、0 字节」。改为按 dialect 分支：SQLite 用 `PRAGMA page_count * page_size`，其他用 `SELECT pg_database_size(current_database())`；新增 `OpsStorageDialectTests.test_storage_uses_pg_database_size_on_postgres`（桩 engine，断言 PG 分支只走 `pg_database_size`）；后端全量 `Ran 996 tests in 93.226s / OK (skipped=1)` |
+| 上线与部署 | 提交 `6142f5a`（后端 996 用例）→ `deploy_hf_space.py` 推 Space 提交 `e8158c40a`（父 `912919cd3`，226 文件）→ 重建后 `/backend/health/detail` 的 `storage.db_bytes=9961472`（9.5MB），`/ops` 库大小恢复正常 |
+| **重启不丢（线上实证）** | 切库后容器已重建两次；重建后 Neon 里 `sessions` 仍为 **38**、`auth_codes` 1 行。再调一次 `POST /api/auth/email/code` → `auth_codes` 0→1；`POST /api/auth/email/verify` 故意用错码 → 401「验证码错误或已过期」且 `attempts` 0→1（服务端确实读了 Neon 里的 `code_hash` 并回写计数）。`pg_database_size=9728 kB` |
 | 回滚 | 删掉 Space secret `DATABASE_URL` → 重启 → 自动回到 dataset 快照（数据回到切换前最后一个快照；dataset 与快照文件都没删） |
 | 仍未做 | HF 的 Space 日志接口（`/api/spaces/{repo}/logs`）本机全部 404（只有 `/api/spaces/{repo}/metrics` 的 SSE 可用），所以「从日志取验证码 → 跑一遍登录」暂时无法自动化；登录验证留给用户在浏览器里做（验证码显示在 Space 的 Logs 页），或后续配 `EMAIL_PROXY_URL` 真发邮件 |
 

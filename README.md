@@ -50,6 +50,8 @@ Space 的 *Settings → Variables and secrets* 里至少要有：
 | `DB_SNAPSHOT_WRITE_DEBOUNCE_SECONDS` | 写触发快照的防抖窗口，默认 `5`；`0` = 提交后立刻上传，负数 = 关闭写触发（只保留周期快照） |
 | `DATABASE_URL` | 可选。指向外部 Postgres（`postgresql://…` 即可，驱动名会自动纠正）；设置后数据落在托管库，快照机制自动关闭 |
 | `DATABASE_POOL_SIZE` / `DATABASE_MAX_OVERFLOW` | 可选。外部 Postgres 的连接池大小，默认 `5` / `5`；免费档连接数有限时别再调大 |
+| `WORKER_IDLE_AFTER_SECONDS` | 可选。没有用户活动多少秒后 Worker 停止轮询数据库（默认 `600`，`0`/负数 = 关闭）。切到按量计费的托管库时**必须保留**，否则 Worker 空转会持续唤醒库、把免费额度吃光（第 66 批） |
+| `ACTIVITY_MARKER_PATH` | 可选。活动标记文件位置；默认跟数据库同级（`data/activity.marker`），跨进程共享（Web 写、Worker 读） |
 | `CORS_ORIGINS` | 兜底用；同源反代下 CORS 不参与，但直连调试时需要 `https://www.brainstorming.top` |
 
 > 从 V3 升级上来时的变量名：V4 仍兼容旧的 `JWT_SECRET` / `SMTP_FROM_EMAIL`（代码里自动回退），
@@ -120,6 +122,24 @@ HF 免费实例没有持久卷，容器一重启 `/app/data` 就没了。三条�
    - 代价：仍是**最终一致**而不是强一致，容器被硬杀最多丢最近十来秒的写入（`/health/ready` 的 `persistence.kind=snapshot`
      会写清 `write_triggered` 与 `worst_case_loss_seconds`）；真要零丢失请用外部 Postgres；
 3. **什么都不配**——重启即清空，只适合演示；`/health/ready` 会返回 `persistent: false` 并在 `degraded_reasons` 里写明。
+
+### Worker 为什么会自动休眠（第 66 批）
+
+托管 Postgres（Neon Free 这类）按 **CU-hours** 计费，而且要连续 5 分钟没有查询才会
+自动 scale to zero。原始实现里 Worker 每 2 秒 `SELECT` 一次待领取的 Run，等于让库
+**永远醒着**：`0.25 CU × 730 小时 ≈ 182 CU-hours/月`，而免费额度只有 100，撑不到月底
+就会被停用、站点直接挂掉。
+
+现在的做法（`backend/services/activity_gate.py`）：
+
+- Web 进程每处理一次真实请求（健康检查除外）就 `touch` 一个本地标记文件，最多 5 秒写一次；
+- Worker 每轮先看标记文件的 mtime：最近 `WORKER_IDLE_AFTER_SECONDS`（默认 600 秒）内有活动
+  才去数据库找活；**空闲期完全不碰数据库**，托管库自己休眠（计费为 0）；
+- 下一次用户访问 touch 标记后，Worker 最多 `interval`（默认 2 秒）内恢复轮询；
+- Worker 启动后的第一轮无条件执行，用来收口上个容器遗留的 `running`/`queued` Run；
+- 本地 SQLite 部署不需要这个机制：把 `WORKER_IDLE_AFTER_SECONDS` 设成 `0` 即可关掉。
+
+代价：库休眠后第一次访问会有约 1–3 秒的冷启动（前端首次请求本来就有 12 秒超时 + 重试）。
 
 ### 换成外部 Postgres（第 62 批，约 5 分钟）
 

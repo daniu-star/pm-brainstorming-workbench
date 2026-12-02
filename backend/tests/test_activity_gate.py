@@ -1,0 +1,156 @@
+"""第 66 批：Worker 空闲闸门（避免空转把托管 Postgres 免费额度烧光）。
+
+这些用例只碰文件系统和 Worker 的状态机，不需要数据库：
+标记文件在临时目录里生成，Worker 的 gate 路径被逐个用例覆盖。
+"""
+
+from __future__ import annotations
+
+import os
+import pathlib
+import tempfile
+import time
+import unittest
+from unittest import mock
+
+from services import activity_gate
+from services.activity_gate import (
+    ActivityGate,
+    activity_age,
+    default_marker_path,
+    touch_activity,
+)
+from workers.run_worker import RunWorker
+
+
+def _stale(path: pathlib.Path, *, age_seconds: float) -> None:
+    stamp = time.time() - max(0.0, float(age_seconds))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.touch(exist_ok=True)
+    os.utime(path, (stamp, stamp))
+
+
+class ActivityMarkerTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.marker = pathlib.Path(self._tmp.name) / "activity.marker"
+        activity_gate._last_touch_at = 0.0
+
+    def test_touch_creates_marker_and_reports_age(self) -> None:
+        self.assertTrue(touch_activity(self.marker, now=1000.0, debounce=False))
+        self.assertTrue(self.marker.exists())
+        self.assertEqual(activity_age(self.marker, now=1000.0), 0.0)
+        self.assertEqual(activity_age(self.marker, now=1002.5), 2.5)
+
+    def test_missing_marker_reports_none(self) -> None:
+        self.assertIsNone(activity_age(self.marker, now=1000.0))
+
+    def test_touch_debounces_repeated_writes(self) -> None:
+        self.assertTrue(touch_activity(self.marker, now=1000.0))
+        self.assertFalse(touch_activity(self.marker, now=1001.0))
+        self.assertTrue(touch_activity(self.marker, now=1010.0))
+
+    def test_default_path_honours_env_override(self) -> None:
+        with mock.patch.dict(os.environ, {"ACTIVITY_MARKER_PATH": str(self.marker)}):
+            self.assertEqual(default_marker_path(), self.marker)
+        with mock.patch.dict(os.environ, {"DATA_DIR": self._tmp.name}, clear=False):
+            os.environ.pop("ACTIVITY_MARKER_PATH", None)
+            self.assertEqual(
+                default_marker_path(),
+                pathlib.Path(self._tmp.name) / activity_gate.DEFAULT_MARKER_NAME,
+            )
+
+
+class ActivityGateTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.marker = pathlib.Path(self._tmp.name) / "activity.marker"
+        activity_gate._last_touch_at = 0.0
+
+    def test_missing_marker_is_idle(self) -> None:
+        gate = ActivityGate(idle_after_seconds=600, path=self.marker)
+        self.assertTrue(gate.idle(now=1000.0))
+
+    def test_recent_activity_is_not_idle(self) -> None:
+        touch_activity(self.marker, now=1000.0, debounce=False)
+        gate = ActivityGate(idle_after_seconds=600, path=self.marker)
+        self.assertFalse(gate.idle(now=1005.0))
+        self.assertFalse(gate.idle(now=1599.0))
+        self.assertTrue(gate.idle(now=1601.0))
+
+    def test_disabled_gate_is_never_idle(self) -> None:
+        gate = ActivityGate(idle_after_seconds=0, path=self.marker)
+        self.assertFalse(gate.enabled)
+        self.assertFalse(gate.idle(now=999999.0))
+        self.assertEqual(gate.seconds_until_idle(now=999999.0), 0.0)
+
+    def test_seconds_until_idle(self) -> None:
+        touch_activity(self.marker, now=1000.0, debounce=False)
+        gate = ActivityGate(idle_after_seconds=600, path=self.marker)
+        self.assertEqual(gate.seconds_until_idle(now=1100.0), 500.0)
+        self.assertEqual(gate.seconds_until_idle(now=1000.0), 600.0)
+
+
+class WorkerIdlePolicyTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.marker = pathlib.Path(self._tmp.name) / "activity.marker"
+
+    def _worker(self, **kwargs) -> RunWorker:
+        worker = RunWorker(interval=0.1, **kwargs)
+        worker._gate = ActivityGate(
+            idle_after_seconds=worker.idle_after_seconds, path=self.marker
+        )
+        return worker
+
+    def test_idle_worker_stops_polling_after_boot_tick(self) -> None:
+        _stale(self.marker, age_seconds=3600)
+        worker = self._worker(idle_after_seconds=600)
+        self.assertTrue(worker.should_poll())  # 启动首轮：先做恢复
+        worker._boot_ticks = 0
+        self.assertFalse(worker.should_poll())
+
+    def test_worker_resumes_when_activity_appears(self) -> None:
+        _stale(self.marker, age_seconds=3600)
+        worker = self._worker(idle_after_seconds=600)
+        worker._boot_ticks = 0
+        self.assertFalse(worker.should_poll())
+        touch_activity(self.marker, now=time.time(), debounce=False)
+        self.assertTrue(worker.should_poll())
+
+    def test_worker_can_disable_gate(self) -> None:
+        _stale(self.marker, age_seconds=3600)
+        worker = self._worker(idle_after_seconds=0)
+        worker._boot_ticks = 0
+        self.assertTrue(worker.should_poll())
+
+    def test_idle_after_reads_environment_default(self) -> None:
+        with mock.patch.dict(os.environ, {"WORKER_IDLE_AFTER_SECONDS": "30"}):
+            worker = self._worker()
+        self.assertEqual(worker.idle_after_seconds, 30.0)
+
+    def test_idle_after_defaults_when_env_missing(self) -> None:
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("WORKER_IDLE_AFTER_SECONDS", None)
+            worker = self._worker()
+        self.assertEqual(worker.idle_after_seconds, activity_gate.DEFAULT_IDLE_AFTER_SECONDS)
+
+    def test_idle_logs_once_and_resumes(self) -> None:
+        _stale(self.marker, age_seconds=3600)
+        worker = self._worker(idle_after_seconds=600)
+        worker._boot_ticks = 0
+        with self.assertLogs("workers.run_worker", level="INFO") as logs:
+            worker._note_idle()
+            worker._note_idle()
+            worker._note_active()
+            worker._note_active()
+        joined = "\n".join(logs.output)
+        self.assertEqual(joined.count("event=worker.idle_pause"), 1)
+        self.assertEqual(joined.count("event=worker.idle_resume"), 1)
+
+
+if __name__ == "__main__":  # pragma: no cover
+    unittest.main()
