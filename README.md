@@ -45,6 +45,9 @@ Space 的 *Settings → Variables and secrets* 里至少要有：
 | `AUTH_COOKIE_SECURE` | 线上为 `true`（HTTPS） |
 | `LLM_KEY_MODE` | 默认 `byok`：每个账号在「模型 API 设置」里填自己的 Key，服务端不承担模型成本 |
 | `EMAIL_PROXY_URL` / `EMAIL_PROXY_KEY` | 可选。容器平台封 SMTP 出站端口时，用 HTTP 代理投递验证码；未配置或代理失败会自动回落直连 SMTP |
+| `AUTH_PASSWORD_EMAIL` | 可选。允许「管理员密码登录」的邮箱（逗号分隔）；为空则关闭该入口 |
+| `AUTH_PASSWORD_HASH` | 可选。`pbkdf2_sha256$…` 哈希（推荐）；本机 `cd backend && python -c "from core.auth import hash_password; print(hash_password('你的密码'))"` 生成 |
+| `AUTH_PASSWORD` | 可选。明文密码兜底（快速自建用；生产建议用 `AUTH_PASSWORD_HASH`） |
 | `DB_SNAPSHOT_REPO` / `DB_SNAPSHOT_TOKEN` | 可选。免费实例没有持久卷时，把 SQLite 周期快照推送到私有 dataset（如 `owner/pm-brainstorm-db`），启动时先恢复再建表；令牌可复用 Space secret `DB_SYNC_TOKEN`。**写触发快照让提交后几秒内落盘，周期快照兜底；上传连续失败时 `/health/ready` 会降级为 `degraded`** |
 | `DB_SNAPSHOT_INTERVAL_SECONDS` | 快照周期（兜底），默认 `120`，下限 `30` |
 | `DB_SNAPSHOT_WRITE_DEBOUNCE_SECONDS` | 写触发快照的防抖窗口，默认 `5`；`0` = 提交后立刻上传，负数 = 关闭写触发（只保留周期快照） |
@@ -89,6 +92,28 @@ HF Space 会封掉 25 / 465 / 587 出站（连不上 `smtp.163.com`），此时�
 
 日志里看 `event=auth.email_proxy_sent`（代理成功）、`auth.email_proxy_failed`（代理失败已回落）、
 `auth.email_proxy_rejected`（代理返回 success=false）、`auth.code_log_fallback`（已写日志兜底）四种事件即可判断当前走哪条路。
+
+### 登录方式（第 67 批：邮件通道不可用也能登进来）
+
+Hugging Face Space 封掉出站 SMTP，验证码只能落到服务日志 —— 用户要进平台日志翻 6 位数字，
+体验很差。第 67 批加了**管理员密码登录**：这条路径完全不碰邮件通道。
+
+* 登录页会先请求 `GET /api/auth/methods`；当 `email_delivery != "email"` 且已配置密码登录时，
+  页面**默认切到密码模式**，并提示「当前部署没有可用的邮件通道」。
+* `POST /api/auth/password` 只认 `AUTH_PASSWORD_EMAIL` 里列出的邮箱（会话身份固定绑定该邮箱，
+  不能拿别的邮箱冒充别人的工作区）；密码优先用 PBKDF2 哈希校验，`hmac.compare_digest` 常量时间比较。
+* 限流：每 IP 20 次/小时 + 全局 60 次/分钟（写进 `rate_limits` 表，重启后仍有效）。
+
+在 Space 上配置（Settings → Variables and secrets）：
+
+```text
+AUTH_PASSWORD_EMAIL=你的邮箱
+AUTH_PASSWORD_HASH=pbkdf2_sha256$600000$……（本机生成后粘贴）
+```
+
+改完重启 Space 即可。想换密码：重新生成哈希、覆盖 secret、再重启。
+`/api/auth/methods` 会返回 `password: true`、`password_emails: [...]`，便于确认配置生效。
+老用户仍可走邮箱验证码；两条路径互不影响。
 
 ### 重新部署 Space（只推可部署子集）
 

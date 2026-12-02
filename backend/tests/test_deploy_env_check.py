@@ -130,6 +130,39 @@ class CorsCheckTests(unittest.TestCase):
         self.assertEqual(deploy.check_cors({}).level, deploy.OK)
 
 
+class PasswordLoginHintTests(unittest.TestCase):
+    """第 67 批：部署自检要提示「密码登录」这条不依赖 SMTP 的入口。"""
+
+    def test_auth_ok_mentions_password_login_when_configured(self) -> None:
+        check = deploy.check_auth(
+            _base_env(
+                AUTH_PASSWORD_EMAIL="owner@example.com",
+                AUTH_PASSWORD_HASH="pbkdf2_sha256$1$aa$bb",
+            )
+        )
+        self.assertEqual(check.level, deploy.OK)
+        self.assertIn("管理员密码登录", check.detail)
+        self.assertIn("owner@example.com", check.detail)
+
+    def test_auth_hint_without_password_login(self) -> None:
+        check = deploy.check_auth(_base_env())
+        self.assertEqual(check.level, deploy.OK)
+        self.assertNotIn("密码登录", check.detail)
+
+    def test_email_warning_recommends_password_login(self) -> None:
+        check = deploy.check_email({}, tcp=_unreachable)
+        self.assertEqual(check.level, deploy.WARN)
+        self.assertIn("AUTH_PASSWORD", check.hint)
+
+    def test_smtp_unreachable_hint_mentions_password_login(self) -> None:
+        check = deploy.check_email(
+            {"SMTP_HOST": "smtp.example.com", "SMTP_FROM": "bot@example.com"},
+            tcp=_unreachable,
+        )
+        self.assertEqual(check.level, deploy.FAIL)
+        self.assertIn("AUTH_PASSWORD", check.hint)
+
+
 class EmailCheckTests(unittest.TestCase):
     def test_proxy_configured_is_ok(self) -> None:
         check = deploy.check_email(

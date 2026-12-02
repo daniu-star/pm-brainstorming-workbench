@@ -805,3 +805,16 @@ cd frontend && npx tsc --noEmit && npm test
 4. 跨进程或并发类结论必须真起进程或真并发，不得用单进程模拟。
 5. 修不了的必须写进 `skipped` 并说明原因，不允许假装修好。
 
+## 第 67 批（登录可救：管理员密码登录，不再依赖邮件通道，2026-12-02）
+
+| 项 | 内容 |
+| --- | --- |
+| 现象 | 线上登录页提示「邮件通道不可用，验证码已写入服务日志，请联系平台管理员获取」——用户必须进 Space Logs 翻 6 位数字，等于登录不可用 |
+| 根因 | Hugging Face Space 封出站 25/465/587，`SMTP` 必然超时；镜像内置 `AUTH_CODE_LOG_FALLBACK=true`，于是退化成「验证码进日志」 |
+| 做法 | 新增**管理员密码登录**：`POST /api/auth/password` 直接用密码换签名 Cookie，完全不碰邮件通道；`GET /api/auth/methods` 让前端知道该默认展示哪种登录方式 |
+| 身份绑定 | 只允许 `AUTH_PASSWORD_EMAIL` 里的邮箱（会话身份固定绑定，不能用别的邮箱冒充别人的工作区） |
+| 密码存储 | `AUTH_PASSWORD_HASH`（PBKDF2-SHA256，600k 迭代、独立随机盐、`hmac.compare_digest`），兼容 `AUTH_PASSWORD` 明文兜底 |
+| 限流 | 每 IP 20 次/小时 + 全局 60 次/分钟，计数落 `rate_limits` 表（重启后仍有效） |
+| 前端 | 登录页先问 `/api/auth/methods`：邮件通道不可用时**默认切到密码模式**并给出说明；邮件模式失败（502/503/504）也会提示「可改用密码登录」并一键切换 |
+| 运维提示 | `scripts/check_deploy_environment.py` 的 auth/email 检查会提示配置密码登录；`/api/auth/methods` 可自查是否生效 |
+| 测试 | `backend/tests/test_password_login.py` 14 例（哈希往返/畸形哈希/邮箱解析/哈希优先/明文兜底/开关 503/成功发 Cookie/错误 401/限流 429/methods/日志兜底文案/限流计数落库）；`test_deploy_env_check.py` +4 例；后端全量 `Ran 1036 tests / OK` |

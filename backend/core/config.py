@@ -131,6 +131,15 @@ class Settings(BaseSettings):
     auth_cookie_samesite: str = "lax"
     auth_cookie_domain: str = ""
     auth_session_days: int = 7
+    # 管理员密码登录（第 67 批）：Hugging Face 等容器平台封掉出站 SMTP 后，
+    # 验证码只能写进服务日志，登录体感极差。配置密码后可在登录页直接进入，
+    # 完全不依赖邮件通道。
+    # - ``AUTH_PASSWORD_EMAIL``：允许密码登录的邮箱（逗号分隔多个）。为空则禁用。
+    # - ``AUTH_PASSWORD_HASH``：PBKDF2 哈希（优先），格式见 core/auth.hash_password。
+    # - ``AUTH_PASSWORD``：明文兜底（仅方便快速自建；生产建议用哈希）。
+    auth_password_email: str = ""
+    auth_password_hash: str = ""
+    auth_password: str = ""
     auth_code_expire_minutes: int = 10
     auth_code_resend_seconds: int = 60
 

@@ -164,7 +164,19 @@ def check_auth(env: dict[str, str]) -> Check:
             f"AUTH_SECRET_KEY 只有 {len(secret)} 字符，要求 ≥{MIN_AUTH_SECRET_LENGTH}",
             "换更长的随机串后重启实例",
         )
-    return Check("auth", OK, f"AUTH_SECRET_KEY 长度 {len(secret)}（来源：{'AUTH_SECRET_KEY' if env.get('AUTH_SECRET_KEY') else '旧名 JWT_SECRET'}）")
+    detail = f"AUTH_SECRET_KEY 长度 {len(secret)}（来源：{'AUTH_SECRET_KEY' if env.get('AUTH_SECRET_KEY') else '旧名 JWT_SECRET'}）"
+    password_ready, password_emails = _password_login_env(env)
+    if password_ready:
+        detail += f"；已启用管理员密码登录（{password_emails}）"
+    return Check("auth", OK, detail)
+
+
+def _password_login_env(env: dict[str, str]) -> tuple[bool, str]:
+    """第 67 批：邮件通道不可用时，密码登录是唯一不依赖 SMTP 的入口。"""
+
+    emails = (env.get("AUTH_PASSWORD_EMAIL") or "").strip()
+    secret = (env.get("AUTH_PASSWORD_HASH") or env.get("AUTH_PASSWORD") or "").strip()
+    return bool(emails and secret), emails
 
 
 def check_cookie(env: dict[str, str]) -> Check:
@@ -208,7 +220,8 @@ def check_email(env: dict[str, str], *, tcp: TcpProbe = _tcp_probe) -> Check:
             WARN,
             "未配置邮件通道：验证码只能写进服务日志（用户需看平台 Logs）",
             "配 SMTP_HOST/SMTP_USER/SMTP_PASSWORD/SMTP_FROM，或设 EMAIL_PROXY_URL 走 HTTP 代理；"
-            "端口被封时不要把 AUTH_CODE_LOG_FALLBACK 当长期方案",
+            "端口被封时不要把 AUTH_CODE_LOG_FALLBACK 当长期方案，"
+            "至少配 AUTH_PASSWORD_EMAIL + AUTH_PASSWORD_HASH 让用户能用密码登录",
         )
     port = int((env.get("SMTP_PORT") or "465").strip() or 465)
     if not tcp(host, port, 5.0):
@@ -216,7 +229,8 @@ def check_email(env: dict[str, str], *, tcp: TcpProbe = _tcp_probe) -> Check:
             "email",
             FAIL,
             f"SMTP {host}:{port} 不可达（多数容器平台封 25/465/587）",
-            "改用 EMAIL_PROXY_URL 指向你自己的发信服务（代码会先走代理，失败再回落直连）",
+            "改用 EMAIL_PROXY_URL 指向你自己的发信服务（代码会先走代理，失败再回落直连），"
+            "或配 AUTH_PASSWORD_EMAIL + AUTH_PASSWORD_HASH 让用户用密码登录",
         )
     return Check("email", OK, f"SMTP 端口可达：{host}:{port}")
 

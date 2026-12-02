@@ -221,6 +221,126 @@ def _require_auth_configuration() -> None:
         raise AuthConfigurationError("登录服务尚未配置：" + "、".join(missing))
 
 
+# --------------------------------------------------------------------------- #
+# 管理员密码登录（第 67 批）：不依赖任何邮件通道
+# --------------------------------------------------------------------------- #
+
+#: PBKDF2 迭代次数（600k ≈ 0.2 秒/次，足够挡住离线爆破，又不拖慢登录）。
+PASSWORD_ITERATIONS = 600_000
+#: 密码尝试限流：每 IP 每小时 20 次 + 全局每分钟 60 次。
+PASSWORD_IP_LIMIT_PER_HOUR = 20
+PASSWORD_GLOBAL_LIMIT_PER_MINUTE = 60
+
+
+def hash_password(password: str, *, iterations: int = PASSWORD_ITERATIONS) -> str:
+    """把明文密码编码成 ``pbkdf2_sha256$迭代次数$盐$哈希``（可直接填 AUTH_PASSWORD_HASH）。
+
+    本机生成：``python -c "from core.auth import hash_password; print(hash_password('你的密码'))"``
+    """
+
+    salt = secrets.token_bytes(16)
+    digest = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, iterations)
+    return "pbkdf2_sha256${}${}${}".format(
+        iterations,
+        base64.b64encode(salt).decode("ascii"),
+        base64.b64encode(digest).decode("ascii"),
+    )
+
+
+def verify_password_hash(password: str, encoded: str) -> bool:
+    """校验 ``hash_password`` 生成的哈希；格式非法一律返回 False（不抛异常）。"""
+
+    try:
+        algorithm, iterations_text, salt_text, digest_text = encoded.split("$", 3)
+        iterations = int(iterations_text)
+        salt = base64.b64decode(salt_text.encode("ascii"))
+        expected = base64.b64decode(digest_text.encode("ascii"))
+    except (ValueError, TypeError):  # binascii.Error 是 ValueError 的子类
+        return False
+    if algorithm != "pbkdf2_sha256" or iterations <= 0 or not salt or not expected:
+        return False
+    digest = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, iterations)
+    return hmac.compare_digest(digest, expected)
+
+
+def password_login_emails() -> list[str]:
+    """``AUTH_PASSWORD_EMAIL`` 允许密码登录的邮箱列表（逗号/分号/空白分隔）。"""
+
+    raw = (settings.auth_password_email or "").strip()
+    emails: list[str] = []
+    for item in re.split(r"[,;\s]+", raw):
+        item = item.strip()
+        if not item:
+            continue
+        emails.append(normalize_email(item))
+    return emails
+
+
+def password_login_is_configured() -> bool:
+    try:
+        emails = password_login_emails()
+    except ValueError:
+        return False
+    has_secret = bool((settings.auth_password_hash or "").strip() or (settings.auth_password or "").strip())
+    return bool(emails) and has_secret
+
+
+def check_password_rate_limit(ip: str) -> None:
+    """密码尝试限流（防爆破）：每 IP 20 次/小时 + 全局 60 次/分钟。
+
+    计数与验证码限流共用 ``rate_limits`` 表（跨进程、重启后仍有效）；
+    数据库不可用时降级放行并留痕，优先保证登录入口可用。
+    """
+
+    from repositories import auth_repo, database as database_module
+
+    _ensure_schema()
+    now = _now_epoch()
+    key = (ip or "unknown").strip() or "unknown"
+    try:
+        with database_module.session_scope() as db:
+            allowed_ip = auth_repo.hit_rate_limit(
+                db,
+                scope="auth_password_ip",
+                key=key,
+                limit=PASSWORD_IP_LIMIT_PER_HOUR,
+                window_seconds=IP_SEND_WINDOW_SECONDS,
+                now_epoch=now,
+            )
+            if not allowed_ip:
+                raise AuthRateLimitError("密码尝试过于频繁，请 3600 秒后再试")
+            allowed_global = auth_repo.hit_rate_limit(
+                db,
+                scope="auth_password_global",
+                key="global",
+                limit=PASSWORD_GLOBAL_LIMIT_PER_MINUTE,
+                window_seconds=GLOBAL_SEND_WINDOW_SECONDS,
+                now_epoch=now,
+            )
+            if not allowed_global:
+                raise AuthRateLimitError("当前登录请求过多，请稍后再试")
+    except AuthRateLimitError:
+        raise
+    except Exception:  # noqa: BLE001 - 限流存储故障时降级放行，但必须留痕
+        logger.warning("密码登录限流降级（数据库不可用）", exc_info=True)
+
+
+def verify_admin_password(password: str) -> str | None:
+    """校验管理员密码，成功返回绑定的邮箱（列表第一个），失败返回 ``None``。"""
+
+    if not password_login_is_configured():
+        return None
+    candidate = password or ""
+    stored_hash = (settings.auth_password_hash or "").strip()
+    if stored_hash:
+        if not verify_password_hash(candidate, stored_hash):
+            return None
+    elif not hmac.compare_digest(candidate, (settings.auth_password or "").strip()):
+        return None
+    emails = password_login_emails()
+    return emails[0] if emails else None
+
+
 def _hash_code(email: str, code: str) -> str:
     return hmac.new(
         settings.auth_secret_key.encode("utf-8"),
