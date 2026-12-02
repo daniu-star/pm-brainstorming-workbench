@@ -33,7 +33,12 @@ from core.log_context import (
     reset_request_id,
 )
 from domain.errors import ErrorCode
-from services.activity_gate import touch_activity
+from services.activity_gate import (
+    DEFAULT_IDLE_AFTER_SECONDS,
+    ActivityGate,
+    default_marker_path,
+    touch_activity,
+)
 from sqlalchemy import func as _func, select as _select
 
 # 统一日志格式：时间 / 级别 / 模块 / 请求号（B074；请求号见第 44 批）。
@@ -346,6 +351,37 @@ def _worker_stall_hint(
     )
 
 
+def _idle_gate() -> ActivityGate:
+    """健康检查用的同一把空闲闸门（第 66 批）。"""
+
+    raw = (os.environ.get("WORKER_IDLE_AFTER_SECONDS") or "").strip()
+    try:
+        idle_after = float(raw) if raw else DEFAULT_IDLE_AFTER_SECONDS
+    except ValueError:
+        idle_after = DEFAULT_IDLE_AFTER_SECONDS
+    return ActivityGate(idle_after_seconds=idle_after, path=default_marker_path())
+
+
+#: 进程启动后的第一次健康检查必须真打一次库（否则「库挂了但一直没人访问」会被判成 ok）。
+_BOOT_PROBE = {"done": False}
+
+
+def _database_probe_skippable() -> bool:
+    """空闲期不探测数据库：否则监控/健康检查会把托管库一直钉在运行状态。"""
+
+    if not _BOOT_PROBE["done"]:
+        return False
+    try:
+        return _idle_gate().idle()
+    except Exception:  # noqa: BLE001 - 判定失败就按「不跳过」保守处理
+        logger.warning("event=health.idle_gate_failed", exc_info=True)
+        return False
+
+
+_WORKER_STATUS_CACHE: dict = {"at": 0.0, "value": None}
+_WORKER_STATUS_TTL_SECONDS = 15.0
+
+
 def _worker_status() -> dict:
     """Worker 实时状态（WP-10 可观测性）。
 
@@ -364,6 +400,26 @@ def _worker_status() -> dict:
 
     import time as _time
 
+    now_monotonic = _time.monotonic()
+    cached = _WORKER_STATUS_CACHE["value"]
+    if cached is not None and (now_monotonic - float(_WORKER_STATUS_CACHE["at"])) < _WORKER_STATUS_TTL_SECONDS:
+        return dict(cached)
+    if _database_probe_skippable():
+        # 空闲期完全不碰数据库：返回上次的读数（若有），否则明确说「跳过探测」。
+        if cached is not None:
+            return dict(cached, cached=True)
+        return {
+            "db": None,
+            "running_runs": None,
+            "queued_runs": None,
+            "last_heartbeat_at": None,
+            "heartbeat_age_seconds": None,
+            "stalled": False,
+            "hint": None,
+            "idle": True,
+            "note": "Worker 空闲：为让托管库 scale to zero，本次不查询数据库",
+        }
+
     db = new_session()
     try:
         running = db.execute(
@@ -380,7 +436,7 @@ def _worker_status() -> dict:
         hint = _worker_stall_hint(
             queued_runs=int(queued), running_runs=int(running), heartbeat_age_seconds=age
         )
-        return {
+        value = {
             "db": True,
             "running_runs": int(running),
             "queued_runs": int(queued),
@@ -389,6 +445,10 @@ def _worker_status() -> dict:
             "stalled": hint is not None,
             "hint": hint,
         }
+        _WORKER_STATUS_CACHE["at"] = now_monotonic
+        _WORKER_STATUS_CACHE["value"] = value
+        _BOOT_PROBE["done"] = True
+        return dict(value)
     except Exception:  # noqa: BLE001 - 诊断接口失败不能让健康检查 500
         logger.exception("worker status unavailable")
         return {
@@ -576,7 +636,13 @@ def _readiness() -> dict:
     """就绪判定：数据库 + 关键配置。返回 {"status", "blocking_reasons", "warnings"}。"""
 
     reasons: list[str] = []
-    db_ok, db_reason = _database_probe()
+    probe_skipped = _database_probe_skippable()
+    if probe_skipped:
+        # 空闲期跳过探测：否则任何 5 分钟一次的监控都会让托管库永不休眠（第 66 批）。
+        db_ok, db_reason = True, ""
+    else:
+        db_ok, db_reason = _database_probe()
+        _BOOT_PROBE["done"] = True
     if not db_ok:
         reasons.append(db_reason)
     services = _service_status()
@@ -608,6 +674,8 @@ def _readiness() -> dict:
         "persistent": durable,
         # 数据落在哪儿（第 46 批）：外部数据库 / 周期快照 / 容器内临时盘，一眼可辨。
         "persistence": persistence,
+        # 第 66 批：空闲期为了省托管库额度会跳过 DB 探测，监控据此知道「ok 是推断值」。
+        "probe_skipped": "idle" if probe_skipped else None,
     }
 
 
@@ -706,9 +774,10 @@ def _url_host(value: str) -> str:
 def _detail_status(services: dict, worker: dict, persistence: dict) -> str:
     """``/health/detail`` 的顶层判定：与 ``/health/ready`` 同口径（第 58 批统一）。"""
 
+    # ``worker.db`` 可能是 None：空闲期跳过 DB 探测，此时按「未知但不算故障」处理（第 66 批）。
     healthy = (
         all(services.values())
-        and bool(worker.get("db"))
+        and worker.get("db") is not False
         and not worker.get("stalled")
         and bool(persistence.get("durable", True))
     )

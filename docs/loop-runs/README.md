@@ -463,6 +463,8 @@ R6/R7 留下的两条 P2 都在这批清掉，另外抓到并修了一个上线�
 | 预期效果 | 只在真人访问时计费：按每天用 2 小时算 ≈ `0.25 × 60 = 15 CU-hours/月`，远低于 100；空闲期库自动休眠、计费为 0 |
 | 测试 | `backend/tests/test_activity_gate.py` 14 例（标记 touch/防抖/路径回退、缺失标记判空闲、近期活动不空闲、闸门关闭、`seconds_until_idle`、Worker 启动首轮仍轮询、活动出现后恢复、env 默认值、`idle_pause`/`idle_resume` 各只打一次）；后端全量 **`Ran 1010 tests in 90.458s / OK (skipped=1)`** |
 | 代价 | 库休眠后首次访问有约 1–3 秒冷启动（前端首请求 12 秒超时 + 重试，用户基本无感）；Worker 停止轮询期间不处理排队任务，但排队一定来自某次 HTTP 请求（会 touch 标记），所以最多晚 `interval` 秒 |
+| 健康检查也不许唤醒库 | 光关掉 Worker 不够：`/health/ready` 每次都 `SELECT 1`（`_database_probe`）、`/health` 与 `/health/detail` 每次都查 `runs` 表（`_worker_status`）——外部监控 5 分钟探一次就足以让库永不休眠。现在两处都过同一把闸门：`_database_probe_skippable()` 为真时跳过探测，`/health/ready` 多返回 `probe_skipped: "idle"` 说明「ok 是推断值」；`_worker_status()` 空闲期返回 `db: null` + `idle: true` 的暂停快照（或 15 秒 TTL 缓存），监控探针只把 `db === false` 当故障，`null` 视为「未探测」；`_detail_status()` 对 `db: null` 按「未知但不算故障」处理；进程启动后的**第一次**健康检查仍强制真探一次（`_BOOT_PROBE`），避免「库挂了但没人访问」被长期判成 ok |
+| 测试（补充） | `HealthIdleTests` 5 例：空闲期 `_readiness()` 不调用 `_database_probe` 且 `probe_skipped="idle"`；有活动时确实探测；`_worker_status()` 空闲返回暂停快照且不碰 `new_session`；15 秒缓存不重复查库；`_detail_status` 容忍 `db=None`。后端全量 **`Ran 1016 tests in 90.700s / OK (skipped=1)`** |
 
 ## 第 65 批（线上切到外部 Postgres：Neon 免费档，零丢失路径落地，2026-12-02）
 
