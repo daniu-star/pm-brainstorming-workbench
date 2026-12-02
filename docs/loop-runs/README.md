@@ -467,6 +467,18 @@ R6/R7 留下的两条 P2 都在这批清掉，另外抓到并修了一个上线�
 | 只把 `/api/` 当活动 | 首版规则是「除 `/health*` 之外都算活动」，上线观测发现 `probe_skipped` 一直是 `None`：平台/反代对根路径 `/` 的存活性探测也在 touch 标记，Worker 于是照旧轮询、库无法休眠。改成**只有 `/api/` 下的业务请求算活动**（前端在 Vercel，Space 只收 `/api/*` 与 `/health/*`，根路径探测不代表真人） |
 | 测试（补充） | `HealthIdleTests` 5 例：空闲期 `_readiness()` 不调用 `_database_probe` 且 `probe_skipped="idle"`；有活动时确实探测；`_worker_status()` 空闲返回暂停快照且不碰 `new_session`；15 秒缓存不重复查库；`_detail_status` 容忍 `db=None`。后端全量 **`Ran 1016 tests in 90.700s / OK (skipped=1)`** |
 
+### 第 66 批上线与观测（2026-12-02）
+
+| 项 | 结果 |
+| --- | --- |
+| Space 提交 | `c33281a4d`（父 `ce7274d01`，`RUNNING`） |
+| 健康探针不再打库 | 观测 6 次全部 `probe_skipped=idle`（`/health/ready` 响应里可见），期间无任何 `/api/` 业务请求 |
+| Neon 自动休眠 | `endpoint current_state: active`（观测 t+237s）→ **`idle`**（t+285s），证明「没人访问 → 库休眠」真的发生 |
+| 冷启动 | 库 idle 后 `POST /api/auth/email/code`（真实写事务）→ **200，10.68 秒**（其中已含 SMTP 8 秒超时兜底；纯数据库唤醒更短），随后 endpoint 回到 `active`、`/health/ready` 仍 `ok / kind=external` |
+| 结论 | 空闲不烧额度、有人来 10 秒内恢复可用；代价是休眠后首个请求变慢（比常驻多约 5–10 秒） |
+
+> 复盘：第一版活动规则是「除 `/health*` 之外都算活动」，上线观测发现 `probe_skipped` 恒为 `None` —— 平台/反代对根路径 `/` 的存活性探测也在 touch 标记，Worker 于是照旧轮询。收窄成「只有 `/api/` 算活动」后才真正进入空闲。
+
 ## 第 65 批（线上切到外部 Postgres：Neon 免费档，零丢失路径落地，2026-12-02）
 
 用户授权「你自行打开，自行操作，我给你权限」后：我拉起一个**可见且可远程接管**的 Chrome（调试端口 9333、持久 profile `.run/neon-profile`），
