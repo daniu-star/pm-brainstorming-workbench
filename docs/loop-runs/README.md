@@ -820,3 +820,17 @@ cd frontend && npx tsc --noEmit && npm test
 | 补充修复 | 首版补丁上线后线上仍报 `email_delivery=email`（只看「SMTP 是否配置过」的猜测）→ 登录页还是先走发不出去的邮件。第 67 批补充：新增 `auth_channel_state` 表记录**最近一次真实投递结果**，`methods` 按真实结果返回并附 `email_delivery_source`；再加 `AUTH_EMAIL_CHANNEL` 显式覆盖开关（`email`/`logs`/`unavailable`） |
 | 补充测试 | `EmailDeliveryTruthTests` 5 例（真实失败优先于「配置看着正常」/成功报 email/显式配置优先/无记录回落配置/发信失败落库为 `unavailable`）；后端全量 `Ran 1041 tests / OK` |
 | 测试 | `backend/tests/test_password_login.py` 14 例（哈希往返/畸形哈希/邮箱解析/哈希优先/明文兜底/开关 503/成功发 Cookie/错误 401/限流 429/methods/日志兜底文案/限流计数落库）；`test_deploy_env_check.py` +4 例；后端全量 `Ran 1036 tests / OK` |
+
+### 第 67 批上线与验收（2026-12-02）
+
+| 项 | 结果 |
+| --- | --- |
+| GitHub | `baf223d`（密码登录）→ `c841151`（真实投递状态）→ push `origin feat/prd-v4-m1:main` |
+| HF Space | `584afb16e`（密码登录）→ `8555d02e7`（真实投递状态）→ `RUNNING` |
+| Secrets | `AUTH_PASSWORD_EMAIL`、`AUTH_PASSWORD_HASH`、`AUTH_EMAIL_CHANNEL=logs` 三条均已写入（`POST /api/spaces/…/secrets` 全部 200） |
+| `GET /api/auth/methods` | `{"password": true, "password_emails": ["18229499131@163.com"], "email_delivery": "logs", "email_delivery_source": "config:AUTH_EMAIL_CHANNEL", "log_fallback": true}` |
+| 密码错误 | `POST /api/auth/password {"password":"definitely-wrong"}` → **401** `密码不正确` |
+| 密码正确 | `POST /api/auth/password {"password":"<已下发>"}` → **200** `{"authenticated": true, "email": "18229499131@163.com", "method": "password"}` + `Set-Cookie` |
+| 登录态 | 带 Cookie `GET /api/auth/me` → 200；`GET /api/v2/sessions` → 200 |
+| 真浏览器 | Chromium 打开 `https://www.brainstorming.top/login`：**默认就是密码模式**（`input[type=password]` 存在、页头「使用管理员密码登录」、显示绑定账号），填入密码点「进入工作台」→ 跳到 `/`（BYOK 配置页），浏览器内 `GET /api/auth/me` → 200；截图 `docs/browser-qa/e2e/login67-password-mode.png` |
+| 复盘 | 首版只看「SMTP 是否配置」的猜测 → 线上仍显示邮件模式；补 `auth_channel_state` 记录真实投递结果 + `AUTH_EMAIL_CHANNEL` 显式开关后才真正生效 |
