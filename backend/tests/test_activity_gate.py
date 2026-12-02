@@ -20,6 +20,7 @@ from services.activity_gate import (
     default_marker_path,
     touch_activity,
 )
+from tests.test_api_v2 import V2ApiTestBase
 from workers.run_worker import RunWorker
 
 
@@ -150,6 +151,26 @@ class WorkerIdlePolicyTests(unittest.TestCase):
         joined = "\n".join(logs.output)
         self.assertEqual(joined.count("event=worker.idle_pause"), 1)
         self.assertEqual(joined.count("event=worker.idle_resume"), 1)
+
+
+class MiddlewareActivityTests(V2ApiTestBase):
+    """只有 /api/ 业务请求算活动：健康探针与根路径探测都不该把库唤醒（第 66 批）。"""
+
+    def test_api_request_touches_activity(self) -> None:
+        import main as main_module
+
+        with mock.patch.object(main_module, "touch_activity") as touch:
+            self.client.get("/api/v2/quota")
+        self.assertTrue(touch.called)
+
+    def test_health_and_root_do_not_touch_activity(self) -> None:
+        import main as main_module
+
+        with mock.patch.object(main_module, "touch_activity") as touch:
+            self.client.get("/health")
+            self.client.get("/health/ready")
+            self.client.get("/")
+        touch.assert_not_called()
 
 
 class HealthIdleTests(unittest.TestCase):

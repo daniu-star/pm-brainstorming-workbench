@@ -138,8 +138,9 @@ async def require_authenticated_api(request: Request, call_next):
         return await call_next(request)
 
     # 第 66 批：把「有真人访问」写到本地标记文件，Worker 据此决定要不要轮询数据库。
-    # 健康检查探针不算活动，否则外部监控会把托管库一直钉在运行状态、烧掉免费额度。
-    if not request.url.path.startswith("/health"):
+    # 只有 ``/api/`` 下的业务请求算活动：健康检查探针与平台对根路径 ``/`` 的存活性探测
+    # 都不算，否则托管库会被这些周期性探测一直钉在运行状态、烧掉免费额度。
+    if request.url.path.startswith("/api/"):
         touch_activity()
 
     # 请求号：优先用调用方传入的，缺失则生成一个（第 44 批）。
