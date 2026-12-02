@@ -418,6 +418,23 @@ class RateLimitRow(Base):
     )
 
 
+class AuthChannelStateRow(Base):
+    """最近一次「登录邮件通道」的真实投递结果（第 67 批补充）。
+
+    为什么需要落库：``email_delivery`` 如果只看「SMTP 有没有配」，在 Hugging Face
+    Space 这类封出站 SMTP 的平台上会永远报 ``email``，登录页就不会切到密码登录——
+    用户先等 8 秒超时、再看到「验证码已写入服务日志」。这里记下**实际结果**，
+    ``GET /api/auth/methods`` 据此给出真实状态。
+    """
+
+    __tablename__ = "auth_channel_state"
+
+    id = Column(String(32), primary_key=True)
+    channel = Column(String(16), nullable=False)
+    detail = Column(String(200), nullable=False, default="", server_default="")
+    updated_at = Column(Integer, nullable=False)
+
+
 class MigrationRecordRow(Base):
     __tablename__ = "migration_records"
 
@@ -655,6 +672,7 @@ ALL_TABLES = (
     IdempotencyRow,
     ControlIntentRow,
     AuthCodeRow,
+    AuthChannelStateRow,
     RateLimitRow,
     MigrationRecordRow,
     LegacyArtifactRow,

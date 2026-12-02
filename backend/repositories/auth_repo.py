@@ -21,7 +21,7 @@ from sqlalchemy.orm import Session
 
 from domain.contracts import new_id
 from domain.errors import AppError, ErrorCode
-from repositories.database import AuthCodeRow, RateLimitRow
+from repositories.database import AuthChannelStateRow, AuthCodeRow, RateLimitRow
 
 MAX_CODE_ATTEMPTS = 5
 """同一验证码允许的最大错误尝试次数（与旧 ``core.auth.MAX_VERIFY_ATTEMPTS`` 对齐）。"""
@@ -224,6 +224,46 @@ def hit_rate_limit(
     )
     granted = db.execute(stmt).scalar_one_or_none()
     return granted is not None
+
+
+CHANNEL_STATE_ID = "login-email"
+
+
+def record_channel_state(
+    db: Session,
+    *,
+    channel: str,
+    detail: str = "",
+    now_epoch: int,
+) -> None:
+    """记录登录邮件通道**最近一次真实投递结果**（第 67 批补充）。
+
+    ``channel`` 取投递方式：``email`` / ``proxy`` / ``smtp`` / ``logs``。写失败不应
+    影响登录，所以调用方（``core.auth``）用 try/except 包住，这里只负责落库。
+    """
+
+    if not channel:
+        raise AppError(ErrorCode.INVALID_REQUEST, "channel 不能为空")
+    row = db.get(AuthChannelStateRow, CHANNEL_STATE_ID)
+    if row is None:
+        row = AuthChannelStateRow(
+            id=CHANNEL_STATE_ID,
+            channel=channel,
+            detail=(detail or "")[:200],
+            updated_at=int(now_epoch),
+        )
+        db.add(row)
+    else:
+        row.channel = channel
+        row.detail = (detail or "")[:200]
+        row.updated_at = int(now_epoch)
+    db.flush()
+
+
+def get_channel_state(db: Session) -> AuthChannelStateRow | None:
+    """读取最近一次真实投递结果；从未发过信返回 None。"""
+
+    return db.get(AuthChannelStateRow, CHANNEL_STATE_ID)
 
 
 def prune_expired_codes(db: Session, *, now_epoch: int, limit: int = 2000) -> int:

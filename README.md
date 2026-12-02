@@ -48,6 +48,7 @@ Space 的 *Settings → Variables and secrets* 里至少要有：
 | `AUTH_PASSWORD_EMAIL` | 可选。允许「管理员密码登录」的邮箱（逗号分隔）；为空则关闭该入口 |
 | `AUTH_PASSWORD_HASH` | 可选。`pbkdf2_sha256$…` 哈希（推荐）；本机 `cd backend && python -c "from core.auth import hash_password; print(hash_password('你的密码'))"` 生成 |
 | `AUTH_PASSWORD` | 可选。明文密码兜底（快速自建用；生产建议用 `AUTH_PASSWORD_HASH`） |
+| `AUTH_EMAIL_CHANNEL` | 可选。登录邮件通道的**真实**状态：`email`/`logs`/`unavailable`；留空则按「最近一次真实投递结果」自动判断 |
 | `DB_SNAPSHOT_REPO` / `DB_SNAPSHOT_TOKEN` | 可选。免费实例没有持久卷时，把 SQLite 周期快照推送到私有 dataset（如 `owner/pm-brainstorm-db`），启动时先恢复再建表；令牌可复用 Space secret `DB_SYNC_TOKEN`。**写触发快照让提交后几秒内落盘，周期快照兜底；上传连续失败时 `/health/ready` 会降级为 `degraded`** |
 | `DB_SNAPSHOT_INTERVAL_SECONDS` | 快照周期（兜底），默认 `120`，下限 `30` |
 | `DB_SNAPSHOT_WRITE_DEBOUNCE_SECONDS` | 写触发快照的防抖窗口，默认 `5`；`0` = 提交后立刻上传，负数 = 关闭写触发（只保留周期快照） |
@@ -100,6 +101,10 @@ Hugging Face Space 封掉出站 SMTP，验证码只能落到服务日志 —— 
 
 * 登录页会先请求 `GET /api/auth/methods`；当 `email_delivery != "email"` 且已配置密码登录时，
   页面**默认切到密码模式**，并提示「当前部署没有可用的邮件通道」。
+* `email_delivery` 报的是**真实状态**，不是「SMTP 有没有配」的猜测：每次发信成功/失败都会把结果
+  写进 `auth_channel_state` 表，`methods` 按最近一次真实结果返回（带 `email_delivery_source`
+  说明依据）。所以「SMTP 配了但平台封端口」时，第二次打开登录页就会直接进密码模式，不用再等超时。
+  想立刻生效而不等一次发信，就显式设 `AUTH_EMAIL_CHANNEL=logs`。
 * `POST /api/auth/password` 只认 `AUTH_PASSWORD_EMAIL` 里列出的邮箱（会话身份固定绑定该邮箱，
   不能拿别的邮箱冒充别人的工作区）；密码优先用 PBKDF2 哈希校验，`hmac.compare_digest` 常量时间比较。
 * 限流：每 IP 20 次/小时 + 全局 60 次/分钟（写进 `rate_limits` 表，重启后仍有效）。

@@ -817,4 +817,6 @@ cd frontend && npx tsc --noEmit && npm test
 | 限流 | 每 IP 20 次/小时 + 全局 60 次/分钟，计数落 `rate_limits` 表（重启后仍有效） |
 | 前端 | 登录页先问 `/api/auth/methods`：邮件通道不可用时**默认切到密码模式**并给出说明；邮件模式失败（502/503/504）也会提示「可改用密码登录」并一键切换 |
 | 运维提示 | `scripts/check_deploy_environment.py` 的 auth/email 检查会提示配置密码登录；`/api/auth/methods` 可自查是否生效 |
+| 补充修复 | 首版补丁上线后线上仍报 `email_delivery=email`（只看「SMTP 是否配置过」的猜测）→ 登录页还是先走发不出去的邮件。第 67 批补充：新增 `auth_channel_state` 表记录**最近一次真实投递结果**，`methods` 按真实结果返回并附 `email_delivery_source`；再加 `AUTH_EMAIL_CHANNEL` 显式覆盖开关（`email`/`logs`/`unavailable`） |
+| 补充测试 | `EmailDeliveryTruthTests` 5 例（真实失败优先于「配置看着正常」/成功报 email/显式配置优先/无记录回落配置/发信失败落库为 `unavailable`）；后端全量 `Ran 1041 tests / OK` |
 | 测试 | `backend/tests/test_password_login.py` 14 例（哈希往返/畸形哈希/邮箱解析/哈希优先/明文兜底/开关 503/成功发 Cookie/错误 401/限流 429/methods/日志兜底文案/限流计数落库）；`test_deploy_env_check.py` +4 例；后端全量 `Ran 1036 tests / OK` |

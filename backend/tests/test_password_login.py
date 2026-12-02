@@ -146,6 +146,90 @@ class PasswordLoginApiTests(V2ApiTestBase):
         self.assertIn("管理员密码登录", body["message"])
 
 
+class EmailDeliveryTruthTests(V2ApiTestBase):
+    """第 67 批补充：``methods.email_delivery`` 必须反映**真实**投递结果。"""
+
+    def test_uses_last_real_delivery_when_smtp_looks_configured(self) -> None:
+        """SMTP 变量齐全但实际发不出去时，不能报 ``email``（线上真实故障）。"""
+
+        from repositories import auth_repo, database
+
+        with database.session_scope() as db:
+            auth_repo.record_channel_state(db, channel="logs", detail="smtp 超时", now_epoch=1_700_000_000)
+
+        with (
+            mock.patch.multiple(
+                settings,
+                auth_email_channel="",
+                email_proxy_url="",
+            ),
+            mock.patch("core.auth.smtp_is_configured", return_value=True),
+        ):
+            body = self.client.get("/api/auth/methods").json()
+
+        self.assertEqual(body["email_delivery"], "logs")
+        self.assertEqual(body["email_delivery_source"], "last_delivery:logs")
+        self.assertEqual(body["last_delivery"]["channel"], "logs")
+        self.assertEqual(body["last_delivery"]["detail"], "smtp 超时")
+
+    def test_successful_delivery_reports_email(self) -> None:
+        from repositories import auth_repo, database
+
+        with database.session_scope() as db:
+            auth_repo.record_channel_state(db, channel="smtp", detail="投递成功", now_epoch=1_700_000_000)
+        with (
+            mock.patch.object(settings, "auth_email_channel", ""),
+            mock.patch("core.auth.smtp_is_configured", return_value=True),
+        ):
+            body = self.client.get("/api/auth/methods").json()
+        self.assertEqual(body["email_delivery"], "email")
+        self.assertEqual(body["email_delivery_source"], "last_delivery:smtp")
+
+    def test_explicit_config_overrides_last_delivery(self) -> None:
+        from repositories import auth_repo, database
+
+        with database.session_scope() as db:
+            auth_repo.record_channel_state(db, channel="logs", detail="旧故障", now_epoch=1_700_000_000)
+        with mock.patch.object(settings, "auth_email_channel", "email"):
+            body = self.client.get("/api/auth/methods").json()
+        self.assertEqual(body["email_delivery"], "email")
+        self.assertEqual(body["email_delivery_source"], "config:AUTH_EMAIL_CHANNEL")
+
+    def test_fallback_to_config_when_no_delivery_recorded(self) -> None:
+        with (
+            mock.patch.multiple(settings, auth_email_channel="", auth_code_log_fallback=True),
+            mock.patch("core.auth.smtp_is_configured", return_value=False),
+            mock.patch("api.auth_routes.read_login_channel_state", return_value=None),
+        ):
+            body = self.client.get("/api/auth/methods").json()
+        self.assertEqual(body["email_delivery"], "logs")
+        self.assertEqual(body["email_delivery_source"], "config")
+
+    def test_delivery_failure_is_recorded_for_methods(self) -> None:
+        """发信失败要落库，下次打开登录页就能直接给出真实的「不可用」。"""
+
+        from repositories import auth_repo, database
+
+        with database.session_scope() as db:
+            auth_repo.record_channel_state(db, channel="email", detail="ok", now_epoch=1)
+
+        # 真实投递失败：打桩让发信抛错（不真连 SMTP），断言失败原因落库。
+        with (
+            mock.patch(
+                "core.auth._send_verification_email",
+                side_effect=TimeoutError("smtp timeout"),
+            ),
+            mock.patch("core.auth.check_send_rate_limit", return_value=None),
+        ):
+            with self.assertRaises(TimeoutError):
+                auth_core.issue_verification_code_with_delivery("owner@example.com")
+
+        with database.session_scope() as db:
+            row = auth_repo.get_channel_state(db)
+        self.assertIsNotNone(row)
+        self.assertEqual(row.channel, "unavailable")
+
+
 class PasswordRateLimitStorageTests(V2ApiTestBase):
     def test_rate_limit_hits_after_limit(self) -> None:
         settings_backup = auth_core.PASSWORD_IP_LIMIT_PER_HOUR

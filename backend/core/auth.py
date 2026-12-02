@@ -400,6 +400,51 @@ def _send_via_proxy(message: EmailMessage) -> bool:
         return False
 
 
+def _record_channel_state(channel: str, detail: str = "") -> None:
+    """把最近一次真实投递结果写进库，供 ``GET /api/auth/methods`` 报真实状态。
+
+    为什么要落库：只看「SMTP 有没有配置」在封出站端口的平台上会永远报可用，
+    登录页就不会切到密码登录。写库失败只记日志——诊断信息不该影响登录本身。
+    """
+
+    try:
+        from repositories import auth_repo as _auth_repo
+        from repositories import database as _database
+
+        with _database.session_scope() as db:
+            _auth_repo.record_channel_state(
+                db,
+                channel=channel,
+                detail=detail,
+                now_epoch=_now_epoch(),
+            )
+    except Exception as error:  # noqa: BLE001 - 纯诊断信息，失败不能影响登录
+        logger.warning(
+            "event=auth.channel_state_record_failed channel=%s error=%s",
+            channel,
+            type(error).__name__,
+        )
+
+
+def read_login_channel_state() -> tuple[str, str] | None:
+    """读取最近一次真实投递结果 ``(channel, detail)``；从未发过信返回 None。"""
+
+    try:
+        from repositories import auth_repo as _auth_repo
+        from repositories import database as _database
+
+        with _database.session_scope() as db:
+            row = _auth_repo.get_channel_state(db)
+            if row is None:
+                return None
+            return str(row.channel), str(row.detail or "")
+    except Exception as error:  # noqa: BLE001 - 读不到就当没有诊断信息
+        logger.warning(
+            "event=auth.channel_state_read_failed error=%s", type(error).__name__
+        )
+        return None
+
+
 def _deliver_code_via_log(email: str, code: str) -> str:
     """把验证码写进服务日志，作为「邮件通道不可用」时的最后兜底。
 
@@ -515,10 +560,12 @@ def issue_verification_code_with_delivery(email: str) -> tuple[int, str]:
 
     try:
         delivery = _send_verification_email(normalized, code)
-    except Exception:  # noqa: BLE001 - 发送失败必须让用户能立即重试
+    except Exception as error:  # noqa: BLE001 - 发送失败必须让用户能立即重试
         with database_module.session_scope() as db:
             auth_repo.invalidate_codes(db, email=normalized, now_epoch=now)
+        _record_channel_state("unavailable", type(error).__name__)
         raise
+    _record_channel_state(delivery, "投递成功")
     return int(settings.auth_code_resend_seconds), delivery
 
 

@@ -18,6 +18,7 @@ from core.auth import (
     normalize_email,
     password_login_emails,
     password_login_is_configured,
+    read_login_channel_state,
     verify_admin_password,
     verify_email_code,
     verify_session_token,
@@ -117,14 +118,48 @@ async def auth_methods():
     from core.auth import smtp_is_configured
 
     smtp_ready = smtp_is_configured() or bool((settings.email_proxy_url or "").strip())
+    delivery, source = _resolve_email_delivery(smtp_ready)
     return {
         "email_code": True,
         "password": password_login_is_configured(),
         "password_emails": password_login_emails() if password_login_is_configured() else [],
         "smtp_configured": smtp_ready,
-        "email_delivery": "email" if smtp_ready else ("logs" if settings.auth_code_log_fallback else "unavailable"),
+        "email_delivery": delivery,
+        "email_delivery_source": source,
         "log_fallback": settings.auth_code_log_fallback,
+        "last_delivery": (lambda state: {"channel": state[0], "detail": state[1]} if state else None)(
+            read_login_channel_state()
+        ),
     }
+
+
+def _resolve_email_delivery(smtp_ready: bool) -> tuple[str, str]:
+    """判断登录邮件通道**真实**可用性，返回 ``(delivery, 依据)``。
+
+    ``delivery`` 为 ``email``（能发信）/ ``logs``（只能写日志）/ ``unavailable``。
+    依据优先级：显式 ``AUTH_EMAIL_CHANNEL`` > 最近一次真实投递结果 > 配置推断。
+
+    为什么不能只看配置：Hugging Face Space 封出站 25/465/587，SMTP 变量配得再全也发不
+    出去；只看配置会让登录页默认走邮件，用户等 8 秒超时后才看到「验证码已写进日志」。
+    """
+
+    explicit = (settings.auth_email_channel or "").strip().lower()
+    if explicit in ("email", "logs", "unavailable"):
+        return explicit, "config:AUTH_EMAIL_CHANNEL"
+
+    state = read_login_channel_state()
+    if state is not None:
+        channel = state[0]
+        if channel in ("smtp", "proxy", "email"):
+            return "email", f"last_delivery:{channel}"
+        if channel == "logs":
+            return "logs", "last_delivery:logs"
+        if channel == "unavailable":
+            return "unavailable", "last_delivery:unavailable"
+
+    if smtp_ready:
+        return "email", "smtp_configured"
+    return ("logs" if settings.auth_code_log_fallback else "unavailable"), "config"
 
 
 @router.post("/password")

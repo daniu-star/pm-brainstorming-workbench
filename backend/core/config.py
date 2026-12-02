@@ -122,6 +122,10 @@ class Settings(BaseSettings):
     # 并且接口立刻返回成功，保证「登录入口可用 + 运营可人工转达」。
     # 只建议自建/私有部署开启；公开站点请改配 EMAIL_PROXY_URL 或可用 SMTP。
     auth_code_log_fallback: bool = False
+    # 第 67 批补充：登录邮件通道的**真实**状态。留空时由「最近一次真实投递结果」推断，
+    # 避免「SMTP 配了但平台封端口」时 methods 一直报可用、登录页不切密码登录。
+    # 取值："" (自动) / email / logs / unavailable
+    auth_email_channel: str = ""
 
     # V3 用 JWT_SECRET 签发登录 Cookie，V4 改名为 AUTH_SECRET_KEY。
     # 线上 Space 里可能只配了旧名字，这里做兼容回退，避免升级后登录直接 500。
