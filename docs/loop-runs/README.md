@@ -447,6 +447,32 @@ R6/R7 留下的两条 P2 都在这批清掉，另外抓到并修了一个上线�
 | `monitor_probe.py` | 线上 `[OK] rc=0`；`--json` = `{"ok":true,"problems":[],"persistent":true,"view":"anonymous","ready":"ok"}` |
 | 部署备注 | 本机 DNS 再次进入污染窗口（`huggingface.co` → `199.16.156.7`，直连 21s 失败）；改用本机代理 `HTTPS_PROXY=http://127.0.0.1:12000` 后一次推送成功——**不是代码或服务端问题** |
 
+## 第 64 批（跨方言「补新增列」自愈：切到 Postgres 后不会因加列而崩，2026-12-02）
+
+引出问题：第 62 批让「换个连接串就能用 Postgres」，但项目**没有 Alembic 版本目录**，
+建表只靠 `Base.metadata.create_all`。`create_all` 只给「不存在的表」建表，**不会给已存在的表补列**。
+SQLite 上还有 `_additive_schema_upgrade` 兜底（但它开头 `if engine.dialect.name != "sqlite": return`），
+所以一旦切到 Postgres，以后任何「新增列」都不会自动生效：SQLite 是运行期 `no such column`，
+Postgres 是 `column ... does not exist`，两者都表现为接口 500 —— 而且这个问题会在**切库几个月后**才炸，
+排查成本很高。
+
+| 改动 | 说明 |
+| --- | --- |
+| 新增 `add_missing_columns(engine, metadata=None)` | `backend/repositories/database_schema.py`：用 `inspect(engine)` 读现有列，与 ORM 元数据逐表比对，缺列则 `ALTER TABLE ... ADD COLUMN`；返回实际执行的 DDL 列表，幂等 |
+| 三条保守规则 | ① 可空列直接加；② NOT NULL 有 `server_default` 的带默认值加（Postgres 11+ 走元数据快速路径）；③ NOT NULL 又没有默认值的，**抛 `RuntimeError` 拒绝启动**（附可直接执行的示例 DDL），而不是带病运行到运行期才 500 |
+| 接入启动 | `backend/repositories/database.py::initialize_database()` 在 `create_all` + `_additive_schema_upgrade` 之后调用；有改动时 `logger.warning("event=db.schema_upgrade.added_columns …")` 留痕 |
+| 类型渲染 | 用 `column.type.compile(dialect=engine.dialect)`，所以 `VARCHAR(32)` / `INTEGER` / `TIMESTAMP` 在两种方言下都正确；标识符用 `identifier_preparer.quote` 处理 |
+
+- 测试：新增 `backend/tests/test_schema_upgrade_portability.py` **5 例**——可空列补齐（且第二次调用幂等）、
+  NOT NULL + `server_default` 补齐（历史行读回默认值）、NOT NULL 无默认值拒绝（错误信息含表名/列名/示例、
+  且拒绝时不留下半截列）、真实 27 张表新库上是空操作（防止误判重复 ALTER）、
+  **真 Postgres 用例**（`PM_TEST_PG_URL` 设置时运行：两种列类型 ALTER + 读回 `(None, None)` + 幂等 + 清理）。
+  后端全量 **995 用例 OK**（`Ran 995 tests in 144.833s`，PG 用例在无 `PM_TEST_PG_URL` 时按 `skipUnless` 跳过）。
+- 真 Postgres 证据：本机 `pm-pg62`（`127.0.0.1:5433`）上 `PM_TEST_PG_URL=postgresql://postgres:pgpass@127.0.0.1:5433/pmbrainstorm_switch`
+  → `Ran 5 tests / OK`（含 `test_adds_column_and_type_on_postgres`），确认 `psycopg3` 驱动 + `ALTER TABLE` 语法在 PG 上可用。
+- 与「正式迁移」的关系：这是**最小自愈**，不是迁移框架。需要改类型/删列/改约束/回填数据时，仍然要人工写 DDL；
+  `add_missing_columns` 只保证「只加列」这种最频繁、最安全的演进不需要停机与手工操作。
+
 ## 第 63 批（外部 Postgres 支持上线 + 28 小时空闲稳定性观测，2026-12-02）
 
 第 62 批的代码（psycopg3 驱动、连接池参数、整库迁移脚本）已推送上线；这批只做部署与观测，

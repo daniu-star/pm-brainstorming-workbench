@@ -85,6 +85,7 @@ from repositories.database_schema import (  # noqa: F401
     StepCandidateRow,
     StepRow,
     _additive_schema_upgrade,
+    add_missing_columns,
     _in,
     _upgrade_loop_artifact_kind_check,
 )
@@ -324,6 +325,10 @@ def initialize_database(engine: Engine | None = None, *, drop_first: bool = Fals
         Base.metadata.drop_all(target)
     Base.metadata.create_all(target)
     _additive_schema_upgrade(target)
+    # 跨方言补列：外部 Postgres 与 SQLite 都走一遍，缺列时自动加（NOT NULL 无默认值则启动失败）。
+    added = add_missing_columns(target)
+    if added:
+        logger.warning("event=db.schema_upgrade.added_columns count=%s ddls=%s", len(added), added)
     return target
 
 

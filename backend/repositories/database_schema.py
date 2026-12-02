@@ -15,9 +15,13 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    inspect,
+    text,
 )
 
 from sqlalchemy.orm import DeclarativeBase
+
+from sqlalchemy.schema import MetaData
 
 
 class Base(DeclarativeBase):
@@ -746,3 +750,75 @@ def _upgrade_loop_artifact_kind_check(conn) -> None:
         "CREATE INDEX IF NOT EXISTS ix_loop_artifacts_loop "
         "ON loop_artifacts (loop_id, round_ordinal)"
     )
+
+
+def _default_clause_literal(server_default) -> str:
+    """把列上的 ``server_default`` 渲染成可直接放进 DDL 的字面量。"""
+
+    arg = getattr(server_default, "arg", None)
+    if arg is None:
+        raise RuntimeError("server_default 没有可渲染的取值")
+    text_value = getattr(arg, "text", None)
+    if text_value is not None:
+        return str(text_value).strip()
+    return str(arg)
+
+
+def add_missing_columns(
+    engine, metadata: MetaData | None = None
+) -> list[str]:
+    """给「已存在的表」补新增列，跨方言可用（SQLite 与 Postgres 都走这里）。
+
+    与 ``_additive_schema_upgrade`` 的分工：那个函数服务 SQLite 的历史包袱（回填历史行、
+    重建 CHECK 约束），只在 SQLite 上跑；本函数处理「以后再加列」的通用场景——
+    项目没有 Alembic 版本目录，``create_all`` 不会给已有表补列，缺列时 ORM 会在
+    运行期报 ``no such column``（SQLite）或 ``column ... does not exist``（Postgres）。
+
+    规则（保守，宁可启动失败也不带病运行）：
+    - 可空列：直接 ``ALTER TABLE ... ADD COLUMN``；
+    - NOT NULL 且有 ``server_default``：带默认值加列（Postgres 11+ 走元数据快速路径）；
+    - NOT NULL 又没有默认值：无法安全回填，抛 ``RuntimeError`` 要求人工迁移。
+
+    返回实际执行过的 DDL 列表（幂等：没有缺失列时返回空列表）。
+    """
+
+    target_metadata = metadata if metadata is not None else Base.metadata
+    inspector = inspect(engine)
+    existing_tables = set(inspector.get_table_names())
+    preparer = engine.dialect.identifier_preparer
+    statements: list[str] = []
+
+    for table in target_metadata.sorted_tables:
+        if table.name not in existing_tables:
+            continue
+        existing_columns = {column["name"] for column in inspector.get_columns(table.name)}
+        for column in table.columns:
+            if column.name in existing_columns:
+                continue
+            column_type = column.type.compile(dialect=engine.dialect)
+            column_name = preparer.quote(column.name)
+            table_name = preparer.quote(table.name)
+            if column.nullable:
+                statements.append(
+                    f"ALTER TABLE {table_name} ADD COLUMN {column_name} {column_type}"
+                )
+                continue
+            if column.server_default is not None:
+                literal = _default_clause_literal(column.server_default)
+                statements.append(
+                    f"ALTER TABLE {table_name} ADD COLUMN {column_name} "
+                    f"{column_type} NOT NULL DEFAULT {literal}"
+                )
+                continue
+            raise RuntimeError(
+                f"表 {table.name} 缺 NOT NULL 列 {column.name} 且没有 server_default："
+                f"请先人工加列并回填数据，例如 "
+                f"ALTER TABLE {table.name} ADD COLUMN {column.name} {column_type} "
+                "NOT NULL DEFAULT ''，再回填历史行后重启。"
+            )
+
+    if statements:
+        with engine.begin() as conn:
+            for statement in statements:
+                conn.exec_driver_sql(statement)
+    return statements

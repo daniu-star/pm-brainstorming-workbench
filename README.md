@@ -197,6 +197,15 @@ curl -s https://www.brainstorming.top/backend/health/ready
 删掉 Space 的 `DATABASE_URL` secret 并重启 → 自动回到 SQLite + dataset 快照；原快照文件还在，
 不会因为切过 Postgres 而丢。切换前后两边数据不自动同步，回滚前请确认哪一边是最新的。
 
+#### 6. 以后再改表结构要注意什么
+
+`initialize_database()` 已经在启动时做「补列自愈」：ORM 里新增的**可空列**、或带 `server_default` 的
+**NOT NULL 列**，会被自动 `ALTER TABLE ... ADD COLUMN` 到已有表上（SQLite 与 Postgres 都支持，
+重复启动幂等）。只有「NOT NULL 且没有默认值」的新列会**拒绝启动**并打印示例 DDL —— 这是故意的：
+这种列必须人工决定历史行填什么，静默放行只会把问题推迟到运行期的 `column ... does not exist`。
+
+改类型、删列、改约束、回填数据仍然要人工写 DDL（项目没有 Alembic 版本目录，自愈只覆盖「只加列」）。
+
 ### 怎么监控线上（第 58 批）
 
 `/health/detail` 以前对匿名一律 401，第三方探活（Uptime Kuma / 云监控 / cron）就只能看 `/health` 的一行状态，
