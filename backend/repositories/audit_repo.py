@@ -52,7 +52,7 @@ from sqlalchemy import (
     select,
 )
 
-from sqlalchemy.dialects.sqlite import insert as sqlite_insert
+from repositories.sql_dialect import upsert_insert
 
 from sqlalchemy.orm import Session
 
@@ -114,7 +114,7 @@ def create_audit(
     audit_id_value = audit_id or new_id()
     # ON CONFLICT DO NOTHING + RETURNING：重复 ID 不抛异常，避免污染调用方事务。
     stmt = (
-        sqlite_insert(AuditRow)
+        upsert_insert(db, AuditRow)
         .values(
             id=audit_id_value,
             session_id=session_id,
@@ -339,7 +339,7 @@ def add_question(
     question_id_value = new_id()
     # ON CONFLICT DO NOTHING + RETURNING：序号重复时返回 None，不污染调用方事务。
     stmt = (
-        sqlite_insert(AuditQuestionRow)
+        upsert_insert(db, AuditQuestionRow)
         .values(
             id=question_id_value,
             audit_id=audit.id,

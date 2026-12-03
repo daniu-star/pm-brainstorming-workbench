@@ -16,7 +16,7 @@ from __future__ import annotations
 import hmac
 
 from sqlalchemy import delete, func, select, update
-from sqlalchemy.dialects.sqlite import insert as sqlite_insert
+from repositories.sql_dialect import upsert_insert
 from sqlalchemy.orm import Session
 
 from domain.contracts import new_id
@@ -206,7 +206,7 @@ def hit_rate_limit(
 
     # 单条 UPSERT 完成“行不存在则插入 1，否则条件自增”，避免任何异常污染调用方事务。
     stmt = (
-        sqlite_insert(RateLimitRow)
+        upsert_insert(db, RateLimitRow)
         .values(
             id=new_id(),
             scope=scope,

@@ -46,7 +46,8 @@ export function LlmConfigForm({ onSaved }: LlmConfigFormProps) {
         if (cancelled) return;
         setView(next);
         setBaseUrl(next.base_url || next.defaults.base_url);
-        setModel(next.model || "");
+        // 未配置过时用后端的默认值预填模型名：留空只有 placeholder，用户会以为已经填了。
+        setModel(next.model || next.defaults.model || "");
         setDisableReasoning(next.disable_reasoning);
         setLoadError(null);
         setBusy(false);
@@ -76,6 +77,16 @@ export function LlmConfigForm({ onSaved }: LlmConfigFormProps) {
     event.preventDefault();
     if (busy) return;
     const trimmedKey = apiKey.trim();
+    const trimmedModel = model.trim();
+    // 服务端对空 model 只会回「请求参数有误」这种笼统提示，所以前端先拦住并说清是哪一项。
+    if (!trimmedModel) {
+      setStatus("请填写模型名称，例如 deepseek-flash（留空无法保存）");
+      return;
+    }
+    if (!baseUrl.trim()) {
+      setStatus("请填写接口地址，例如 https://api.deepseek.com/v1");
+      return;
+    }
     if (trimmedKey.length < 8) {
       setStatus("请粘贴完整的 API Key（至少 8 个字符）");
       return;
@@ -85,7 +96,7 @@ export function LlmConfigForm({ onSaved }: LlmConfigFormProps) {
     try {
       const saved = await saveLlmConfig({
         base_url: baseUrl.trim(),
-        model: model.trim(),
+        model: trimmedModel,
         api_key: trimmedKey,
         disable_reasoning: disableReasoning,
       });

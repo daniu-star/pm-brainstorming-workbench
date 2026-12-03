@@ -30,7 +30,7 @@ from sqlalchemy import (
     select,
 )
 
-from sqlalchemy.dialects.sqlite import insert as sqlite_insert
+from repositories.sql_dialect import upsert_insert
 
 
 def create_control_intent(
@@ -53,7 +53,7 @@ def create_control_intent(
     control_id_value = new_id()
     # (owner_email, request_id) 唯一：冲突时不插入，随后回读原行做幂等判断。
     stmt = (
-        sqlite_insert(ControlIntentRow)
+        upsert_insert(db, ControlIntentRow)
         .values(
             id=control_id_value,
             session_id=session_id,

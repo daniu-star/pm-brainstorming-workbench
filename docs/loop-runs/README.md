@@ -821,6 +821,18 @@ cd frontend && npx tsc --noEmit && npm test
 | 补充测试 | `EmailDeliveryTruthTests` 5 例（真实失败优先于「配置看着正常」/成功报 email/显式配置优先/无记录回落配置/发信失败落库为 `unavailable`）；后端全量 `Ran 1041 tests / OK` |
 | 测试 | `backend/tests/test_password_login.py` 14 例（哈希往返/畸形哈希/邮箱解析/哈希优先/明文兜底/开关 503/成功发 Cookie/错误 401/限流 429/methods/日志兜底文案/限流计数落库）；`test_deploy_env_check.py` +4 例；后端全量 `Ran 1036 tests / OK` |
 
+## 第 68 批（切 Postgres 后才暴露的命令 500：UPSERT 方言 + 素材表单默认值，2026-12-03）
+
+| 项 | 内容 |
+| --- | --- |
+| 线上症状 | 登录、读接口全部正常，但**任何命令**（发消息 / 跳过澄清 / 专家审计控制）都返回 500 `INTERNAL`，页面只显示「错误，请稍后重试」 |
+| 根因 | 四处 `ON CONFLICT` 用 `sqlalchemy.dialects.sqlite.insert` 构造语句，交给 **Postgres 方言**编译时抛 `AttributeError: 'OnConflictDoUpdate' object has no attribute 'constraint_target'`（SQLite 下永远正常，所以测试与本地开发都看不见） |
+| 波及面 | `repositories/auth_repo.py`（限流计数器，命令入口必经）、`repositories/audit_control.py`（审计控制意图）、`repositories/audit_repo.py`（审计实例 + 审计问题），即「所有写命令」 |
+| 修法 | 新增 `repositories/sql_dialect.py::upsert_insert(db, model)`：按 `db.get_bind().dialect.name` 返回 PG 或 SQLite 的 `insert` 构造器；四处调用统一改用它 |
+| 回归测试 | 新增 `tests/test_upsert_dialect.py` 5 例：选型 2 例、PG 方言编译 2 例（旧写法必抛 `AttributeError`）、真 PG 集成 1 例（`hit_rate_limit` 插入→自增→到上限拒绝，`PM_TEST_PG_URL` 门控）；后端 1041 → **1046** |
+| 顺带修的 UX 缺陷 | 用户首次配模型时「模型名称」留空就点保存：页面只有 placeholder（`deepseek-flash`），看起来像已填，实际请求被 422 打回，只显示笼统的「请求参数有误」。改为：表单用后端 `defaults.model` 预填；提交前分别校验模型名 / 接口地址 / Key，并给出具体提示 |
+| 验收 | 本地真 PG（`postgresql://…:5433/pmbrainstorm_switch`）跑通 `hit_rate_limit` UPSERT；线上部署后命令接口恢复 200，会话继续推进 |
+
 ### 第 67 批上线与验收（2026-12-02）
 
 | 项 | 结果 |
