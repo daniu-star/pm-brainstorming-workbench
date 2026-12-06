@@ -73,9 +73,9 @@ class PasswordConfigTests(unittest.TestCase):
 class PasswordLoginApiTests(V2ApiTestBase):
     """走真实 HTTP 路由：开关、成功、失败、限流、methods 探测。"""
 
-    def _enable_password(self) -> dict:
+    def _enable_password(self, auth_password_email: str = "owner@example.com") -> dict:
         return {
-            "auth_password_email": "owner@example.com",
+            "auth_password_email": auth_password_email,
             "auth_password_hash": auth_core.hash_password(PASSWORD, iterations=1200),
         }
 
@@ -106,7 +106,36 @@ class PasswordLoginApiTests(V2ApiTestBase):
         with mock.patch.multiple(settings, **self._enable_password()):
             response = self.client.post("/api/auth/password", json={"password": "wrong"})
         self.assertEqual(response.status_code, 401)
-        self.assertEqual(response.json()["detail"], "密码不正确")
+        self.assertEqual(response.json()["detail"], "邮箱或密码不正确")
+        self.assertNotIn(settings.auth_cookie_name, response.cookies)
+
+    def test_password_login_uses_requested_email_when_allowlisted(self) -> None:
+        """多人共用密码：声明白名单内的邮箱时，会话身份必须是该邮箱。"""
+
+        with mock.patch.multiple(
+            settings,
+            **self._enable_password(auth_password_email="owner@example.com,tester@example.com"),
+        ):
+            response = self.client.post(
+                "/api/auth/password",
+                json={"password": PASSWORD, "email": "Tester@Example.com"},
+            )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["email"], "tester@example.com")
+        self.assertIn(settings.auth_cookie_name, response.cookies)
+
+    def test_password_login_rejects_email_outside_allowlist(self) -> None:
+        """不能用别的邮箱冒充已有工作区。"""
+
+        with mock.patch.multiple(
+            settings,
+            **self._enable_password(auth_password_email="owner@example.com,tester@example.com"),
+        ):
+            response = self.client.post(
+                "/api/auth/password",
+                json={"password": PASSWORD, "email": "attacker@example.com"},
+            )
+        self.assertEqual(response.status_code, 401)
         self.assertNotIn(settings.auth_cookie_name, response.cookies)
 
     def test_rate_limit_returns_429_with_retry_after(self) -> None:

@@ -325,8 +325,14 @@ def check_password_rate_limit(ip: str) -> None:
         logger.warning("密码登录限流降级（数据库不可用）", exc_info=True)
 
 
-def verify_admin_password(password: str) -> str | None:
-    """校验管理员密码，成功返回绑定的邮箱（列表第一个），失败返回 ``None``。"""
+def resolve_password_login_email(password: str, requested_email: str | None = None) -> str | None:
+    """校验密码并按 ``AUTH_PASSWORD_EMAIL`` 白名单确定会话身份。
+
+    为什么需要 ``requested_email``：多人共用一个密码时，如果身份永远取列表第一个，
+    所有测试账号都会落进同一个工作区、看到同一份会话。允许客户端声明邮箱、
+    但必须在白名单内，既保留了「不能用别的邮箱冒充」的红线，也让每个测试者
+    拥有独立的会话空间。未声明时仍回落到列表第一个（单账号部署零影响）。
+    """
 
     if not password_login_is_configured():
         return None
@@ -338,7 +344,22 @@ def verify_admin_password(password: str) -> str | None:
     elif not hmac.compare_digest(candidate, (settings.auth_password or "").strip()):
         return None
     emails = password_login_emails()
-    return emails[0] if emails else None
+    if not emails:
+        return None
+    requested = (requested_email or "").strip()
+    if not requested:
+        return emails[0]
+    try:
+        normalized = normalize_email(requested)
+    except ValueError:
+        return None
+    return normalized if normalized in emails else None
+
+
+def verify_admin_password(password: str) -> str | None:
+    """兼容旧调用方：只校验密码，身份取白名单第一个邮箱。"""
+
+    return resolve_password_login_email(password, None)
 
 
 def _hash_code(email: str, code: str) -> str:

@@ -19,6 +19,7 @@ from core.auth import (
     password_login_emails,
     password_login_is_configured,
     read_login_channel_state,
+    resolve_password_login_email,
     verify_admin_password,
     verify_email_code,
     verify_session_token,
@@ -37,6 +38,8 @@ class EmailCodeRequest(BaseModel):
 
 class PasswordLoginRequest(BaseModel):
     password: str
+    # 可选：多人共用密码时用来区分身份，必须在 AUTH_PASSWORD_EMAIL 白名单内。
+    email: str | None = None
 
 
 def _set_session_cookie(response: Response, email: str) -> None:
@@ -187,10 +190,10 @@ async def password_login(payload: PasswordLoginRequest, request: Request, respon
             detail={"message": str(exc), "retry_after": wait_seconds},
         ) from exc
 
-    email = verify_admin_password(payload.password)
+    email = resolve_password_login_email(payload.password, payload.email)
     if email is None:
         logger.warning("event=auth.password_login_failed ip=%s", client_ip)
-        raise HTTPException(status_code=401, detail="密码不正确")
+        raise HTTPException(status_code=401, detail="邮箱或密码不正确")
 
     logger.info("event=auth.password_login_succeeded email=%s", email)
     _set_session_cookie(response, email)

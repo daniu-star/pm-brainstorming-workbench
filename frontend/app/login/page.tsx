@@ -55,7 +55,8 @@ function LoginForm() {
   const [methods, setMethods] = useState<AuthMethods | null>(null);
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
-  const [password, setPassword] = useState("");
+  const [password, setPassword] = useState("");  // 多人共用密码时的身份选择：留空则落到 AUTH_PASSWORD_EMAIL 的第一个账号。
+  const [accountEmail, setAccountEmail] = useState("");
   const [step, setStep] = useState<"email" | "code">("email");
   const [sendingCode, setSendingCode] = useState(false);
   const [verifying, setVerifying] = useState(false);
@@ -163,7 +164,10 @@ function LoginForm() {
     try {
       await api<{ authenticated: boolean }>("/api/auth/password", {
         method: "POST",
-        body: JSON.stringify({ password }),
+        body: JSON.stringify({
+          password,
+          ...(accountEmail.trim() ? { email: accountEmail.trim() } : {}),
+        }),
       });
       router.replace(destination);
       router.refresh();
@@ -343,6 +347,20 @@ function LoginForm() {
             </>
           ) : (
             <>
+              <label htmlFor="login-account" className="mb-2 block text-xs font-medium text-[color:var(--v-t2)]">
+                登录邮箱
+                <span className="ml-1 font-normal text-[color:var(--v-dim)]">（留空则使用默认账号）</span>
+              </label>
+              <input
+                id="login-account"
+                type="email"
+                inputMode="email"
+                autoComplete="username"
+                value={accountEmail}
+                onChange={(event) => setAccountEmail(event.target.value)}
+                placeholder="name@example.com"
+                className="mb-4 h-12 w-full rounded-[12px] border border-white/10 bg-[rgba(0,0,0,0.2)] px-4 text-sm text-[color:var(--v-t1)] outline-none transition-colors placeholder:text-[color:var(--v-t3)] focus:border-[rgba(84,217,234,0.45)] focus:ring-2 focus:ring-[rgba(84,217,234,0.10)]"
+              />
               <label htmlFor="login-password" className="mb-2 block text-xs font-medium text-[color:var(--v-t2)]">
                 管理员密码
               </label>
@@ -359,7 +377,8 @@ function LoginForm() {
               />
               {methods?.password_emails?.length ? (
                 <p className="mt-3 text-[12px] leading-5 text-[color:var(--v-t3)]">
-                  密码登录绑定账号：{methods.password_emails.join("、")}
+                  已开通密码登录的账号：
+                  {methods.password_emails.map(maskEmail).join("、")}
                 </p>
               ) : null}
             </>
@@ -437,6 +456,13 @@ function LoginForm() {
       </div>
     </main>
   );
+}
+
+function maskEmail(value: string): string {
+  const [name, domain] = value.split("@");
+  if (!name || !domain) return value;
+  const head = name.slice(0, 1);
+  return `${head}${"*".repeat(Math.max(1, Math.min(4, name.length - 1)))}@${domain}`;
 }
 
 export default function LoginPage() {
