@@ -155,7 +155,7 @@ function WorkbenchContent() {
                 onClick={() => setShareOpen((prev) => !prev)}
                 aria-expanded={shareOpen}
                 aria-label="共享这个会话"
-                className="v-btn v-btn-quiet h-9 min-h-9 px-3 text-[12px]"
+                className="v-btn v-btn-quiet h-9 min-h-9 px-3 text-[14px]"
               >
                 {shareOpen ? "收起共享" : "共享会话"}
               </button>
@@ -175,7 +175,7 @@ function WorkbenchContent() {
               return (
                 <Link
                   href={`/session/${targetId}/audit`}
-                  className="v-btn v-btn-ghost h-9 min-h-9 px-3 text-[12px] text-[color:var(--v-teal-lit)]"
+                  className="v-btn v-btn-ghost h-9 min-h-9 px-3 text-[14px] text-[color:var(--v-teal-lit)]"
                 >
                   {auditing ? "继续审计" : sessionView.phase === "audit_completed" ? "查看报告" : "进入审计"}
                 </Link>
@@ -187,7 +187,7 @@ function WorkbenchContent() {
               const targetId = (params?.id as string) ?? sessionId;
               if (!targetId) return null;
               return (
-                <Link href={`/session/${targetId}/loop`} className="v-btn v-btn-ghost h-9 min-h-9 px-3 text-[12px]">
+                <Link href={`/session/${targetId}/loop`} className="v-btn v-btn-ghost h-9 min-h-9 px-3 text-[14px]">
                   闭环工作室
                 </Link>
               );

@@ -56,18 +56,18 @@ export function StartLoopBar({
       title="启动闭环工作室"
       extra={<Badge text="五阶段 × 多轮" tone="brand" />}
     >
-      <p className="mb-3 text-[12px] leading-relaxed text-[color:var(--v-t3)]">
+      <p className="mb-3 text-[14px] leading-relaxed text-[color:var(--v-t3)]">
         闭环会按「创意发散 → 假设验证 → 方案开发 → 测试验证 → 评分复盘」推进，每轮产出可用规格、
         检验结论、原型代码与测试报告；达到目标分后可交付，或继续迭代。
       </p>
       {error ? (
-        <p className="mb-3 rounded-[12px] border border-[rgba(196,87,74,0.3)] bg-[rgba(196,87,74,0.1)] px-3 py-2 text-[12px] text-[color:var(--v-danger)]">
+        <p className="mb-3 rounded-[12px] border border-[rgba(196,87,74,0.3)] bg-[rgba(196,87,74,0.1)] px-3 py-2 text-[14px] text-[color:var(--v-danger)]">
           {error}
         </p>
       ) : null}
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block">
-          <span className="mb-1 block text-[12px] text-[color:var(--v-t3)]">闭环范围</span>
+          <span className="mb-1 block text-[14px] text-[color:var(--v-t3)]">闭环范围</span>
           <select
             className={INPUT_CLASS}
             value={scope}
@@ -78,7 +78,7 @@ export function StartLoopBar({
           </select>
         </label>
         <label className="block">
-          <span className="mb-1 block text-[12px] text-[color:var(--v-t3)]">最大轮次（1-5）</span>
+          <span className="mb-1 block text-[14px] text-[color:var(--v-t3)]">最大轮次（1-5）</span>
           <input
             className={INPUT_CLASS}
             type="number"
@@ -90,7 +90,7 @@ export function StartLoopBar({
           />
         </label>
         <label className="block">
-          <span className="mb-1 block text-[12px] text-[color:var(--v-t3)]">目标分（60-100）</span>
+          <span className="mb-1 block text-[14px] text-[color:var(--v-t3)]">目标分（60-100）</span>
           <input
             className={INPUT_CLASS}
             type="number"
@@ -102,14 +102,14 @@ export function StartLoopBar({
           />
         </label>
         <div className="rounded-lg border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.40)] px-2.5 py-2">
-          <p className="text-[12px] text-[color:var(--v-t3)]">生效参数</p>
-          <p className="mt-0.5 text-[12px] text-[color:var(--v-t2)]">
+          <p className="text-[14px] text-[color:var(--v-t3)]">生效参数</p>
+          <p className="mt-0.5 text-[14px] text-[color:var(--v-t2)]">
             {SCOPE_LABELS[form.scope]} · 最多 {form.max_rounds} 轮 · 目标 {form.target_score} 分
           </p>
         </div>
       </div>
       <label className="mt-3 block">
-        <span className="mb-1 block text-[12px] text-[color:var(--v-t3)]">聚焦说明（可选）</span>
+        <span className="mb-1 block text-[14px] text-[color:var(--v-t3)]">聚焦说明（可选）</span>
         <textarea
           className={`${INPUT_CLASS} min-h-[72px] resize-y`}
           maxLength={2000}
@@ -117,9 +117,9 @@ export function StartLoopBar({
           placeholder="这一轮想重点解决什么？例如：只做最小可验证的单人协作流程"
           onChange={(event) => setFocus(event.target.value)}
         />
-        <span className="mt-1 block text-right text-[12px] text-[color:var(--v-dim)]">{focus.length}/2000</span>
+        <span className="mt-1 block text-right text-[14px] text-[color:var(--v-dim)]">{focus.length}/2000</span>
       </label>
-      {form.error ? <p className="mt-1 text-[12px] text-[color:var(--v-danger)]">{form.error}</p> : null}
+      {form.error ? <p className="mt-1 text-[14px] text-[color:var(--v-danger)]">{form.error}</p> : null}
       <button
         type="button"
         className={`mt-3 ${BTN_PRIMARY}`}
@@ -182,7 +182,7 @@ export function DecisionBar({
       extra={<Badge text={loopStatusText(snapshot)} tone={loopStatusTone(snapshot.status)} />}
     >
       {phaseBlocked ? (
-        <div className="mb-3 rounded-lg border border-[rgba(224,135,37,0.3)] bg-[rgba(224,135,37,0.1)] px-2.5 py-2 text-[12px] leading-relaxed text-[color:var(--v-amber)]">
+        <div className="mb-3 rounded-lg border border-[rgba(224,135,37,0.3)] bg-[rgba(224,135,37,0.1)] px-2.5 py-2 text-[14px] leading-relaxed text-[color:var(--v-amber)]">
           <span>{availability.stop.reason}</span>
           {phase === "auditing" ? (
             <Link
@@ -196,11 +196,11 @@ export function DecisionBar({
       ) : null}
       {availability.awaiting ? (
         <>
-          <p className="mb-2 text-[12px] leading-relaxed text-[color:var(--v-t3)]">
+          <p className="mb-2 text-[14px] leading-relaxed text-[color:var(--v-t3)]">
             本轮已停在「等待决策」。继续迭代会新建下一轮；交付/停止会立即生成收尾 Run 并关闭闭环。
           </p>
           <label className="mb-3 block">
-            <span className="mb-1 block text-[12px] text-[color:var(--v-t3)]">决策备注（可选）</span>
+            <span className="mb-1 block text-[14px] text-[color:var(--v-t3)]">决策备注（可选）</span>
             <textarea
               className={`${INPUT_CLASS} min-h-[60px] resize-y`}
               maxLength={2000}
@@ -237,12 +237,12 @@ export function DecisionBar({
             </button>
           </div>
           {!availability.iterate.enabled && iterateReason ? (
-            <p className="mt-2 text-[12px] text-[color:var(--v-amber)]">{iterateReason}</p>
+            <p className="mt-2 text-[14px] text-[color:var(--v-amber)]">{iterateReason}</p>
           ) : null}
         </>
       ) : (
         <>
-          <p className="text-[12px] leading-relaxed text-[color:var(--v-t3)]">
+          <p className="text-[14px] leading-relaxed text-[color:var(--v-t3)]">
             {snapshot.status === "running"
               ? `第 ${snapshot.current_round} 轮正在执行；如果长时间没有进展，可以中止本轮后重新开启闭环。`
               : snapshot.status === "shipped"
@@ -264,7 +264,7 @@ export function DecisionBar({
               >
                 {abortBusy ? "中止中…" : "中止本轮"}
               </button>
-              <span className="text-[12px] text-[color:var(--v-t3)]">
+              <span className="text-[14px] text-[color:var(--v-t3)]">
                 只中止当前运行，已生成的部分产物会保留。
               </span>
             </div>

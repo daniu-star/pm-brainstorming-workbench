@@ -84,10 +84,10 @@ export function EvidenceForm({ numbers, suggestion, busy = false, onCancel, onSu
         补充来源{numbersText ? `：${numbersText}` : ""}
       </div>
       {suggestion ? (
-        <div className="mt-1 text-[12px] leading-relaxed text-orange-200/70">{suggestion}</div>
+        <div className="mt-1 text-[14px] leading-relaxed text-orange-200/70">{suggestion}</div>
       ) : null}
       <div className="mt-2 space-y-2">
-        <label className="block text-[12px] text-[color:var(--v-t3)]">
+        <label className="block text-[14px] text-[color:var(--v-t3)]">
           证据标题（可选）
           <input
             aria-label="证据标题"
@@ -97,7 +97,7 @@ export function EvidenceForm({ numbers, suggestion, busy = false, onCancel, onSu
             onChange={(event) => setTitle(event.target.value)}
           />
         </label>
-        <div className="block text-[12px] text-[color:var(--v-t3)]">
+        <div className="block text-[14px] text-[color:var(--v-t3)]">
           <div className="flex items-center justify-between gap-2">
             <span>摘录原文（必填）</span>
             <VoiceButton
@@ -125,11 +125,11 @@ export function EvidenceForm({ numbers, suggestion, busy = false, onCancel, onSu
             onChange={(event) => setExcerpt(event.target.value)}
           />
           {speechError ? (
-            <span className="mt-1 block text-[12px] text-[color:var(--v-danger)]">{speechError}</span>
+            <span className="mt-1 block text-[14px] text-[color:var(--v-danger)]">{speechError}</span>
           ) : null}
         </div>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <label className="block text-[12px] text-[color:var(--v-t3)]">
+          <label className="block text-[14px] text-[color:var(--v-t3)]">
             统计日期（可选）
             <input
               aria-label="统计日期"
@@ -139,7 +139,7 @@ export function EvidenceForm({ numbers, suggestion, busy = false, onCancel, onSu
               onChange={(event) => setSourceDate(event.target.value)}
             />
           </label>
-          <label className="block text-[12px] text-[color:var(--v-t3)]">
+          <label className="block text-[14px] text-[color:var(--v-t3)]">
             来源链接（可选）
             <input
               aria-label="来源链接"
@@ -152,7 +152,7 @@ export function EvidenceForm({ numbers, suggestion, busy = false, onCancel, onSu
         </div>
       </div>
       {error ? (
-        <div className="mt-2 text-[12px] text-[color:var(--v-danger)]" role="alert">
+        <div className="mt-2 text-[14px] text-[color:var(--v-danger)]" role="alert">
           {error}
         </div>
       ) : null}

@@ -170,7 +170,7 @@ export function MessageList() {
                       className="w-full h-full object-cover"
                     />
                   </div>
-                  <span className="text-[12px] text-[color:var(--v-t3)]">{r.name}</span>
+                  <span className="text-[14px] text-[color:var(--v-t3)]">{r.name}</span>
                 </div>
               ))}
             </div>
@@ -220,7 +220,7 @@ export function MessageList() {
               {showStage && item.stage ? (
                 <div className="flex px-1 mb-1.5 mt-2">
                   <span
-                    className={`text-[12px] leading-none px-2 py-1 rounded-full border ${
+                    className={`text-[14px] leading-none px-2 py-1 rounded-full border ${
                       STAGE_COLORS[item.stage] ?? "text-[color:var(--v-t3)] border-[rgba(110,125,139,0.40)]"
                     }`}
                   >
@@ -236,7 +236,7 @@ export function MessageList() {
         {isLoading ? (
           <div className="flex gap-3 mb-4 px-1">
             <div className="w-9 h-9 rounded-full border border-[color:var(--v-line)] bg-[var(--v-card)] flex items-center justify-center shrink-0 mt-0.5">
-              <span className="text-[12px] text-[color:var(--v-t3)]">…</span>
+              <span className="text-[14px] text-[color:var(--v-t3)]">…</span>
             </div>
             <div className="flex items-center gap-2 pt-2">
               <div className="flex items-center gap-1">

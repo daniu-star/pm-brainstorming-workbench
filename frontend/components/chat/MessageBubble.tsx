@@ -41,7 +41,7 @@ export function MessageBubble({ message, isStreaming }: Props) {
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
             <span className="text-xs font-semibold text-[color:var(--v-danger)]">AI 面试官</span>
-            <span className="text-[12px] text-[color:var(--v-t3)]">压力测试中</span>
+            <span className="text-[14px] text-[color:var(--v-t3)]">压力测试中</span>
             <AiGeneratedBadge title="面试官提问由模型生成，回答前请自行判断" />
           </div>
           <div className={`bg-[rgba(196,87,74,0.5)] border border-[rgba(196,87,74,0.15)] rounded-[12px] rounded-tl-sm px-4 py-2.5 ${isStreaming ? "streaming-cursor" : ""}`}>

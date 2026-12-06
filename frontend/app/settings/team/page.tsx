@@ -186,11 +186,11 @@ export default function TeamSettingsPage() {
             {busy ? "处理中…" : "创建成员组"}
           </button>
         </div>
-        <p className="mt-2 text-[12px] text-[color:var(--v-t3)]">
+        <p className="mt-2 text-[14px] text-[color:var(--v-t3)]">
           名称在你自己名下唯一，最多 {MAX_MEMBERS_PER_GROUP} 人一组。
         </p>
         {formError ? (
-          <p role="alert" className="mt-2 text-[12px] text-[color:var(--v-danger)]">
+          <p role="alert" className="mt-2 text-[14px] text-[color:var(--v-danger)]">
             {formError}
           </p>
         ) : null}
@@ -215,7 +215,7 @@ export default function TeamSettingsPage() {
               >
                 <div className="flex flex-wrap items-center gap-2">
                   <h3 className="text-sm font-semibold text-[color:var(--v-t1)]">{group.name}</h3>
-                  <span className="rounded-full border border-[color:var(--v-line-strong)] px-2 text-[12px] text-[color:var(--v-t3)]">
+                  <span className="rounded-full border border-[color:var(--v-line-strong)] px-2 text-[14px] text-[color:var(--v-t3)]">
                     {groupSummary(group)}
                   </span>
                   <button
@@ -223,14 +223,14 @@ export default function TeamSettingsPage() {
                     onClick={() => void dropGroup(group)}
                     disabled={busy}
                     aria-label={`删除成员组：${group.name}`}
-                    className="ml-auto min-h-[32px] rounded-lg px-2 text-[12px] text-[color:var(--v-t3)] hover:text-[#e0a49c] disabled:opacity-70"
+                    className="ml-auto min-h-[32px] rounded-lg px-2 text-[14px] text-[color:var(--v-t3)] hover:text-[#e0a49c] disabled:opacity-70"
                   >
                     删除
                   </button>
                 </div>
 
                 {group.members.length === 0 ? (
-                  <p className="mt-2 text-[12px] text-[color:var(--v-t3)]">还没有成员。</p>
+                  <p className="mt-2 text-[14px] text-[color:var(--v-t3)]">还没有成员。</p>
                 ) : (
                   <ul className="mt-2 flex flex-col gap-1">
                     {group.members.map((member) => (
@@ -239,7 +239,7 @@ export default function TeamSettingsPage() {
                         className="flex items-center gap-2 rounded-lg border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.60)] px-3 py-1.5"
                       >
                         <span className="truncate text-xs text-[color:var(--v-t2)]">{member.email}</span>
-                        <span className="shrink-0 rounded-full border border-[color:var(--v-line-strong)] px-2 text-[12px] text-[color:var(--v-t3)]">
+                        <span className="shrink-0 rounded-full border border-[color:var(--v-line-strong)] px-2 text-[14px] text-[color:var(--v-t3)]">
                           {SHARE_ROLE_LABELS[member.role] ?? member.role}
                         </span>
                         <button
@@ -247,7 +247,7 @@ export default function TeamSettingsPage() {
                           onClick={() => void dropMember(group, member.email)}
                           disabled={busy}
                           aria-label={`从成员组移除：${member.email}`}
-                          className="ml-auto min-h-[32px] shrink-0 rounded-lg px-2 text-[12px] text-[color:var(--v-t3)] hover:text-[#e0a49c] disabled:opacity-70"
+                          className="ml-auto min-h-[32px] shrink-0 rounded-lg px-2 text-[14px] text-[color:var(--v-t3)] hover:text-[#e0a49c] disabled:opacity-70"
                         >
                           移除
                         </button>
@@ -292,7 +292,7 @@ export default function TeamSettingsPage() {
                   </button>
                 </div>
                 {notice[group.id] ? (
-                  <p role="alert" className="mt-2 text-[12px] text-[color:var(--v-amber)]">
+                  <p role="alert" className="mt-2 text-[14px] text-[color:var(--v-amber)]">
                     {notice[group.id]}
                   </p>
                 ) : null}

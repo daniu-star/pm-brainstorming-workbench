@@ -149,7 +149,7 @@ export function ChatPanel() {
         <span className="text-sm font-medium text-[color:var(--v-t2)]">
           {chatTitle}
         </span>
-        <span className="ml-auto text-[12px] text-[color:var(--v-t3)]">
+        <span className="ml-auto text-[14px] text-[color:var(--v-t3)]">
           {messages.length} 条消息
         </span>
       </div>

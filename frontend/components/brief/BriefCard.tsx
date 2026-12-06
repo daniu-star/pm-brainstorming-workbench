@@ -126,7 +126,7 @@ export function BriefCard() {
     return (
       <div className="shrink-0 mx-3 mt-3 rounded-[12px] border border-dashed border-[color:var(--v-line)] bg-[rgba(18,24,31,0.40)] px-3 py-3">
         <div className="text-xs text-[color:var(--v-t3)]">暂无澄清简报</div>
-        <div className="mt-1 text-[12px] leading-relaxed text-[color:var(--v-t3)]">
+        <div className="mt-1 text-[14px] leading-relaxed text-[color:var(--v-t3)]">
           与产品教练对话后，七个字段会自动汇总到这里。
         </div>
       </div>
@@ -246,11 +246,11 @@ export function BriefCard() {
     <div className="shrink-0 mx-3 mt-3 rounded-[12px] border border-[color:var(--v-line)] bg-[var(--v-card)] overflow-hidden">
       <div className="flex items-center gap-2 px-3 py-2 border-b border-[color:var(--v-line-soft)]">
         <span className="text-sm font-medium text-[color:var(--v-t2)]">澄清简报</span>
-        <span className={`text-[12px] leading-none px-2 py-1 rounded-full border ${statusClass}`}>
+        <span className={`text-[14px] leading-none px-2 py-1 rounded-full border ${statusClass}`}>
           {statusLabel}
         </span>
         {version >= 1 ? (
-          <span className="text-[12px] text-[color:var(--v-t3)] px-1.5 py-0.5 rounded border border-[color:var(--v-line)]">
+          <span className="text-[14px] text-[color:var(--v-t3)] px-1.5 py-0.5 rounded border border-[color:var(--v-line)]">
             v{version}
           </span>
         ) : null}
@@ -258,7 +258,7 @@ export function BriefCard() {
           type="button"
           onClick={() => setEditing((value) => !value)}
           disabled={busy || isSkipped || !canRevise}
-          className="ml-auto min-h-[32px] px-2 text-[12px] text-[color:var(--v-t3)] hover:text-[color:var(--v-t2)] disabled:opacity-70"
+          className="ml-auto min-h-[32px] px-2 text-[14px] text-[color:var(--v-t3)] hover:text-[color:var(--v-t2)] disabled:opacity-70"
         >
           {editing ? "收起编辑" : "编辑"}
         </button>
@@ -278,7 +278,7 @@ export function BriefCard() {
             return (
               <div key={field} className="flex items-start gap-2">
                 <div className="w-[72px] shrink-0 pt-0.5">
-                  <span className="text-[12px] text-[color:var(--v-t3)]">
+                  <span className="text-[14px] text-[color:var(--v-t3)]">
                     {BRIEF_FIELD_LABELS[field] ?? field}
                     {required ? <span className="text-[color:var(--v-danger)]">*</span> : null}
                   </span>
@@ -305,7 +305,7 @@ export function BriefCard() {
                   )}
                 </div>
                 <span
-                  className={`shrink-0 text-[12px] leading-none px-1.5 py-1 rounded-full border ${
+                  className={`shrink-0 text-[14px] leading-none px-1.5 py-1 rounded-full border ${
                     FIELD_STATUS_CLASSES[fieldStatus] ?? FIELD_STATUS_CLASSES.unknown
                   }`}
                 >
@@ -318,7 +318,7 @@ export function BriefCard() {
       )}
 
       {missingRequired.length > 0 ? (
-        <div className="mx-3 mb-2 px-2.5 py-1.5 rounded-lg border border-[rgba(224,135,37,0.3)] bg-[rgba(224,135,37,0.1)] text-[12px] text-[color:var(--v-amber)]">
+        <div className="mx-3 mb-2 px-2.5 py-1.5 rounded-lg border border-[rgba(224,135,37,0.3)] bg-[rgba(224,135,37,0.1)] text-[14px] text-[color:var(--v-amber)]">
           {isSkipped ? "已按假设推进，缺失字段：" : "还缺必填字段："}
           {missingRequired.map((field) => BRIEF_FIELD_LABELS[field] ?? field).join("、")}
           {isSkipped ? "（不会回填简报）" : null}
@@ -326,12 +326,12 @@ export function BriefCard() {
       ) : null}
 
       {staleNotice ? (
-        <div className="mx-3 mb-2 flex flex-wrap items-center gap-2 rounded-lg border border-[rgba(224,135,37,0.3)] bg-[rgba(224,135,37,0.1)] px-2.5 py-1.5 text-[12px] text-[color:var(--v-amber)]">
+        <div className="mx-3 mb-2 flex flex-wrap items-center gap-2 rounded-lg border border-[rgba(224,135,37,0.3)] bg-[rgba(224,135,37,0.1)] px-2.5 py-1.5 text-[14px] text-[color:var(--v-amber)]">
           <span className="min-w-0 flex-1">{staleNotice}</span>
           <button
             type="button"
             onClick={() => setStaleNotice(null)}
-            className="min-h-[32px] rounded-md border border-[rgba(224,135,37,0.34)] px-2 text-[12px] font-medium text-[color:var(--v-amber-lit)] hover:bg-[rgba(224,135,37,0.1)]"
+            className="min-h-[32px] rounded-md border border-[rgba(224,135,37,0.34)] px-2 text-[14px] font-medium text-[color:var(--v-amber-lit)] hover:bg-[rgba(224,135,37,0.1)]"
           >
             保留草稿（覆盖）
           </button>
@@ -342,7 +342,7 @@ export function BriefCard() {
               setStaleNotice(null);
               setEditing(false);
             }}
-            className="min-h-[32px] rounded-md px-2 text-[12px] text-[color:var(--v-amber-lit)] hover:text-[color:var(--v-amber-lit)]"
+            className="min-h-[32px] rounded-md px-2 text-[14px] text-[color:var(--v-amber-lit)] hover:text-[color:var(--v-amber-lit)]"
           >
             丢弃草稿
           </button>
@@ -350,13 +350,13 @@ export function BriefCard() {
       ) : null}
 
       {errorText ? (
-        <div className="mx-3 mb-2 px-2.5 py-1.5 rounded-lg border border-[rgba(196,87,74,0.3)] bg-[rgba(196,87,74,0.1)] text-[12px] text-[#e0a49c]">
+        <div className="mx-3 mb-2 px-2.5 py-1.5 rounded-lg border border-[rgba(196,87,74,0.3)] bg-[rgba(196,87,74,0.1)] text-[14px] text-[#e0a49c]">
           {errorText}
         </div>
       ) : null}
 
       {driftFields.length > 0 ? (
-        <div className="mx-3 mb-2 space-y-1.5 rounded-lg border border-[rgba(224,135,37,0.34)] bg-[rgba(224,135,37,0.1)] px-2.5 py-1.5 text-[12px] leading-relaxed text-[color:var(--v-amber-lit)]">
+        <div className="mx-3 mb-2 space-y-1.5 rounded-lg border border-[rgba(224,135,37,0.34)] bg-[rgba(224,135,37,0.1)] px-2.5 py-1.5 text-[14px] leading-relaxed text-[color:var(--v-amber-lit)]">
           <p>{BRIEF_FIELD_DRIFT_NOTICE}</p>
           <div className="flex flex-wrap items-center gap-2">
             <span className="min-w-0 flex-1 text-[color:var(--v-amber-lit)]">
@@ -366,7 +366,7 @@ export function BriefCard() {
               type="button"
               onClick={handleConfirmDrift}
               disabled={locked}
-              className="min-h-[32px] rounded-md border border-[rgba(224,135,37,0.34)] px-2 text-[12px] font-medium text-[color:var(--v-amber-lit)] hover:bg-[rgba(224,135,37,0.1)] disabled:cursor-not-allowed disabled:opacity-70"
+              className="min-h-[32px] rounded-md border border-[rgba(224,135,37,0.34)] px-2 text-[14px] font-medium text-[color:var(--v-amber-lit)] hover:bg-[rgba(224,135,37,0.1)] disabled:cursor-not-allowed disabled:opacity-70"
             >
               {pendingAction === "确认字段修订" ? "确认中…" : "确认字段修订"}
             </button>
@@ -374,7 +374,7 @@ export function BriefCard() {
         </div>
       ) : null}
       {phaseNotice ? (
-        <div className="mx-3 mb-2 px-2.5 py-1.5 rounded-lg border border-[rgba(110,125,139,0.50)] bg-[rgba(12,17,22,0.60)] text-[12px] leading-relaxed text-[color:var(--v-t3)]">
+        <div className="mx-3 mb-2 px-2.5 py-1.5 rounded-lg border border-[rgba(110,125,139,0.50)] bg-[rgba(12,17,22,0.60)] text-[14px] leading-relaxed text-[color:var(--v-t3)]">
           {phaseNotice}
         </div>
       ) : null}
@@ -382,7 +382,7 @@ export function BriefCard() {
       {!isSkipped && (canConfirmOrSkip || (editing && canRevise)) ? (
         <div className="flex flex-wrap items-center gap-2 px-3 pb-3 pt-1">
           {canConfirmOrSkip && isConfirmed ? (
-            <span className="text-[12px] font-medium text-[color:var(--v-sage)]">
+            <span className="text-[14px] font-medium text-[color:var(--v-sage)]">
               {`已确认 v${version}（可编辑）`}
             </span>
           ) : canConfirmOrSkip && missingRequired.length > 0 ? (
@@ -398,7 +398,7 @@ export function BriefCard() {
                 ) : null}
                 带假设进入脑暴
               </button>
-              <p className="w-full text-[12px] leading-relaxed text-[color:var(--v-t3)]">
+              <p className="w-full text-[14px] leading-relaxed text-[color:var(--v-t3)]">
                 {"将带入的缺失项/假设："}
                 {missingRequired.map((field) => BRIEF_FIELD_LABELS[field] ?? field).join("、")}
                 ，以假设参与后续讨论（不会回填简报）。

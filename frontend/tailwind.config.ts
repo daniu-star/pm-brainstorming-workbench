@@ -7,6 +7,11 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      // 12px 在 1440 屏上读起来发虚：把 xs 提到 13px，正文最小字号即 13px
+      fontSize: {
+        xs: ["13px", { lineHeight: "1.6" }],
+        sm: ["15px", { lineHeight: "1.65" }],
+      },
       colors: {
         // Unified with globals.css --bg-primary/--bg-secondary/--bg-tertiary
         dark: {

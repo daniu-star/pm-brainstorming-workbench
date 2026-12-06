@@ -15,7 +15,7 @@ export function RoleSelector() {
   return (
     <div className="px-4 py-2.5 border-t border-[rgba(183,205,229,0.30)]">
       <div className="flex items-center gap-2 overflow-x-auto">
-        <span className="text-[12px] text-[color:var(--v-t3)] mr-1 shrink-0">@谁:</span>
+        <span className="text-[14px] text-[color:var(--v-t3)] mr-1 shrink-0">@谁:</span>
         {ROLES.map((role) => {
           const selected = targetRole === role.id;
           return (
@@ -38,7 +38,7 @@ export function RoleSelector() {
               </span>
               <span>{role.name}</span>
               {selected && (
-                <span aria-hidden="true" className="ml-0.5 text-[12px]">
+                <span aria-hidden="true" className="ml-0.5 text-[14px]">
                   ●
                 </span>
               )}
@@ -59,7 +59,7 @@ export function RoleSelector() {
           <CrosshairIcon size={14} />
           <span>全部 @</span>
           {targetRole === "all" && (
-            <span aria-hidden="true" className="ml-0.5 text-[12px]">
+            <span aria-hidden="true" className="ml-0.5 text-[14px]">
               ●
             </span>
           )}

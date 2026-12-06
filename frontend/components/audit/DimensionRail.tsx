@@ -51,12 +51,12 @@ export function DimensionRail({
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(12,17,22,0.20)_0%,rgba(12,17,22,0.90)_100%)]" />
       </figure>
       <div className="mb-1 flex items-baseline justify-between">
-        <h2 className="text-[13px] font-semibold text-[color:var(--v-t1)]">六维状态</h2>
-        <span className="text-[12px] tabular-nums text-[color:var(--v-t3)]">
+        <h2 className="text-[14px] font-semibold text-[color:var(--v-t1)]">六维状态</h2>
+        <span className="text-[14px] tabular-nums text-[color:var(--v-t3)]">
           {`${covered}/${AUDIT_DIMENSIONS.length}`}
         </span>
       </div>
-      <p className="mb-3 text-[12px] leading-relaxed text-[color:var(--v-t3)]">
+      <p className="mb-3 text-[14px] leading-relaxed text-[color:var(--v-t3)]">
         {audit
           ? auditProgressLabel(answered, states)
           : "审计开始后，每一维的结论会在这里逐条落定。"}
@@ -73,19 +73,19 @@ export function DimensionRail({
               className="rounded-[8px] border border-[color:var(--v-line-soft)] bg-[rgba(11,16,22,0.36)] px-3 py-2"
             >
               <div className="flex items-center gap-2">
-                <span className="text-[12px] tabular-nums text-[color:var(--v-t4)]">
+                <span className="text-[14px] tabular-nums text-[color:var(--v-t4)]">
                   {String(index + 1).padStart(2, "0")}
                 </span>
-                <span className="text-[13px] font-medium text-[color:var(--v-t1)]">
+                <span className="text-[14px] font-medium text-[color:var(--v-t1)]">
                   {dimensionLabel(key)}
                 </span>
                 <span
-                  className={`ml-auto inline-flex items-center rounded-full border px-1.5 py-0.5 text-[12px] ${assessmentClass(assessment)}`}
+                  className={`ml-auto inline-flex items-center rounded-full border px-1.5 py-0.5 text-[14px] ${assessmentClass(assessment)}`}
                 >
                   {assessmentLabel(assessment)}
                 </span>
               </div>
-              <div className="mt-1 flex items-center gap-2 text-[12px] text-[color:var(--v-t3)]">
+              <div className="mt-1 flex items-center gap-2 text-[14px] text-[color:var(--v-t3)]">
                 <span className="tabular-nums">
                   {state ? `问 ${state.askedCount} · 答 ${state.answeredCount}` : "未开始"}
                 </span>
@@ -94,7 +94,7 @@ export function DimensionRail({
                 ) : null}
               </div>
               {state && state.rationale ? (
-                <p className="mt-1 line-clamp-2 text-[12px] leading-relaxed text-[color:var(--v-t4)]">
+                <p className="mt-1 line-clamp-2 text-[14px] leading-relaxed text-[color:var(--v-t4)]">
                   {state.rationale}
                 </p>
               ) : null}

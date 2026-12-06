@@ -64,7 +64,7 @@ export const INPUT_CLASS =
 export function Badge({ text, tone = "zinc" }: { text: string; tone?: Tone }) {
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[12px] font-medium ${TONE_CHIP[tone]}`}
+      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[14px] font-medium ${TONE_CHIP[tone]}`}
     >
       {text}
     </span>
@@ -104,7 +104,7 @@ export function Section({
 }
 
 export function EmptyHint({ text }: { text: string }) {
-  return <p className="text-[12px] text-[color:var(--v-t3)]">{text}</p>;
+  return <p className="text-[14px] text-[color:var(--v-t3)]">{text}</p>;
 }
 
 export function StringList({ items, emptyText }: { items: string[]; emptyText?: string }) {
@@ -112,7 +112,7 @@ export function StringList({ items, emptyText }: { items: string[]; emptyText?: 
   return (
     <ul className="space-y-1.5">
       {items.map((item, index) => (
-        <li key={`${index}-${item}`} className="text-[12px] leading-relaxed text-[color:var(--v-t2)]">
+        <li key={`${index}-${item}`} className="text-[14px] leading-relaxed text-[color:var(--v-t2)]">
           · {item}
         </li>
       ))}

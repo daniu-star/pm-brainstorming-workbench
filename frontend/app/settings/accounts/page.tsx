@@ -29,9 +29,9 @@ const CARD_CLASS = "rounded-[12px] border border-[color:var(--v-line)] bg-[var(-
 const INPUT_CLASS =
   "w-full min-h-[40px] rounded-lg border border-[color:var(--v-line-strong)] bg-[var(--v-bg)] px-3 text-sm text-[color:var(--v-t1)] placeholder:text-[color:var(--v-dim)] focus:border-[rgba(78,143,168,0.60)] focus:outline-none";
 const BUTTON_CLASS =
-  "inline-flex min-h-[36px] items-center justify-center rounded-[8px] border border-[color:var(--v-line-strong)] px-3 text-[13px] text-[color:var(--v-t2)] transition-colors hover:bg-[var(--v-elev-1)] hover:text-[color:var(--v-t1)] disabled:opacity-45";
+  "inline-flex min-h-[36px] items-center justify-center rounded-[8px] border border-[color:var(--v-line-strong)] px-3 text-[14px] text-[color:var(--v-t2)] transition-colors hover:bg-[var(--v-elev-1)] hover:text-[color:var(--v-t1)] disabled:opacity-45";
 const PRIMARY_CLASS =
-  "inline-flex min-h-[40px] items-center justify-center rounded-[8px] bg-[color:var(--v-teal)] px-4 text-[13px] font-medium text-[#07121a] transition-opacity hover:opacity-90 disabled:opacity-45";
+  "inline-flex min-h-[40px] items-center justify-center rounded-[8px] bg-[color:var(--v-teal)] px-4 text-[14px] font-medium text-[#07121a] transition-opacity hover:opacity-90 disabled:opacity-45";
 
 export default function AccountsSettingsPage() {
   const [accounts, setAccounts] = useState<LoginAccount[] | null>(null);
@@ -157,7 +157,7 @@ export default function AccountsSettingsPage() {
   return (
     <main className="mx-auto w-full max-w-[1080px] px-6 py-10">
       <header className="mb-5">
-        <p className="text-[12px] font-medium tracking-[0.14em] text-[color:var(--v-t3)]">ACCOUNTS</p>
+        <p className="text-[14px] font-medium tracking-[0.14em] text-[color:var(--v-t3)]">ACCOUNTS</p>
         <h1 className="mt-2 text-[28px] font-semibold text-[color:var(--v-t1)]">账号</h1>
         <p className="mt-2 max-w-[640px] text-[15px] leading-7 text-[color:var(--v-t2)]">
           给同事开通登录账号，每人一份密码。开通后对方用「邮箱 + 密码」登录，工作区、会话与共享都归到自己名下。
@@ -174,12 +174,12 @@ export default function AccountsSettingsPage() {
         <>
           <section className={`${CARD_CLASS} mt-5`} aria-label="开通账号">
             <h2 className="text-[16px] font-medium text-[color:var(--v-t1)]">开通成员账号</h2>
-            <p className="mt-1 text-[13px] text-[color:var(--v-t3)]">
+            <p className="mt-1 text-[14px] text-[color:var(--v-t3)]">
               初始密码至少 8 位；对方首次登录后，你可以在这里把密码改成他熟悉的。
             </p>
             <div className="mt-4 grid gap-3 md:grid-cols-[1fr_1fr_1fr_auto]">
               <label className="block">
-                <span className="mb-1 block text-[12px] text-[color:var(--v-t3)]">登录邮箱</span>
+                <span className="mb-1 block text-[14px] text-[color:var(--v-t3)]">登录邮箱</span>
                 <input
                   className={INPUT_CLASS}
                   value={email}
@@ -189,7 +189,7 @@ export default function AccountsSettingsPage() {
                 />
               </label>
               <label className="block">
-                <span className="mb-1 block text-[12px] text-[color:var(--v-t3)]">显示名（可选）</span>
+                <span className="mb-1 block text-[14px] text-[color:var(--v-t3)]">显示名（可选）</span>
                 <input
                   className={INPUT_CLASS}
                   value={displayName}
@@ -199,7 +199,7 @@ export default function AccountsSettingsPage() {
                 />
               </label>
               <label className="block">
-                <span className="mb-1 block text-[12px] text-[color:var(--v-t3)]">初始密码</span>
+                <span className="mb-1 block text-[14px] text-[color:var(--v-t3)]">初始密码</span>
                 <input
                   className={INPUT_CLASS}
                   value={password}
@@ -219,17 +219,17 @@ export default function AccountsSettingsPage() {
               </button>
             </div>
             {formError ? (
-              <p className="mt-2 text-[13px] text-[color:var(--v-danger)]">{formError}</p>
+              <p className="mt-2 text-[14px] text-[color:var(--v-danger)]">{formError}</p>
             ) : null}
             {notice ? (
-              <p className="mt-2 text-[13px] text-[color:var(--v-teal-lit)]">{notice}</p>
+              <p className="mt-2 text-[14px] text-[color:var(--v-teal-lit)]">{notice}</p>
             ) : null}
           </section>
 
           <section className={`${CARD_CLASS} mt-4`} aria-label="账号列表">
             <div className="flex items-baseline justify-between">
               <h2 className="text-[16px] font-medium text-[color:var(--v-t1)]">已开通</h2>
-              <span className="text-[12px] text-[color:var(--v-t3)]">
+              <span className="text-[14px] text-[color:var(--v-t3)]">
                 {loadError
                   ? "读取失败"
                   : accounts === null
@@ -240,15 +240,15 @@ export default function AccountsSettingsPage() {
 
             {loadError ? (
               <div className="mt-3 flex items-center gap-3">
-                <p className="text-[13px] text-[color:var(--v-danger)]">{loadError}</p>
+                <p className="text-[14px] text-[color:var(--v-danger)]">{loadError}</p>
                 <button type="button" className={BUTTON_CLASS} onClick={() => void load()}>
                   重试
                 </button>
               </div>
             ) : accounts === null ? (
-              <p className="mt-3 text-[13px] text-[color:var(--v-t3)]">正在读取账号…</p>
+              <p className="mt-3 text-[14px] text-[color:var(--v-t3)]">正在读取账号…</p>
             ) : members.length === 0 ? (
-              <p className="mt-3 text-[13px] text-[color:var(--v-t3)]">
+              <p className="mt-3 text-[14px] text-[color:var(--v-t3)]">
                 还没有成员账号。开通后对方即可用邮箱和初始密码登录，不需要改动部署配置。
               </p>
             ) : (
@@ -256,14 +256,14 @@ export default function AccountsSettingsPage() {
                 {members.map((account) => (
                   <li key={account.email} className="py-3">
                     <div className="flex flex-wrap items-center gap-3">
-                      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[rgba(78,143,168,0.18)] text-[13px] text-[color:var(--v-teal-lit)]">
+                      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[rgba(78,143,168,0.18)] text-[14px] text-[color:var(--v-teal-lit)]">
                         {accountInitial(account)}
                       </span>
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-[14px] text-[color:var(--v-t1)]">
                           {account.display_name || account.email}
                         </p>
-                        <p className="truncate text-[12px] text-[color:var(--v-t3)]">
+                        <p className="truncate text-[14px] text-[color:var(--v-t3)]">
                           {account.email}
                           {account.last_login_at
                             ? ` · 最近登录 ${account.last_login_at.replace("T", " ").replace("Z", "")}`
@@ -271,7 +271,7 @@ export default function AccountsSettingsPage() {
                         </p>
                       </div>
                       <span
-                        className={`rounded-[6px] border px-2 py-[2px] text-[12px] ${
+                        className={`rounded-[6px] border px-2 py-[2px] text-[14px] ${
                           account.disabled
                             ? "border-[rgba(196,87,74,0.45)] text-[color:var(--v-danger)]"
                             : "border-[rgba(127,169,140,0.45)] text-[color:var(--v-sage)]"
@@ -344,7 +344,7 @@ export default function AccountsSettingsPage() {
             )}
           </section>
 
-          <p className="mt-4 text-[13px] leading-6 text-[color:var(--v-t3)]">
+          <p className="mt-4 text-[14px] leading-6 text-[color:var(--v-t3)]">
             停用或删除只影响登录，不会回收已授予的会话共享；要撤销访问，请在对应会话的「共享」里移除这个人。
           </p>
         </>

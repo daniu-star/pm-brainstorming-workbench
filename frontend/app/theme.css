@@ -7,44 +7,45 @@
 
 :root {
   /* ink ladder (canvas -> raised -> edge) */
-  --v-bg: rgba(15, 22, 30, 0.90);
-  --v-bg-hi: rgba(22, 31, 41, 0.94);
-  --v-bg-lo: rgba(9, 14, 20, 0.96);
-  --v-card: rgba(190, 214, 238, 0.26);
+  --v-bg: rgba(13, 19, 26, 0.72);
+  --v-bg-hi: rgba(22, 30, 40, 0.97);
+  --v-bg-lo: rgba(6, 10, 14, 0.98);
+  --v-card: #222d3b;
+  --v-card-raised: #243040;
   --v-card-solid: #202a35;
-  --v-line: rgba(200, 220, 240, 0.38);
-  --v-line-soft: rgba(200, 220, 240, 0.26);
-  --v-line-strong: rgba(200, 220, 240, 0.46);
+  --v-line: rgba(206, 224, 242, 0.42);
+  --v-line-soft: rgba(206, 224, 242, 0.28);
+  --v-line-strong: rgba(206, 224, 242, 0.52);
 
   /* elevation ladder — depth read by luminance, not by more borders */
-  --v-elev-0: #101821;
-  --v-elev-1: #1e2833;
-  --v-elev-2: #26313d;
-  --v-elev-3: #2f3b49;
+  --v-elev-0: #131c25;
+  --v-elev-1: #222d3a;
+  --v-elev-2: #2b3745;
+  --v-elev-3: #354252;
   --sh-1: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 10px 24px rgba(0, 0, 0, 0.34);
   --sh-2: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 22px 48px rgba(0, 0, 0, 0.46);
   --sh-3: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 36px 80px rgba(0, 0, 0, 0.55);
 
   /* paper ladder (warm off-white -> meta) */
-  --v-t1: #f4f1e9;
-  --v-t2: #cfd8e0;
-  --v-t3: #c4cfd9;
-  --v-t4: #a9b6c2;
-  --v-dim: #a5b3c0;
+  --v-t1: #ffffff;
+  --v-t2: #f0f4f9;
+  --v-t3: #d6dfe8;
+  --v-t4: #bcc8d4;
+  --v-dim: #b2bfcb;
 
   /* signal */
-  --v-teal: #5b9fba;
-  --v-teal-lit: #a6dcea;
-  --v-teal-deep: #3b6b7f;
-  --v-amber: #f0a04b;
-  --v-amber-lit: #f7c88e;
-  --v-sage: #a8d7ba;
-  --v-danger: #ee8f82;
-  --v-muted: #bcc8d4;
-  --v-danger-soft: #e8a49c;
+  --v-teal: #63c2de;
+  --v-teal-lit: #b6ecf6;
+  --v-teal-deep: #3f7f96;
+  --v-amber: #f5a952;
+  --v-amber-lit: #ffd29b;
+  --v-sage: #a9e0c0;
+  --v-danger: #f79b8d;
+  --v-muted: #c7d2dd;
+  --v-danger-soft: #f0b3ab;
 
   /* type scale — six steps, no more */
-  --fs-label: 12px;
+  --fs-label: 13px;
   --fs-body: 15px;
   --fs-lead: 20px;
   --fs-h3: 24px;
@@ -109,6 +110,7 @@ body {
   font-synthesis-weight: none;
   font-size: var(--fs-body);
   line-height: 1.7;
+  font-weight: 500;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   font-kerning: normal;
@@ -393,8 +395,24 @@ h3 {
    --------------------------------------------------------------------- */
 [class*="bg-[var(--v-card)]"] {
   box-shadow: var(--sh-1);
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0) 132px);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0) 150px);
 }
 [class*="bg-[var(--v-bg-hi)]"] {
   box-shadow: var(--sh-2);
+}
+
+/* 全局空气层：照片纹理 + 两处色温 + 压暗，让页面不是纯黑盒子。
+   固定在 html 上，页面根容器保持半透明即可透出，正文对比度由卡片实体面保证。 */
+html::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(10, 15, 21, 0.52) 0%, rgba(10, 15, 21, 0.78) 55%, rgba(7, 11, 16, 0.90) 100%),
+    radial-gradient(1200px 720px at 16% -10%, rgba(99, 194, 222, 0.34), transparent 62%),
+    radial-gradient(1000px 640px at 94% 104%, rgba(245, 169, 82, 0.20), transparent 62%),
+    url("/img/l1-night-window.jpg") center / cover no-repeat;
+  filter: saturate(0.78);
 }

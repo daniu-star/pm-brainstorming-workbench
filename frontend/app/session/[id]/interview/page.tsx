@@ -173,7 +173,7 @@ function InterviewContent() {
               </span>
               <div>
                 <h1 className="text-base font-semibold text-[color:var(--v-t1)]">面试监考告知与同意</h1>
-                <p className="mt-0.5 text-[12px] text-[color:var(--v-t3)]">开始前请阅读以下说明</p>
+                <p className="mt-0.5 text-[14px] text-[color:var(--v-t3)]">开始前请阅读以下说明</p>
               </div>
             </div>
 

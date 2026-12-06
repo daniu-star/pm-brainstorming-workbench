@@ -39,7 +39,7 @@ export function Header() {
           </span>
           <span className="leading-tight">
             <span className="block text-xs font-bold tracking-wide text-[color:var(--v-teal-lit)]">PM BRAINSTORM</span>
-            <span className="block text-[12px] text-[color:var(--v-t3)]">产品决策智能工作台</span>
+            <span className="block text-[14px] text-[color:var(--v-t3)]">产品决策智能工作台</span>
           </span>
         </Link>
         <span className="text-[color:var(--v-t3)]">|</span>

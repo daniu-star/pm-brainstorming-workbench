@@ -101,7 +101,7 @@ export default function LandingPage() {
       {/* hero: 左侧主张，右侧推演入口 */}
       <section className="relative z-10 mx-auto grid min-h-dvh max-w-[1320px] items-center gap-12 px-8 pb-16 pt-24 lg:grid-cols-[minmax(0,1fr)_470px]">
         <div className="hero-reveal">
-          <p className="text-[12px] font-medium tracking-[0.06em] text-[color:var(--v-teal-lit)]">
+          <p className="text-[14px] font-medium tracking-[0.06em] text-[color:var(--v-teal-lit)]">
             产品决策工作台 · 五阶段
           </p>
           <h1 className="mt-5 text-balance text-[52px] font-semibold leading-[1.18] tracking-[-0.004em] text-[color:var(--v-t1)]">
@@ -140,7 +140,7 @@ export default function LandingPage() {
                   {value}
                 </dd>
                 <dt className="mt-2 text-[15px] text-[color:var(--v-t2)]">{label}</dt>
-                <p className="mt-1 text-[12px] leading-[1.6] text-[color:var(--v-dim)]">{note}</p>
+                <p className="mt-1 text-[14px] leading-[1.6] text-[color:var(--v-dim)]">{note}</p>
               </div>
             ))}
           </dl>
@@ -151,7 +151,7 @@ export default function LandingPage() {
           <div className="rounded-[12px] border border-[color:var(--v-line)] bg-[var(--v-elev-2)] shadow-2xl">
             <div className="flex items-center justify-between border-b border-[color:var(--v-line-soft)] px-6 py-4">
               <h2 className="text-[15px] font-semibold text-[color:var(--v-t1)]">开始一次推演</h2>
-              <span className="inline-flex items-center gap-2 text-[12px] text-[color:var(--v-sage)]">
+              <span className="inline-flex items-center gap-2 text-[14px] text-[color:var(--v-sage)]">
                 <span className="size-1.5 rounded-full bg-[var(--v-sage)]" />
                 就绪
               </span>
@@ -170,7 +170,7 @@ export default function LandingPage() {
             </div>
 
             <div className="p-6">
-              <label htmlFor="product-direction" className="mb-2.5 block text-[12px] font-medium tracking-[0.04em] text-[color:var(--v-dim)]">
+              <label htmlFor="product-direction" className="mb-2.5 block text-[14px] font-medium tracking-[0.04em] text-[color:var(--v-dim)]">
                 你在决定什么
               </label>
               <textarea
@@ -194,7 +194,7 @@ export default function LandingPage() {
                     key={item}
                     type="button"
                     onClick={() => setProblem(item)}
-                    className="rounded-[6px] border border-[color:var(--v-line-soft)] px-2.5 py-1.5 text-left text-[12px] text-[color:var(--v-dim)] transition-colors duration-150 hover:border-[color:var(--v-line)] hover:text-[color:var(--v-t2)]"
+                    className="rounded-[6px] border border-[color:var(--v-line-soft)] px-2.5 py-1.5 text-left text-[14px] text-[color:var(--v-dim)] transition-colors duration-150 hover:border-[color:var(--v-line)] hover:text-[color:var(--v-t2)]"
                   >
                     {item}
                   </button>
@@ -202,7 +202,7 @@ export default function LandingPage() {
               </div>
 
               {error && (
-                <p role="alert" className="mt-4 rounded-[6px] border border-[rgba(196,87,74,0.32)] bg-[rgba(196,87,74,0.12)] px-3 py-2 text-[12px] text-[#e0a49c]">
+                <p role="alert" className="mt-4 rounded-[6px] border border-[rgba(196,87,74,0.32)] bg-[rgba(196,87,74,0.12)] px-3 py-2 text-[14px] text-[#e0a49c]">
                   {error}
                 </p>
               )}
@@ -231,7 +231,7 @@ export default function LandingPage() {
               {["澄清", "提问", "推演", "审计", "闭环"].map((stage, index) => (
                 <div key={stage} className="flex flex-1 items-center gap-1.5">
                   <span className={`h-[3px] flex-1 rounded-full ${index === 0 ? "bg-[var(--v-teal)]" : "bg-[var(--v-line-soft)]"}`} />
-                  <span className={`text-[12px] ${index === 0 ? "text-[color:var(--v-t2)]" : "text-[color:var(--v-dim)]"}`}>{stage}</span>
+                  <span className={`text-[14px] ${index === 0 ? "text-[color:var(--v-t2)]" : "text-[color:var(--v-dim)]"}`}>{stage}</span>
                 </div>
               ))}
             </div>
@@ -260,7 +260,7 @@ export default function LandingPage() {
           <ol className="mt-12 divide-y divide-[color:var(--v-line-soft)] border-y border-[color:var(--v-line-soft)]">
             {WORKFLOW.map((item) => (
               <li key={item.index} className="grid gap-3 py-5 md:grid-cols-[64px_220px_minmax(0,1fr)] md:items-baseline">
-                <span className="font-mono text-[12px] text-[color:var(--v-teal)] tabular-nums">{item.index}</span>
+                <span className="font-mono text-[14px] text-[color:var(--v-teal)] tabular-nums">{item.index}</span>
                 <h3 className="text-[17px] font-semibold text-[color:var(--v-t1)]">{item.title}</h3>
                 <p className="text-[15px] leading-[1.75] text-[color:var(--v-t2)]">{item.body}</p>
               </li>
@@ -286,7 +286,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <footer className="relative z-10 border-t border-[color:var(--v-line-soft)] px-8 py-8 text-center text-[12px] text-[color:var(--v-dim)]">
+      <footer className="relative z-10 border-t border-[color:var(--v-line-soft)] px-8 py-8 text-center text-[14px] text-[color:var(--v-dim)]">
         产品脑暴工作台 · PM Brainstorm
       </footer>
     </main>

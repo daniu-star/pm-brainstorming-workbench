@@ -107,44 +107,44 @@ export function LoopSummary({
     >
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
         <div>
-          <p className="text-[12px] text-[color:var(--v-t3)]">当前轮 / 总轮</p>
+          <p className="text-[14px] text-[color:var(--v-t3)]">当前轮 / 总轮</p>
           <p className="mt-0.5 text-sm font-semibold text-[color:var(--v-t1)]">
             {formatRound(snapshot.current_round, snapshot.max_rounds)}
           </p>
         </div>
         <div>
-          <p className="text-[12px] text-[color:var(--v-t3)]">目标分</p>
+          <p className="text-[14px] text-[color:var(--v-t3)]">目标分</p>
           <p className="mt-0.5 text-sm font-semibold text-[color:var(--v-t1)]">{snapshot.target_score}</p>
         </div>
         <div>
-          <p className="text-[12px] text-[color:var(--v-t3)]">查看轮次</p>
+          <p className="text-[14px] text-[color:var(--v-t3)]">查看轮次</p>
           <p className="mt-0.5 text-sm font-semibold text-[color:var(--v-t1)]">
             {round ? `第 ${round.ordinal} 轮` : NOT_GENERATED}
           </p>
         </div>
         <div>
-          <p className="text-[12px] text-[color:var(--v-t3)]">该轮评分</p>
+          <p className="text-[14px] text-[color:var(--v-t3)]">该轮评分</p>
           <p className="mt-0.5 text-sm font-semibold text-[color:var(--v-t1)]">{roundScoreText(round)}</p>
         </div>
         <div>
-          <p className="text-[12px] text-[color:var(--v-t3)]">当前阶段</p>
+          <p className="text-[14px] text-[color:var(--v-t3)]">当前阶段</p>
           <p className="mt-0.5 text-sm font-semibold text-[color:var(--v-t1)]">
             {stageKey ? stageProgress(round).find((item) => item.stage === stageKey)?.label ?? "—" : "—"}
           </p>
         </div>
       </div>
       {skeleton ? (
-        <p className="mt-3 rounded-lg border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.40)] px-3 py-2 text-[12px] leading-relaxed text-[color:var(--v-t3)]">
+        <p className="mt-3 rounded-lg border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.40)] px-3 py-2 text-[14px] leading-relaxed text-[color:var(--v-t3)]">
           暂无记录：闭环尚未推进到第 {round?.ordinal ?? snapshot.current_round} 轮，该轮还没有阶段与产物数据。
         </p>
       ) : null}
       {snapshot.focus ? (
-        <p className="mt-3 rounded-lg border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.40)] px-3 py-2 text-[12px] leading-relaxed text-[color:var(--v-t2)]">
+        <p className="mt-3 rounded-lg border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.40)] px-3 py-2 text-[14px] leading-relaxed text-[color:var(--v-t2)]">
           <span className="text-[color:var(--v-t3)]">聚焦：</span>
           {snapshot.focus}
         </p>
       ) : null}
-      <p className="mt-2 text-[12px] text-[color:var(--v-dim)]">
+      <p className="mt-2 text-[14px] text-[color:var(--v-dim)]">
         最近更新 {formatTimestamp(snapshot.updated_at)}
         {snapshot.latest_run_id ? ` · Run ${snapshot.latest_run_id}` : ""}
       </p>
@@ -167,7 +167,7 @@ export function RoundSwitcher({
   return (
     <Section
       title="轮次回看"
-      extra={<span className="text-[12px] text-[color:var(--v-t3)]">共 {options.length} 轮 · 历史轮只读</span>}
+      extra={<span className="text-[14px] text-[color:var(--v-t3)]">共 {options.length} 轮 · 历史轮只读</span>}
     >
       <div className="flex flex-wrap gap-1.5">
         {options.map((option) => (
@@ -182,8 +182,8 @@ export function RoundSwitcher({
                 : "border-[color:var(--v-line)] text-[color:var(--v-t2)] hover:border-[color:var(--v-line)] hover:text-[color:var(--v-t1)]"
             }`}
           >
-            <span className="text-[12px] font-medium">{option.label}</span>
-            <span className="text-[12px] text-[color:var(--v-t3)]">
+            <span className="text-[14px] font-medium">{option.label}</span>
+            <span className="text-[14px] text-[color:var(--v-t3)]">
               {option.statusLabel} · {option.scoreText}
             </span>
           </button>
@@ -206,25 +206,25 @@ export function RoundComparisonBar({ comparison }: { comparison: RoundComparison
         />
       }
     >
-      <p className={`text-[12px] font-medium ${tone}`}>{comparison.summary}</p>
+      <p className={`text-[14px] font-medium ${tone}`}>{comparison.summary}</p>
       <div className="mt-2 grid gap-1.5 sm:grid-cols-2">
-        <p className="rounded-lg border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.40)] px-2.5 py-2 text-[12px] text-[color:var(--v-t2)]">
+        <p className="rounded-lg border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.40)] px-2.5 py-2 text-[14px] text-[color:var(--v-t2)]">
           <span className="text-[color:var(--v-t3)]">总分：</span>
           {comparison.scoreDeltaText}
         </p>
-        <p className="rounded-lg border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.40)] px-2.5 py-2 text-[12px] text-[color:var(--v-t2)]">
+        <p className="rounded-lg border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.40)] px-2.5 py-2 text-[14px] text-[color:var(--v-t2)]">
           <span className="text-[color:var(--v-t3)]">结论：</span>
           {comparison.verdictText}
           {comparison.verdictChanged ? <span className="ml-1 text-[color:var(--v-amber)]">（已变化）</span> : null}
         </p>
-        <p className="rounded-lg border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.40)] px-2.5 py-2 text-[12px] text-[color:var(--v-t2)] sm:col-span-2">
+        <p className="rounded-lg border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.40)] px-2.5 py-2 text-[14px] text-[color:var(--v-t2)] sm:col-span-2">
           <span className="text-[color:var(--v-t3)]">产物：</span>
           {comparison.artifactDeltaText}
         </p>
       </div>
       <div className="mt-2 space-y-1">
         {comparison.dimensionRows.map((row) => (
-          <div key={row.key} className="flex items-center gap-2 text-[12px]">
+          <div key={row.key} className="flex items-center gap-2 text-[14px]">
             <span className="w-20 shrink-0 text-[color:var(--v-t3)]">{row.label}</span>
             <span className="text-[color:var(--v-t3)]">
               {row.before === null ? "—" : row.before} → {row.after === null ? "—" : row.after}
@@ -257,14 +257,14 @@ export function StageTimeline({ round }: { round: LoopRoundView | null }) {
   return (
     <Section
       title="阶段时间线"
-      extra={<span className="text-[12px] text-[color:var(--v-t3)]">已完成 {progress.done}/{progress.total}</span>}
+      extra={<span className="text-[14px] text-[color:var(--v-t3)]">已完成 {progress.done}/{progress.total}</span>}
     >
       <ol className="flex items-start gap-1">
         {stages.map((stage, index) => (
           <li key={stage.stage} className="min-w-0 flex-1">
             <div className="flex items-center">
               <span
-                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-[12px] font-medium ${TONE_DOT[stage.tone]}`}
+                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-[14px] font-medium ${TONE_DOT[stage.tone]}`}
               >
                 {index + 1}
               </span>
@@ -276,15 +276,15 @@ export function StageTimeline({ round }: { round: LoopRoundView | null }) {
                 />
               ) : null}
             </div>
-            <p className="mt-1.5 truncate text-[12px] font-medium text-[color:var(--v-t2)]" title={stage.hint}>
+            <p className="mt-1.5 truncate text-[14px] font-medium text-[color:var(--v-t2)]" title={stage.hint}>
               {stage.label}
             </p>
-            <p className={`text-[12px] ${TONE_TEXT[stage.tone]}`}>{stage.statusLabel}</p>
+            <p className={`text-[14px] ${TONE_TEXT[stage.tone]}`}>{stage.statusLabel}</p>
             {stage.summary ? (
-              <p className="mt-0.5 line-clamp-2 text-[12px] leading-relaxed text-[color:var(--v-t3)]">{stage.summary}</p>
+              <p className="mt-0.5 line-clamp-2 text-[14px] leading-relaxed text-[color:var(--v-t3)]">{stage.summary}</p>
             ) : null}
             {stage.errorCode ? (
-              <p className="mt-0.5 break-all text-[12px] leading-relaxed text-[color:var(--v-danger)]">
+              <p className="mt-0.5 break-all text-[14px] leading-relaxed text-[color:var(--v-danger)]">
                 {`错误码：${stage.errorCode}`}
               </p>
             ) : null}
@@ -294,7 +294,7 @@ export function StageTimeline({ round }: { round: LoopRoundView | null }) {
       <div className="mt-3">
         <ProgressBar percent={progress.percent} tone={progress.failed > 0 ? "red" : "brand"} />
         {progress.failed > 0 ? (
-          <p className="mt-1 text-[12px] text-[color:var(--v-danger)]">有 {progress.failed} 个阶段失败，可继续迭代或停止闭环</p>
+          <p className="mt-1 text-[14px] text-[color:var(--v-danger)]">有 {progress.failed} 个阶段失败，可继续迭代或停止闭环</p>
         ) : null}
       </div>
     </Section>
@@ -406,7 +406,7 @@ export function ArtifactPanel({
         <>
           {isLiveRound ? null : <Badge text="历史轮次 · 只读" tone="amber" />}
           <AiGeneratedBadge title="该产物由模型生成，未经真实环境验证前不要当作结论" />
-          <span className="text-[12px] text-[color:var(--v-t3)]">{artifactTitle(tab)}</span>
+          <span className="text-[14px] text-[color:var(--v-t3)]">{artifactTitle(tab)}</span>
         </>
       }
     >
@@ -418,7 +418,7 @@ export function ArtifactPanel({
               key={item.kind}
               type="button"
               onClick={() => setTab(item.kind)}
-              className={`min-h-[32px] rounded-lg border px-2.5 text-[12px] font-medium transition-colors ${
+              className={`min-h-[32px] rounded-lg border px-2.5 text-[14px] font-medium transition-colors ${
                 active
                   ? "border-[rgba(78,143,168,0.50)] bg-[rgba(48,107,127,0.15)] text-[color:var(--v-teal-lit)]"
                   : "border-[color:var(--v-line)] text-[color:var(--v-t3)] hover:text-[color:var(--v-t2)]"
@@ -443,10 +443,10 @@ export function ArtifactPanel({
       ) : !artifact ? (
         <EmptyHint text={`第 ${round?.ordinal ?? snapshot.current_round} 轮没有${artifactTitle(tab)}产物。`} />
       ) : loading ? (
-        <p className="text-[12px] text-[color:var(--v-t3)]">正在读取第 {round?.ordinal} 轮产物…</p>
+        <p className="text-[14px] text-[color:var(--v-t3)]">正在读取第 {round?.ordinal} 轮产物…</p>
       ) : error ? (
         <div className="space-y-2">
-          <p className="break-words rounded-lg border border-[rgba(140,58,49,0.40)] bg-[rgba(196,87,74,0.1)] px-2.5 py-2 text-[12px] leading-relaxed text-[#e0a49c]">
+          <p className="break-words rounded-lg border border-[rgba(140,58,49,0.40)] bg-[rgba(196,87,74,0.1)] px-2.5 py-2 text-[14px] leading-relaxed text-[#e0a49c]">
             {error}
           </p>
           <button type="button" className={BTN_SECONDARY} onClick={() => setReloadKey((key) => key + 1)}>
@@ -455,7 +455,7 @@ export function ArtifactPanel({
         </div>
       ) : payload ? (
         <div className="space-y-2">
-          <p className="text-[12px] text-[color:var(--v-dim)]">
+          <p className="text-[14px] text-[color:var(--v-dim)]">
             {artifactTitle(artifact.kind)} · {formatBytes(artifact.size_bytes)} ·{" "}
             {formatTimestamp(artifact.created_at)}
           </p>
@@ -466,10 +466,10 @@ export function ArtifactPanel({
       )}
       {!isLiveRound && round ? (
         <div className="mt-3 border-t border-[color:var(--v-line)] pt-2">
-          <p className="mb-1 text-[12px] text-[color:var(--v-t3)]">该轮产物索引</p>
+          <p className="mb-1 text-[14px] text-[color:var(--v-t3)]">该轮产物索引</p>
           <div className="flex flex-wrap gap-1.5">
             {selectedArtifacts.length === 0 ? (
-              <span className="text-[12px] text-[color:var(--v-dim)]">暂无产物记录</span>
+              <span className="text-[14px] text-[color:var(--v-dim)]">暂无产物记录</span>
             ) : (
               selectedArtifacts
                 .slice()
@@ -479,7 +479,7 @@ export function ArtifactPanel({
                 .map((item) => (
                   <span
                     key={item.id}
-                    className="rounded border border-[color:var(--v-line)] px-1.5 py-0.5 text-[12px] text-[color:var(--v-t3)]"
+                    className="rounded border border-[color:var(--v-line)] px-1.5 py-0.5 text-[14px] text-[color:var(--v-t3)]"
                   >
                     {artifactTitle(item.kind)} · {formatBytes(item.size_bytes)}
                   </span>

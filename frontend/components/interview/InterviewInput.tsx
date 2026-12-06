@@ -75,7 +75,7 @@ export function InterviewInput({
         <div>
           <div className="mb-3 min-h-14 rounded-lg border border-white/10 bg-[rgba(0,0,0,0.2)] px-3 py-2.5">
             {engine && (
-              <span className="mb-1 block text-[12px] uppercase text-[color:var(--v-teal-lit)]">
+              <span className="mb-1 block text-[14px] uppercase text-[color:var(--v-teal-lit)]">
                 {engine === "server" ? "AI 高精度转写" : "浏览器实时识别"}
               </span>
             )}
@@ -98,20 +98,20 @@ export function InterviewInput({
           </div>
 
           {error && (
-            <p role="alert" className="mb-3 rounded-lg border border-[rgba(196,87,74,0.20)] bg-[rgba(196,87,74,0.5)] px-3 py-2 text-[12px] leading-4 text-[#e0a49c]">
+            <p role="alert" className="mb-3 rounded-lg border border-[rgba(196,87,74,0.20)] bg-[rgba(196,87,74,0.5)] px-3 py-2 text-[14px] leading-4 text-[#e0a49c]">
               {error}
             </p>
           )}
 
           {!isSupported && !error && (
-            <p className="mb-3 text-[12px] leading-4 text-[color:var(--v-amber)]">
+            <p className="mb-3 text-[14px] leading-4 text-[color:var(--v-amber)]">
               当前浏览器不支持语音识别，请切换到最新版 Chrome 或 Edge，或使用文字模式。
             </p>
           )}
 
           {/* B083：接近录音上限时倒计时提示 */}
           {isRecording && remainingSeconds !== null && remainingSeconds <= 10 && (
-            <p aria-live="polite" className="mb-3 text-center text-[12px] leading-4 text-[color:var(--v-amber)]">
+            <p aria-live="polite" className="mb-3 text-center text-[14px] leading-4 text-[color:var(--v-amber)]">
               还剩 {remainingSeconds}s 自动结束
             </p>
           )}

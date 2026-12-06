@@ -270,7 +270,7 @@ function LoginForm() {
           <div className="flex size-11 items-center justify-center rounded-[12px] border border-[rgba(84,217,234,0.30)] bg-[rgba(78,143,168,0.1)] text-[color:var(--v-teal-lit)]">
             <BrainIcon size={21} />
           </div>
-          <p className="mt-6 text-[12px] font-semibold uppercase tracking-[0.18em] text-[color:var(--v-teal-lit)]">
+          <p className="mt-6 text-[14px] font-semibold uppercase tracking-[0.18em] text-[color:var(--v-teal-lit)]">
             PM Brainstorm · Secure Access
           </p>
           <h1 className="mt-2 text-2xl font-semibold text-[color:var(--v-t1)]">
@@ -325,7 +325,7 @@ function LoginForm() {
                       type="button"
                       disabled={cooldown > 0 || sendingCode}
                       onClick={() => void sendCode()}
-                      className="text-[12px] text-[color:var(--v-teal-lit)] transition-colors hover:text-[color:var(--v-teal-lit)] disabled:text-[color:var(--v-t3)]"
+                      className="text-[14px] text-[color:var(--v-teal-lit)] transition-colors hover:text-[color:var(--v-teal-lit)] disabled:text-[color:var(--v-t3)]"
                     >
                       {cooldown > 0 ? `${cooldown} 秒后重发` : sendingCode ? "发送中..." : "重新发送"}
                     </button>
@@ -376,7 +376,7 @@ function LoginForm() {
                 className="h-12 w-full rounded-[12px] border border-white/10 bg-[rgba(0,0,0,0.2)] px-4 text-sm text-[color:var(--v-t1)] outline-none transition-colors placeholder:text-[color:var(--v-t3)] focus:border-[rgba(84,217,234,0.45)] focus:ring-2 focus:ring-[rgba(84,217,234,0.10)]"
               />
               {methods?.password_emails?.length ? (
-                <p className="mt-3 text-[12px] leading-5 text-[color:var(--v-t3)]">
+                <p className="mt-3 text-[14px] leading-5 text-[color:var(--v-t3)]">
                   已开通密码登录的账号：
                   {methods.password_emails.map(maskEmail).join("、")}
                 </p>
@@ -446,7 +446,7 @@ function LoginForm() {
           )}
         </form>
 
-        <div className="flex items-center justify-center gap-2 border-t border-white/10 bg-black/15 px-6 py-4 text-[12px] text-[color:var(--v-t3)]">
+        <div className="flex items-center justify-center gap-2 border-t border-white/10 bg-black/15 px-6 py-4 text-[14px] text-[color:var(--v-t3)]">
           <ShieldIcon size={12} className="text-[color:var(--v-sage)]" />
           {mode === "password"
             ? "密码只做本地哈希校验，不会写入浏览器存储"

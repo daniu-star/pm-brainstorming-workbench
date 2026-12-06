@@ -76,7 +76,7 @@ export const CARD_AMBER =
 export function Chip({ text, className }: { text: string; className: string }) {
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[12px] font-medium ${className}`}
+      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[14px] font-medium ${className}`}
     >
       {text}
     </span>

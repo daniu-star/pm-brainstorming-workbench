@@ -69,7 +69,7 @@ export default function ProductPage() {
       <section className="relative mx-auto flex min-h-dvh max-w-7xl items-center px-5 pb-16 pt-28 lg:px-8">
         <div className="grid w-full items-center gap-14 lg:grid-cols-[0.9fr_1.1fr]">
           <div className="cinema-reveal">
-            <div className="mb-7 flex items-center gap-3 text-[12px] font-semibold uppercase text-[color:var(--v-teal-lit)]">
+            <div className="mb-7 flex items-center gap-3 text-[14px] font-semibold uppercase text-[color:var(--v-teal-lit)]">
               <span className="h-px w-12 bg-[rgba(143,201,219,0.50)]" />
               Product Intelligence Film / 2026
             </div>
@@ -109,17 +109,17 @@ export default function ProductPage() {
                 className="h-[190px] w-full object-cover saturate-[0.62]"
               />
               <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(12,17,22,0.10)_0%,rgba(12,17,22,0.52)_58%,rgba(12,17,22,0.92)_100%)]" />
-              <figcaption className="absolute inset-x-5 bottom-4 text-[12px] tracking-[0.08em] text-[color:var(--v-t2)]">
+              <figcaption className="absolute inset-x-5 bottom-4 text-[14px] tracking-[0.08em] text-[color:var(--v-t2)]">
                 同一张台面 · 四种角色同时在场
               </figcaption>
             </figure>
           <div className="film-frame rounded-[12px] p-5 md:p-8">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-[12px] uppercase text-[color:var(--v-t3)]">Decision Signal / Live</p>
+                <p className="text-[14px] uppercase text-[color:var(--v-t3)]">Decision Signal / Live</p>
                 <h2 className="mt-1 text-sm font-semibold text-[color:var(--v-t1)]">产品方案审计态势</h2>
               </div>
-              <span className="flex items-center gap-2 text-[12px] text-[color:var(--v-sage)]">
+              <span className="flex items-center gap-2 text-[14px] text-[color:var(--v-sage)]">
                 <span className="size-1.5 rounded-full bg-[rgba(127,169,140,1)]" />
                 运行中
               </span>
@@ -130,7 +130,7 @@ export default function ProductPage() {
             <div className="grid gap-5 sm:grid-cols-[1.1fr_0.9fr]">
               <div className="rounded-[12px] border border-white/10 bg-[rgba(0,0,0,0.2)] p-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-[12px] uppercase text-[color:var(--v-t3)]">Risk exposure</span>
+                  <span className="text-[14px] uppercase text-[color:var(--v-t3)]">Risk exposure</span>
                   <span className="font-mono text-xs text-[color:var(--v-teal-lit)] tabular-nums">68 / 100</span>
                 </div>
                 <svg viewBox="0 0 420 170" className="mt-4 w-full" role="img" aria-label="产品风险趋势图">
@@ -155,7 +155,7 @@ export default function ProductPage() {
                   />
                   <circle cx="420" cy="49" r="5" fill="#67e8f9" />
                 </svg>
-                <div className="mt-3 flex justify-between text-[12px] text-[color:var(--v-t3)]">
+                <div className="mt-3 flex justify-between text-[14px] text-[color:var(--v-t3)]">
                   <span>问题定义</span>
                   <span>方案推演</span>
                   <span>专业审计</span>
@@ -170,7 +170,7 @@ export default function ProductPage() {
                   ["商业闭环", 48],
                 ].map(([label, score]) => (
                   <div key={label as string} className="rounded-lg border border-white/10 bg-white/[0.02] p-3">
-                    <div className="flex items-center justify-between text-[12px]">
+                    <div className="flex items-center justify-between text-[14px]">
                       <span className="text-[color:var(--v-t3)]">{label}</span>
                       <span className="font-mono text-[color:var(--v-t2)] tabular-nums">{score}%</span>
                     </div>
@@ -190,7 +190,7 @@ export default function ProductPage() {
               ].map(([value, label]) => (
                 <div key={label} className="bg-[var(--v-card)] px-3 py-4">
                   <div className="font-mono text-xl font-semibold text-[color:var(--v-t1)] tabular-nums">{value}</div>
-                  <div className="mt-1 text-[12px] text-[color:var(--v-t3)]">{label}</div>
+                  <div className="mt-1 text-[14px] text-[color:var(--v-t3)]">{label}</div>
                 </div>
               ))}
             </div>
@@ -215,7 +215,7 @@ export default function ProductPage() {
                 <article key={item.title} className="group bg-[#090f16] p-7 transition-colors duration-150 hover:bg-[#0c151f]">
                   <div className="flex items-start justify-between">
                     <Icon size={22} className="text-[color:var(--v-teal-lit)]" />
-                    <span className="font-mono text-[12px] text-[color:var(--v-t3)]">{item.code}</span>
+                    <span className="font-mono text-[14px] text-[color:var(--v-t3)]">{item.code}</span>
                   </div>
                   <h3 className="mt-10 text-xl font-semibold text-[color:var(--v-t1)]">{item.title}</h3>
                   <p className="mt-3 max-w-lg text-pretty text-sm leading-7 text-[color:var(--v-t3)]">{item.description}</p>
@@ -281,7 +281,7 @@ export default function ProductPage() {
       </section>
 
       <footer className="border-t border-white/10 px-5 py-8">
-        <div className="mx-auto flex max-w-7xl items-center justify-between text-[12px] text-[color:var(--v-t3)]">
+        <div className="mx-auto flex max-w-7xl items-center justify-between text-[14px] text-[color:var(--v-t3)]">
           <span>PM Brainstorm © 2026</span>
           <span className="hidden items-center gap-2 sm:flex">
             <CodeIcon size={12} />

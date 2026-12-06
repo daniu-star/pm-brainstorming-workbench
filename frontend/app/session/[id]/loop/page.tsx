@@ -439,12 +439,12 @@ function LoopPageContent() {
         {currentLoop ? (
           <>
             <Badge text={loopStatusText(currentLoop)} tone={loopStatusTone(currentLoop.status)} />
-            <span className="hidden text-[12px] text-[color:var(--v-t3)] sm:inline">
+            <span className="hidden text-[14px] text-[color:var(--v-t3)] sm:inline">
               {formatRound(currentLoop.current_round, currentLoop.max_rounds)} · 目标 {currentLoop.target_score} 分
             </span>
             {currentLoop.scorecard ? (
               <span className="hidden items-center gap-1.5 sm:flex">
-                <span className="text-[12px] text-[color:var(--v-t3)]">{formatScore(currentLoop.scorecard)}</span>
+                <span className="text-[14px] text-[color:var(--v-t3)]">{formatScore(currentLoop.scorecard)}</span>
                 <Badge
                   text={scoreVerdictText(currentLoop)}
                   tone={verdictTone(currentLoop.scorecard.verdict)}
@@ -457,7 +457,7 @@ function LoopPageContent() {
           type="button"
           onClick={() => void refresh()}
           disabled={refreshing}
-          className="ml-auto inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[color:var(--v-line)] px-2.5 text-[12px] text-[color:var(--v-t3)] transition-colors hover:text-[color:var(--v-t2)] disabled:cursor-not-allowed disabled:opacity-70"
+          className="ml-auto inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[color:var(--v-line)] px-2.5 text-[14px] text-[color:var(--v-t3)] transition-colors hover:text-[color:var(--v-t2)] disabled:cursor-not-allowed disabled:opacity-70"
         >
           {refreshing ? <Spinner /> : null}
           刷新
@@ -478,7 +478,7 @@ function LoopPageContent() {
             <span className="mt-2 block text-[26px] font-semibold leading-[1.2] text-[color:var(--v-t1)]">
               五阶段推进，产物逐轮落地
             </span>
-            <span className="mt-2 block max-w-[620px] text-[13px] leading-relaxed text-[color:var(--v-t3)]">
+            <span className="mt-2 block max-w-[620px] text-[14px] leading-relaxed text-[color:var(--v-t3)]">
               每轮产物标注是否需要人工落地；分数与上线判定由六维审计结论驱动。
             </span>
           </figcaption>
@@ -509,7 +509,7 @@ function LoopPageContent() {
 
         {entry.showLoading ? (
           <Section title="加载中">
-            <div className="flex items-center gap-2 text-[12px] text-[color:var(--v-t3)]">
+            <div className="flex items-center gap-2 text-[14px] text-[color:var(--v-t3)]">
               <Spinner /> 正在读取会话与闭环状态…
             </div>
           </Section>
@@ -517,7 +517,7 @@ function LoopPageContent() {
 
         {entry.showGate ? (
           <Section title="暂不可用">
-            <p className="text-[12px] leading-relaxed text-[color:var(--v-t3)]">{entry.gateText}</p>
+            <p className="text-[14px] leading-relaxed text-[color:var(--v-t3)]">{entry.gateText}</p>
             <button
               type="button"
               className={`${BTN_SECONDARY} mt-3`}
@@ -531,7 +531,7 @@ function LoopPageContent() {
 
         {entry.showLoadError ? (
           <Section title="闭环读取失败">
-            <p className="mb-3 text-[12px] leading-relaxed text-[color:var(--v-danger)]">{entry.loadErrorText}</p>
+            <p className="mb-3 text-[14px] leading-relaxed text-[color:var(--v-danger)]">{entry.loadErrorText}</p>
             <button type="button" className={BTN_SECONDARY} onClick={() => void refresh()}>
               重试
             </button>
@@ -549,7 +549,7 @@ function LoopPageContent() {
                 title="历史闭环"
                 extra={<Badge text={`${loopChoices.length} 个闭环`} />}
               >
-                <label htmlFor="loop-history" className="mb-2 block text-[12px] leading-relaxed text-[color:var(--v-t3)]">
+                <label htmlFor="loop-history" className="mb-2 block text-[14px] leading-relaxed text-[color:var(--v-t3)]">
                   同一会话下的闭环都在这里；切换后概要与产物会整体替换，历史闭环只读回看。
                 </label>
                 <select
@@ -557,7 +557,7 @@ function LoopPageContent() {
                   value={currentLoop.loop_id}
                   disabled={historyBusy}
                   onChange={(event) => void handleSelectLoop(event.target.value)}
-                  className="min-h-[40px] w-full max-w-md rounded-lg border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.60)] px-2 text-[12px] text-[color:var(--v-t2)] disabled:opacity-60"
+                  className="min-h-[40px] w-full max-w-md rounded-lg border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.60)] px-2 text-[14px] text-[color:var(--v-t2)] disabled:opacity-60"
                 >
                   {loopChoices.map((item) => (
                     <option key={item.loop_id} value={item.loop_id}>
@@ -566,7 +566,7 @@ function LoopPageContent() {
                     </option>
                   ))}
                 </select>
-                {historyBusy ? <p className="mt-1 text-[12px] text-[color:var(--v-t3)]">切换中…</p> : null}
+                {historyBusy ? <p className="mt-1 text-[14px] text-[color:var(--v-t3)]">切换中…</p> : null}
               </Section>
             ) : null}
             <LoopSummary snapshot={currentLoop} round={selectedRound} isCurrent={isCurrentLoop} />
@@ -594,18 +594,18 @@ function LoopPageContent() {
               />
             ) : (
               <Section title="本轮决策" extra={<Badge text="历史闭环 · 只读" tone="amber" />}>
-                <p className="text-[12px] leading-relaxed text-[color:var(--v-t3)]">
+                <p className="text-[14px] leading-relaxed text-[color:var(--v-t3)]">
                   历史闭环只读回看；需要继续迭代 / 交付，请先在「历史闭环」里切回当前闭环。
                 </p>
               </Section>
             )}
             {isCurrentLoop && canRetryLoopRound(currentLoop) ? (
               <Section title="本轮失败" extra={<Badge text="可恢复" />}>
-                <p className="mb-3 text-[12px] leading-relaxed text-[color:var(--v-danger)]">
+                <p className="mb-3 text-[14px] leading-relaxed text-[color:var(--v-danger)]">
                   本轮运行失败，已生成的部分产物会保留。可以直接重试本轮（后端 retry_run 支持 loop 子 Run）。
                 </p>
                 {failedRunError ? (
-                  <p className="mb-3 break-words rounded-lg border border-[rgba(140,58,49,0.40)] bg-[rgba(196,87,74,0.1)] px-2.5 py-2 text-[12px] leading-relaxed text-[#e0a49c]">
+                  <p className="mb-3 break-words rounded-lg border border-[rgba(140,58,49,0.40)] bg-[rgba(196,87,74,0.1)] px-2.5 py-2 text-[14px] leading-relaxed text-[#e0a49c]">
                     {`失败原因：${failedRunError}`}
                   </p>
                 ) : null}
@@ -629,7 +629,7 @@ function LoopPageContent() {
                   />
                 ) : (
                   <>
-                    <p className="mb-3 text-[12px] leading-relaxed text-[color:var(--v-t3)]">
+                    <p className="mb-3 text-[14px] leading-relaxed text-[color:var(--v-t3)]">
                       当前闭环已结束，产物会保留；需要继续打磨时可以开启新的闭环。
                     </p>
                     <button type="button" className={BTN_SECONDARY} onClick={() => setNewLoopOpen(true)}>
@@ -642,7 +642,7 @@ function LoopPageContent() {
           </>
         ) : null}
 
-        <p className="pt-1 text-center text-[12px] text-[color:var(--v-dim)]">
+        <p className="pt-1 text-center text-[14px] text-[color:var(--v-dim)]">
           闭环工作室 · 五阶段推进 · 每轮产物均标注是否需人工落地
         </p>
       </main>

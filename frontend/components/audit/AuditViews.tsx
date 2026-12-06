@@ -97,7 +97,7 @@ export function ReportView({
               <span className="mt-2 block text-[28px] font-semibold leading-[1.2] text-[color:var(--v-t1)]">
                 六维审计结论
               </span>
-              <span className="mt-2 block text-[13px] text-[color:var(--v-t3)]">
+              <span className="mt-2 block text-[14px] text-[color:var(--v-t3)]">
                 {`共 ${report.questionCount} 个问题 · ${report.endReasonLabel} · ${report.generatedBy === "fallback" ? "规则兜底生成" : "模型生成"}`}
               </span>
             </div>
@@ -172,7 +172,7 @@ export function ReportView({
                   : "导出 JSON"}
             </button>
           ))}
-          <span className="text-[12px] text-[color:var(--v-t3)]">
+          <span className="text-[14px] text-[color:var(--v-t3)]">
             导出内容与下方报告同源，未做二次改写
           </span>
         </div>
@@ -188,7 +188,7 @@ export function ReportView({
           >
             {restarting ? "启动中…" : "重新审计"}
           </button>
-          <span className="text-[12px] text-[color:var(--v-t3)]">基于当前产品版本重新发起一轮审计</span>
+          <span className="text-[14px] text-[color:var(--v-t3)]">基于当前产品版本重新发起一轮审计</span>
         </div>
       ) : null}
 
@@ -207,7 +207,7 @@ export function ReportView({
           </Section>
           {report.unverifiedNumbers.length > 0 ? (
             <div
-              className="flex flex-wrap items-center gap-2 rounded-lg border border-orange-500/40 bg-orange-500/10 px-2.5 py-1.5 text-[12px] text-orange-300"
+              className="flex flex-wrap items-center gap-2 rounded-lg border border-orange-500/40 bg-orange-500/10 px-2.5 py-1.5 text-[14px] text-orange-300"
               title={
                 report.verificationSuggestion ??
                 "报告里的这些数字在来源消息/证据中找不到，请补充出处与统计日期"
@@ -217,7 +217,7 @@ export function ReportView({
               <span>{report.unverifiedNumbers.join("、")}</span>
               <button
                 type="button"
-                className="ml-1 rounded border border-orange-500/50 px-2 py-0.5 text-[12px] text-orange-200 underline-offset-2 hover:underline"
+                className="ml-1 rounded border border-orange-500/50 px-2 py-0.5 text-[14px] text-orange-200 underline-offset-2 hover:underline"
                 onClick={() => setEvidenceOpen((open) => !open)}
               >
                 {evidenceOpen ? "收起" : "补充来源"}
@@ -269,7 +269,7 @@ export function ReportView({
                       />
                     </div>
                     {dimension.rationale ? (
-                      <div className="mt-1 text-[12px] leading-relaxed text-[color:var(--v-t3)]">
+                      <div className="mt-1 text-[14px] leading-relaxed text-[color:var(--v-t3)]">
                         {dimension.rationale}
                       </div>
                     ) : null}
@@ -296,7 +296,7 @@ export function ReportView({
             )}
           </Section>
           {report.missingFields.length > 0 ? (
-            <div className="text-[12px] text-[color:var(--v-amber-lit)]">
+            <div className="text-[14px] text-[color:var(--v-amber-lit)]">
               {`报告缺字段（显示为「${NOT_GENERATED}」）：${report.missingFields.join("、")}`}
             </div>
           ) : null}
@@ -326,7 +326,7 @@ export function QuestionHistory({
             className="rounded-lg border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.40)] p-3"
           >
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[12px] text-[color:var(--v-t3)]">{question.ordinalText}</span>
+              <span className="text-[14px] text-[color:var(--v-t3)]">{question.ordinalText}</span>
               <Chip text={question.dimensionLabel} className="text-[color:var(--v-t2)] border-[rgba(110,125,139,0.50)]" />
               <Chip
                 text={question.assessmentLabel}
@@ -337,11 +337,11 @@ export function QuestionHistory({
               {question.hasText ? question.questionText : "（问题文本未生成）"}
             </div>
             {answer ? (
-              <div className="mt-1.5 border-l-2 border-[rgba(78,143,168,0.40)] pl-2 text-[12px] leading-relaxed text-[color:var(--v-t3)]">
+              <div className="mt-1.5 border-l-2 border-[rgba(78,143,168,0.40)] pl-2 text-[14px] leading-relaxed text-[color:var(--v-t3)]">
                 {answer}
               </div>
             ) : question.answerMessageId ? (
-              <div className="mt-1.5 text-[12px] text-[color:var(--v-t3)]">已回答（回答正文未加载）</div>
+              <div className="mt-1.5 text-[14px] text-[color:var(--v-t3)]">已回答（回答正文未加载）</div>
             ) : null}
           </div>
         );
@@ -466,7 +466,7 @@ export function CurrentQuestionCard({
   return (
     <Section title="当前问题">
       <div className="mb-1.5 flex flex-wrap items-center gap-2">
-        <span className="text-[12px] font-medium text-[color:var(--v-teal-lit)]">{question.ordinalText}</span>
+        <span className="text-[14px] font-medium text-[color:var(--v-teal-lit)]">{question.ordinalText}</span>
         <Chip text={question.dimensionLabel} className="text-[color:var(--v-t2)] border-[rgba(110,125,139,0.50)]" />
         <Chip
           text={question.assessmentLabel}
@@ -503,7 +503,7 @@ export function CurrentQuestionCard({
               }}
               onStop={stopSpeech}
             />
-            <span className="truncate text-[12px] text-[color:var(--v-t3)]">
+            <span className="truncate text-[14px] text-[color:var(--v-t3)]">
               {speechError ? speechError : `${text.length} / ${MAX_ANSWER_CHARS}`}
             </span>
           </div>
@@ -518,10 +518,10 @@ export function CurrentQuestionCard({
           </button>
         </div>
         {warning ? (
-          <div className="mt-1.5 text-[12px] text-[color:var(--v-amber)]">{warning}</div>
+          <div className="mt-1.5 text-[14px] text-[color:var(--v-amber)]">{warning}</div>
         ) : null}
         {error ? (
-          <div className="mt-1.5 rounded-lg border border-[rgba(196,87,74,0.3)] bg-[rgba(196,87,74,0.1)] px-2.5 py-1.5 text-[12px] text-[color:var(--v-danger)]">
+          <div className="mt-1.5 rounded-lg border border-[rgba(196,87,74,0.3)] bg-[rgba(196,87,74,0.1)] px-2.5 py-1.5 text-[14px] text-[color:var(--v-danger)]">
             {error}
           </div>
         ) : null}
@@ -618,16 +618,16 @@ export function AuditEntrySection({
                 {starting ? "启动中…" : "开始审计"}
               </button>
               {sessionLoading ? (
-                <span className="text-[12px] text-[color:var(--v-t3)]">正在读取会话…</span>
+                <span className="text-[14px] text-[color:var(--v-t3)]">正在读取会话…</span>
               ) : null}
             </div>
             {!hasSessionView ? (
-              <div className="flex flex-wrap items-center gap-2 text-[12px] text-[color:var(--v-amber-lit)]">
+              <div className="flex flex-wrap items-center gap-2 text-[14px] text-[color:var(--v-amber-lit)]">
                 <span>会话状态尚未加载，暂时无法启动审计。</span>
                 <button
                   type="button"
                   onClick={onReloadSession}
-                  className="min-h-[32px] rounded-md border border-[rgba(224,135,37,0.34)] px-2 text-[12px] font-medium text-[color:var(--v-amber-lit)] hover:bg-[rgba(224,135,37,0.1)]"
+                  className="min-h-[32px] rounded-md border border-[rgba(224,135,37,0.34)] px-2 text-[14px] font-medium text-[color:var(--v-amber-lit)] hover:bg-[rgba(224,135,37,0.1)]"
                 >
                   重新加载会话
                 </button>

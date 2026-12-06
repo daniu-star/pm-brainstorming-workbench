@@ -137,7 +137,7 @@ export function LlmConfigGate({ children }: { children: React.ReactNode }) {
         >
           去填写模型配置
         </Link>
-        <p className="mt-3 text-center text-[12px] text-[color:var(--v-dim)]">
+        <p className="mt-3 text-center text-[14px] text-[color:var(--v-dim)]">
           配置完成后回到任意页面即可继续，无需重新登录
         </p>
       </div>

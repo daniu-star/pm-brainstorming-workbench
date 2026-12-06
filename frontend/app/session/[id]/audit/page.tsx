@@ -524,7 +524,7 @@ function AuditPageContent() {
         {v2Phase === "audit_completed" && sessionIdParam ? (
           <Link
             href={`/session/${sessionIdParam}/loop`}
-            className="min-h-[36px] rounded-lg border border-[rgba(78,143,168,0.40)] bg-[rgba(48,107,127,0.15)] px-2.5 text-[12px] font-medium text-[color:var(--v-teal-lit)] hover:bg-[rgba(48,107,127,0.25)]"
+            className="min-h-[36px] rounded-lg border border-[rgba(78,143,168,0.40)] bg-[rgba(48,107,127,0.15)] px-2.5 text-[14px] font-medium text-[color:var(--v-teal-lit)] hover:bg-[rgba(48,107,127,0.25)]"
           >
             进入 Loop 工作室 →
           </Link>
@@ -532,15 +532,15 @@ function AuditPageContent() {
         {audit ? (
           <div className="ml-auto flex flex-wrap items-center gap-2">
             <Chip text={audit.statusLabel} className={AUDIT_STATUS_CLASSES[audit.status]} />
-            <span className="text-[12px] text-[color:var(--v-t3)]">
+            <span className="text-[14px] text-[color:var(--v-t3)]">
               {auditProgressLabel(answeredCount(audit), audit.dimensionStates)}
             </span>
-            <span className="text-[12px] text-[color:var(--v-t3)]">{`v${audit.productVersion}`}</span>
+            <span className="text-[14px] text-[color:var(--v-t3)]">{`v${audit.productVersion}`}</span>
             <button
               onClick={() => {
                 void handleRefresh();
               }}
-              className="min-h-[36px] rounded-lg border border-[color:var(--v-line)] px-2.5 text-[12px] text-[color:var(--v-t3)] hover:text-[color:var(--v-t2)]"
+              className="min-h-[36px] rounded-lg border border-[color:var(--v-line)] px-2.5 text-[14px] text-[color:var(--v-t3)] hover:text-[color:var(--v-t2)]"
             >
               刷新
             </button>
@@ -704,7 +704,7 @@ function AuditPageContent() {
                       </button>
                     )
                   ) : (
-                    <span className="text-[12px] leading-relaxed text-[color:var(--v-t3)]">
+                    <span className="text-[14px] leading-relaxed text-[color:var(--v-t3)]">
                       审计还在准备中，可取消但暂不能结束并生成报告。
                     </span>
                   )}
@@ -736,7 +736,7 @@ function AuditPageContent() {
                     </button>
                   )}
                 </div>
-                <div className="mt-2 text-[12px] leading-relaxed text-[color:var(--v-t3)]">
+                <div className="mt-2 text-[14px] leading-relaxed text-[color:var(--v-t3)]">
                   结束 / 取消是控制动作：若当前仍有生成任务在跑，回执状态为「{controlStatusHint(
                     "scheduled"
                   )}」。
@@ -745,7 +745,7 @@ function AuditPageContent() {
             ) : null}
 
             <Section title="审计信息">
-              <div className="space-y-1 text-[12px] text-[color:var(--v-t3)]">
+              <div className="space-y-1 text-[14px] text-[color:var(--v-t3)]">
                 <div>{`审计 ID：${audit.id}`}</div>
                 <div>{`产品版本：v${audit.productVersion} · 审计版本：${audit.auditVersion}`}</div>
                 {audit.endReasonRaw ? (
