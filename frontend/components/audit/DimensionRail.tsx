@@ -41,15 +41,6 @@ export function DimensionRail({
       className={`rounded-[12px] border border-[color:var(--v-line)] bg-[var(--v-elev-1)] p-4 ${className}`}
       aria-label="六维状态"
     >
-      <figure className="relative mb-3 overflow-hidden rounded-[8px] border border-[color:var(--v-line-soft)]">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/img/poster-audit.jpg"
-          alt=""
-          className="h-[64px] w-full object-cover opacity-70 saturate-[0.55]"
-        />
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(12,17,22,0.20)_0%,rgba(12,17,22,0.90)_100%)]" />
-      </figure>
       <div className="mb-1 flex items-baseline justify-between">
         <h2 className="text-[14px] font-semibold text-[color:var(--v-t1)]">六维状态</h2>
         <span className="text-[14px] tabular-nums text-[color:var(--v-t3)]">

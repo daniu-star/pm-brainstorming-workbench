@@ -56,6 +56,54 @@ import {
   StringList,
 } from "./AuditUiKit";
 
+
+/**
+ * 失败原因展示（评审 P1-08）：SQL/堆栈这类技术细节折进「技术详情」，
+ * 默认只给用户能行动的文案，避免把 sqlite3.OperationalError 直接糊到脸上。
+ */
+const TECH_ERROR_HINTS = [
+  "OperationalError",
+  "sqlite3",
+  "psycopg",
+  "no such column",
+  "Traceback",
+  "SELECT ",
+  "INSERT ",
+  "KeyError",
+  "TypeError",
+];
+
+function splitFailureText(text: string | null | undefined): { friendly: string; tech: string | null } {
+  const raw = (text ?? "").trim();
+  if (!raw) return { friendly: "", tech: null };
+  if (TECH_ERROR_HINTS.some((hint) => raw.includes(hint))) {
+    return {
+      friendly:
+        "服务端执行失败，进度已暂停。已提交的回答不会丢失，可先重试；若反复失败，返回工作台调整方案后重新开始审计。",
+      tech: raw.slice(0, 800),
+    };
+  }
+  return { friendly: raw, tech: null };
+}
+
+function FailureText({ text }: { text: string | null | undefined }) {
+  const { friendly, tech } = splitFailureText(text);
+  if (!friendly && !tech) return null;
+  return (
+    <>
+      <p className="leading-relaxed">{`失败原因：${friendly}`}</p>
+      {tech ? (
+        <details className="text-[12px] leading-relaxed text-[color:var(--v-t3)]">
+          <summary className="cursor-pointer select-none">技术详情（给开发看）</summary>
+          <pre className="mt-1 max-h-[120px] overflow-auto whitespace-pre-wrap break-words rounded bg-[rgba(0,0,0,0.25)] p-2 text-[color:var(--v-t2)]">
+            {tech}
+          </pre>
+        </details>
+      ) : null}
+    </>
+  );
+}
+
 export function ReportView({
   audit,
   onRestart,
@@ -625,7 +673,7 @@ export function AuditFailureCard({
   return (
     <div className={CARD_ERROR}>
       <p className="font-medium">审计执行失败，报告未生成</p>
-      <p className="leading-relaxed">{`失败原因：${auditFailure.reasonText}`}</p>
+      <FailureText text={auditFailure.reasonText} />
       <p className="leading-relaxed text-[color:var(--v-danger)]">{auditFailure.hintText}</p>
       <div className="flex flex-wrap items-center gap-2 pt-0.5">
         <button type="button" onClick={() => void onRetry()} disabled={disabled} className={BTN_DANGER}>
@@ -655,7 +703,7 @@ export function AuditStepFailureCard({
   return (
     <div role="alert" className={CARD_ERROR}>
       <p className="font-medium">审计步骤执行失败，进度已暂停</p>
-      <p className="leading-relaxed">{`失败原因：${stepFailure.reasonText}`}</p>
+      <FailureText text={stepFailure.reasonText} />
       <p className="leading-relaxed text-[color:var(--v-danger)]">{stepFailure.hintText}</p>
       <div className="flex flex-wrap items-center gap-2 pt-0.5">
         <button type="button" onClick={() => void onRetry()} disabled={disabled} className={BTN_DANGER}>
@@ -690,9 +738,9 @@ export function ClosingRecoveryCard({
     <div className={CARD_AMBER}>
       <p>{closingRecovery.noticeText}</p>
       {closingRecovery.showRecovery && failureText ? (
-        <p className="break-words rounded-lg border border-[rgba(140,58,49,0.40)] bg-[rgba(196,87,74,0.1)] px-2.5 py-1.5 leading-relaxed text-[#e0a49c]">
-          {`失败原因：${failureText}`}
-        </p>
+        <div className="break-words rounded-lg border border-[rgba(140,58,49,0.40)] bg-[rgba(196,87,74,0.1)] px-2.5 py-1.5 leading-relaxed text-[#e0a49c]">
+          <FailureText text={failureText} />
+        </div>
       ) : null}
       {closingRecovery.showRecovery ? (
         <div className="flex flex-wrap items-center gap-2 pt-0.5">
