@@ -677,3 +677,27 @@ textarea: ["我们访谈了 12 位目标用户，其中 9 位愿意在下周试�
 3. **邀请码 / 开放注册**：不依赖邮件，但等于新增一种身份验证方式，属于产品决策。
 
 在这些落地之前，本站可用范围是：站长用管理员密码登录后的完整体验（工作台 / 审计 / 闭环 / 设置 / 报告导出均可正常走通）。
+
+### 29.1 选 A 之后的实现（2026-12-06 已完成并上线）
+
+原方案 A（多人共用一个密码）有个隐藏限制：`verify_admin_password()` 只返回 `AUTH_PASSWORD_EMAIL` 的**第一个**邮箱，也就是说把测试同事的邮箱加进白名单也没用——所有人都会被签成站长账号，看到同一批会话。为此补了一层「按白名单邮箱区分身份」：
+
+- 后端 `backend/core/auth.py` 新增 `resolve_password_login_email(password, requested_email)`：密码仍然共用一把，但身份取客户端声明的邮箱，且**必须**在白名单内（否则 401，保留「不能冒充他人工作区」的红线）；不声明时回落到列表第一个，单账号部署行为不变。
+- `backend/api/auth_routes.py`：`PasswordLoginRequest` 增加可选 `email` 字段；失败文案改为「邮箱或密码不正确」以便线上可观测。
+- 前端 `frontend/app/login/page.tsx`：密码模式下新增「登录邮箱（留空则使用默认账号）」输入框，并把账号列表做掩码（`1***@163.com`），避免把测试同事的完整邮箱公开在登录页。
+
+证据：
+
+| 环节 | 结果 |
+| --- | --- |
+| 本地接口（白名单内 `tester.one@example.com`） | `200 {"email":"tester.one@example.com"}` |
+| 本地接口（白名单外 `attacker@example.com`） | `401`，不写 Cookie |
+| 本地浏览器全链路 | 填 `tester.one@example.com` + 共用密码 → 跳 `/`，`/api/auth/backend me` 返回该邮箱 |
+| 生产接口（部署后） | `POST /backend/api/auth/password` 错误密码返回「邮箱或密码不正确」（旧版是「密码不正确」），证明 HF Space 已重建到新代码 |
+| 生产登录页（真实浏览器） | 出现「登录邮箱」输入框与掩码账号列表，`mode=password` |
+
+提交与部署：`328875d` 推到 `origin/main`（Vercel 自动部署，CI 三个 job 全绿）；同一组后端文件另建 `a686ef4` 推到 HF Space `space/main`（Space 自动重建）。
+
+**只剩站长手动一步**：在 HF Space → Settings → Variables and secrets 里把 `AUTH_PASSWORD_EMAIL` 改成逗号分隔的白名单，例如
+`18229499131@163.com,tester1@example.com,tester2@example.com`；
+`AUTH_PASSWORD` 保持不变。保存后 Space 会自动重启（约 1 分钟），此后每个测试者用自己的邮箱 + 同一个密码登录，各自拥有独立工作区。
