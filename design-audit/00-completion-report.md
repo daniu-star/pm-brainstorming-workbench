@@ -655,3 +655,25 @@ textarea: ["我们访谈了 12 位目标用户，其中 9 位愿意在下周试�
 2. **登录方式**：生产只开邮箱验证码 + 管理员密码（`password_emails: ["18229499131@163.com"]`），不同于本地测试账号。
 3. **报告导出**：纯前端能力，线上可用；但需要一条已完成审计才会出现按钮。
 4. **本地进程**仍未关：后端 8001 + Worker + 前端 3101（仅本机，不影响线上）。
+
+## 29. 交付前最后一项阻塞：生产登录通道（2026-12-06 复测）
+
+结论：**除了站长本人，其他用户现在进不来。** 新版前端已上线，但生产登录仍只有「管理员密码」这一条可用路径。
+
+证据（对生产直接探测）：
+
+| 探测 | 结果 | 含义 |
+| --- | --- | --- |
+| `POST /backend/api/auth/email/code`（`qa.probe@example.com`） | `200`，`delivery:"logs"`，耗时 **10.96 s** | 后端尝试 SMTP → 超时失败 → 落到「验证码写日志」兜底 |
+| `GET /backend/api/auth/methods` | `email_delivery:"logs"`、`email_delivery_source:"config:AUTH_EMAIL_CHANNEL"`、`password_emails:["18229499131@163.com"]` | HF Space 显式把通道设成 logs；密码登录只绑一个邮箱 |
+| 前端行为 | `email_delivery !== "email"` 时默认切到「管理员密码登录」 | 访客看到的是密码框，而密码只有站长知道 |
+
+根因：Hugging Face Space 封禁出站 25/465/587，`smtplib` 连 `smtp.163.com:465` 必然超时；仓库里早就有两条正规解法（`EMAIL_PROXY_URL` HTTP 中转、`AUTH_CODE_LOG_FALLBACK` 日志兜底），当前只启用了日志兜底。
+
+三条可选修复路径（都需要站长的决定或凭据）：
+
+1. **HTTP 邮件中转**：给 `EMAIL_PROXY_URL` + `EMAIL_PROXY_KEY` 指一个能发信的 HTTPS 端点（Vercel 函数 / 自建中转），payload 协议见 `backend/core/auth.py:352 _send_via_proxy`（含 `to_email/subject/text/html/smtp_*`，返回 `{"success":true}`）。同时把 `AUTH_EMAIL_CHANNEL` 由 `logs` 改回 `email`，登录页会自动恢复邮箱验证码。
+2. **接第三方邮件 API（如 Resend）**：需要一个 API Key，我在后端加一条 HTTPS 发送通道（443 不受容器出站限制），30 分钟内可接完并加测试。
+3. **邀请码 / 开放注册**：不依赖邮件，但等于新增一种身份验证方式，属于产品决策。
+
+在这些落地之前，本站可用范围是：站长用管理员密码登录后的完整体验（工作台 / 审计 / 闭环 / 设置 / 报告导出均可正常走通）。
