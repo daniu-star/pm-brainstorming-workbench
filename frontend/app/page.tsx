@@ -148,7 +148,11 @@ export default function LandingPage() {
 
         {/* 推演入口：创建会话（能力不变，仅换形态） */}
         <div id="start" className="scroll-mt-24">
-          <div className="rounded-[12px] border border-[color:var(--v-line)] bg-[var(--v-elev-2)] shadow-2xl">
+          <div className="overflow-hidden rounded-[12px] border border-[color:var(--v-line)] bg-[var(--v-elev-2)] shadow-2xl">
+            <div className="relative h-[128px] overflow-hidden">
+              <img src="/img/w2-four-objects.jpg" alt="" className="size-full object-cover opacity-[0.62] saturate-[0.65]" />
+              <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(13,19,26,0.18)_0%,rgba(18,26,35,0.70)_62%,rgba(24,33,43,1)_100%)]" />
+            </div>
             <div className="flex items-center justify-between border-b border-[color:var(--v-line-soft)] px-6 py-4">
               <h2 className="text-[15px] font-semibold text-[color:var(--v-t1)]">开始一次推演</h2>
               <span className="inline-flex items-center gap-2 text-[14px] text-[color:var(--v-sage)]">

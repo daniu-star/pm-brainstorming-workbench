@@ -158,7 +158,7 @@ export function SandboxPanel({ loopId, readOnly = false }: { loopId: string; rea
   return (
     <section
       aria-label="执行沙箱"
-      className="rounded-[12px] border border-[color:var(--v-line)] bg-[rgba(18,24,31,0.40)] px-4 py-3"
+      className="rounded-[12px] border border-[color:var(--v-line)] bg-[var(--v-elev-2)] px-4 py-3"
     >
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-[14px] font-semibold text-[color:var(--v-t2)]">执行沙箱</h2>
@@ -224,7 +224,7 @@ export function SandboxPanel({ loopId, readOnly = false }: { loopId: string; rea
           type="button"
           disabled={!canRun}
           onClick={() => void submit()}
-          className="min-h-[40px] rounded-lg bg-[rgba(78,143,168,0.90)] px-3 text-[14px] font-medium text-[color:var(--v-t1)] disabled:opacity-70"
+          className="min-h-[40px] rounded-lg bg-[var(--v-teal)] px-3 text-[14px] font-semibold text-[var(--v-bg)] disabled:opacity-70"
         >
           {busy ? "执行中…" : "运行命令"}
         </button>

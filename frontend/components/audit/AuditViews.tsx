@@ -163,7 +163,7 @@ export function ReportView({
                   setExporting(null);
                 }
               }}
-              className="min-h-[36px] rounded-lg border border-[color:var(--v-line-strong)] bg-[rgba(26,34,44,0.72)] px-3 text-xs font-medium text-[color:var(--v-t2)] transition-colors hover:border-[rgba(78,143,168,0.55)] hover:text-[color:var(--v-teal-lit)] disabled:cursor-not-allowed disabled:opacity-70"
+              className="min-h-[36px] rounded-lg border border-[color:var(--v-line-strong)] bg-[var(--v-card-raised)] px-3 text-xs font-medium text-[color:var(--v-t2)] transition-colors hover:border-[rgba(78,143,168,0.55)] hover:text-[color:var(--v-teal-lit)] disabled:cursor-not-allowed disabled:opacity-70"
             >
               {exporting === format
                 ? "导出中…"

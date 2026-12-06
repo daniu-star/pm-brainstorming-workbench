@@ -550,6 +550,11 @@ function AuditPageContent() {
 
       <main className="mx-auto flex w-full max-w-[1240px] items-start gap-5 px-4 py-4">
         <div className="mx-auto w-full min-w-0 max-w-[768px] flex-1 space-y-3">
+          <div className="relative -mb-1 h-[104px] overflow-hidden rounded-[12px]">
+            <img src="/img/a2-evidence-wall.jpg" alt="" className="size-full object-cover opacity-[0.5] saturate-[0.6]" />
+            <div className="absolute inset-0 bg-[linear-gradient(100deg,rgba(13,19,26,0.93)_0%,rgba(13,19,26,0.58)_55%,rgba(13,19,26,0.22)_100%)]" />
+            <div className="absolute inset-x-0 bottom-0 h-px bg-[linear-gradient(90deg,rgba(99,194,222,0.55),transparent)]" />
+          </div>
         {visibleActionNotice ? (
           <div className="rounded-[12px] border border-[rgba(84,122,95,0.40)] bg-[rgba(52,80,63,0.20)] px-3 py-2 text-xs text-[color:var(--v-sage)]">
             {visibleActionNotice}

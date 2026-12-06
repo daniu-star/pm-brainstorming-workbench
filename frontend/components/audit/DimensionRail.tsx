@@ -38,7 +38,7 @@ export function DimensionRail({
 
   return (
     <section
-      className={`rounded-[12px] border border-[color:var(--v-line)] bg-[rgba(18,24,31,0.52)] p-4 ${className}`}
+      className={`rounded-[12px] border border-[color:var(--v-line)] bg-[var(--v-elev-1)] p-4 ${className}`}
       aria-label="六维状态"
     >
       <figure className="relative mb-3 overflow-hidden rounded-[8px] border border-[color:var(--v-line-soft)]">

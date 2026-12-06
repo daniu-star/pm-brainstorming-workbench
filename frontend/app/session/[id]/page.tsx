@@ -239,7 +239,7 @@ function WorkbenchContent() {
       <div className="mx-auto flex w-full max-w-[1240px] flex-1 flex-col gap-5 overflow-hidden px-6 py-5 md:flex-row">
         {/* LEFT: canvas card — the working surface */}
         <div
-          className={`flex-1 flex-col min-w-0 min-h-0 overflow-hidden rounded-[12px] border border-[color:var(--v-line)] bg-[rgba(18,25,32,0.62)] shadow-[0_18px_48px_rgba(3,7,11,0.42)] ${
+          className={`flex-1 flex-col min-w-0 min-h-0 overflow-hidden rounded-[12px] border border-[color:var(--v-line)] bg-[var(--v-card)] shadow-[0_18px_48px_rgba(3,7,11,0.42)] ${
             mobileTab === "canvas" ? "flex" : "hidden"
           } md:flex`}
         >
@@ -247,7 +247,7 @@ function WorkbenchContent() {
         </div>
         {/* RIGHT: conversation card — where decisions are made */}
         <div
-          className={`flex-1 flex-col min-w-0 min-h-0 overflow-hidden border-t border-[color:var(--v-line-soft)] md:flex-none md:w-[440px] md:rounded-[12px] md:border md:border-[color:var(--v-line)] md:bg-[rgba(18,25,32,0.72)] md:shadow-[0_18px_48px_rgba(3,7,11,0.42)] md:border-t ${
+          className={`flex-1 flex-col min-w-0 min-h-0 overflow-hidden border-t border-[color:var(--v-line-soft)] md:flex-none md:w-[440px] md:rounded-[12px] md:border md:border-[color:var(--v-line)] md:bg-[var(--v-card)] md:shadow-[0_18px_48px_rgba(3,7,11,0.42)] md:border-t ${
             mobileTab === "chat" ? "flex" : "hidden"
           } md:flex`}
         >

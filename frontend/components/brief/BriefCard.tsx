@@ -124,7 +124,7 @@ export function BriefCard() {
   if (!brief && !sessionLoading) {
     // 非加载中也可能是产品状态尚未生成：给空态卡，避免整个简报区消失
     return (
-      <div className="shrink-0 mx-3 mt-3 rounded-[12px] border border-dashed border-[color:var(--v-line)] bg-[rgba(18,24,31,0.40)] px-3 py-3">
+      <div className="shrink-0 mx-3 mt-3 rounded-[12px] border border-dashed border-[color:var(--v-line)] bg-[var(--v-elev-2)] px-3 py-3">
         <div className="text-xs text-[color:var(--v-t3)]">暂无澄清简报</div>
         <div className="mt-1 text-[14px] leading-relaxed text-[color:var(--v-t3)]">
           与产品教练对话后，七个字段会自动汇总到这里。
@@ -134,7 +134,7 @@ export function BriefCard() {
   }
   if (!brief) {
     return (
-      <div className="shrink-0 mx-3 mt-3 px-3 py-2 rounded-[12px] border border-[color:var(--v-line)] bg-[rgba(18,24,31,0.40)]">
+      <div className="shrink-0 mx-3 mt-3 px-3 py-2 rounded-[12px] border border-[color:var(--v-line)] bg-[var(--v-elev-2)]">
         <span className="text-xs text-[color:var(--v-t3)]">正在读取澄清简报…</span>
       </div>
     );

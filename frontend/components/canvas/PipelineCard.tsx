@@ -20,7 +20,7 @@ export function PipelineCard({ branch }: Props) {
 
   return (
     <div
-      className="w-[230px] shrink-0 rounded-[12px] bg-[rgba(18,24,31,0.40)] flex flex-col"
+      className="w-[230px] shrink-0 rounded-[12px] bg-[var(--v-elev-2)] flex flex-col"
       style={{ borderTop: `3px solid ${firstRoleColor}` }}
     >
       {/* Header */}

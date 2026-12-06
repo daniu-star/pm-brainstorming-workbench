@@ -131,6 +131,11 @@ function OpsPageContent() {
 
   return (
     <main id="main-content" className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col gap-5 px-4 py-10">
+      <div className="relative -mx-4 -mt-10 mb-1 h-[120px] overflow-hidden">
+        <img src="/img/a2-evidence-wall.jpg" alt="" className="size-full object-cover opacity-[0.50] saturate-[0.62]" />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(13,19,26,0.20)_0%,rgba(13,19,26,0.62)_58%,rgba(13,19,26,0.96)_100%)]" />
+        <div className="absolute inset-x-0 bottom-0 h-px bg-[linear-gradient(90deg,transparent,rgba(99,194,222,0.55),transparent)]" />
+      </div>
       <header className="flex flex-col gap-2">
         <Link
           href="/"

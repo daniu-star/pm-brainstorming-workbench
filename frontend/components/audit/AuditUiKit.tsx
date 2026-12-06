@@ -85,7 +85,7 @@ export function Chip({ text, className }: { text: string; className: string }) {
 
 export function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-[12px] border border-[color:var(--v-line)] bg-[rgba(26,34,44,0.66)] p-4 shadow-[0_12px_28px_rgba(3,7,11,0.30)]">
+    <section className="rounded-[12px] border border-[color:var(--v-line)] bg-[var(--v-card-raised)] p-4 shadow-[0_12px_28px_rgba(3,7,11,0.30)]">
       <h3 className="mb-2 text-xs font-semibold tracking-wide text-[color:var(--v-t2)]">{title}</h3>
       {children}
     </section>
