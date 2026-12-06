@@ -171,4 +171,7 @@ def account_login_available() -> bool:
         with database_module.session_scope() as db:
             return count_accounts(db) > 0
     except Exception:  # noqa: BLE001 - 表尚未建立或数据库不可用时视为不可用
+        import logging
+
+        logging.getLogger(__name__).warning("账号表不可用，登录页按「未开通账号」处理", exc_info=True)
         return False

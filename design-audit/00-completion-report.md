@@ -701,3 +701,38 @@ textarea: ["我们访谈了 12 位目标用户，其中 9 位愿意在下周试�
 **只剩站长手动一步**：在 HF Space → Settings → Variables and secrets 里把 `AUTH_PASSWORD_EMAIL` 改成逗号分隔的白名单，例如
 `18229499131@163.com,tester1@example.com,tester2@example.com`；
 `AUTH_PASSWORD` 保持不变。保存后 Space 会自动重启（约 1 分钟），此后每个测试者用自己的邮箱 + 同一个密码登录，各自拥有独立工作区。
+
+## 30. 应用内开通账号（2026-12-06，已上线）
+
+站长不改变量也能加人：站长登录后在「设置 → 账号」用邮箱 + 初始密码开通同事账号，同事用自己的邮箱和密码登录，各自独立工作区。
+
+### 30.1 实现
+
+| 层 | 文件 | 变更 |
+| --- | --- | --- |
+| 表 | `backend/repositories/database_schema.py` | 新增 `login_accounts`（email 主键、`password_hash`、`display_name`、`created_by`、`disabled`、`last_login_at`）；`create_all` 自动建，无需迁移 |
+| 仓储 | `backend/repositories/login_account_repo.py` | 开通/改密/停用/删除/最近登录；密码长度 8–128；上限 50 个账号；校验失败一律返回 None，不抛 500 |
+| 登录 | `backend/core/auth.py` | `resolve_password_login_email()` 分两条路径：站长（`AUTH_PASSWORD_EMAIL` + 共享密码）/ 成员（`login_accounts` 独立密码） |
+| 接口 | `backend/api/v2/accounts.py` | `GET/POST /api/v2/accounts`、`PATCH/DELETE /api/v2/accounts/{email}`；仅 `AUTH_PASSWORD_EMAIL` 第一个邮箱可管理 |
+| 契约 | `backend/domain/contracts/share.py` | `LoginAccountCreatePayload` / `LoginAccountUpdatePayload` |
+| 前端 | `frontend/lib/accounts.ts`、`frontend/app/settings/accounts/page.tsx` | 邮箱归一化与校验、开通表单、列表（改密/停用/删除）、三态；`SettingsTabs` 增加「账号」分区 |
+
+### 30.2 验证
+
+| 环节 | 结果 |
+| --- | --- |
+| 后端用例 | `test_accounts.py` 11 条全过；`test_password_login.py` 21 条全过（其中 1 条文案断言随新文案更新） |
+| 前端测试 | `npm test` 358/358 |
+| 本地接口 | 站长登录 200 → 开通 201 → 成员独立登录 200 且 `me.email` 为成员本人 |
+| 本地 UI（CDP 1440×900） | 设置页四个分区（模型接口/成员组/权限总览/账号），开通成功提示「已开通 … 把初始密码交给对方；要换密码在这个列表里改」，列表实时出现新成员 |
+| 生产前端 | `/settings/accounts` 200，加载 `_next/static/chunks/app/settings/accounts/page-84686211082a375a.js` |
+| 生产后端 | `/backend/api/auth/methods` 含 `account_login:true`；匿名访问 `/backend/api/v2/accounts` 返回 401；错误密码返回「邮箱或密码不正确」 |
+
+### 30.3 交付时的操作路径
+
+1. 站长用 `18229499131@163.com` + 管理员密码登录。
+2. 打开「设置 → 账号」，填同事邮箱、显示名、初始密码，点「开通」。
+3. 把邮箱与初始密码发给同事；对方打开 `https://www.brainstorming.top/login`，选「管理员密码登录」，填自己的邮箱 + 该密码。
+4. 同事首次进入会看到「先配置你自己的模型 API」——这是 BYOK 的有意设计；要让同事免配置，站长在 HF Space 设 `LLM_KEY_MODE=system` 并配 `LLM_BASE_URL/LLM_MODEL/LLM_API_KEY`，所有人共用平台额度。
+
+提交：`117c819`（origin/main，Vercel 自动部署）、`deb8467`（space/main，Space 自动重建）。

@@ -300,6 +300,9 @@ def password_login_available() -> bool:
 
         return login_account_repo.account_login_available()
     except Exception:  # noqa: BLE001 - 账号表不可用时视作不可用，不影响邮箱验证码登录
+        import logging
+
+        logging.getLogger(__name__).warning("账号表探测失败，登录页按「无成员账号」处理", exc_info=True)
         return False
 
 
