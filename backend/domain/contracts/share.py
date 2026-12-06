@@ -134,3 +134,26 @@ class LlmConfigPayload(StrictModel):
         if not (text.startswith("http://") or text.startswith("https://")):
             raise ValueError("base_url 必须以 http:// 或 https:// 开头")
         return text
+
+class LoginAccountCreatePayload(StrictModel):
+    """站长开通成员账号：邮箱 + 初始密码（至少 8 位）。"""
+
+    email: str = Field(min_length=5, max_length=320)
+    password: str = Field(min_length=8, max_length=128)
+    display_name: str | None = Field(default=None, max_length=40)
+
+    @field_validator("email")
+    @classmethod
+    def _email_shape(cls, value: str) -> str:
+        text = value.strip()
+        if "@" not in text or "." not in text.split("@")[-1]:
+            raise ValueError("邮箱格式不正确")
+        return text
+
+
+class LoginAccountUpdatePayload(StrictModel):
+    """站长改成员账号：改密码或停用/启用，二选一。"""
+
+    password: str | None = Field(default=None, min_length=8, max_length=128)
+    disabled: bool | None = None
+

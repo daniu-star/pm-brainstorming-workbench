@@ -5,6 +5,7 @@ from fastapi import APIRouter
 
 from api.v2 import (
     access,
+    accounts,
     audits,
     canvas,
     commands,
@@ -37,5 +38,6 @@ router.include_router(controls.router)
 router.include_router(loops.router)
 router.include_router(quota.router)
 router.include_router(llm_config.router)
+router.include_router(accounts.router)
 
 __all__ = ["router"]

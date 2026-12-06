@@ -684,6 +684,27 @@ ALL_TABLES = (
 
 
 
+class LoginAccountRow(Base):
+    """应用内自助账号：站长在设置页开通，成员用「邮箱 + 自己的密码」登录。
+
+    与 ``AUTH_PASSWORD_EMAIL`` 的关系：环境变量里的邮箱是站长（唯一管理者），
+    用 ``AUTH_PASSWORD``/``AUTH_PASSWORD_HASH`` 的共享密码登录；本表的邮箱是
+    站长开通的成员，各自一份密码哈希。两者数据独立，登录时先查环境白名单、
+    再查本表，因此改变量不会影响已开通的账号，删账号也不会锁死站长。
+    """
+
+    __tablename__ = "login_accounts"
+
+    email = Column(String(320), primary_key=True)
+    password_hash = Column(String(512), nullable=False)
+    display_name = Column(String(80), nullable=True)
+    created_by = Column(String(320), nullable=False, default="")
+    created_at = Column(String(32), nullable=False)
+    updated_at = Column(String(32), nullable=False)
+    disabled = Column(Integer, nullable=False, default=0)
+    last_login_at = Column(String(32), nullable=True)
+
+
 def _additive_schema_upgrade(engine: Engine) -> None:
     """给已存在的 SQLite 库补“新增列”（无 Alembic 的本地最小升级路径）。
 

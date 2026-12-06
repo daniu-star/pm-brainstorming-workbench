@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 
-export type SettingsSection = "llm" | "team" | "access";
+export type SettingsSection = "llm" | "team" | "access" | "accounts";
 
 const TABS: ReadonlyArray<{ key: SettingsSection; href: string; label: string }> = [
   { key: "llm", href: "/settings/llm", label: "模型接口" },
   { key: "team", href: "/settings/team", label: "成员组" },
   { key: "access", href: "/settings/access", label: "权限总览" },
+  { key: "accounts", href: "/settings/accounts", label: "账号" },
 ];
 
 export function SettingsTabs({ current }: { current: SettingsSection }) {

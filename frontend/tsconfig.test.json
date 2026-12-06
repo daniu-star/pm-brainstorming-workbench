@@ -36,6 +36,7 @@
     "lib/proctor-gaze/exportGazeFile.ts",
     "lib/auditViewNormalize.ts",
     "lib/auditViewLabels.ts",
-    "lib/reportExport.ts"
+    "lib/reportExport.ts",
+    "lib/accounts.ts"
   ]
 }

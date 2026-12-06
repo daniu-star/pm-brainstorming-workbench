@@ -83,7 +83,8 @@ class PasswordLoginApiTests(V2ApiTestBase):
         with mock.patch.object(settings, "auth_password_email", ""):
             response = self.client.post("/api/auth/password", json={"password": PASSWORD})
         self.assertEqual(response.status_code, 503)
-        self.assertIn("未启用管理员密码登录", response.json()["detail"])
+        # 文案在「成员账号」上线后从「管理员密码登录」改为「密码登录」
+        self.assertIn("未启用密码登录", response.json()["detail"])
 
     def test_correct_password_sets_session_cookie(self) -> None:
         with mock.patch.multiple(settings, **self._enable_password()):

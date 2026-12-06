@@ -16,6 +16,7 @@ from core.auth import (
     create_session_token,
     issue_verification_code_with_delivery,
     normalize_email,
+    password_login_available,
     password_login_emails,
     password_login_is_configured,
     read_login_channel_state,
@@ -124,8 +125,9 @@ async def auth_methods():
     delivery, source = _resolve_email_delivery(smtp_ready)
     return {
         "email_code": True,
-        "password": password_login_is_configured(),
+        "password": password_login_available(),
         "password_emails": password_login_emails() if password_login_is_configured() else [],
+        "account_login": password_login_available(),
         "smtp_configured": smtp_ready,
         "email_delivery": delivery,
         "email_delivery_source": source,
@@ -173,10 +175,10 @@ async def password_login(payload: PasswordLoginRequest, request: Request, respon
     不能用别的邮箱「冒充」已有工作区。
     """
 
-    if not password_login_is_configured():
+    if not password_login_available():
         raise HTTPException(
             status_code=503,
-            detail="未启用管理员密码登录（需要设置 AUTH_PASSWORD_EMAIL 与 AUTH_PASSWORD_HASH/AUTH_PASSWORD）",
+            detail="未启用密码登录（需要设置 AUTH_PASSWORD_EMAIL 与 AUTH_PASSWORD_HASH/AUTH_PASSWORD，或开通成员账号）",
         )
 
     client_ip = request.client.host if request.client else "unknown"

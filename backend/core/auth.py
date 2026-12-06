@@ -285,6 +285,24 @@ def password_login_is_configured() -> bool:
     return bool(emails) and has_secret
 
 
+def password_login_available() -> bool:
+    """密码登录是否可用：站长账号（部署变量）**或**任意已开通的成员账号。
+
+    与 ``password_login_is_configured`` 的区别：后者只问部署变量，用于判断站长
+    功能是否配置；本函数问「页面上要不要显示密码登录入口」，因此把应用内账号
+    也算进来——否则站长一旦不配 ``AUTH_PASSWORD``，成员账号就没法用了。
+    """
+
+    if password_login_is_configured():
+        return True
+    try:
+        from repositories import login_account_repo
+
+        return login_account_repo.account_login_available()
+    except Exception:  # noqa: BLE001 - 账号表不可用时视作不可用，不影响邮箱验证码登录
+        return False
+
+
 def check_password_rate_limit(ip: str) -> None:
     """密码尝试限流（防爆破）：每 IP 20 次/小时 + 全局 60 次/分钟。
 
@@ -334,26 +352,42 @@ def resolve_password_login_email(password: str, requested_email: str | None = No
     拥有独立的会话空间。未声明时仍回落到列表第一个（单账号部署零影响）。
     """
 
-    if not password_login_is_configured():
-        return None
     candidate = password or ""
-    stored_hash = (settings.auth_password_hash or "").strip()
-    if stored_hash:
-        if not verify_password_hash(candidate, stored_hash):
-            return None
-    elif not hmac.compare_digest(candidate, (settings.auth_password or "").strip()):
-        return None
-    emails = password_login_emails()
-    if not emails:
-        return None
     requested = (requested_email or "").strip()
-    if not requested:
-        return emails[0]
-    try:
-        normalized = normalize_email(requested)
-    except ValueError:
+    normalized: str | None = None
+    if requested:
+        try:
+            normalized = normalize_email(requested)
+        except ValueError:
+            return None
+
+    # 路径一：站长账号（环境变量白名单 + 共享密码）。
+    if password_login_is_configured():
+        emails = password_login_emails()
+        stored_hash = (settings.auth_password_hash or "").strip()
+        master_ok = (
+            verify_password_hash(candidate, stored_hash)
+            if stored_hash
+            else hmac.compare_digest(candidate, (settings.auth_password or "").strip())
+        )
+        if master_ok and emails:
+            if normalized is None:
+                return emails[0]
+            if normalized in emails:
+                return normalized
+            # 不在白名单里：继续走路径二（成员账号），共享密码不越权。
+        elif normalized is None:
+            return None
+        elif normalized in emails:
+            # 站长邮箱 + 错密码：直接失败，不要落到成员账号上。
+            return None
+
+    # 路径二：应用内自助账号（邮箱 + 各自的密码）。
+    if normalized is None:
         return None
-    return normalized if normalized in emails else None
+    from repositories import login_account_repo
+
+    return login_account_repo.verify_account_password(candidate, normalized)
 
 
 def verify_admin_password(password: str) -> str | None:
