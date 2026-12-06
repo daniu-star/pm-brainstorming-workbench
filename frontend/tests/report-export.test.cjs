@@ -134,7 +134,13 @@ test("json payload 结构与字段一一对上", () => {
 });
 
 test("文件名可预测且区分格式", () => {
-  assert.equal(reportExportFilename(AUDIT, "md", NOW), "audit-report_0ba9aa5c_20261205-1630.md");
-  assert.equal(reportExportFilename(AUDIT, "json", NOW), "audit-report_0ba9aa5c_20261205-1630.json");
-  assert.equal(reportExportFilename({ id: "" }, "md", NOW), "audit-report_audit_20261205-1630.md");
+  // 文件名用本地时间戳（用户看到的是自己的钟点），因此这里按本机时区算期望值，
+  // 不能写死 +08:00 的结果——CI 跑在 UTC 上会误报失败。
+  const pad = (n) => String(n).padStart(2, "0");
+  const localStamp =
+    `${NOW.getFullYear()}${pad(NOW.getMonth() + 1)}${pad(NOW.getDate())}` +
+    `-${pad(NOW.getHours())}${pad(NOW.getMinutes())}`;
+  assert.equal(reportExportFilename(AUDIT, "md", NOW), `audit-report_0ba9aa5c_${localStamp}.md`);
+  assert.equal(reportExportFilename(AUDIT, "json", NOW), `audit-report_0ba9aa5c_${localStamp}.json`);
+  assert.equal(reportExportFilename({ id: "" }, "md", NOW), `audit-report_audit_${localStamp}.md`);
 });
