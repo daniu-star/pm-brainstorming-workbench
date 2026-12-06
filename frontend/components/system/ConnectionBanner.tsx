@@ -46,9 +46,9 @@ export function ConnectionBanner(): React.ReactNode {
     <div
       role="status"
       aria-live="polite"
-      className="fixed inset-x-0 top-0 z-40 flex items-center justify-center gap-2 border-b border-amber-400/40 bg-amber-500/15 px-4 py-2 text-xs text-amber-100 backdrop-blur"
+      className="fixed inset-x-0 top-0 z-40 flex items-center justify-center gap-2 border-b border-[rgba(224,135,37,0.40)] bg-[rgba(224,135,37,0.15)] px-4 py-2 text-xs text-[color:var(--v-amber-lit)] backdrop-blur"
     >
-      <span className="h-2 w-2 animate-pulse rounded-full bg-amber-300" aria-hidden="true" />
+      <span className="h-2 w-2 animate-pulse rounded-full bg-[rgba(237,179,107,1)]" aria-hidden="true" />
       <span>
         连接不稳定（{notice.reason}），正在自动重试 {notice.attempt}/{Math.max(notice.attempts - 1, 1)}
         …

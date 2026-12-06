@@ -45,7 +45,7 @@ export function NavButtons({ currentPage, sessionId, onToggleHistory }: NavButto
     <div className="flex items-center gap-1.5">
       <button
         onClick={onToggleHistory}
-        className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/60 rounded-lg transition-all duration-200 min-h-[44px] min-w-[44px] justify-center whitespace-nowrap"
+        className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs text-[color:var(--v-t3)] hover:text-[color:var(--v-t2)] hover:bg-[rgba(255,255,255,0.06)] rounded-lg transition-all duration-200 min-h-[44px] min-w-[44px] justify-center whitespace-nowrap"
         aria-label="历史会话"
       >
         <HistoryIcon size={16} />
@@ -54,7 +54,7 @@ export function NavButtons({ currentPage, sessionId, onToggleHistory }: NavButto
 
       <button
         onClick={handleNewChat}
-        className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/60 rounded-lg transition-all duration-200 min-h-[44px] min-w-[44px] justify-center whitespace-nowrap"
+        className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs text-[color:var(--v-t3)] hover:text-[color:var(--v-t2)] hover:bg-[rgba(255,255,255,0.06)] rounded-lg transition-all duration-200 min-h-[44px] min-w-[44px] justify-center whitespace-nowrap"
         aria-label="添加新对话"
       >
         <PlusIcon size={16} />
@@ -65,7 +65,7 @@ export function NavButtons({ currentPage, sessionId, onToggleHistory }: NavButto
         <button
           onClick={() => hasSession && !auditBlocked && router.push(`/session/${sessionId}/audit`)}
           disabled={!hasSession || auditBlocked}
-          className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs rounded-lg transition-colors duration-150 min-h-[44px] min-w-[44px] justify-center whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed text-cyan-300 hover:text-cyan-200 hover:bg-cyan-300/5 disabled:hover:bg-transparent"
+          className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs rounded-lg transition-colors duration-150 min-h-[44px] min-w-[44px] justify-center whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed text-[color:var(--v-teal-lit)] hover:text-[color:var(--v-teal-lit)] hover:bg-[rgba(84,217,234,0.5)] disabled:hover:bg-transparent"
           aria-label="进入专家审计"
           title={
             !hasSession
@@ -84,7 +84,7 @@ export function NavButtons({ currentPage, sessionId, onToggleHistory }: NavButto
 
       <Link
         href="/settings/llm"
-        className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/60 rounded-lg transition-all duration-200 min-h-[44px] min-w-[44px] justify-center whitespace-nowrap"
+        className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs text-[color:var(--v-t3)] hover:text-[color:var(--v-t2)] hover:bg-[rgba(255,255,255,0.06)] rounded-lg transition-all duration-200 min-h-[44px] min-w-[44px] justify-center whitespace-nowrap"
         aria-label="模型 API 设置"
       >
         <CodeIcon size={16} />
@@ -93,7 +93,7 @@ export function NavButtons({ currentPage, sessionId, onToggleHistory }: NavButto
 
       <Link
         href="/settings/team"
-        className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/60 rounded-lg transition-all duration-200 min-h-[44px] min-w-[44px] justify-center whitespace-nowrap"
+        className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs text-[color:var(--v-t3)] hover:text-[color:var(--v-t2)] hover:bg-[rgba(255,255,255,0.06)] rounded-lg transition-all duration-200 min-h-[44px] min-w-[44px] justify-center whitespace-nowrap"
         aria-label="团队工作区"
       >
         <LayersIcon size={16} />
@@ -102,7 +102,7 @@ export function NavButtons({ currentPage, sessionId, onToggleHistory }: NavButto
 
       <Link
         href="/settings/access"
-        className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/60 rounded-lg transition-all duration-200 min-h-[44px] min-w-[44px] justify-center whitespace-nowrap"
+        className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs text-[color:var(--v-t3)] hover:text-[color:var(--v-t2)] hover:bg-[rgba(255,255,255,0.06)] rounded-lg transition-all duration-200 min-h-[44px] min-w-[44px] justify-center whitespace-nowrap"
         aria-label="权限总览"
       >
         <ShieldIcon size={16} />
@@ -112,7 +112,7 @@ export function NavButtons({ currentPage, sessionId, onToggleHistory }: NavButto
       <button
         type="button"
         onClick={() => void logout()}
-        className="flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs text-zinc-500 transition-colors hover:bg-zinc-800/60 hover:text-zinc-200"
+        className="flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs text-[color:var(--v-t3)] transition-colors hover:bg-[rgba(255,255,255,0.06)] hover:text-[color:var(--v-t2)]"
         aria-label="退出登录"
       >
         <UserIcon size={16} />

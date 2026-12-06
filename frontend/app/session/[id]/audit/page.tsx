@@ -1,5 +1,8 @@
 "use client";
 
+import { StageTrack } from "@/components/layout/StageTrack";
+import { DimensionRail } from "@/components/audit/DimensionRail";
+
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -503,22 +506,25 @@ function AuditPageContent() {
   }, [actionError, actionErrorCode, reloadSession, hydrateAuditById, auditId]);
 
   return (
-    <div className="min-h-screen bg-dark-900 bg-mesh">
-      <header className="sticky top-0 z-10 flex min-h-[52px] items-center gap-3 border-b border-zinc-800/50 bg-dark-900/80 px-4 backdrop-blur">
+    <div className="min-h-screen bg-[var(--v-bg)] bg-mesh">
+      <div className="shrink-0 border-b border-[color:var(--v-line-soft)] bg-[rgba(14,20,25,0.72)] px-6 py-2.5">
+        <StageTrack current={3} />
+      </div>
+      <header className="sticky top-0 z-10 flex min-h-[52px] items-center gap-3 border-b border-[color:var(--v-line-soft)] bg-[var(--v-bg)] px-4 backdrop-blur">
         <Link
           href={sessionIdParam ? `/session/${sessionIdParam}` : "/"}
-          className="text-xs text-zinc-500 underline-offset-2 hover:text-zinc-300 hover:underline"
+          className="text-xs text-[color:var(--v-t3)] underline-offset-2 hover:text-[color:var(--v-t2)] hover:underline"
         >
           ← 返回工作台
         </Link>
         <div className="flex items-center gap-2">
-          <ShieldIcon className="h-4 w-4 text-brand-300" />
-          <h1 className="text-sm font-semibold text-zinc-100">专家审计</h1>
+          <ShieldIcon className="h-4 w-4 text-[color:var(--v-teal-lit)]" />
+          <h1 className="text-sm font-semibold text-[color:var(--v-t1)]">专家审计</h1>
         </div>
         {v2Phase === "audit_completed" && sessionIdParam ? (
           <Link
             href={`/session/${sessionIdParam}/loop`}
-            className="min-h-[36px] rounded-lg border border-brand-500/40 bg-brand-600/15 px-2.5 text-[11px] font-medium text-brand-300 hover:bg-brand-600/25"
+            className="min-h-[36px] rounded-lg border border-[rgba(78,143,168,0.40)] bg-[rgba(48,107,127,0.15)] px-2.5 text-[12px] font-medium text-[color:var(--v-teal-lit)] hover:bg-[rgba(48,107,127,0.25)]"
           >
             进入 Loop 工作室 →
           </Link>
@@ -526,15 +532,15 @@ function AuditPageContent() {
         {audit ? (
           <div className="ml-auto flex flex-wrap items-center gap-2">
             <Chip text={audit.statusLabel} className={AUDIT_STATUS_CLASSES[audit.status]} />
-            <span className="text-[11px] text-zinc-500">
+            <span className="text-[12px] text-[color:var(--v-t3)]">
               {auditProgressLabel(answeredCount(audit), audit.dimensionStates)}
             </span>
-            <span className="text-[11px] text-zinc-500">{`v${audit.productVersion}`}</span>
+            <span className="text-[12px] text-[color:var(--v-t3)]">{`v${audit.productVersion}`}</span>
             <button
               onClick={() => {
                 void handleRefresh();
               }}
-              className="min-h-[36px] rounded-lg border border-zinc-700/60 px-2.5 text-[11px] text-zinc-400 hover:text-zinc-200"
+              className="min-h-[36px] rounded-lg border border-[color:var(--v-line)] px-2.5 text-[12px] text-[color:var(--v-t3)] hover:text-[color:var(--v-t2)]"
             >
               刷新
             </button>
@@ -542,19 +548,20 @@ function AuditPageContent() {
         ) : null}
       </header>
 
-      <main className="mx-auto w-full max-w-3xl space-y-3 px-4 py-4">
+      <main className="mx-auto flex w-full max-w-[1240px] items-start gap-5 px-4 py-4">
+        <div className="mx-auto w-full min-w-0 max-w-[768px] flex-1 space-y-3">
         {visibleActionNotice ? (
-          <div className="rounded-xl border border-emerald-700/40 bg-emerald-900/20 px-3 py-2 text-xs text-emerald-300">
+          <div className="rounded-[12px] border border-[rgba(84,122,95,0.40)] bg-[rgba(52,80,63,0.20)] px-3 py-2 text-xs text-[color:var(--v-sage)]">
             {visibleActionNotice}
           </div>
         ) : null}
         {actionError ? (
-          <div className="rounded-xl border border-red-800/40 bg-red-900/20 px-3 py-2 text-xs text-red-400">
+          <div className="rounded-[12px] border border-[rgba(196,87,74,0.3)] bg-[rgba(196,87,74,0.1)] px-3 py-2 text-xs text-[color:var(--v-danger)]">
             {actionError}
           </div>
         ) : null}
         {audit && staleness.stale ? (
-          <div className="space-y-1.5 rounded-xl border border-amber-700/40 bg-amber-900/20 px-3 py-2 text-xs text-amber-300">
+          <div className="space-y-1.5 rounded-[12px] border border-[rgba(224,135,37,0.26)] bg-[rgba(224,135,37,0.08)] px-3 py-2 text-xs text-[color:var(--v-amber)]">
             <p className="leading-relaxed">{staleness.text}</p>
             <div className="flex flex-wrap items-center gap-2">
               {canRestart ? (
@@ -569,7 +576,7 @@ function AuditPageContent() {
               ) : null}
               <Link
                 href={`/session/${sessionIdParam ?? ""}`}
-                className="inline-flex min-h-[36px] items-center rounded-lg border border-zinc-600/60 px-3 text-xs font-medium text-zinc-200 hover:bg-zinc-700/30"
+                className="inline-flex min-h-[36px] items-center rounded-lg border border-[color:var(--v-line-strong)] px-3 text-xs font-medium text-[color:var(--v-t2)] hover:bg-[rgba(255,255,255,0.04)]"
               >
                 返回工作台
               </Link>
@@ -655,7 +662,7 @@ function AuditPageContent() {
                   />
                 ) : stepFailure.show ? null : (
                   <Section title="当前问题">
-                    <div className="text-sm text-zinc-500">{`审计${auditStatusLabel(
+                    <div className="text-sm text-[color:var(--v-t3)]">{`审计${auditStatusLabel(
                       audit.status
                     )}，暂无待回答的问题`}</div>
                   </Section>
@@ -697,7 +704,7 @@ function AuditPageContent() {
                       </button>
                     )
                   ) : (
-                    <span className="text-[11px] leading-relaxed text-zinc-500">
+                    <span className="text-[12px] leading-relaxed text-[color:var(--v-t3)]">
                       审计还在准备中，可取消但暂不能结束并生成报告。
                     </span>
                   )}
@@ -729,7 +736,7 @@ function AuditPageContent() {
                     </button>
                   )}
                 </div>
-                <div className="mt-2 text-[11px] leading-relaxed text-zinc-500">
+                <div className="mt-2 text-[12px] leading-relaxed text-[color:var(--v-t3)]">
                   结束 / 取消是控制动作：若当前仍有生成任务在跑，回执状态为「{controlStatusHint(
                     "scheduled"
                   )}」。
@@ -738,7 +745,7 @@ function AuditPageContent() {
             ) : null}
 
             <Section title="审计信息">
-              <div className="space-y-1 text-[11px] text-zinc-500">
+              <div className="space-y-1 text-[12px] text-[color:var(--v-t3)]">
                 <div>{`审计 ID：${audit.id}`}</div>
                 <div>{`产品版本：v${audit.productVersion} · 审计版本：${audit.auditVersion}`}</div>
                 {audit.endReasonRaw ? (
@@ -749,6 +756,11 @@ function AuditPageContent() {
             </Section>
           </>
         )}
+        </div>
+
+        <aside className="sticky top-[64px] hidden w-[336px] shrink-0 space-y-3 lg:block">
+          <DimensionRail audit={audit} />
+        </aside>
       </main>
     </div>
   );
@@ -758,8 +770,8 @@ export default function AuditPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-dark-900 bg-mesh">
-          <div className="h-10 w-10 animate-spin rounded-full border-2 border-brand-500/30 border-t-brand-500" />
+        <div className="flex min-h-screen items-center justify-center bg-[var(--v-bg)] bg-mesh">
+          <div className="h-10 w-10 animate-spin rounded-full border-2 border-[rgba(78,143,168,0.30)] border-t-brand-500" />
         </div>
       }
     >

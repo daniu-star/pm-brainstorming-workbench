@@ -1,0 +1,11 @@
+review_updated=True
+review_chars=1484
+review_cjk=750
+review_qmark=0
+entries=90
+unique_old=True
+all_nonempty=True
+len_ok=True
+occur_once=True bad=0
+fields=True
+per_file=01-home:14, 02-workbench:14, 03-audit:16, 04-login:10, 05-loop:11, 06-library:4, 07-settings:7, 08-report:14

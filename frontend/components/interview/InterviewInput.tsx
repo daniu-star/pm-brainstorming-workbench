@@ -53,7 +53,7 @@ export function InterviewInput({
             placeholder="回答审计官的问题…"
             rows={3}
             aria-label="回答审计官问题"
-            className="min-h-[74px] flex-1 resize-none rounded-xl border border-white/10 bg-black/20 px-3.5 py-2.5 text-xs leading-5 text-zinc-200 outline-none transition-colors duration-150 placeholder:text-zinc-600 focus:border-cyan-300/40 focus:ring-2 focus:ring-cyan-300/10"
+            className="min-h-[74px] flex-1 resize-none rounded-[12px] border border-white/10 bg-[rgba(0,0,0,0.2)] px-3.5 py-2.5 text-xs leading-5 text-[color:var(--v-t2)] outline-none transition-colors duration-150 placeholder:text-[color:var(--v-dim)] focus:border-[rgba(84,217,234,0.34)] focus:ring-2 focus:ring-[rgba(84,217,234,0.10)]"
             onKeyDown={(event) => {
               if (event.key === "Enter" && !event.shiftKey) {
                 event.preventDefault();
@@ -66,26 +66,26 @@ export function InterviewInput({
             onClick={handleTextSend}
             disabled={!input.trim() || isStreaming}
             aria-label="发送回答"
-            className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-cyan-300 text-[#031014] transition-colors duration-150 hover:bg-cyan-200 disabled:cursor-not-allowed disabled:bg-zinc-800 disabled:text-zinc-600"
+            className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-[var(--v-teal)] text-[#031014] transition-colors duration-150 hover:bg-[rgba(143,201,219,1)] disabled:cursor-not-allowed disabled:bg-[rgba(255,255,255,0.06)] disabled:text-[color:var(--v-dim)]"
           >
             <SendIcon size={17} />
           </button>
         </div>
       ) : (
         <div>
-          <div className="mb-3 min-h-14 rounded-lg border border-white/10 bg-black/20 px-3 py-2.5">
+          <div className="mb-3 min-h-14 rounded-lg border border-white/10 bg-[rgba(0,0,0,0.2)] px-3 py-2.5">
             {engine && (
-              <span className="mb-1 block text-[10px] uppercase text-cyan-200/50">
+              <span className="mb-1 block text-[12px] uppercase text-[color:var(--v-teal-lit)]">
                 {engine === "server" ? "AI 高精度转写" : "浏览器实时识别"}
               </span>
             )}
             {transcript || interim ? (
-              <p className="text-xs leading-5 text-zinc-300">
+              <p className="text-xs leading-5 text-[color:var(--v-t2)]">
                 {transcript}
-                <span className="text-zinc-500">{interim}</span>
+                <span className="text-[color:var(--v-t3)]">{interim}</span>
               </p>
             ) : (
-              <p className="text-xs leading-5 text-zinc-600">
+              <p className="text-xs leading-5 text-[color:var(--v-dim)]">
                 {status === "requesting"
                   ? "正在请求麦克风权限…"
                   : isPlayingAudio
@@ -98,20 +98,20 @@ export function InterviewInput({
           </div>
 
           {error && (
-            <p role="alert" className="mb-3 rounded-lg border border-red-400/20 bg-red-400/5 px-3 py-2 text-[10px] leading-4 text-red-300">
+            <p role="alert" className="mb-3 rounded-lg border border-[rgba(196,87,74,0.20)] bg-[rgba(196,87,74,0.5)] px-3 py-2 text-[12px] leading-4 text-[#e0a49c]">
               {error}
             </p>
           )}
 
           {!isSupported && !error && (
-            <p className="mb-3 text-[10px] leading-4 text-amber-300">
+            <p className="mb-3 text-[12px] leading-4 text-[color:var(--v-amber)]">
               当前浏览器不支持语音识别，请切换到最新版 Chrome 或 Edge，或使用文字模式。
             </p>
           )}
 
           {/* B083：接近录音上限时倒计时提示 */}
           {isRecording && remainingSeconds !== null && remainingSeconds <= 10 && (
-            <p aria-live="polite" className="mb-3 text-center text-[10px] leading-4 text-amber-300">
+            <p aria-live="polite" className="mb-3 text-center text-[12px] leading-4 text-[color:var(--v-amber)]">
               还剩 {remainingSeconds}s 自动结束
             </p>
           )}
@@ -125,9 +125,9 @@ export function InterviewInput({
               title={isPlayingAudio ? "AI 正在发言，暂时无法录音" : undefined}
               className={`flex size-12 items-center justify-center rounded-full border transition-colors duration-150 ${
                 isRecording
-                  ? "border-red-300/40 bg-red-400/15 text-red-200"
-                  : "border-cyan-300/30 bg-cyan-300/10 text-cyan-200 hover:bg-cyan-300/15"
-              } disabled:cursor-not-allowed disabled:opacity-40`}
+                  ? "border-[rgba(196,87,74,0.40)] bg-[rgba(196,87,74,0.15)] text-[#e0a49c]"
+                  : "border-[rgba(84,217,234,0.30)] bg-[rgba(78,143,168,0.1)] text-[color:var(--v-teal-lit)] hover:bg-[rgba(78,143,168,0.15)]"
+              } disabled:cursor-not-allowed disabled:opacity-60`}
             >
               <MicIcon size={20} />
             </button>
@@ -138,7 +138,7 @@ export function InterviewInput({
                 onClick={handleVoiceSend}
                 disabled={isStreaming || status === "processing"}
                 aria-label="发送语音转写结果"
-                className="flex size-11 items-center justify-center rounded-full bg-cyan-300 text-[#031014] hover:bg-cyan-200 disabled:cursor-not-allowed disabled:bg-zinc-800 disabled:text-zinc-600"
+                className="flex size-11 items-center justify-center rounded-full bg-[var(--v-teal)] text-[#031014] hover:bg-[rgba(143,201,219,1)] disabled:cursor-not-allowed disabled:bg-[rgba(255,255,255,0.06)] disabled:text-[color:var(--v-dim)]"
               >
                 <SendIcon size={17} />
               </button>

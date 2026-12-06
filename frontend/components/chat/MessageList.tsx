@@ -20,9 +20,9 @@ const STAGE_LABELS: Record<MessageStage, string> = {
 
 const STAGE_COLORS: Record<MessageStage, string> = {
   clarify: "text-sky-300 border-sky-500/30 bg-sky-500/10",
-  brainstorm: "text-brand-300 border-brand-500/30 bg-brand-500/10",
-  audit: "text-red-300 border-red-500/30 bg-red-500/10",
-  system: "text-zinc-400 border-zinc-600/40 bg-zinc-700/20",
+  brainstorm: "text-[color:var(--v-teal-lit)] border-[rgba(78,143,168,0.30)] bg-[rgba(78,143,168,0.10)]",
+  audit: "text-[#e0a49c] border-[rgba(196,87,74,0.3)] bg-[rgba(196,87,74,0.1)]",
+  system: "text-[color:var(--v-t3)] border-[rgba(110,125,139,0.40)] bg-[rgba(183,205,229,0.20)]",
 };
 
 /** RoleCode → 展示名（同时作为 MessageBubble 的 role_name，兼容 ROLE_MAP 中文别名） */
@@ -150,17 +150,17 @@ export function MessageList() {
         <div className="flex-1 flex items-center justify-center">
           <div className="text-center px-8 max-w-md">
             <div className="mb-5 flex justify-center">
-              <BrainIcon size={56} className="text-zinc-600" />
+              <BrainIcon size={56} className="text-[color:var(--v-dim)]" />
             </div>
-            <h3 className="text-lg font-medium text-zinc-300 mb-1.5">准备开始脑暴</h3>
-            <p className="text-sm text-zinc-500 leading-relaxed">
+            <h3 className="text-lg font-medium text-[color:var(--v-t2)] mb-1.5">准备开始脑暴</h3>
+            <p className="text-sm text-[color:var(--v-t3)] leading-relaxed">
               还没有消息。可以先在下方补充想法；简报就绪后，四位专家会在这里依次发言
             </p>
             <div className="mt-6 flex items-center justify-center gap-3">
               {ROLES.map((r) => (
                 <div key={r.id} className="flex flex-col items-center gap-1.5">
                   <div
-                    className="w-10 h-10 rounded-full overflow-hidden bg-dark-800"
+                    className="w-10 h-10 rounded-full overflow-hidden bg-[var(--v-card)]"
                     style={{ border: `1.5px solid ${r.color}30` }}
                   >
                     <img
@@ -170,7 +170,7 @@ export function MessageList() {
                       className="w-full h-full object-cover"
                     />
                   </div>
-                  <span className="text-[10px] text-zinc-500">{r.name}</span>
+                  <span className="text-[12px] text-[color:var(--v-t3)]">{r.name}</span>
                 </div>
               ))}
             </div>
@@ -195,7 +195,7 @@ export function MessageList() {
               type="button"
               onClick={() => void loadEarlierMessages()}
               disabled={loadingEarlier}
-              className="text-xs text-zinc-400 bg-dark-800/70 px-3 py-1.5 rounded-full border border-zinc-700/40 hover:text-zinc-200 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="text-xs text-[color:var(--v-t3)] bg-[var(--v-card)] px-3 py-1.5 rounded-full border border-[color:var(--v-line)] hover:text-[color:var(--v-t2)] disabled:opacity-70 disabled:cursor-not-allowed"
             >
               {loadingEarlier
                 ? "加载中…"
@@ -206,7 +206,7 @@ export function MessageList() {
           </div>
         ) : null}
         <div className="flex justify-center mb-3">
-          <span className="text-xs text-zinc-500 bg-dark-800/50 px-3 py-1 rounded-full border border-zinc-700/30">
+          <span className="text-xs text-[color:var(--v-t3)] bg-[rgba(163,190,219,0.07)] px-3 py-1 rounded-full border border-[color:var(--v-line-soft)]">
             讨论开始
           </span>
         </div>
@@ -220,8 +220,8 @@ export function MessageList() {
               {showStage && item.stage ? (
                 <div className="flex px-1 mb-1.5 mt-2">
                   <span
-                    className={`text-[10px] leading-none px-2 py-1 rounded-full border ${
-                      STAGE_COLORS[item.stage] ?? "text-zinc-400 border-zinc-600/40"
+                    className={`text-[12px] leading-none px-2 py-1 rounded-full border ${
+                      STAGE_COLORS[item.stage] ?? "text-[color:var(--v-t3)] border-[rgba(110,125,139,0.40)]"
                     }`}
                   >
                     {STAGE_LABELS[item.stage] ?? item.stage}
@@ -235,16 +235,16 @@ export function MessageList() {
 
         {isLoading ? (
           <div className="flex gap-3 mb-4 px-1">
-            <div className="w-9 h-9 rounded-full border border-zinc-700/50 bg-dark-800 flex items-center justify-center shrink-0 mt-0.5">
-              <span className="text-[10px] text-zinc-500">…</span>
+            <div className="w-9 h-9 rounded-full border border-[color:var(--v-line)] bg-[var(--v-card)] flex items-center justify-center shrink-0 mt-0.5">
+              <span className="text-[12px] text-[color:var(--v-t3)]">…</span>
             </div>
             <div className="flex items-center gap-2 pt-2">
               <div className="flex items-center gap-1">
-                <span className="w-1.5 h-1.5 bg-zinc-500 rounded-full typing-dot" style={{ animationDelay: "0ms" }} />
-                <span className="w-1.5 h-1.5 bg-zinc-500 rounded-full typing-dot" style={{ animationDelay: "150ms" }} />
-                <span className="w-1.5 h-1.5 bg-zinc-500 rounded-full typing-dot" style={{ animationDelay: "300ms" }} />
+                <span className="w-1.5 h-1.5 bg-[rgba(154,166,178,1)] rounded-full typing-dot" style={{ animationDelay: "0ms" }} />
+                <span className="w-1.5 h-1.5 bg-[rgba(154,166,178,1)] rounded-full typing-dot" style={{ animationDelay: "150ms" }} />
+                <span className="w-1.5 h-1.5 bg-[rgba(154,166,178,1)] rounded-full typing-dot" style={{ animationDelay: "300ms" }} />
               </div>
-              <span className="text-xs text-zinc-500">
+              <span className="text-xs text-[color:var(--v-t3)]">
                 {streamingRole ? `${roleDisplayName(streamingRole)} 正在输入...` : "思考中..."}
               </span>
             </div>

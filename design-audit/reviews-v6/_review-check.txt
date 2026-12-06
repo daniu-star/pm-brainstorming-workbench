@@ -1,0 +1,6 @@
+chars_all_nospace=1452
+cjk_only=746
+question_marks=0
+ascii_question=0
+banned: 不再=0 不止是=0 让每一个=0 把…交给=0
+map_new_banned_hits=1 [('03-audit', '4800 元年付，六人团队会续费吗？', '？')]

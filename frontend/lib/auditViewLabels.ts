@@ -53,22 +53,22 @@ export const CONTROL_STATUS_LABELS: Record<ControlStatus, string> = {
 };
 
 export const AUDIT_STATUS_CLASSES: Record<AuditStatus, string> = {
-  created: "text-zinc-300 border-zinc-600/50 bg-zinc-700/20",
-  opening: "text-sky-300 border-sky-500/40 bg-sky-500/10",
-  active: "text-brand-300 border-brand-500/40 bg-brand-500/10",
-  closing: "text-amber-300 border-amber-500/40 bg-amber-500/10",
-  completed: "text-emerald-300 border-emerald-500/40 bg-emerald-500/10",
-  failed: "text-red-300 border-red-500/40 bg-red-500/10",
-  cancelled: "text-zinc-400 border-zinc-600/50 bg-zinc-700/20",
+  created: "text-[color:var(--v-t3)] border-[color:var(--v-line-strong)] bg-[rgba(255,255,255,0.03)]",
+  opening: "text-[color:var(--v-teal-lit)] border-[rgba(78,143,168,0.36)] bg-[rgba(48,107,127,0.14)]",
+  active: "text-[color:var(--v-teal-lit)] border-[rgba(78,143,168,0.44)] bg-[rgba(48,107,127,0.18)]",
+  closing: "text-[color:var(--v-amber-lit)] border-[rgba(224,135,37,0.42)] bg-[rgba(224,135,37,0.12)]",
+  completed: "text-[color:var(--v-sage)] border-[rgba(127,169,140,0.42)] bg-[rgba(84,122,95,0.16)]",
+  failed: "text-[#e0a49c] border-[rgba(196,87,74,0.44)] bg-[rgba(196,87,74,0.12)]",
+  cancelled: "text-[color:var(--v-t4)] border-[color:var(--v-line)] bg-[rgba(255,255,255,0.02)]",
 };
 
 export const ASSESSMENT_CLASSES: Record<Assessment, string> = {
-  not_discussed: "text-zinc-500 border-zinc-700/50",
-  awaiting_answer: "text-sky-300 border-sky-500/40 bg-sky-500/10",
-  needs_clarification: "text-amber-300 border-amber-500/40 bg-amber-500/10",
-  supported: "text-emerald-300 border-emerald-500/40 bg-emerald-500/10",
-  gap: "text-red-300 border-red-500/40 bg-red-500/10",
-  not_applicable: "text-zinc-400 border-zinc-600/50",
+  not_discussed: "text-[color:var(--v-dim)] border-[color:var(--v-line)]",
+  awaiting_answer: "text-[color:var(--v-teal-lit)] border-[rgba(78,143,168,0.36)] bg-[rgba(48,107,127,0.12)]",
+  needs_clarification: "text-[color:var(--v-amber-lit)] border-[rgba(224,135,37,0.40)] bg-[rgba(224,135,37,0.10)]",
+  supported: "text-[color:var(--v-sage)] border-[rgba(127,169,140,0.42)] bg-[rgba(84,122,95,0.16)]",
+  gap: "text-[#e0a49c] border-[rgba(196,87,74,0.44)] bg-[rgba(196,87,74,0.12)]",
+  not_applicable: "text-[color:var(--v-t4)] border-[color:var(--v-line-soft)]",
 };
 
 /** 六维 key → 中文（未知 key 回退原样，绝不显示 "undefined"） */

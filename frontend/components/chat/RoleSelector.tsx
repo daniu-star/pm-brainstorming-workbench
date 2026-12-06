@@ -13,9 +13,9 @@ export function RoleSelector() {
   };
 
   return (
-    <div className="px-4 py-2.5 border-t border-zinc-800/30">
+    <div className="px-4 py-2.5 border-t border-[rgba(183,205,229,0.30)]">
       <div className="flex items-center gap-2 overflow-x-auto">
-        <span className="text-[10px] text-zinc-500 mr-1 shrink-0">@谁:</span>
+        <span className="text-[12px] text-[color:var(--v-t3)] mr-1 shrink-0">@谁:</span>
         {ROLES.map((role) => {
           const selected = targetRole === role.id;
           return (
@@ -24,7 +24,7 @@ export function RoleSelector() {
               onClick={() => handleRoleClick(role.id)}
               disabled={isStreaming}
               aria-pressed={selected}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed hover:scale-105 active:scale-95 shrink-0 min-h-[44px] focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-offset-dark-900"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border transition-all duration-200 disabled:opacity-70 disabled:cursor-not-allowed hover:scale-105 active:scale-95 shrink-0 min-h-[44px] focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-offset-dark-900"
               style={{
                 color: role.color,
                 borderColor: selected ? role.color : `${role.color}30`,
@@ -38,7 +38,7 @@ export function RoleSelector() {
               </span>
               <span>{role.name}</span>
               {selected && (
-                <span aria-hidden="true" className="ml-0.5 text-[10px]">
+                <span aria-hidden="true" className="ml-0.5 text-[12px]">
                   ●
                 </span>
               )}
@@ -49,17 +49,17 @@ export function RoleSelector() {
           onClick={() => handleRoleClick("all")}
           disabled={isStreaming}
           aria-pressed={targetRole === "all"}
-          className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold border transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed hover:scale-105 active:scale-95 shrink-0 min-h-[44px] focus:outline-none focus:ring-2 focus:ring-brand-400/50 focus:ring-offset-1 focus:ring-offset-dark-900 ${
+          className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold border transition-all duration-200 disabled:opacity-70 disabled:cursor-not-allowed hover:scale-105 active:scale-95 shrink-0 min-h-[44px] focus:outline-none focus:ring-2 focus:ring-[rgba(78,143,168,0.50)] focus:ring-offset-1 focus:ring-offset-dark-900 ${
             targetRole === "all"
-              ? "bg-brand-500/25 text-brand-300 border-brand-400/60"
-              : "bg-brand-500/10 text-brand-400 border-brand-500/30"
+              ? "bg-[rgba(78,143,168,0.25)] text-[color:var(--v-teal-lit)] border-[rgba(78,143,168,0.60)]"
+              : "bg-[rgba(78,143,168,0.10)] text-[color:var(--v-teal-lit)] border-[rgba(78,143,168,0.30)]"
           }`}
           aria-label={targetRole === "all" ? "全员讨论（当前选中）" : "让所有角色一起讨论"}
         >
           <CrosshairIcon size={14} />
           <span>全部 @</span>
           {targetRole === "all" && (
-            <span aria-hidden="true" className="ml-0.5 text-[10px]">
+            <span aria-hidden="true" className="ml-0.5 text-[12px]">
               ●
             </span>
           )}

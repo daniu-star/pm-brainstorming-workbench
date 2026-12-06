@@ -1,0 +1,104 @@
+{
+  "schema": "pm-brainstorm.audit-report",
+  "version": 1,
+  "exportedAt": "2026-12-05T09:24:08Z",
+  "audit": {
+    "id": "0ba9aa5ca2ba498c824d7ca6c550bd55",
+    "sessionId": "2e87b342dd6642dea4c02fa9699988a9",
+    "productVersion": 1,
+    "auditVersion": 1,
+    "questionCount": 4,
+    "endReason": "completed",
+    "endReasonRaw": "completed"
+  },
+  "report": {
+    "summary": "六维里有 2 维已支撑、3 维待补、1 维未讨论。核心结论是可推进，但不能按原承诺的 40% 提速上线：先补对账实测与多租户约束，再谈上线判定。",
+    "dimensions": [
+      {
+        "key": "problem_validity",
+        "label": "问题真实性",
+        "assessment": "supported",
+        "assessmentLabel": "已支撑",
+        "askedCount": 1,
+        "answeredCount": 1,
+        "openIssueIds": [],
+        "rationale": "三条访谈与试点数据把问题指向同一处：对账耗时随门店数线性上升。"
+      },
+      {
+        "key": "solution_effectiveness",
+        "label": "方案有效性",
+        "assessment": "supported",
+        "assessmentLabel": "已支撑",
+        "askedCount": 1,
+        "answeredCount": 1,
+        "openIssueIds": [],
+        "rationale": "方案在同一批门店跑通，但对账时间只降 18%，低于承诺的 40%。"
+      },
+      {
+        "key": "technical_risk",
+        "label": "技术风险",
+        "assessment": "gap",
+        "assessmentLabel": "存在缺口",
+        "askedCount": 1,
+        "answeredCount": 1,
+        "openIssueIds": [],
+        "rationale": "多租户隔离依赖应用层过滤，缺数据库级约束。"
+      },
+      {
+        "key": "business_loop",
+        "label": "商业闭环",
+        "assessment": "needs_clarification",
+        "assessmentLabel": "需澄清",
+        "askedCount": 1,
+        "answeredCount": 1,
+        "openIssueIds": [],
+        "rationale": "定价还没定，续费率假设没有证据。"
+      },
+      {
+        "key": "user_adoption",
+        "label": "用户采用",
+        "assessment": "awaiting_answer",
+        "assessmentLabel": "待回答",
+        "askedCount": 1,
+        "answeredCount": 0,
+        "openIssueIds": [],
+        "rationale": "只有 12 位用户的访谈，样本偏小。"
+      },
+      {
+        "key": "execution_risk",
+        "label": "执行风险",
+        "assessment": "not_discussed",
+        "assessmentLabel": "未讨论",
+        "askedCount": 1,
+        "answeredCount": 0,
+        "openIssueIds": [],
+        "rationale": "上线后的回滚演练还没做。"
+      }
+    ],
+    "supportedPoints": [
+      "问题真实性有访谈与试点两组证据",
+      "技术链路已在测试环境跑通"
+    ],
+    "unresolvedGaps": [
+      "对账提速未达承诺线",
+      "多租户隔离缺数据库级约束"
+    ],
+    "recommendedExperiments": [
+      "选 3 家门店跑两周 A/B，测对账耗时中位数",
+      "灰度 10% 租户做回滚演练"
+    ],
+    "limitations": "样本量 12 人，未覆盖连锁总部角色；对账数据来自客户自报。",
+    "unverifiedNumbers": [
+      "3",
+      "10",
+      "12",
+      "2",
+      "1",
+      "40"
+    ],
+    "verificationSuggestion": "未验证数字：3、10、12、2、1、40。请补充这些数字的来源（对应消息/证据里的实测值）与统计日期；补不齐就按「未验证数字」展示，不得当作事实引用。",
+    "humanRevised": false,
+    "generatedBy": "model",
+    "missingFields": []
+  }
+}

@@ -27,10 +27,10 @@ const MEASUREMENT_ARIA: Record<MeasurementStatus, string> = {
 
 /** B096：missing 用 amber、away 用 orange 区分 */
 const MEASUREMENT_STYLES: Record<MeasurementStatus, string> = {
-  loading: "bg-black/55 text-cyan-100",
-  normal: "bg-emerald-950/75 text-emerald-200",
-  missing: "bg-amber-950/80 text-amber-200",
-  multiple: "bg-red-950/80 text-red-200",
+  loading: "bg-black/55 text-[color:var(--v-teal-lit)]",
+  normal: "bg-emerald-950/75 text-[color:var(--v-sage)]",
+  missing: "bg-amber-950/80 text-[color:var(--v-amber-lit)]",
+  multiple: "bg-red-950/80 text-[#e0a49c]",
   away: "bg-orange-950/80 text-orange-200",
 };
 
@@ -262,7 +262,7 @@ export function InterviewCamera({
 
   return (
     <aside
-      className={`absolute bottom-5 right-5 block overflow-hidden rounded-xl border border-white/10 bg-[#0b1118] shadow-2xl transition-[width] duration-200 ${
+      className={`absolute bottom-5 right-5 block overflow-hidden rounded-[12px] border border-white/10 bg-[#0b1118] shadow-2xl transition-[width] duration-200 ${
         enlarged ? "w-80" : "w-44 sm:w-64"
       }`}
     >
@@ -276,7 +276,7 @@ export function InterviewCamera({
       </div>
 
       <div
-        className="relative flex aspect-video cursor-zoom-in items-center justify-center overflow-hidden bg-black/40"
+        className="relative flex aspect-video cursor-zoom-in items-center justify-center overflow-hidden bg-[rgba(0,0,0,0.36)]"
         // B104：点击放大/还原预览
         role="button"
         tabIndex={0}
@@ -314,13 +314,13 @@ export function InterviewCamera({
           >
             {status === "requesting" ? (
               <>
-                <span className="size-5 animate-spin rounded-full border-2 border-cyan-200/20 border-t-cyan-200" />
-                <span className="text-[10px] text-zinc-400">正在连接摄像头与测量模型…</span>
+                <span className="size-5 animate-spin rounded-full border-2 border-[rgba(143,201,219,0.20)] border-t-cyan-200" />
+                <span className="text-[12px] text-[color:var(--v-t3)]">正在连接摄像头与测量模型…</span>
               </>
             ) : (
               <>
-                <UserIcon size={28} className="text-zinc-700" />
-                <span className="text-[10px] leading-4 text-zinc-500">
+                <UserIcon size={28} className="text-[color:var(--v-dim)]" />
+                <span className="text-[12px] leading-4 text-[color:var(--v-t3)]">
                   {errorMessage ?? "准备开启摄像头"}
                 </span>
                 {/* B093：加大触控目标 */}
@@ -328,7 +328,7 @@ export function InterviewCamera({
                   ref={retryButtonRef}
                   type="button"
                   onClick={() => void startCamera()}
-                  className="min-h-[44px] rounded-md border border-cyan-300/25 bg-cyan-300/10 px-4 py-2 text-xs text-cyan-100 transition-colors hover:bg-cyan-300/15"
+                  className="min-h-[44px] rounded-md border border-[rgba(84,217,234,0.25)] bg-[rgba(78,143,168,0.1)] px-4 py-2 text-xs text-[color:var(--v-teal-lit)] transition-colors hover:bg-[rgba(78,143,168,0.15)]"
                 >
                   重新开启
                 </button>
@@ -337,7 +337,7 @@ export function InterviewCamera({
                   <button
                     type="button"
                     onClick={onSkipCamera}
-                    className="min-h-[44px] rounded-md px-4 py-2 text-xs text-zinc-400 underline-offset-4 transition-colors hover:text-zinc-200 hover:underline"
+                    className="min-h-[44px] rounded-md px-4 py-2 text-xs text-[color:var(--v-t3)] underline-offset-4 transition-colors hover:text-[color:var(--v-t2)] hover:underline"
                   >
                     继续仅文字面试
                   </button>
@@ -349,7 +349,7 @@ export function InterviewCamera({
 
         {status === "active" && (
           <span
-            className={`absolute left-2 top-2 flex items-center gap-1 rounded-full px-2 py-1 text-[10px] backdrop-blur-sm ${MEASUREMENT_STYLES[measurementStatus]}`}
+            className={`absolute left-2 top-2 flex items-center gap-1 rounded-full px-2 py-1 text-[12px] backdrop-blur-sm ${MEASUREMENT_STYLES[measurementStatus]}`}
           >
             <span className="size-1.5 rounded-full bg-current" />
             {MEASUREMENT_LABELS[measurementStatus]}
@@ -358,7 +358,7 @@ export function InterviewCamera({
 
         {/* B044：校准阶段提示 */}
         {status === "active" && calibrationSecond !== null && (
-          <div className="absolute inset-x-2 top-9 rounded-lg border border-cyan-300/25 bg-black/60 px-2.5 py-1.5 text-center text-[10px] leading-4 text-cyan-100 backdrop-blur-sm">
+          <div className="absolute inset-x-2 top-9 rounded-lg border border-[rgba(84,217,234,0.25)] bg-black/60 px-2.5 py-1.5 text-center text-[12px] leading-4 text-[color:var(--v-teal-lit)] backdrop-blur-sm">
             请正对摄像头保持 3 秒（校准中 {calibrationSecond}/{CALIBRATION_SECONDS}s）
           </div>
         )}
@@ -366,11 +366,11 @@ export function InterviewCamera({
 
       <div className="flex items-center justify-between gap-2 px-3 py-2">
         <div className="min-w-0">
-          <p className="truncate text-[10px] text-zinc-300">
+          <p className="truncate text-[12px] text-[color:var(--v-t2)]">
             你 · {status === "active" ? "人脸与视线测量中" : "等待视频"}
           </p>
           {status === "active" && (
-            <p className="mt-0.5 truncate font-mono text-[10px] text-zinc-500">
+            <p className="mt-0.5 truncate font-mono text-[12px] text-[color:var(--v-t3)]">
               {captureInfo
                 ? `${captureInfo.width}×${captureInfo.height} · ${captureInfo.sampleHz}Hz · ${faceCount} face${
                     // B049：CPU 回退提示
@@ -382,7 +382,7 @@ export function InterviewCamera({
         </div>
         <VideoIcon
           size={12}
-          className={status === "active" ? "shrink-0 text-emerald-300" : "shrink-0 text-zinc-600"}
+          className={status === "active" ? "shrink-0 text-[color:var(--v-sage)]" : "shrink-0 text-[color:var(--v-dim)]"}
         />
       </div>
     </aside>

@@ -1,0 +1,120 @@
+{
+  "$schema": "https://design-tokens.org/draft",
+  "color": {
+    "canvas": {
+      "$value": "#0C1116",
+      "$description": "页底；黑点 L*≈4.6"
+    },
+    "surface": {
+      "$value": "rgba(163,190,219,0.10)",
+      "$description": "卡面 = 画布上叠 10% 冷光，非纯色"
+    },
+    "surface-solid": {
+      "$value": "#1B222A",
+      "$description": "需要绝对干净时用不透明卡面（08 报告）"
+    },
+    "line-hairline": {
+      "$value": "rgba(255,255,255,0.10)"
+    },
+    "ink-primary": {
+      "$value": "#E8E3D8",
+      "$description": "标题/结论，暖白"
+    },
+    "ink-secondary": {
+      "$value": "#A7B3C1"
+    },
+    "ink-tertiary": {
+      "$value": "#90A0AE"
+    },
+    "ink-meta": {
+      "$value": "#7E8C9A"
+    },
+    "state-block": {
+      "$value": "#E08725"
+    },
+    "state-ok": {
+      "$value": "#7FA98C"
+    },
+    "accent-cool": {
+      "$value": "#4E8FA8",
+      "$description": "描边/图形装饰；承载 12px 文字时改用 accent-cool-text"
+    },
+    "accent-cool-text": {
+      "$value": "#5B9AB4"
+    },
+    "cta": {
+      "$value": "#E08725",
+      "$description": "全屏唯一高饱和实底"
+    }
+  },
+  "type": {
+    "family-display": {
+      "$value": "'Noto Serif SC', 'Songti SC', Georgia, serif"
+    },
+    "family-text": {
+      "$value": "'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif"
+    },
+    "scale": {
+      "h1": {
+        "$value": "56px",
+        "lineHeight": "1.12",
+        "weight": 700,
+        "tracking": "0.01em"
+      },
+      "h2": {
+        "$value": "34px",
+        "lineHeight": "1.20",
+        "weight": 700,
+        "tracking": "0.01em"
+      },
+      "num": {
+        "$value": "24px",
+        "lineHeight": "1.25",
+        "weight": 700,
+        "numeric": "tabular-nums"
+      },
+      "lead": {
+        "$value": "20px",
+        "lineHeight": "1.70",
+        "weight": 400
+      },
+      "body": {
+        "$value": "15px",
+        "lineHeight": "1.72",
+        "weight": 400
+      },
+      "label": {
+        "$value": "12px",
+        "lineHeight": "1.60",
+        "weight": 500,
+        "tracking": "0.06em"
+      }
+    }
+  },
+  "space": {
+    "page-x": "56px",
+    "content": "1328px",
+    "col-a": "864px",
+    "col-b": "432px",
+    "gutter": "32px"
+  },
+  "radius": {
+    "sm": "3px",
+    "md": "8px",
+    "lg": "12px"
+  },
+  "control": {
+    "btn-lg": "48px",
+    "btn-md": "40px",
+    "btn-sm": "32px",
+    "field": "44px",
+    "chip": "22px"
+  },
+  "motion": {
+    "state": "160ms",
+    "enter": "280ms",
+    "scene": "640ms",
+    "light-drift": "18s",
+    "easing": "cubic-bezier(.22,1,.36,1)"
+  }
+}

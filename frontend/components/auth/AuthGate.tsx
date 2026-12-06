@@ -72,10 +72,10 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
 
   if (!authorized) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-dark-900">
+      <div className="flex min-h-dvh items-center justify-center bg-[var(--v-bg)]">
         <div className="text-center">
-          <BrainIcon size={42} className="mx-auto animate-pulse text-brand-300" />
-          <p className="mt-4 text-sm text-zinc-400">正在验证登录状态…</p>
+          <BrainIcon size={42} className="mx-auto animate-pulse text-[color:var(--v-teal-lit)]" />
+          <p className="mt-4 text-sm text-[color:var(--v-t3)]">正在验证登录状态…</p>
         </div>
       </div>
     );

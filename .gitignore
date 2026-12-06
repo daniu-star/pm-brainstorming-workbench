@@ -47,3 +47,17 @@ browser-e2e-*/
 
 # 后台作业用 nohup 拉起服务时会生成（内容无价值）
 nohup.out
+
+# local speech models (whisper / piper)
+backend/data/models/
+
+# 设计过程产物（保留 md 结论，不提交采集素材与截图）
+.ardot/
+design-audit/prototype/
+design-audit/assets/
+# pip 构建临时目录
+pip-install-*/
+pip-build-env-*/
+pip-build-tracker-*
+pip-ephem-wheel-cache-*/
+__pycache__/

@@ -2,6 +2,30 @@
 
 import { apiUrl } from "@/lib/api";
 
+function speakLocally(text: string): () => void {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+    throw new Error("当前浏览器不支持本地语音合成");
+  }
+
+  const synth = window.speechSynthesis;
+  const utterance = new SpeechSynthesisUtterance(text);
+  const zhVoice = synth
+    .getVoices()
+    .find((voice) => voice.lang.toLowerCase().startsWith("zh"));
+  if (zhVoice) utterance.voice = zhVoice;
+  utterance.lang = zhVoice?.lang ?? "zh-CN";
+  utterance.rate = 1;
+  utterance.pitch = 1;
+
+  const cleanup = () => {
+    synth.cancel();
+  };
+
+  synth.cancel();
+  synth.speak(utterance);
+  return cleanup;
+}
+
 export async function playTTS(text: string): Promise<() => void> {
   let aborted = false;
 
@@ -13,7 +37,8 @@ export async function playTTS(text: string): Promise<() => void> {
   });
 
   if (!res.ok || aborted) {
-    throw new Error("语音合成失败");
+    // 服务端没有可用的 TTS provider 时退回浏览器本地合成（Windows 上有 zh-CN 系统音色）。
+    return speakLocally(text);
   }
 
   const blob = await res.blob();

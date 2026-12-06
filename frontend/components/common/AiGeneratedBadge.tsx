@@ -21,7 +21,7 @@ export function AiGeneratedBadge({
     <span
       title={title}
       aria-label={`${label}，需人工核对`}
-      className={`inline-flex items-center rounded border border-amber-400/30 bg-amber-400/10 px-1.5 py-0.5 text-[10px] leading-none text-amber-300/90 ${className}`.trim()}
+      className={`inline-flex items-center rounded border border-[rgba(224,135,37,0.30)] bg-[rgba(224,135,37,0.10)] px-1.5 py-0.5 text-[12px] leading-none text-[rgba(237,179,107,0.90)] ${className}`.trim()}
     >
       {label}
     </span>

@@ -7,11 +7,14 @@ from pydantic import BaseModel, Field
 from core.config import settings
 from core.voice import (
     DEFAULT_VOICE,
+    _local_stt_model_name,
+    _local_stt_ready,
+    _piper_voice_path,
     SUPPORTED_AUDIO_TYPES,
     VoiceServiceError,
     VoiceServiceUnavailable,
     VoiceUpstreamError,
-    synthesize_speech,
+    synthesize_speech_with_mime,
     transcribe_speech,
 )
 
@@ -38,8 +41,12 @@ class VoiceCapabilitiesResponse(BaseModel):
 @router.get("/capabilities", response_model=VoiceCapabilitiesResponse)
 async def voice_capabilities() -> VoiceCapabilitiesResponse:
     return VoiceCapabilitiesResponse(
-        stt_enabled=bool(settings.stt_api_key),
-        stt_model=settings.stt_model if settings.stt_api_key else None,
+        stt_enabled=bool(settings.stt_api_key) or _local_stt_ready(),
+        stt_model=(
+            settings.stt_model
+            if settings.stt_api_key
+            else (_local_stt_model_name() if _local_stt_ready() else None)
+        ),
         max_audio_bytes=settings.stt_max_audio_bytes,
         max_recording_seconds=settings.stt_max_recording_seconds,
     )
@@ -51,13 +58,13 @@ async def text_to_speech(req: TTSRequest) -> Response:
         raise HTTPException(status_code=400, detail="文本不能为空")
 
     try:
-        audio = await synthesize_speech(req.text.strip(), req.voice or DEFAULT_VOICE)
+        audio, mime = await synthesize_speech_with_mime(req.text.strip(), req.voice or DEFAULT_VOICE)
     except VoiceServiceUnavailable as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     except VoiceUpstreamError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 
-    return Response(content=audio, media_type="audio/mpeg")
+    return Response(content=audio, media_type=mime)
 
 
 @router.post("/stt", response_model=STTResponse)

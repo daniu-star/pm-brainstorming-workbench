@@ -35,7 +35,7 @@ import {
 } from "@/lib/teamGroups";
 
 const INPUT_CLASS =
-  "w-full min-h-[40px] rounded-lg border border-zinc-700/70 bg-dark-900/70 px-3 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-brand-500/60 focus:outline-none";
+  "w-full min-h-[40px] rounded-lg border border-[color:var(--v-line-strong)] bg-[var(--v-bg)] px-3 text-sm text-[color:var(--v-t1)] placeholder:text-[color:var(--v-dim)] focus:border-[rgba(78,143,168,0.60)] focus:outline-none";
 
 export function SharePanel({
   sessionId,
@@ -147,16 +147,16 @@ export function SharePanel({
   return (
     <section
       aria-label="会话共享"
-      className="shrink-0 border-b border-zinc-800/50 bg-dark-800/60 px-4 py-3"
+      className="shrink-0 border-b border-[color:var(--v-line-soft)] bg-[var(--v-card)] px-4 py-3"
     >
       <div className="flex items-center gap-2">
-        <h2 className="text-xs font-semibold text-zinc-200">共享这个会话</h2>
-        <span className="text-[11px] text-zinc-500">只有所有者能管理成员</span>
+        <h2 className="text-xs font-semibold text-[color:var(--v-t2)]">共享这个会话</h2>
+        <span className="text-[12px] text-[color:var(--v-t3)]">只有所有者能管理成员</span>
         <button
           type="button"
           onClick={onClose}
           aria-label="关闭共享面板"
-          className="ml-auto min-h-[32px] rounded-lg px-2 text-xs text-zinc-400 hover:text-zinc-200"
+          className="ml-auto min-h-[32px] rounded-lg px-2 text-xs text-[color:var(--v-t3)] hover:text-[color:var(--v-t2)]"
         >
           关闭
         </button>
@@ -185,37 +185,37 @@ export function SharePanel({
           type="button"
           onClick={() => void submit()}
           disabled={busy}
-          className="min-h-[40px] shrink-0 rounded-lg border border-brand-500/40 bg-brand-600/20 px-3 text-xs font-medium text-brand-200 hover:bg-brand-600/30 disabled:opacity-50"
+          className="min-h-[40px] shrink-0 rounded-lg border border-[rgba(78,143,168,0.40)] bg-[rgba(48,107,127,0.20)] px-3 text-xs font-medium text-[color:var(--v-teal-lit)] hover:bg-[rgba(48,107,127,0.30)] disabled:opacity-70"
         >
           {busy ? "处理中…" : "添加"}
         </button>
       </div>
 
-      <p className="mt-2 text-[11px] text-zinc-500">{SHARE_ROLE_HINTS[role]}</p>
+      <p className="mt-2 text-[12px] text-[color:var(--v-t3)]">{SHARE_ROLE_HINTS[role]}</p>
       {formError ? (
-        <p role="alert" className="mt-2 text-[11px] text-red-400">
+        <p role="alert" className="mt-2 text-[12px] text-[color:var(--v-danger)]">
           {formError}
         </p>
       ) : null}
 
       <div className="mt-3">
         {shares === null ? (
-          <p className="text-[11px] text-zinc-500">正在读取共享成员…</p>
+          <p className="text-[12px] text-[color:var(--v-t3)]">正在读取共享成员…</p>
         ) : loadError ? (
-          <p role="alert" className="text-[11px] text-red-400">
+          <p role="alert" className="text-[12px] text-[color:var(--v-danger)]">
             读取共享成员失败：{loadError}
           </p>
         ) : shares.length === 0 ? (
-          <p className="text-[11px] text-zinc-500">还没有共享给任何人。</p>
+          <p className="text-[12px] text-[color:var(--v-t3)]">还没有共享给任何人。</p>
         ) : (
           <ul className="flex flex-col gap-1">
             {shares.map((item) => (
               <li
                 key={item.email}
-                className="flex items-center gap-2 rounded-lg border border-zinc-800/60 bg-dark-900/60 px-3 py-1.5"
+                className="flex items-center gap-2 rounded-lg border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.60)] px-3 py-1.5"
               >
-                <span className="truncate text-xs text-zinc-200">{item.email}</span>
-                <span className="shrink-0 rounded-full border border-zinc-700/70 px-2 text-[11px] text-zinc-400">
+                <span className="truncate text-xs text-[color:var(--v-t2)]">{item.email}</span>
+                <span className="shrink-0 rounded-full border border-[color:var(--v-line-strong)] px-2 text-[12px] text-[color:var(--v-t3)]">
                   {SHARE_ROLE_LABELS[item.role] ?? item.role}
                 </span>
                 <button
@@ -223,7 +223,7 @@ export function SharePanel({
                   onClick={() => void drop(item.email)}
                   disabled={busy}
                   aria-label={`移除共享：${item.email}`}
-                  className="ml-auto min-h-[32px] shrink-0 rounded-lg px-2 text-[11px] text-zinc-400 hover:text-red-300 disabled:opacity-50"
+                  className="ml-auto min-h-[32px] shrink-0 rounded-lg px-2 text-[12px] text-[color:var(--v-t3)] hover:text-[#e0a49c] disabled:opacity-70"
                 >
                   移除
                 </button>
@@ -233,9 +233,9 @@ export function SharePanel({
         )}
       </div>
 
-      <div className="mt-3 border-t border-zinc-800/60 pt-3">
+      <div className="mt-3 border-t border-[color:var(--v-line)] pt-3">
         <div className="flex flex-wrap items-center gap-2">
-          <h3 className="text-[11px] font-semibold text-zinc-300">从成员组一次性添加</h3>
+          <h3 className="text-[12px] font-semibold text-[color:var(--v-t2)]">从成员组一次性添加</h3>
           {groups && groups.length > 0 ? (
             <>
               <select
@@ -255,17 +255,17 @@ export function SharePanel({
                 type="button"
                 onClick={() => void applyGroup()}
                 disabled={busy || !selectedGroup}
-                className="min-h-[36px] shrink-0 rounded-lg border border-zinc-600/70 bg-zinc-800/40 px-3 text-[11px] text-zinc-200 hover:bg-zinc-800/70 disabled:opacity-50"
+                className="min-h-[36px] shrink-0 rounded-lg border border-[rgba(110,125,139,0.70)] bg-[rgba(255,255,255,0.04)] px-3 text-[12px] text-[color:var(--v-t2)] hover:bg-[rgba(255,255,255,0.07)] disabled:opacity-70"
               >
                 应用到这个会话
               </button>
             </>
           ) : groups === null ? (
-            <span className="text-[11px] text-zinc-500">正在读取成员组…</span>
+            <span className="text-[12px] text-[color:var(--v-t3)]">正在读取成员组…</span>
           ) : (
-            <span className="text-[11px] text-zinc-500">
+            <span className="text-[12px] text-[color:var(--v-t3)]">
               还没有成员组，先
-              <Link href="/settings/team" className="ml-1 text-brand-300 underline">
+              <Link href="/settings/team" className="ml-1 text-[color:var(--v-teal-lit)] underline">
                 在团队工作区建一个
               </Link>
               。
@@ -273,16 +273,16 @@ export function SharePanel({
           )}
         </div>
         {groupError ? (
-          <p role="alert" className="mt-1 text-[11px] text-red-400">
+          <p role="alert" className="mt-1 text-[12px] text-[color:var(--v-danger)]">
             读取成员组失败：{groupError}
           </p>
         ) : null}
         {groupNotice ? (
-          <p role="status" className="mt-1 text-[11px] text-amber-300">
+          <p role="status" className="mt-1 text-[12px] text-[color:var(--v-amber)]">
             {groupNotice}
           </p>
         ) : null}
-        <p className="mt-1 text-[11px] text-zinc-500">
+        <p className="mt-1 text-[12px] text-[color:var(--v-t3)]">
           组内成员按各自的只读 / 可操作角色写入，已在列表里的人会被跳过。
         </p>
       </div>

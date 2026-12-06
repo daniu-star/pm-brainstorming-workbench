@@ -12,7 +12,7 @@ import {
 } from "@/lib/llmConfig";
 
 const INPUT_CLASS =
-  "w-full rounded-lg border border-zinc-700/70 bg-dark-900/70 px-3 py-2 text-sm text-zinc-100 outline-none transition-colors placeholder:text-zinc-600 focus:border-brand-300/70 focus:ring-2 focus:ring-brand-300/20";
+  "w-full rounded-lg border border-[color:var(--v-line-strong)] bg-[var(--v-bg)] px-3 py-2 text-sm text-[color:var(--v-t1)] outline-none transition-colors placeholder:text-[color:var(--v-dim)] focus:border-[rgba(143,201,219,0.70)] focus:ring-2 focus:ring-[rgba(143,201,219,0.20)]";
 
 interface LlmConfigFormProps {
   /** 保存 / 清除成功后回调，调用方可以据此关闭强制弹窗。 */
@@ -143,9 +143,9 @@ export function LlmConfigForm({ onSaved }: LlmConfigFormProps) {
   // 现在先出「正在读取配置」骨架，读完（成功或失败）才渲染表单。
   if (view === null && !loadError) {
     return (
-      <div role="status" className="flex flex-col gap-3 rounded-lg border border-zinc-700/60 bg-zinc-900/60 p-4 text-sm text-zinc-300">
+      <div role="status" className="flex flex-col gap-3 rounded-lg border border-[color:var(--v-line)] bg-[var(--v-card)] p-4 text-sm text-[color:var(--v-t2)]">
         <p className="animate-pulse">正在读取模型配置…（后端唤醒时可能需要十几秒）</p>
-        <p className="text-xs text-zinc-500">
+        <p className="text-xs text-[color:var(--v-t3)]">
           读取完成前不要重新填写：页面会用服务端已保存的配置覆盖表单，避免误覆盖旧 Key。
         </p>
       </div>
@@ -154,16 +154,16 @@ export function LlmConfigForm({ onSaved }: LlmConfigFormProps) {
 
   if (loadError) {
     return (
-      <div className="flex flex-col gap-3 rounded-lg border border-red-800/40 bg-red-900/20 p-3 text-sm text-red-300">
+      <div className="flex flex-col gap-3 rounded-lg border border-[rgba(196,87,74,0.3)] bg-[rgba(196,87,74,0.1)] p-3 text-sm text-[#e0a49c]">
         <p role="alert">读取模型配置失败：{loadError}</p>
-        <p className="text-xs text-red-200/80">
+        <p className="text-xs text-[color:var(--v-danger-soft)]">
           线上后端（Hugging Face Space）唤醒时偶发连接抖动，点击下面的按钮重试通常即可恢复。
         </p>
         <button
           type="button"
           onClick={retryLoad}
           disabled={busy}
-          className="min-h-[44px] w-fit rounded-lg border border-zinc-600/70 px-4 py-2 text-sm text-zinc-200 transition-colors hover:border-brand-400/70 hover:text-brand-200 disabled:opacity-60"
+          className="min-h-[44px] w-fit rounded-lg border border-[rgba(110,125,139,0.70)] px-4 py-2 text-sm text-[color:var(--v-t2)] transition-colors hover:border-[rgba(78,143,168,0.70)] hover:text-[color:var(--v-teal-lit)] disabled:opacity-60"
         >
           {busy ? "正在重试…" : "重新读取配置"}
         </button>
@@ -176,7 +176,7 @@ export function LlmConfigForm({ onSaved }: LlmConfigFormProps) {
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="flex flex-col gap-1.5 text-xs text-zinc-400">
+        <label className="flex flex-col gap-1.5 text-xs text-[color:var(--v-t3)]">
           接口地址（base_url）
           <input
             aria-label="模型接口地址"
@@ -188,7 +188,7 @@ export function LlmConfigForm({ onSaved }: LlmConfigFormProps) {
             spellCheck={false}
           />
         </label>
-        <label className="flex flex-col gap-1.5 text-xs text-zinc-400">
+        <label className="flex flex-col gap-1.5 text-xs text-[color:var(--v-t3)]">
           模型名称（model）
           <input
             aria-label="模型名称"
@@ -202,7 +202,7 @@ export function LlmConfigForm({ onSaved }: LlmConfigFormProps) {
         </label>
       </div>
 
-      <label className="flex flex-col gap-1.5 text-xs text-zinc-400">
+      <label className="flex flex-col gap-1.5 text-xs text-[color:var(--v-t3)]">
         API Key（只存密文，之后只显示末 4 位）
         <input
           aria-label="模型 API Key"
@@ -216,11 +216,11 @@ export function LlmConfigForm({ onSaved }: LlmConfigFormProps) {
         />
       </label>
 
-      <label className="flex items-center gap-2 text-xs text-zinc-400">
+      <label className="flex items-center gap-2 text-xs text-[color:var(--v-t3)]">
         <input
           aria-label="关闭推理模型的思考过程"
           type="checkbox"
-          className="h-4 w-4 rounded border-zinc-600 bg-dark-900"
+          className="h-4 w-4 rounded border-[color:var(--v-line)] bg-[var(--v-bg)]"
           checked={disableReasoning}
           onChange={(event) => setDisableReasoning(event.target.checked)}
         />
@@ -231,7 +231,7 @@ export function LlmConfigForm({ onSaved }: LlmConfigFormProps) {
         <button
           type="submit"
           disabled={busy || view === null}
-          className="min-h-[44px] rounded-lg bg-brand-300/90 px-4 py-2 text-sm font-medium text-dark-900 transition-colors hover:bg-brand-300 disabled:cursor-not-allowed disabled:opacity-60"
+          className="min-h-[44px] rounded-lg bg-[rgba(143,201,219,0.90)] px-4 py-2 text-sm font-medium text-[var(--v-bg)] transition-colors hover:bg-[var(--v-teal)] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {busy ? "处理中…" : "保存并测试"}
         </button>
@@ -240,12 +240,12 @@ export function LlmConfigForm({ onSaved }: LlmConfigFormProps) {
             type="button"
             onClick={() => void clear()}
             disabled={busy}
-            className="min-h-[44px] rounded-lg border border-zinc-700/70 px-4 py-2 text-sm text-zinc-400 transition-colors hover:border-red-800/60 hover:text-red-300 disabled:opacity-60"
+            className="min-h-[44px] rounded-lg border border-[color:var(--v-line-strong)] px-4 py-2 text-sm text-[color:var(--v-t3)] transition-colors hover:border-[rgba(110,46,39,0.60)] hover:text-[#e0a49c] disabled:opacity-60"
           >
             清除配置
           </button>
         )}
-        <span className="text-xs text-zinc-500">
+        <span className="text-xs text-[color:var(--v-t3)]">
           {configured
             ? `当前：${view?.model || "未命名模型"} · ${view?.key_hint || "****"}${view?.last_verified_at ? ` · 已验证` : ""}`
             : "还没有配置，配置后才能创建会话并调用模型"}
@@ -253,13 +253,13 @@ export function LlmConfigForm({ onSaved }: LlmConfigFormProps) {
       </div>
 
       {status && (
-        <p role="status" className="rounded-lg border border-zinc-700/60 bg-zinc-900/60 p-3 text-xs text-zinc-300">
+        <p role="status" className="rounded-lg border border-[color:var(--v-line)] bg-[var(--v-card)] p-3 text-xs text-[color:var(--v-t2)]">
           {status}
         </p>
       )}
 
       {view?.last_error && (
-        <p role="alert" className="rounded-lg border border-amber-800/40 bg-amber-900/20 p-3 text-xs text-amber-300">
+        <p role="alert" className="rounded-lg border border-[rgba(136,82,22,0.40)] bg-[rgba(224,135,37,0.08)] p-3 text-xs text-[color:var(--v-amber)]">
           最近一次调用失败：{view.last_error}
         </p>
       )}

@@ -47,18 +47,18 @@ const STEPS = [
 
 export default function ProductPage() {
   return (
-    <main className="product-cinema min-h-dvh overflow-hidden text-zinc-100">
-      <header className="fixed inset-x-0 top-0 z-30 border-b border-white/10 bg-dark-900/90 px-5 safe-top">
+    <main className="product-cinema min-h-dvh overflow-hidden text-[color:var(--v-t1)]">
+      <header className="fixed inset-x-0 top-0 z-30 border-b border-white/10 bg-[rgba(12,17,22,0.90)] px-5 safe-top">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between">
           <Link href="/" className="flex items-center gap-3">
-            <span className="flex size-9 items-center justify-center rounded-lg border border-cyan-300/30 bg-cyan-300/10 text-cyan-200">
+            <span className="flex size-9 items-center justify-center rounded-lg border border-[rgba(84,217,234,0.30)] bg-[rgba(78,143,168,0.1)] text-[color:var(--v-teal-lit)]">
               <BrainIcon size={18} />
             </span>
-            <span className="text-sm font-semibold text-white">PM Brainstorm</span>
+            <span className="text-sm font-semibold text-[color:var(--v-t1)]">PM Brainstorm</span>
           </Link>
           <Link
             href="/"
-            className="inline-flex h-10 items-center gap-2 rounded-lg bg-cyan-300 px-4 text-xs font-semibold text-[#031014] transition-colors duration-150 hover:bg-cyan-200"
+            className="inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--v-teal)] px-4 text-xs font-semibold text-[#031014] transition-colors duration-150 hover:bg-[rgba(143,201,219,1)]"
           >
             开始使用
             <ArrowRightIcon size={14} />
@@ -69,15 +69,15 @@ export default function ProductPage() {
       <section className="relative mx-auto flex min-h-dvh max-w-7xl items-center px-5 pb-16 pt-28 lg:px-8">
         <div className="grid w-full items-center gap-14 lg:grid-cols-[0.9fr_1.1fr]">
           <div className="cinema-reveal">
-            <div className="mb-7 flex items-center gap-3 text-[10px] font-semibold uppercase text-cyan-200/60">
-              <span className="h-px w-12 bg-cyan-200/50" />
+            <div className="mb-7 flex items-center gap-3 text-[12px] font-semibold uppercase text-[color:var(--v-teal-lit)]">
+              <span className="h-px w-12 bg-[rgba(143,201,219,0.50)]" />
               Product Intelligence Film / 2026
             </div>
-            <h1 className="text-balance text-5xl font-semibold leading-[1.02] text-white md:text-7xl">
+            <h1 className="text-balance text-5xl font-semibold leading-[1.02] text-[color:var(--v-t1)] md:text-7xl">
               产品决策，
-              <span className="block text-cyan-200">不再依赖孤独思考。</span>
+              <span className="block text-[color:var(--v-teal-lit)]">不再依赖孤独思考。</span>
             </h1>
-            <p className="mt-7 max-w-xl text-pretty text-base leading-8 text-zinc-400">
+            <p className="mt-7 max-w-xl text-pretty text-base leading-8 text-[color:var(--v-t3)]">
               PM Brainstorm 是面向产品经理的 AI 决策推演系统。
               它不是另一个聊天机器人，而是一间随时待命的产品作战室：
               负责澄清问题、制造观点冲突、沉淀结构，并审计你的方案。
@@ -85,14 +85,14 @@ export default function ProductPage() {
             <div className="mt-9 flex flex-wrap gap-3">
               <Link
                 href="/"
-                className="inline-flex h-12 items-center gap-2 rounded-lg bg-cyan-300 px-6 text-sm font-semibold text-[#031014] hover:bg-cyan-200"
+                className="inline-flex h-12 items-center gap-2 rounded-lg bg-[var(--v-teal)] px-6 text-sm font-semibold text-[#031014] hover:bg-[rgba(143,201,219,1)]"
               >
                 进入决策空间
                 <ArrowRightIcon size={15} />
               </Link>
               <a
                 href="#how-it-works"
-                className="inline-flex h-12 items-center gap-2 rounded-lg border border-white/15 px-6 text-sm font-medium text-zinc-300 hover:border-white/30 hover:text-white"
+                className="inline-flex h-12 items-center gap-2 rounded-lg border border-white/15 px-6 text-sm font-medium text-[color:var(--v-t2)] hover:border-white/30 hover:text-[color:var(--v-t1)]"
               >
                 <PlayIcon size={15} />
                 观看工作方式
@@ -100,14 +100,27 @@ export default function ProductPage() {
             </div>
           </div>
 
-          <div className="film-frame cinema-reveal rounded-2xl p-5 md:p-8">
+          <div className="cinema-reveal grid gap-4">
+            <figure className="relative overflow-hidden rounded-[12px] border border-[color:var(--v-line)]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/img/w2-four-objects.jpg"
+                alt="四种角色在同一张台面上推演"
+                className="h-[190px] w-full object-cover saturate-[0.62]"
+              />
+              <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(12,17,22,0.10)_0%,rgba(12,17,22,0.52)_58%,rgba(12,17,22,0.92)_100%)]" />
+              <figcaption className="absolute inset-x-5 bottom-4 text-[12px] tracking-[0.08em] text-[color:var(--v-t2)]">
+                同一张台面 · 四种角色同时在场
+              </figcaption>
+            </figure>
+          <div className="film-frame rounded-[12px] p-5 md:p-8">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-[10px] uppercase text-zinc-500">Decision Signal / Live</p>
-                <h2 className="mt-1 text-sm font-semibold text-white">产品方案审计态势</h2>
+                <p className="text-[12px] uppercase text-[color:var(--v-t3)]">Decision Signal / Live</p>
+                <h2 className="mt-1 text-sm font-semibold text-[color:var(--v-t1)]">产品方案审计态势</h2>
               </div>
-              <span className="flex items-center gap-2 text-[10px] text-emerald-200">
-                <span className="size-1.5 rounded-full bg-emerald-300" />
+              <span className="flex items-center gap-2 text-[12px] text-[color:var(--v-sage)]">
+                <span className="size-1.5 rounded-full bg-[rgba(127,169,140,1)]" />
                 运行中
               </span>
             </div>
@@ -115,10 +128,10 @@ export default function ProductPage() {
             <div className="film-rule my-6" />
 
             <div className="grid gap-5 sm:grid-cols-[1.1fr_0.9fr]">
-              <div className="rounded-xl border border-white/10 bg-black/20 p-4">
+              <div className="rounded-[12px] border border-white/10 bg-[rgba(0,0,0,0.2)] p-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] uppercase text-zinc-500">Risk exposure</span>
-                  <span className="font-mono text-xs text-cyan-200 tabular-nums">68 / 100</span>
+                  <span className="text-[12px] uppercase text-[color:var(--v-t3)]">Risk exposure</span>
+                  <span className="font-mono text-xs text-[color:var(--v-teal-lit)] tabular-nums">68 / 100</span>
                 </div>
                 <svg viewBox="0 0 420 170" className="mt-4 w-full" role="img" aria-label="产品风险趋势图">
                   <defs>
@@ -142,7 +155,7 @@ export default function ProductPage() {
                   />
                   <circle cx="420" cy="49" r="5" fill="#67e8f9" />
                 </svg>
-                <div className="mt-3 flex justify-between text-[10px] text-zinc-500">
+                <div className="mt-3 flex justify-between text-[12px] text-[color:var(--v-t3)]">
                   <span>问题定义</span>
                   <span>方案推演</span>
                   <span>专业审计</span>
@@ -157,12 +170,12 @@ export default function ProductPage() {
                   ["商业闭环", 48],
                 ].map(([label, score]) => (
                   <div key={label as string} className="rounded-lg border border-white/10 bg-white/[0.02] p-3">
-                    <div className="flex items-center justify-between text-[10px]">
-                      <span className="text-zinc-400">{label}</span>
-                      <span className="font-mono text-zinc-200 tabular-nums">{score}%</span>
+                    <div className="flex items-center justify-between text-[12px]">
+                      <span className="text-[color:var(--v-t3)]">{label}</span>
+                      <span className="font-mono text-[color:var(--v-t2)] tabular-nums">{score}%</span>
                     </div>
                     <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/10">
-                      <div className="h-full rounded-full bg-cyan-300" style={{ width: `${score}%` }} />
+                      <div className="h-full rounded-full bg-[var(--v-teal)]" style={{ width: `${score}%` }} />
                     </div>
                   </div>
                 ))}
@@ -175,12 +188,13 @@ export default function ProductPage() {
                 ["09", "显性风险"],
                 ["06", "待验证假设"],
               ].map(([value, label]) => (
-                <div key={label} className="bg-dark-800 px-3 py-4">
-                  <div className="font-mono text-xl font-semibold text-white tabular-nums">{value}</div>
-                  <div className="mt-1 text-[10px] text-zinc-500">{label}</div>
+                <div key={label} className="bg-[var(--v-card)] px-3 py-4">
+                  <div className="font-mono text-xl font-semibold text-[color:var(--v-t1)] tabular-nums">{value}</div>
+                  <div className="mt-1 text-[12px] text-[color:var(--v-t3)]">{label}</div>
                 </div>
               ))}
             </div>
+          </div>
           </div>
         </div>
       </section>
@@ -188,23 +202,23 @@ export default function ProductPage() {
       <section className="border-y border-white/10 bg-[#080d13] px-5 py-24 lg:px-8">
         <div className="mx-auto max-w-7xl">
           <div className="max-w-3xl">
-            <p className="text-xs font-semibold uppercase text-cyan-200/60">The system</p>
-            <h2 className="mt-4 text-balance text-4xl font-semibold text-white md:text-5xl">
+            <p className="text-xs font-semibold uppercase text-[color:var(--v-teal-lit)]">The system</p>
+            <h2 className="mt-4 text-balance text-4xl font-semibold text-[color:var(--v-t1)] md:text-5xl">
               四个能力模块，组成一条完整决策链
             </h2>
           </div>
 
-          <div className="mt-12 grid gap-px overflow-hidden rounded-xl border border-white/10 bg-white/10 md:grid-cols-2">
+          <div className="mt-12 grid gap-px overflow-hidden rounded-[12px] border border-white/10 bg-white/10 md:grid-cols-2">
             {CAPABILITIES.map((item) => {
               const Icon = item.icon;
               return (
                 <article key={item.title} className="group bg-[#090f16] p-7 transition-colors duration-150 hover:bg-[#0c151f]">
                   <div className="flex items-start justify-between">
-                    <Icon size={22} className="text-cyan-200" />
-                    <span className="font-mono text-[10px] text-zinc-400">{item.code}</span>
+                    <Icon size={22} className="text-[color:var(--v-teal-lit)]" />
+                    <span className="font-mono text-[12px] text-[color:var(--v-t3)]">{item.code}</span>
                   </div>
-                  <h3 className="mt-10 text-xl font-semibold text-white">{item.title}</h3>
-                  <p className="mt-3 max-w-lg text-pretty text-sm leading-7 text-zinc-500">{item.description}</p>
+                  <h3 className="mt-10 text-xl font-semibold text-[color:var(--v-t1)]">{item.title}</h3>
+                  <p className="mt-3 max-w-lg text-pretty text-sm leading-7 text-[color:var(--v-t3)]">{item.description}</p>
                 </article>
               );
             })}
@@ -216,15 +230,15 @@ export default function ProductPage() {
         <div className="mx-auto max-w-7xl">
           <div className="grid gap-16 lg:grid-cols-[0.8fr_1.2fr]">
             <div>
-              <p className="text-xs font-semibold uppercase text-cyan-200/60">Field guide</p>
-              <h2 className="mt-4 text-balance text-4xl font-semibold text-white">四步完成一次产品审计</h2>
-              <p className="mt-5 text-pretty text-sm leading-7 text-zinc-500">
+              <p className="text-xs font-semibold uppercase text-[color:var(--v-teal-lit)]">Field guide</p>
+              <h2 className="mt-4 text-balance text-4xl font-semibold text-[color:var(--v-t1)]">四步完成一次产品审计</h2>
+              <p className="mt-5 text-pretty text-sm leading-7 text-[color:var(--v-t3)]">
                 无需学习复杂框架。系统把成熟的产品方法论放进对话与审计流程，
                 让你专注于判断本身。
               </p>
-              <div className="mt-8 flex items-center gap-3 rounded-xl border border-cyan-300/15 bg-cyan-300/5 p-4">
-                <ShieldIcon size={20} className="shrink-0 text-cyan-200" />
-                <p className="text-xs leading-5 text-cyan-50/70">
+              <div className="mt-8 flex items-center gap-3 rounded-[12px] border border-[rgba(84,217,234,0.15)] bg-[rgba(84,217,234,0.5)] p-4">
+                <ShieldIcon size={20} className="shrink-0 text-[color:var(--v-teal-lit)]" />
+                <p className="text-xs leading-5 text-[color:var(--v-t1)]">
                   审计覆盖问题有效性、方案有效性、技术风险、商业可行性、用户采用和执行风险。
                 </p>
               </div>
@@ -232,11 +246,11 @@ export default function ProductPage() {
 
             <ol className="space-y-3">
               {STEPS.map(([title, body], index) => (
-                <li key={title} className="grid grid-cols-[3rem_1fr] gap-4 rounded-xl border border-white/10 bg-white/[0.02] p-5">
-                  <span className="font-mono text-sm text-cyan-200/60 tabular-nums">0{index + 1}</span>
+                <li key={title} className="grid grid-cols-[3rem_1fr] gap-4 rounded-[12px] border border-white/10 bg-white/[0.02] p-5">
+                  <span className="font-mono text-sm text-[color:var(--v-teal-lit)] tabular-nums">0{index + 1}</span>
                   <div>
-                    <h3 className="text-sm font-semibold text-white">{title}</h3>
-                    <p className="mt-2 text-pretty text-xs leading-6 text-zinc-500">{body}</p>
+                    <h3 className="text-sm font-semibold text-[color:var(--v-t1)]">{title}</h3>
+                    <p className="mt-2 text-pretty text-xs leading-6 text-[color:var(--v-t3)]">{body}</p>
                   </div>
                 </li>
               ))}
@@ -247,18 +261,18 @@ export default function ProductPage() {
 
       <section className="border-t border-white/10 px-5 py-24 lg:px-8">
         <div className="mx-auto max-w-5xl text-center">
-          <div className="mx-auto flex size-12 items-center justify-center rounded-xl border border-cyan-300/20 bg-cyan-300/10 text-cyan-200">
+          <div className="mx-auto flex size-12 items-center justify-center rounded-[12px] border border-[rgba(84,217,234,0.20)] bg-[rgba(78,143,168,0.1)] text-[color:var(--v-teal-lit)]">
             <SignalIcon size={21} />
           </div>
-          <h2 className="mt-7 text-balance text-4xl font-semibold text-white md:text-5xl">
+          <h2 className="mt-7 text-balance text-4xl font-semibold text-[color:var(--v-t1)] md:text-5xl">
             下一次重要评审之前，先让 AI 审计一遍。
           </h2>
-          <p className="mx-auto mt-5 max-w-2xl text-pretty text-sm leading-7 text-zinc-500">
+          <p className="mx-auto mt-5 max-w-2xl text-pretty text-sm leading-7 text-[color:var(--v-t3)]">
             用更低的成本暴露错误假设，用更清晰的证据推动组织共识。
           </p>
           <Link
             href="/"
-            className="mt-9 inline-flex h-12 items-center gap-2 rounded-lg bg-cyan-300 px-7 text-sm font-semibold text-[#031014] hover:bg-cyan-200"
+            className="mt-9 inline-flex h-12 items-center gap-2 rounded-lg bg-[var(--v-teal)] px-7 text-sm font-semibold text-[#031014] hover:bg-[rgba(143,201,219,1)]"
           >
             创建第一次产品推演
             <ArrowRightIcon size={15} />
@@ -267,7 +281,7 @@ export default function ProductPage() {
       </section>
 
       <footer className="border-t border-white/10 px-5 py-8">
-        <div className="mx-auto flex max-w-7xl items-center justify-between text-[10px] text-zinc-400">
+        <div className="mx-auto flex max-w-7xl items-center justify-between text-[12px] text-[color:var(--v-t3)]">
           <span>PM Brainstorm © 2026</span>
           <span className="hidden items-center gap-2 sm:flex">
             <CodeIcon size={12} />

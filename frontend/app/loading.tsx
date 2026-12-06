@@ -1,8 +1,8 @@
 export default function Loading() {
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-dark-900" role="status" aria-label="加载中">
+    <div className="flex min-h-dvh items-center justify-center bg-[var(--v-bg)]" role="status" aria-label="加载中">
       <svg
-        className="h-8 w-8 animate-spin text-brand-400"
+        className="h-8 w-8 animate-spin text-[color:var(--v-teal-lit)]"
         viewBox="0 0 24 24"
         fill="none"
         aria-hidden="true"

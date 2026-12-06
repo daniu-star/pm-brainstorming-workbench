@@ -1,0 +1,400 @@
+/* ============================================================
+   V14 THEME — matte warm dark, editorial weight
+   Source: .ardot/html/v14/*.html (final prototype palette)
+   Rules: one accent per screen, depth by luminance, no neon,
+   no glass recipe, five states on every interactive element.
+   ============================================================ */
+
+:root {
+  /* ink ladder (canvas -> raised -> edge) */
+  --v-bg: rgba(15, 22, 30, 0.90);
+  --v-bg-hi: rgba(22, 31, 41, 0.94);
+  --v-bg-lo: rgba(9, 14, 20, 0.96);
+  --v-card: rgba(190, 214, 238, 0.26);
+  --v-card-solid: #202a35;
+  --v-line: rgba(200, 220, 240, 0.38);
+  --v-line-soft: rgba(200, 220, 240, 0.26);
+  --v-line-strong: rgba(200, 220, 240, 0.46);
+
+  /* elevation ladder — depth read by luminance, not by more borders */
+  --v-elev-0: #101821;
+  --v-elev-1: #1e2833;
+  --v-elev-2: #26313d;
+  --v-elev-3: #2f3b49;
+  --sh-1: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 10px 24px rgba(0, 0, 0, 0.34);
+  --sh-2: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 22px 48px rgba(0, 0, 0, 0.46);
+  --sh-3: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 36px 80px rgba(0, 0, 0, 0.55);
+
+  /* paper ladder (warm off-white -> meta) */
+  --v-t1: #f4f1e9;
+  --v-t2: #cfd8e0;
+  --v-t3: #c4cfd9;
+  --v-t4: #a9b6c2;
+  --v-dim: #a5b3c0;
+
+  /* signal */
+  --v-teal: #5b9fba;
+  --v-teal-lit: #a6dcea;
+  --v-teal-deep: #3b6b7f;
+  --v-amber: #f0a04b;
+  --v-amber-lit: #f7c88e;
+  --v-sage: #a8d7ba;
+  --v-danger: #ee8f82;
+  --v-muted: #bcc8d4;
+  --v-danger-soft: #e8a49c;
+
+  /* type scale — six steps, no more */
+  --fs-label: 12px;
+  --fs-body: 15px;
+  --fs-lead: 20px;
+  --fs-h3: 24px;
+  --fs-h1: 34px;
+  --fs-hero: 52px;
+
+  /* geometry */
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --gap-1: 4px;
+  --gap-2: 8px;
+  --gap-3: 12px;
+  --gap-4: 16px;
+  --gap-5: 24px;
+  --gap-6: 32px;
+  --gap-7: 48px;
+  --gap-8: 64px;
+
+  /* motion — four durations, one curve family */
+  --d-fast: 120ms;
+  --d-base: 180ms;
+  --d-slow: 280ms;
+  --d-scene: 560ms;
+  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.45, 0, 0.55, 1);
+}
+
+html {
+  /* 实底只留在 html：页面容器用半透明的 --v-bg，让 body::before 的主光透上来 */
+  background: #111a22;
+}
+
+/* Self-hosted subsets (Noto Sans SC 400 / Noto Serif SC 600, ~1.2 MB total) */
+@font-face {
+  font-family: "V Sans";
+  src: url("/fonts/NotoSansSC-400.woff2") format("woff2");
+  font-weight: 400 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "V Serif";
+  src: url("/fonts/NotoSerifSC-600.woff2") format("woff2");
+  font-weight: 600 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+html,
+body {
+  color: var(--v-t1);
+}
+
+body {
+  background: transparent;
+}
+
+body {
+  font-family: "V Sans", var(--font-inter), "Inter", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  font-synthesis-weight: none;
+  font-size: var(--fs-body);
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-kerning: normal;
+}
+
+
+/* display type: serif headlines, one optical size */
+h1,
+.v-display,
+.hero-title {
+  font-family: "V Serif", "Songti SC", "SimSun", serif;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  line-height: 1.18;
+}
+
+/* the light: one soft key from the upper left, one cool rim lower right */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(1120px 820px at 12% -12%, rgba(190, 216, 240, 0.44), rgba(170, 198, 226, 0.13) 32%, transparent 64%),
+    radial-gradient(820px 600px at 94% 94%, rgba(224, 135, 37, 0.11), transparent 70%),
+    radial-gradient(700px 540px at 2% 100%, rgba(78, 143, 168, 0.12), transparent 72%),
+    linear-gradient(180deg, var(--v-bg-hi) 0%, var(--v-bg) 56%, var(--v-bg-lo) 100%);
+}
+
+::selection {
+  background: rgba(143, 201, 219, 0.26);
+  color: var(--v-t1);
+}
+
+h1,
+h2 {
+  font-size: var(--fs-h1);
+  line-height: 1.24;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+
+h3 {
+  font-size: var(--fs-h3);
+  line-height: 1.45;
+  font-weight: 700;
+}
+
+.lead {
+  font-size: var(--fs-lead);
+  line-height: 1.58;
+  color: var(--v-t2);
+}
+
+.meta {
+  font-size: var(--fs-label);
+  line-height: 1.7;
+  color: var(--v-t3);
+}
+
+.label {
+  font-size: var(--fs-label);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--v-t3);
+}
+
+/* display numerals: serif figures, tabular so digits do not shift while loading */
+.num {
+  font-family: "V Serif", "Songti SC", "SimSun", serif;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+/* ---- surfaces -------------------------------------------------------- */
+.surface {
+  background: var(--v-card);
+  border: 1px solid var(--v-line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-1);
+}
+
+.surface-quiet {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--v-line-soft);
+  border-radius: var(--r-lg);
+}
+
+.divider {
+  height: 1px;
+  background: var(--v-line-soft);
+  border: 0;
+}
+
+/* ---- controls -------------------------------------------------------- */
+.v-btn {
+  height: 44px;
+  min-width: 44px;
+  padding: 0 20px;
+  border-radius: var(--r-md);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-2);
+  font-size: var(--fs-body);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  border: 1px solid transparent;
+  transition:
+    background var(--d-fast) var(--ease-out),
+    border-color var(--d-fast) var(--ease-out),
+    color var(--d-fast) var(--ease-out),
+    box-shadow var(--d-fast) var(--ease-out);
+  cursor: pointer;
+}
+
+.v-btn-primary {
+  background: var(--v-amber);
+  color: #120e08;
+  box-shadow: 0 6px 20px rgba(224, 135, 37, 0.22);
+}
+.v-btn-primary:hover {
+  background: #f09a3b;
+}
+.v-btn-primary:active {
+  transform: translateY(1px);
+}
+
+.v-btn-ghost {
+  background: transparent;
+  border-color: var(--v-line);
+  color: var(--v-t2);
+}
+.v-btn-ghost:hover {
+  border-color: var(--v-line-strong);
+  color: var(--v-t1);
+}
+
+.v-btn-quiet {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--v-line-soft);
+  color: var(--v-t3);
+}
+
+.v-btn:disabled,
+.v-btn[aria-disabled="true"] {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--v-dim);
+  border-color: var(--v-line-soft);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.v-field {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--v-line);
+  border-radius: var(--r-md);
+  color: var(--v-t1);
+  font-size: var(--fs-body);
+  transition: border-color var(--d-fast) var(--ease-out), background var(--d-fast) var(--ease-out);
+}
+.v-field::placeholder {
+  color: var(--v-t4);
+}
+.v-field:hover {
+  border-color: var(--v-line-strong);
+}
+.v-field:focus {
+  outline: none;
+  border-color: var(--v-teal);
+  background: rgba(91, 154, 180, 0.08);
+}
+
+.v-chip {
+  height: 24px;
+  padding: 0 9px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--v-line);
+  color: var(--v-t2);
+  font-size: var(--fs-label);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.v-chip-amber {
+  color: var(--v-amber-lit);
+  border-color: rgba(240, 160, 75, 0.46);
+}
+.v-chip-teal {
+  color: var(--v-teal-lit);
+  border-color: rgba(143, 201, 219, 0.46);
+}
+.v-chip-sage {
+  color: var(--v-sage);
+  border-color: rgba(147, 194, 166, 0.44);
+}
+
+/* focus rings are never removed */
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--v-teal-lit);
+  outline-offset: 2px;
+  border-radius: var(--r-sm);
+}
+
+/* ---- stage track (one component, one meaning) ------------------------ */
+.stage-track {
+  display: flex;
+  gap: 0;
+}
+.stage-track > .seg {
+  flex: 1;
+  padding-top: 12px;
+  border-top: 1px solid rgba(214, 228, 242, 0.18);
+  font-size: var(--fs-label);
+  color: var(--v-t4);
+  letter-spacing: 0.02em;
+  position: relative;
+}
+.stage-track > .seg[data-state="done"] {
+  border-top-color: rgba(143, 201, 219, 0.62);
+  color: var(--v-t2);
+}
+.stage-track > .seg[data-state="now"] {
+  border-top-color: var(--v-teal-lit);
+  color: var(--v-t1);
+  font-weight: 700;
+}
+.stage-track > .seg[data-state="now"]::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--v-teal-lit);
+}
+
+/* ---- motion ---------------------------------------------------------- */
+@keyframes v-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.enter {
+  animation: v-enter var(--d-slow) var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---- scrollbar ------------------------------------------------------- */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(183, 205, 229, 0.22) transparent;
+}
+
+/* ---- compat layer -----------------------------------------------------
+   Components migrated from the zinc palette use three literal utilities.
+   Give the shared card recipe real depth (luminance + one soft shadow)
+   without editing 50 files: attribute selectors match the emitted class
+   names themselves.
+   --------------------------------------------------------------------- */
+[class*="bg-[var(--v-card)]"] {
+  box-shadow: var(--sh-1);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0) 132px);
+}
+[class*="bg-[var(--v-bg-hi)]"] {
+  box-shadow: var(--sh-2);
+}

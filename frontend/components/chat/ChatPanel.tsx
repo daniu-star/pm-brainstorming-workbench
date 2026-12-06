@@ -145,11 +145,11 @@ export function ChatPanel() {
   return (
     <div className="flex flex-col h-full min-h-0">
       {/* Chat header — group name */}
-      <div className="h-11 bg-dark-800/60 border-b border-zinc-800/40 flex items-center px-4 shrink-0">
-        <span className="text-sm font-medium text-zinc-300">
+      <div className="h-11 bg-[var(--v-card)] border-b border-[color:var(--v-line-soft)] flex items-center px-4 shrink-0">
+        <span className="text-sm font-medium text-[color:var(--v-t2)]">
           {chatTitle}
         </span>
-        <span className="ml-auto text-[10px] text-zinc-500">
+        <span className="ml-auto text-[12px] text-[color:var(--v-t3)]">
           {messages.length} 条消息
         </span>
       </div>
@@ -157,7 +157,7 @@ export function ChatPanel() {
       {displayError && (
         <div
           role="alert"
-          className="mx-3 mt-2 px-3 py-2 bg-red-900/20 border border-red-800/40 rounded-xl text-red-400 text-sm flex justify-between items-center gap-2"
+          className="mx-3 mt-2 px-3 py-2 bg-[rgba(196,87,74,0.1)] border border-[rgba(196,87,74,0.3)] rounded-[12px] text-[color:var(--v-danger)] text-sm flex justify-between items-center gap-2"
         >
           <span className="min-w-0 flex-1 break-words">{displayError}</span>
           <span className="flex shrink-0 items-center gap-1">
@@ -165,7 +165,7 @@ export function ChatPanel() {
               <button
                 onClick={() => void retryBrainstorm()}
                 disabled={isStreaming}
-                className="min-h-[40px] px-2 text-xs font-medium text-red-200 underline underline-offset-2 hover:text-red-100 disabled:cursor-not-allowed disabled:opacity-50"
+                className="min-h-[40px] px-2 text-xs font-medium text-[#e0a49c] underline underline-offset-2 hover:text-red-100 disabled:cursor-not-allowed disabled:opacity-70"
               >
                 重试上一步
               </button>
@@ -173,7 +173,7 @@ export function ChatPanel() {
             <button
               onClick={clearError}
               aria-label="关闭错误提示"
-              className="text-red-300 hover:text-red-200 ml-2 shrink-0 min-h-[44px] min-w-[44px] flex items-center justify-center"
+              className="text-[#e0a49c] hover:text-[#e0a49c] ml-2 shrink-0 min-h-[44px] min-w-[44px] flex items-center justify-center"
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
             </button>
@@ -182,21 +182,21 @@ export function ChatPanel() {
       )}
 
       {lastFailedSend && !isStreaming && (
-        <div className="mx-3 mt-2 px-3 py-2 bg-amber-900/20 border border-amber-800/40 rounded-xl text-amber-300 text-sm flex justify-between items-center gap-2">
+        <div className="mx-3 mt-2 px-3 py-2 bg-[rgba(224,135,37,0.08)] border border-[rgba(136,82,22,0.40)] rounded-[12px] text-[color:var(--v-amber)] text-sm flex justify-between items-center gap-2">
           <span className="truncate">
             发送失败{lastFailedSend.content ? `：${lastFailedSend.content.slice(0, 24)}${lastFailedSend.content.length > 24 ? "…" : ""}` : ""}
           </span>
           <span className="flex items-center gap-1 shrink-0">
             <button
               onClick={retrySend}
-              className="min-h-[40px] px-3 text-xs font-medium text-amber-200 hover:text-amber-100 underline underline-offset-2"
+              className="min-h-[40px] px-3 text-xs font-medium text-[color:var(--v-amber-lit)] hover:text-[color:var(--v-amber-lit)] underline underline-offset-2"
             >
               重试
             </button>
             <button
               onClick={clearLastFailedSend}
               aria-label="放弃重试"
-              className="min-h-[40px] min-w-[40px] flex items-center justify-center text-amber-300/70 hover:text-amber-200"
+              className="min-h-[40px] min-w-[40px] flex items-center justify-center text-[color:var(--v-amber-lit)] hover:text-[color:var(--v-amber-lit)]"
             >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
             </button>
@@ -207,27 +207,27 @@ export function ChatPanel() {
       {queuedHint && (
         <div
           role="status"
-          className="mx-3 mt-2 px-3 py-2 bg-zinc-800/60 border border-zinc-700/60 rounded-xl text-zinc-300 text-sm break-words"
+          className="mx-3 mt-2 px-3 py-2 bg-[rgba(255,255,255,0.06)] border border-[color:var(--v-line)] rounded-[12px] text-[color:var(--v-t2)] text-sm break-words"
         >
           {queuedHint}
         </div>
       )}
 
       {showPartialBrainstorm && (
-        <div className="mx-3 mt-2 px-3 py-2 bg-amber-900/20 border border-amber-800/40 rounded-xl text-amber-300 text-sm flex justify-between items-center gap-2">
+        <div className="mx-3 mt-2 px-3 py-2 bg-[rgba(224,135,37,0.08)] border border-[rgba(136,82,22,0.40)] rounded-[12px] text-[color:var(--v-amber)] text-sm flex justify-between items-center gap-2">
           <span className="min-w-0 flex-1 break-words">有专家本轮失败，可重试失败专家补齐</span>
           <span className="flex shrink-0 items-center gap-1">
             <button
               onClick={() => void retryPartialBrainstorm()}
               disabled={isStreaming}
-              className="min-h-[40px] px-3 text-xs font-medium text-amber-200 hover:text-amber-100 underline underline-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              className="min-h-[40px] px-3 text-xs font-medium text-[color:var(--v-amber-lit)] hover:text-[color:var(--v-amber-lit)] underline underline-offset-2 disabled:cursor-not-allowed disabled:opacity-70"
             >
               重试失败专家
             </button>
             <button
               onClick={() => setDismissedPartialRunId(partialBrainstormRunId)}
               aria-label="关闭部分失败提示"
-              className="min-h-[40px] min-w-[40px] flex items-center justify-center text-amber-300/70 hover:text-amber-200"
+              className="min-h-[40px] min-w-[40px] flex items-center justify-center text-[color:var(--v-amber-lit)] hover:text-[color:var(--v-amber-lit)]"
             >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
             </button>
@@ -236,12 +236,12 @@ export function ChatPanel() {
       )}
 
       {showStartDiscussion && (
-        <div className="mx-3 mt-2 flex flex-wrap items-center gap-2 rounded-xl border border-brand-500/30 bg-brand-600/10 px-3 py-2">
-          <span className="text-xs text-zinc-300">简报已就绪，四位专家可以开始讨论了。</span>
+        <div className="mx-3 mt-2 flex flex-wrap items-center gap-2 rounded-[12px] border border-[rgba(78,143,168,0.30)] bg-[rgba(48,107,127,0.10)] px-3 py-2">
+          <span className="text-xs text-[color:var(--v-t2)]">简报已就绪，四位专家可以开始讨论了。</span>
           <button
             onClick={requestDiscussion}
             disabled={isStreaming || discussionRequested}
-            className="ml-auto inline-flex min-h-[40px] items-center justify-center rounded-lg border border-brand-500/40 bg-brand-600/25 px-3 text-xs font-medium text-brand-300 transition-colors hover:bg-brand-600/35 disabled:cursor-not-allowed disabled:opacity-50"
+            className="ml-auto inline-flex min-h-[40px] items-center justify-center rounded-lg border border-[rgba(78,143,168,0.40)] bg-[rgba(48,107,127,0.25)] px-3 text-xs font-medium text-[color:var(--v-teal-lit)] transition-colors hover:bg-[rgba(48,107,127,0.35)] disabled:cursor-not-allowed disabled:opacity-70"
           >
             {discussionRequested ? "提交中…" : "开始讨论"}
           </button>

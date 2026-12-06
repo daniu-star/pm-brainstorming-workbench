@@ -6,7 +6,8 @@ import { useSessionStore } from "@/store/sessionStore";
 import { isAuditAnswerPhase } from "@/lib/phaseRouter";
 import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
 import { ROLES } from "@/lib/types";
-import { BrainIcon, VideoIcon, SendIcon, MicIcon, ArrowRightIcon } from "@/components/icons";
+import { BrainIcon, VideoIcon, SendIcon, ArrowRightIcon } from "@/components/icons";
+import { VoiceButton } from "@/components/common/VoiceButton";
 
 export function InputBox() {
   const router = useRouter();
@@ -67,19 +68,19 @@ export function InputBox() {
   const targetRoleInfo = ROLES.find((r) => r.id === targetRole);
 
   return (
-    <div className="px-4 py-3 border-t border-zinc-800/50 bg-dark-900/50">
+    <div className="px-4 py-3 border-t border-[color:var(--v-line-soft)] bg-[rgba(12,17,22,0.50)]">
       {/* Action bar */}
       <div className="flex items-center gap-3 mb-2">
         {phase === "coach" && (
           <>
-            <span className="text-xs text-amber-400/70 flex items-center gap-1">
-              <span className="w-1.5 h-1.5 bg-amber-500 rounded-full animate-pulse" />
+            <span className="text-xs text-[color:var(--v-amber-lit)] flex items-center gap-1">
+              <span className="w-1.5 h-1.5 bg-[var(--v-amber)] rounded-full animate-pulse" />
               产品教练正在帮你理清思路
             </span>
             <button
               onClick={skipCoach}
               disabled={isStreaming}
-              className="text-xs text-brand-300 hover:text-brand-400 transition-colors duration-200 disabled:opacity-40 ml-auto flex items-center gap-1 min-h-[44px] min-w-[44px] justify-center"
+              className="text-xs text-[color:var(--v-teal-lit)] hover:text-[color:var(--v-teal-lit)] transition-colors duration-200 disabled:opacity-60 ml-auto flex items-center gap-1 min-h-[44px] min-w-[44px] justify-center"
             >
               跳过引导，直接脑暴 <ArrowRightIcon size={14} />
             </button>
@@ -92,29 +93,29 @@ export function InputBox() {
             <button
               onClick={() => void generateCanvas()}
               disabled={isStreaming}
-              className="text-xs text-zinc-400 hover:text-emerald-400 transition-colors duration-200 disabled:opacity-40 flex items-center gap-1.5 min-h-[44px] min-w-[44px] justify-center"
+              className="text-xs text-[color:var(--v-t3)] hover:text-[color:var(--v-sage)] transition-colors duration-200 disabled:opacity-60 flex items-center gap-1.5 min-h-[44px] min-w-[44px] justify-center"
             >
               <BrainIcon size={14} /> 生成画布
             </button>
-            <span className="text-zinc-500">|</span>
+            <span className="text-[color:var(--v-t3)]">|</span>
             <button
               onClick={() => sessionId && router.push(`/session/${sessionId}/audit`)}
               disabled={isStreaming || !sessionId}
-              className="text-xs text-zinc-400 hover:text-cyan-300 transition-colors duration-150 disabled:opacity-40 flex items-center gap-1.5 min-h-[44px] min-w-[44px] justify-center"
+              className="text-xs text-[color:var(--v-t3)] hover:text-[color:var(--v-teal-lit)] transition-colors duration-150 disabled:opacity-60 flex items-center gap-1.5 min-h-[44px] min-w-[44px] justify-center"
             >
               <VideoIcon size={14} /> 进入 AI 审计
             </button>
           </>
         )}
         {auditing && (
-          <span className="text-xs text-red-400/70 flex items-center gap-1">
-            <span className="w-1.5 h-1.5 bg-red-500 rounded-full animate-pulse" />
+          <span className="text-xs text-[color:var(--v-danger)] flex items-center gap-1">
+            <span className="w-1.5 h-1.5 bg-[rgba(196,87,74,1)] rounded-full animate-pulse" />
             审计进行中 — 回答每个问题以继续
           </span>
         )}
         {v2Phase === "audit_completed" && (
-          <span className="text-xs text-emerald-400/70 flex items-center gap-1">
-            <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full" />
+          <span className="text-xs text-[color:var(--v-sage)] flex items-center gap-1">
+            <span className="w-1.5 h-1.5 bg-[rgba(127,169,140,1)] rounded-full" />
             审计已完成 — 可继续讨论或重新审计
           </span>
         )}
@@ -126,20 +127,20 @@ export function InputBox() {
           <button
             type="button"
             onClick={() => setTargetRole("all")}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-brand-400/40 bg-brand-500/10 px-3 py-1 text-xs font-medium text-brand-300 hover:bg-brand-500/20 transition-colors"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[rgba(84,217,234,0.34)] bg-[rgba(78,143,168,0.10)] px-3 py-1 text-xs font-medium text-[color:var(--v-teal-lit)] hover:bg-[rgba(78,143,168,0.20)] transition-colors"
             aria-label={`当前定向 ${targetRoleInfo.name}，点击恢复全员讨论`}
           >
             @ {targetRoleInfo.name}
-            <span aria-hidden="true" className="text-zinc-400">
+            <span aria-hidden="true" className="text-[color:var(--v-t3)]">
               ✕
             </span>
           </button>
-          <span className="text-[10px] text-zinc-500">已定向该角色，点击取消恢复群发</span>
+          <span className="text-[12px] text-[color:var(--v-t3)]">已定向该角色，点击取消恢复群发</span>
         </div>
       )}
 
       {speechError && (
-        <p role="alert" className="mb-2 rounded-lg border border-red-400/20 bg-red-400/5 px-3 py-2 text-[10px] text-red-300">
+        <p role="alert" className="mb-2 rounded-lg border border-[rgba(196,87,74,0.20)] bg-[rgba(196,87,74,0.5)] px-3 py-2 text-[12px] text-[#e0a49c]">
           {speechError}
         </p>
       )}
@@ -169,7 +170,7 @@ export function InputBox() {
                   ? "回答产品教练的问题"
                   : "输入你的想法或追问"
             }
-            className="w-full bg-dark-800 border border-zinc-700/50 rounded-xl px-4 py-2.5 text-sm text-zinc-200 placeholder-zinc-500 resize-none focus:outline-none focus:border-brand-500/50 focus:ring-2 focus:ring-brand-500/30 transition-all"
+            className="w-full bg-[var(--v-card)] border border-[color:var(--v-line)] rounded-[12px] px-4 py-2.5 text-sm text-[color:var(--v-t2)] placeholder-[rgba(154,166,178,1)] resize-none focus:outline-none focus:border-[rgba(78,143,168,0.50)] focus:ring-2 focus:ring-[rgba(78,143,168,0.30)] transition-all"
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();
@@ -178,23 +179,24 @@ export function InputBox() {
             }}
           />
         </div>
-        <button
-          onClick={isRecording ? stop : start}
-          disabled={isStreaming || !isSupported || status === "requesting"}
-          aria-label={isRecording ? "停止录音" : "语音输入"}
-          className={`shrink-0 w-12 h-12 min-w-[48px] min-h-[48px] rounded-xl transition-all duration-200 flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:ring-offset-2 focus:ring-offset-dark-900 ${
-            isRecording
-              ? "bg-red-600 hover:bg-red-500 text-white"
-              : "bg-zinc-800 hover:bg-zinc-700 text-zinc-400 hover:text-zinc-300 disabled:text-zinc-500"
-          }`}
-        >
-          <MicIcon size={18} />
-        </button>
+        <VoiceButton
+          size="icon"
+          isRecording={isRecording}
+          status={status}
+          supported={isSupported}
+          disabled={isStreaming}
+          ariaLabel="语音输入"
+          stopAriaLabel="停止录音"
+          onStart={() => {
+            void start();
+          }}
+          onStop={stop}
+        />
         <button
           onClick={handleSend}
           disabled={!input.trim() || isStreaming}
           aria-label="发送消息"
-          className="shrink-0 w-12 h-12 min-w-[48px] min-h-[48px] bg-brand-600 hover:bg-brand-500 disabled:bg-zinc-700 disabled:text-zinc-500 text-white rounded-xl transition-all duration-200 flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:ring-offset-2 focus:ring-offset-dark-900"
+          className="shrink-0 w-12 h-12 min-w-[48px] min-h-[48px] bg-[var(--v-teal)] hover:bg-[var(--v-teal-deep)] disabled:bg-[rgba(255,255,255,0.08)] disabled:text-[color:var(--v-t3)] text-[color:var(--v-t1)] rounded-[12px] transition-all duration-200 flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-[rgba(78,143,168,0.50)] focus:ring-offset-2 focus:ring-offset-dark-900"
         >
           <SendIcon size={18} />
         </button>

@@ -35,14 +35,14 @@ export function QuotaBadge() {
     .join(" · ");
   const tone =
     summary.kind === "exceeded"
-      ? "bg-red-500/10 text-red-300 border-red-500/30"
+      ? "bg-[rgba(196,87,74,0.1)] text-[#e0a49c] border-[rgba(196,87,74,0.3)]"
       : summary.kind === "warning"
-        ? "bg-amber-500/10 text-amber-300 border-amber-500/30"
-        : "bg-zinc-800/60 text-zinc-400 border-zinc-700/60";
+        ? "bg-[rgba(224,135,37,0.1)] text-[color:var(--v-amber)] border-[rgba(224,135,37,0.3)]"
+        : "bg-[rgba(255,255,255,0.06)] text-[color:var(--v-t3)] border-[color:var(--v-line)]";
 
   return (
     <span
-      className={`hidden items-center rounded-full border px-2 py-0.5 text-[11px] md:inline-flex ${tone}`}
+      className={`hidden items-center rounded-full border px-2 py-0.5 text-[12px] md:inline-flex ${tone}`}
       title={title}
       aria-label={`模型额度：${summary.label}`}
       data-quota-kind={summary.kind}

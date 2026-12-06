@@ -24,10 +24,10 @@ const AUDIT_DIMENSIONS: { key: string; label: string }[] = [
 type LatencyTone = "good" | "fair" | "poor" | "down";
 
 const LATENCY_TONE_STYLES: Record<LatencyTone, string> = {
-  good: "text-emerald-300",
-  fair: "text-amber-300",
-  poor: "text-red-300",
-  down: "text-red-300",
+  good: "text-[color:var(--v-sage)]",
+  fair: "text-[color:var(--v-amber)]",
+  poor: "text-[#e0a49c]",
+  down: "text-[#e0a49c]",
 };
 
 export function InterviewView({
@@ -157,12 +157,12 @@ export function InterviewView({
       <div className="grid min-h-0 flex-1 lg:grid-cols-[minmax(0,1fr)_420px]">
         <section className="audit-stage flex min-h-[430px] flex-col border-b border-white/10 lg:border-b-0 lg:border-r">
           <div className="relative z-10 flex items-center justify-between px-5 py-4">
-            <div className="flex items-center gap-2 text-[10px] text-zinc-500">
+            <div className="flex items-center gap-2 text-[12px] text-[color:var(--v-t3)]">
               <SignalIcon size={12} className={LATENCY_TONE_STYLES[latency.tone]} />
               {latency.label}
             </div>
-            <div className="flex items-center gap-2 rounded-full border border-red-300/20 bg-red-300/5 px-2.5 py-1 text-[10px] text-red-200">
-              <span className="size-1.5 animate-pulse rounded-full bg-red-300" />
+            <div className="flex items-center gap-2 rounded-full border border-[rgba(196,87,74,0.20)] bg-[rgba(196,87,74,0.5)] px-2.5 py-1 text-[12px] text-[#e0a49c]">
+              <span className="size-1.5 animate-pulse rounded-full bg-[rgba(196,87,74,1)]" />
               审计进行中
             </div>
           </div>
@@ -170,20 +170,20 @@ export function InterviewView({
           <div className="relative z-10 flex flex-1 items-center justify-center px-5 py-8">
             <div className="text-center">
               <div className="relative mx-auto flex size-40 items-center justify-center md:size-52">
-                <div className="audit-avatar-ring absolute inset-0 rounded-full border border-cyan-300/25" />
-                <div className="absolute inset-4 rounded-full border border-cyan-300/10" />
+                <div className="audit-avatar-ring absolute inset-0 rounded-full border border-[rgba(84,217,234,0.25)]" />
+                <div className="absolute inset-4 rounded-full border border-[rgba(84,217,234,0.10)]" />
                 <div className="flex size-28 items-center justify-center overflow-hidden rounded-full border border-white/10 bg-[#0b141d] shadow-2xl md:size-36">
                   <img src="/avatars/interviewer.svg" alt="AI 产品审计官" className="size-full object-cover" />
                 </div>
-                <span className="absolute bottom-3 right-3 flex size-8 items-center justify-center rounded-full border-4 border-[#071019] bg-emerald-400 text-emerald-950 md:bottom-5 md:right-5">
+                <span className="absolute bottom-3 right-3 flex size-8 items-center justify-center rounded-full border-4 border-[#071019] bg-[var(--v-sage)] text-emerald-950 md:bottom-5 md:right-5">
                   <MicIcon size={13} />
                 </span>
               </div>
 
               <div className="mt-6">
-                <p className="text-xs font-medium uppercase text-cyan-200/60">Lead Product Auditor</p>
-                <h2 className="mt-2 text-xl font-semibold text-white">AI 产品审计官</h2>
-                <p className="mt-2 text-xs text-zinc-500">
+                <p className="text-xs font-medium uppercase text-[color:var(--v-teal-lit)]">Lead Product Auditor</p>
+                <h2 className="mt-2 text-xl font-semibold text-[color:var(--v-t1)]">AI 产品审计官</h2>
+                <p className="mt-2 text-xs text-[color:var(--v-t3)]">
                   {isStreaming ? "正在分析你的回答…" : isPlayingAudio ? "正在发言…" : "等待你的回答"}
                 </p>
               </div>
@@ -192,7 +192,7 @@ export function InterviewView({
                 {Array.from({ length: 18 }, (_, index) => (
                   <span
                     key={index}
-                    className={`w-0.5 rounded-full bg-cyan-300/80 ${
+                    className={`w-0.5 rounded-full bg-[rgba(84,217,234,0.80)] ${
                       isStreaming || isPlayingAudio ? "audit-wave-bar" : ""
                     }`}
                     style={{ height: `${8 + ((index * 7) % 18)}px` }}
@@ -206,10 +206,10 @@ export function InterviewView({
             )}
           </div>
 
-          <div className="relative z-10 border-t border-white/10 bg-black/20 px-5 py-4">
+          <div className="relative z-10 border-t border-white/10 bg-[rgba(0,0,0,0.2)] px-5 py-4">
             <div className="mb-3 flex items-center justify-between">
-              <span className="text-[10px] font-medium uppercase text-zinc-500">Audit coverage</span>
-              <span className="font-mono text-[10px] text-cyan-200 tabular-nums">
+              <span className="text-[12px] font-medium uppercase text-[color:var(--v-t3)]">Audit coverage</span>
+              <span className="font-mono text-[12px] text-[color:var(--v-teal-lit)] tabular-nums">
                 {auditProgress} / {AUDIT_DIMENSIONS.length}
               </span>
             </div>
@@ -220,10 +220,10 @@ export function InterviewView({
                 return (
                   <div
                     key={dimension.key}
-                    className={`rounded-md border px-2 py-2 text-center text-[10px] ${
+                    className={`rounded-md border px-2 py-2 text-center text-[12px] ${
                       isCovered
-                        ? "border-cyan-300/25 bg-cyan-300/5 text-cyan-100"
-                        : "border-white/10 text-zinc-600"
+                        ? "border-[rgba(84,217,234,0.25)] bg-[rgba(84,217,234,0.5)] text-[color:var(--v-teal-lit)]"
+                        : "border-white/10 text-[color:var(--v-dim)]"
                     }`}
                   >
                     {dimension.label}
@@ -237,10 +237,10 @@ export function InterviewView({
         <aside className="flex min-h-0 flex-col bg-[#080c12]">
           <div className="flex h-12 shrink-0 items-center justify-between border-b border-white/10 px-4">
             <div className="flex items-center gap-2">
-              <BrainIcon size={14} className="text-cyan-200" />
-              <span className="text-xs font-semibold text-zinc-200">审计纪要</span>
+              <BrainIcon size={14} className="text-[color:var(--v-teal-lit)]" />
+              <span className="text-xs font-semibold text-[color:var(--v-t2)]">审计纪要</span>
             </div>
-            <span className="flex items-center gap-1.5 text-[10px] text-zinc-500">
+            <span className="flex items-center gap-1.5 text-[12px] text-[color:var(--v-t3)]">
               <ShieldIcon size={10} />
               自动记录
             </span>
@@ -252,14 +252,14 @@ export function InterviewView({
               <div
                 role="status"
                 aria-live="polite"
-                className="mx-2 mb-2 flex items-center justify-between gap-2 rounded-lg border border-amber-400/25 bg-amber-400/5 px-3 py-2 text-[10px] leading-4 text-amber-200"
+                className="mx-2 mb-2 flex items-center justify-between gap-2 rounded-lg border border-[rgba(224,135,37,0.25)] bg-[rgba(224,135,37,0.5)] px-3 py-2 text-[12px] leading-4 text-[color:var(--v-amber-lit)]"
               >
                 <span>{ttsNotice}</span>
                 <button
                   type="button"
                   onClick={() => setTtsNotice(null)}
                   aria-label="关闭提示"
-                  className="shrink-0 text-amber-300/70 transition-colors hover:text-amber-200"
+                  className="shrink-0 text-[color:var(--v-amber-lit)] transition-colors hover:text-[color:var(--v-amber-lit)]"
                 >
                   ✕
                 </button>
@@ -268,9 +268,9 @@ export function InterviewView({
 
             {/* B046：TTS 播放时高亮当前播报内容（文字始终展示于消息列表，此处为字幕条） */}
             {interviewMode === "voice" && isPlayingAudio && speakingText && (
-              <div className="mx-2 mb-2 rounded-lg bg-cyan-400/5 px-3 py-2 ring-1 ring-cyan-400/50">
-                <p className="mb-0.5 text-[10px] font-medium uppercase text-cyan-300/70">正在播报</p>
-                <p className="max-h-20 overflow-y-auto text-xs leading-5 text-zinc-200">{speakingText}</p>
+              <div className="mx-2 mb-2 rounded-lg bg-[rgba(78,143,168,0.5)] px-3 py-2 ring-1 ring-[rgba(78,143,168,0.50)]">
+                <p className="mb-0.5 text-[12px] font-medium uppercase text-[color:var(--v-teal-lit)]">正在播报</p>
+                <p className="max-h-20 overflow-y-auto text-xs leading-5 text-[color:var(--v-t2)]">{speakingText}</p>
               </div>
             )}
 

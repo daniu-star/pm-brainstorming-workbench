@@ -218,22 +218,61 @@ function LoginForm() {
   };
 
   return (
-    <main className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-dark-900 px-5 py-12 text-zinc-100">
+    <main className="relative flex min-h-dvh overflow-hidden bg-[var(--v-bg)] text-[color:var(--v-t1)]">
       <div className="landing-grid" aria-hidden="true" />
       <div className="landing-vignette" aria-hidden="true" />
 
-      <section className="relative z-10 w-full max-w-md overflow-hidden rounded-2xl border border-white/10 bg-dark-800/95 shadow-2xl shadow-black/50 backdrop-blur-xl">
+      <div className="relative z-10 mx-auto grid w-full max-w-[1180px] items-center gap-16 px-8 py-16 lg:grid-cols-[1.05fr_420px]">
+        <div className="relative hidden lg:block">
+          <div aria-hidden="true" className="pointer-events-none absolute -inset-x-10 -inset-y-8 overflow-hidden rounded-[18px]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/img/l1-night-window.jpg"
+              alt=""
+              className="h-full w-full object-cover opacity-[0.55] saturate-[0.58]"
+            />
+            <div className="absolute inset-0 bg-[linear-gradient(112deg,rgba(12,17,22,0.86)_0%,rgba(12,17,22,0.70)_40%,rgba(12,17,22,0.34)_76%,rgba(12,17,22,0.12)_100%)]" />
+            <div className="absolute inset-0 bg-[radial-gradient(720px_520px_at_8%_-10%,rgba(190,216,240,0.34),transparent_66%)]" />
+          </div>
+          <div className="relative z-10">
+          <p className="label">PM BRAINSTORM</p>
+          <h1 className="mt-5 text-[52px] font-bold leading-[1.16]">
+            先过审，
+            <br />
+            再上线。
+          </h1>
+          <p className="lead mt-6 max-w-[440px]">
+            四种角色同一张台面，六维审计逐题追问，结论可回溯到原话。
+          </p>
+          <dl className="mt-12 grid max-w-[420px] gap-5">
+            <div className="grid grid-cols-[92px_1fr] items-baseline gap-4">
+              <dt className="text-[24px] font-bold tabular-nums text-[color:var(--v-t1)]">04</dt>
+              <dd className="meta">常驻席位：CTO、产品设计、商业运营、目标用户</dd>
+            </div>
+            <div className="grid grid-cols-[92px_1fr] items-baseline gap-4">
+              <dt className="text-[24px] font-bold tabular-nums text-[color:var(--v-t1)]">06</dt>
+              <dd className="meta">审计维度：证据、用户接受、落地成本逐项判定</dd>
+            </div>
+            <div className="grid grid-cols-[92px_1fr] items-baseline gap-4">
+              <dt className="text-[24px] font-bold tabular-nums text-[color:var(--v-t1)]">05</dt>
+              <dd className="meta">闭环阶段：从澄清到上线判定，每轮产物标注落地状态</dd>
+            </div>
+          </dl>
+          </div>
+        </div>
+
+        <section className="relative w-full max-w-[420px] overflow-hidden rounded-[12px] border border-[color:var(--v-line)] bg-[var(--v-card)]">
         <div className="border-b border-white/10 px-7 py-6">
-          <div className="flex size-11 items-center justify-center rounded-xl border border-cyan-300/30 bg-cyan-300/10 text-cyan-200">
+          <div className="flex size-11 items-center justify-center rounded-[12px] border border-[rgba(84,217,234,0.30)] bg-[rgba(78,143,168,0.1)] text-[color:var(--v-teal-lit)]">
             <BrainIcon size={21} />
           </div>
-          <p className="mt-6 text-[10px] font-semibold uppercase tracking-[0.18em] text-cyan-200/60">
+          <p className="mt-6 text-[12px] font-semibold uppercase tracking-[0.18em] text-[color:var(--v-teal-lit)]">
             PM Brainstorm · Secure Access
           </p>
-          <h1 className="mt-2 text-2xl font-semibold text-white">
+          <h1 className="mt-2 text-2xl font-semibold text-[color:var(--v-t1)]">
             {mode === "password" ? "使用管理员密码登录" : "使用邮箱登录工作台"}
           </h1>
-          <p className="mt-2 text-sm leading-6 text-zinc-500">
+          <p className="mt-2 text-sm leading-6 text-[color:var(--v-t3)]">
             {mode === "password"
               ? "这条登录路径完全不依赖邮件通道，适合容器平台封掉 SMTP 的部署。"
               : "无需密码，我们会向你的邮箱发送一次性验证码。"}
@@ -241,12 +280,12 @@ function LoginForm() {
         </div>
 
         {emailUnavailable && passwordAvailable && mode === "email" && (
-          <div className="mx-7 mt-5 rounded-lg border border-amber-300/25 bg-amber-300/5 px-3 py-2.5 text-xs leading-5 text-amber-200">
+          <div className="mx-7 mt-5 rounded-lg border border-[rgba(237,179,107,0.25)] bg-[rgba(237,179,107,0.5)] px-3 py-2.5 text-xs leading-5 text-[color:var(--v-amber-lit)]">
             当前部署没有可用的邮件通道（验证码只会写进服务日志）。建议改用
             <button
               type="button"
               onClick={() => switchMode("password")}
-              className="mx-1 underline decoration-amber-300/40 underline-offset-2 hover:text-amber-100"
+              className="mx-1 underline decoration-[rgba(237,179,107,0.40)] underline-offset-2 hover:text-[color:var(--v-amber-lit)]"
             >
               管理员密码登录
             </button>
@@ -257,7 +296,7 @@ function LoginForm() {
         <form onSubmit={submit} className="px-7 py-7">
           {mode === "email" ? (
             <>
-              <label htmlFor="login-email" className="mb-2 block text-xs font-medium text-zinc-300">
+              <label htmlFor="login-email" className="mb-2 block text-xs font-medium text-[color:var(--v-t2)]">
                 邮箱地址
               </label>
               <input
@@ -269,20 +308,20 @@ function LoginForm() {
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 placeholder="name@example.com"
-                className="h-12 w-full rounded-xl border border-white/10 bg-black/20 px-4 text-sm text-white outline-none transition-colors placeholder:text-zinc-500 focus:border-cyan-300/45 focus:ring-2 focus:ring-cyan-300/10 disabled:text-zinc-500"
+                className="h-12 w-full rounded-[12px] border border-white/10 bg-[rgba(0,0,0,0.2)] px-4 text-sm text-[color:var(--v-t1)] outline-none transition-colors placeholder:text-[color:var(--v-t3)] focus:border-[rgba(84,217,234,0.45)] focus:ring-2 focus:ring-[rgba(84,217,234,0.10)] disabled:text-[color:var(--v-t3)]"
               />
 
               {step === "code" && (
                 <div className="mt-5">
                   <div className="mb-2 flex items-center justify-between">
-                    <label htmlFor="login-code" className="text-xs font-medium text-zinc-300">
+                    <label htmlFor="login-code" className="text-xs font-medium text-[color:var(--v-t2)]">
                       六位验证码
                     </label>
                     <button
                       type="button"
                       disabled={cooldown > 0 || sendingCode}
                       onClick={() => void sendCode()}
-                      className="text-[10px] text-cyan-200 transition-colors hover:text-cyan-100 disabled:text-zinc-500"
+                      className="text-[12px] text-[color:var(--v-teal-lit)] transition-colors hover:text-[color:var(--v-teal-lit)] disabled:text-[color:var(--v-t3)]"
                     >
                       {cooldown > 0 ? `${cooldown} 秒后重发` : sendingCode ? "发送中..." : "重新发送"}
                     </button>
@@ -297,14 +336,14 @@ function LoginForm() {
                     onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
                     placeholder="000000"
                     autoFocus
-                    className="h-14 w-full rounded-xl border border-white/10 bg-black/20 px-4 text-center font-mono text-xl tracking-[0.45em] text-white outline-none transition-colors placeholder:text-zinc-500 focus:border-cyan-300/45 focus:ring-2 focus:ring-cyan-300/10"
+                    className="h-14 w-full rounded-[12px] border border-white/10 bg-[rgba(0,0,0,0.2)] px-4 text-center font-mono text-xl tracking-[0.45em] text-[color:var(--v-t1)] outline-none transition-colors placeholder:text-[color:var(--v-t3)] focus:border-[rgba(84,217,234,0.45)] focus:ring-2 focus:ring-[rgba(84,217,234,0.10)]"
                   />
                 </div>
               )}
             </>
           ) : (
             <>
-              <label htmlFor="login-password" className="mb-2 block text-xs font-medium text-zinc-300">
+              <label htmlFor="login-password" className="mb-2 block text-xs font-medium text-[color:var(--v-t2)]">
                 管理员密码
               </label>
               <input
@@ -316,10 +355,10 @@ function LoginForm() {
                 onChange={(event) => setPassword(event.target.value)}
                 placeholder="请输入管理员密码"
                 autoFocus
-                className="h-12 w-full rounded-xl border border-white/10 bg-black/20 px-4 text-sm text-white outline-none transition-colors placeholder:text-zinc-500 focus:border-cyan-300/45 focus:ring-2 focus:ring-cyan-300/10"
+                className="h-12 w-full rounded-[12px] border border-white/10 bg-[rgba(0,0,0,0.2)] px-4 text-sm text-[color:var(--v-t1)] outline-none transition-colors placeholder:text-[color:var(--v-t3)] focus:border-[rgba(84,217,234,0.45)] focus:ring-2 focus:ring-[rgba(84,217,234,0.10)]"
               />
               {methods?.password_emails?.length ? (
-                <p className="mt-3 text-[11px] leading-5 text-zinc-500">
+                <p className="mt-3 text-[12px] leading-5 text-[color:var(--v-t3)]">
                   密码登录绑定账号：{methods.password_emails.join("、")}
                 </p>
               ) : null}
@@ -329,7 +368,7 @@ function LoginForm() {
           {notice && (
             <p
               role="status"
-              className="mt-4 rounded-lg border border-amber-300/25 bg-amber-300/5 px-3 py-2.5 text-xs leading-5 text-amber-200"
+              className="mt-4 rounded-lg border border-[rgba(237,179,107,0.25)] bg-[rgba(237,179,107,0.5)] px-3 py-2.5 text-xs leading-5 text-[color:var(--v-amber-lit)]"
             >
               {notice}
             </p>
@@ -338,7 +377,7 @@ function LoginForm() {
           {error && (
             <p
               role="alert"
-              className="mt-4 rounded-lg border border-red-400/20 bg-red-400/5 px-3 py-2.5 text-xs leading-5 text-red-300"
+              className="mt-4 rounded-lg border border-[rgba(196,87,74,0.20)] bg-[rgba(196,87,74,0.5)] px-3 py-2.5 text-xs leading-5 text-[#e0a49c]"
             >
               {error}
             </p>
@@ -350,7 +389,7 @@ function LoginForm() {
               busy ||
               (mode === "password" ? !password : !email.trim() || (step === "code" && code.length !== 6))
             }
-            className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-cyan-300 text-sm font-semibold text-[#031014] transition-colors hover:bg-cyan-200 disabled:cursor-not-allowed disabled:bg-zinc-800 disabled:text-zinc-500"
+            className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-[12px] bg-[var(--v-teal)] text-sm font-semibold text-[#031014] transition-colors hover:bg-[rgba(143,201,219,1)] disabled:cursor-not-allowed disabled:bg-[rgba(255,255,255,0.06)] disabled:text-[color:var(--v-t3)]"
           >
             {busy ? (
               <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
@@ -371,7 +410,7 @@ function LoginForm() {
                 setCode("");
                 setError(null);
               }}
-              className="mt-3 h-10 w-full text-xs text-zinc-500 hover:text-zinc-300"
+              className="mt-3 h-10 w-full text-xs text-[color:var(--v-t3)] hover:text-[color:var(--v-t2)]"
             >
               更换邮箱
             </button>
@@ -381,27 +420,28 @@ function LoginForm() {
             <button
               type="button"
               onClick={() => switchMode(mode === "password" ? "email" : "password")}
-              className="mt-3 h-10 w-full text-xs text-zinc-500 hover:text-zinc-300"
+              className="mt-3 h-10 w-full text-xs text-[color:var(--v-t3)] hover:text-[color:var(--v-t2)]"
             >
               {mode === "password" ? "改用邮箱验证码登录" : "改用管理员密码登录"}
             </button>
           )}
         </form>
 
-        <div className="flex items-center justify-center gap-2 border-t border-white/10 bg-black/15 px-6 py-4 text-[10px] text-zinc-500">
-          <ShieldIcon size={12} className="text-emerald-300/70" />
+        <div className="flex items-center justify-center gap-2 border-t border-white/10 bg-black/15 px-6 py-4 text-[12px] text-[color:var(--v-t3)]">
+          <ShieldIcon size={12} className="text-[color:var(--v-sage)]" />
           {mode === "password"
             ? "密码只做本地哈希校验，不会写入浏览器存储"
             : "验证码仅用于登录，不会向第三方公开邮箱"}
         </div>
-      </section>
+        </section>
+      </div>
     </main>
   );
 }
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="min-h-dvh bg-dark-900" />}>
+    <Suspense fallback={<div className="min-h-dvh bg-[var(--v-bg)]" />}>
       <LoginForm />
     </Suspense>
   );

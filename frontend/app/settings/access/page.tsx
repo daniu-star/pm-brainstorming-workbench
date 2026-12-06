@@ -7,7 +7,8 @@
  * 只有「退出共享」这一个动作——它删除的是我自己的 session_shares 行，不会
  * 影响其他成员，也不会影响会话所有者。
  */
-import Link from "next/link";
+import Link from "next/link";import { SettingsTabs } from "@/components/layout/SettingsTabs";
+
 import { useCallback, useEffect, useState } from "react";
 import { ArrowRightIcon, LayersIcon, ShieldIcon } from "@/components/icons";
 import { errorMessage } from "@/lib/api";
@@ -26,7 +27,7 @@ import {
   type OwnedSession,
 } from "@/lib/access";
 
-const CARD_CLASS = "rounded-2xl border border-zinc-800/70 bg-dark-800/60 p-4";
+const CARD_CLASS = "rounded-[12px] border border-[color:var(--v-line)] bg-[var(--v-card)] p-4";
 
 export default function AccessSettingsPage() {
   const [overview, setOverview] = useState<AccessOverview | null>(null);
@@ -75,25 +76,25 @@ export default function AccessSettingsPage() {
   return (
     <main
       id="main-content"
-      className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-6 px-4 py-10"
+      className="mx-auto flex min-h-dvh w-full max-w-[1080px] flex-col gap-5 px-6 py-10"
     >
       <header className="flex flex-col gap-2">
         <Link
           href="/"
-          className="inline-flex w-fit items-center gap-1 text-xs text-zinc-500 transition-colors hover:text-zinc-300"
+          className="inline-flex w-fit items-center gap-1 text-xs text-[color:var(--v-t3)] transition-colors hover:text-[color:var(--v-t2)]"
         >
           <ArrowRightIcon size={14} className="rotate-180" />
           返回工作台
         </Link>
         <div className="flex items-center gap-2">
-          <ShieldIcon size={22} className="text-brand-300" />
-          <h1 className="text-xl font-semibold text-zinc-100">权限总览</h1>
+          <ShieldIcon size={22} className="text-[color:var(--v-teal-lit)]" />
+          <h1 className="text-xl font-semibold text-[color:var(--v-t1)]">权限总览</h1>
         </div>
-        <p className="text-sm leading-6 text-zinc-400">
+        <p className="text-sm leading-6 text-[color:var(--v-t3)]">
           谁在用你创建的会话、你被加进了哪些会话、成员组里都有谁，都在这一页。
           共享是会话级授权：所有者可以改成员与角色，可操作成员能提交命令，只读成员只能看。
         </p>
-        <p role="status" className="text-xs text-zinc-500">
+        <p role="status" className="text-xs text-[color:var(--v-t3)]">
           {accessTotalsText(overview?.totals)}
         </p>
         <div className="flex flex-wrap items-center gap-2">
@@ -101,13 +102,13 @@ export default function AccessSettingsPage() {
             type="button"
             onClick={() => void reload()}
             disabled={loading}
-            className="min-h-[36px] rounded-lg border border-zinc-700/70 px-3 text-xs text-zinc-300 hover:bg-zinc-800/60 disabled:opacity-50"
+            className="min-h-[36px] rounded-lg border border-[color:var(--v-line-strong)] px-3 text-xs text-[color:var(--v-t2)] hover:bg-[rgba(255,255,255,0.06)] disabled:opacity-70"
           >
             {loading ? "刷新中…" : "刷新"}
           </button>
           <Link
             href="/settings/team"
-            className="min-h-[36px] inline-flex items-center gap-2 rounded-lg border border-zinc-700/70 px-3 text-xs text-zinc-300 hover:bg-zinc-800/60"
+            className="min-h-[36px] inline-flex items-center gap-2 rounded-lg border border-[color:var(--v-line-strong)] px-3 text-xs text-[color:var(--v-t2)] hover:bg-[rgba(255,255,255,0.06)]"
           >
             <LayersIcon size={14} />
             管理成员组
@@ -115,62 +116,64 @@ export default function AccessSettingsPage() {
         </div>
       </header>
 
+      <SettingsTabs current="access" />
+
       {notice ? (
-        <p role="status" className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
+        <p role="status" className="rounded-[12px] border border-[rgba(224,135,37,0.34)] bg-[rgba(224,135,37,0.1)] px-3 py-2 text-xs text-[color:var(--v-amber-lit)]">
           {notice}
         </p>
       ) : null}
 
       {loadError ? (
-        <p role="alert" className="rounded-xl border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-300">
+        <p role="alert" className="rounded-[12px] border border-[rgba(196,87,74,0.34)] bg-[rgba(196,87,74,0.1)] px-3 py-2 text-xs text-[#e0a49c]">
           {loadError}
         </p>
       ) : null}
 
       <section aria-label="我创建的会话" className="flex flex-col gap-3">
-        <h2 className="text-xs font-semibold text-zinc-200">
+        <h2 className="text-xs font-semibold text-[color:var(--v-t2)]">
           我创建的会话{overview ? `（${overview.owned.length}）` : ""}
         </h2>
         {overview === null ? (
-          <p className="text-xs text-zinc-500">{placeholder}</p>
+          <p className="text-xs text-[color:var(--v-t3)]">{placeholder}</p>
         ) : overview.owned.length === 0 ? (
-          <p className="text-xs text-zinc-500">还没有创建任何会话。</p>
+          <p className="text-xs text-[color:var(--v-t3)]">还没有创建任何会话。</p>
         ) : (
           overview.owned.map((item) => <OwnedCard key={item.session_id} item={item} />)
         )}
       </section>
 
       <section aria-label="共享给我的会话" className="flex flex-col gap-3">
-        <h2 className="text-xs font-semibold text-zinc-200">
+        <h2 className="text-xs font-semibold text-[color:var(--v-t2)]">
           共享给我的会话{overview ? `（${overview.incoming.length}）` : ""}
         </h2>
         {overview === null ? (
-          <p className="text-xs text-zinc-500">{placeholder}</p>
+          <p className="text-xs text-[color:var(--v-t3)]">{placeholder}</p>
         ) : overview.incoming.length === 0 ? (
-          <p className="text-xs text-zinc-500">暂时没有别人共享给你的会话。</p>
+          <p className="text-xs text-[color:var(--v-t3)]">暂时没有别人共享给你的会话。</p>
         ) : (
           overview.incoming.map((item) => {
             const badge = sessionRoleBadge(item.role);
             return (
               <article key={item.session_id} className={CARD_CLASS}>
                 <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="min-w-0 flex-1 truncate text-sm font-medium text-zinc-100">
+                  <h3 className="min-w-0 flex-1 truncate text-sm font-medium text-[color:var(--v-t1)]">
                     {item.title}
                   </h3>
                   {badge ? (
-                    <span className="shrink-0 rounded-full border border-brand-500/40 bg-brand-600/10 px-2 text-[11px] text-brand-200">
+                    <span className="shrink-0 rounded-full border border-[rgba(78,143,168,0.40)] bg-[rgba(48,107,127,0.10)] px-2 text-[12px] text-[color:var(--v-teal-lit)]">
                       {badge}
                     </span>
                   ) : null}
                 </div>
-                <p className="mt-1 text-[11px] text-zinc-500">
+                <p className="mt-1 text-[12px] text-[color:var(--v-t3)]">
                   来自 {item.owner_email} · {phaseLabel(item.phase)} · 更新于{" "}
                   {formatUpdated(item.updated_at)}
                 </p>
                 <div className="mt-3 flex flex-wrap items-center gap-2">
                   <Link
                     href={`/session/${item.session_id}`}
-                    className="inline-flex min-h-[32px] items-center rounded-lg border border-zinc-700/70 px-2.5 text-[11px] text-zinc-200 hover:bg-zinc-800/60"
+                    className="inline-flex min-h-[32px] items-center rounded-lg border border-[color:var(--v-line-strong)] px-2.5 text-[12px] text-[color:var(--v-t2)] hover:bg-[rgba(255,255,255,0.06)]"
                   >
                     打开会话
                   </Link>
@@ -179,7 +182,7 @@ export default function AccessSettingsPage() {
                     onClick={() => void leave(item)}
                     disabled={busyId === item.session_id}
                     aria-label={`退出共享：${item.title}`}
-                    className="min-h-[32px] rounded-lg px-2 text-[11px] text-zinc-400 hover:text-red-300 disabled:opacity-50"
+                    className="min-h-[32px] rounded-lg px-2 text-[12px] text-[color:var(--v-t3)] hover:text-[#e0a49c] disabled:opacity-70"
                   >
                     {busyId === item.session_id ? "处理中…" : "退出共享"}
                   </button>
@@ -191,15 +194,15 @@ export default function AccessSettingsPage() {
       </section>
 
       <section aria-label="我的成员组" className="flex flex-col gap-3">
-        <h2 className="text-xs font-semibold text-zinc-200">
+        <h2 className="text-xs font-semibold text-[color:var(--v-t2)]">
           我的成员组{overview ? `（${overview.groups.length}）` : ""}
         </h2>
         {overview === null ? (
-          <p className="text-xs text-zinc-500">{placeholder}</p>
+          <p className="text-xs text-[color:var(--v-t3)]">{placeholder}</p>
         ) : overview.groups.length === 0 ? (
-          <p className="text-xs text-zinc-500">
+          <p className="text-xs text-[color:var(--v-t3)]">
             还没有成员组，去
-            <Link href="/settings/team" className="mx-1 text-brand-300 underline-offset-2 hover:underline">
+            <Link href="/settings/team" className="mx-1 text-[color:var(--v-teal-lit)] underline-offset-2 hover:underline">
               团队工作区
             </Link>
             建一个，就能在会话里一次性共享给多人。
@@ -208,12 +211,12 @@ export default function AccessSettingsPage() {
           overview.groups.map((group) => (
             <article key={group.id} className={CARD_CLASS}>
               <div className="flex flex-wrap items-center gap-2">
-                <h3 className="text-sm font-medium text-zinc-100">{group.name}</h3>
-                <span className="rounded-full border border-zinc-700/70 px-2 text-[11px] text-zinc-400">
+                <h3 className="text-sm font-medium text-[color:var(--v-t1)]">{group.name}</h3>
+                <span className="rounded-full border border-[color:var(--v-line-strong)] px-2 text-[12px] text-[color:var(--v-t3)]">
                   {group.members.length} 人
                 </span>
               </div>
-              <p className="mt-1 text-[11px] text-zinc-500">
+              <p className="mt-1 text-[12px] text-[color:var(--v-t3)]">
                 {group.members.length === 0
                   ? "还没有成员"
                   : group.members
@@ -225,7 +228,7 @@ export default function AccessSettingsPage() {
         )}
       </section>
 
-      <footer className="text-[11px] leading-5 text-zinc-500">
+      <footer className="text-[12px] leading-5 text-[color:var(--v-t3)]">
         安全提醒：「可操作」成员能替你提交命令，额度与模型 Key 仍记在会话所有者名下；
         不再需要的共享请及时移除，退出共享只影响你自己。
       </footer>
@@ -237,12 +240,12 @@ function OwnedCard({ item }: { item: OwnedSession }) {
   return (
     <article className={CARD_CLASS}>
       <div className="flex flex-wrap items-center gap-2">
-        <h3 className="min-w-0 flex-1 truncate text-sm font-medium text-zinc-100">{item.title}</h3>
-        <span className="shrink-0 rounded-full border border-zinc-700/70 px-2 text-[11px] text-zinc-400">
+        <h3 className="min-w-0 flex-1 truncate text-sm font-medium text-[color:var(--v-t1)]">{item.title}</h3>
+        <span className="shrink-0 rounded-full border border-[color:var(--v-line-strong)] px-2 text-[12px] text-[color:var(--v-t3)]">
           {phaseLabel(item.phase)}
         </span>
       </div>
-      <p className="mt-1 text-[11px] text-zinc-500">
+      <p className="mt-1 text-[12px] text-[color:var(--v-t3)]">
         {sharesSummary(item.shares)} · 更新于 {formatUpdated(item.updated_at)}
       </p>
       {item.shares.length > 0 ? (
@@ -250,10 +253,10 @@ function OwnedCard({ item }: { item: OwnedSession }) {
           {item.shares.map((share) => (
             <li
               key={share.email}
-              className="rounded-full border border-zinc-700/70 bg-dark-900/60 px-2 py-0.5 text-[11px] text-zinc-300"
+              className="rounded-full border border-[color:var(--v-line-strong)] bg-[rgba(12,17,22,0.60)] px-2 py-0.5 text-[12px] text-[color:var(--v-t2)]"
             >
               {share.email}
-              <span className="ml-1 text-zinc-500">{SHARE_ROLE_LABELS[share.role]}</span>
+              <span className="ml-1 text-[color:var(--v-t3)]">{SHARE_ROLE_LABELS[share.role]}</span>
             </li>
           ))}
         </ul>
@@ -261,11 +264,11 @@ function OwnedCard({ item }: { item: OwnedSession }) {
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <Link
           href={`/session/${item.session_id}`}
-          className="inline-flex min-h-[32px] items-center rounded-lg border border-zinc-700/70 px-2.5 text-[11px] text-zinc-200 hover:bg-zinc-800/60"
+          className="inline-flex min-h-[32px] items-center rounded-lg border border-[color:var(--v-line-strong)] px-2.5 text-[12px] text-[color:var(--v-t2)] hover:bg-[rgba(255,255,255,0.06)]"
         >
           打开会话
         </Link>
-        <span className="text-[11px] text-zinc-500">改成员/角色：打开会话 →「共享」</span>
+        <span className="text-[12px] text-[color:var(--v-t3)]">改成员/角色：打开会话 →「共享」</span>
       </div>
     </article>
   );

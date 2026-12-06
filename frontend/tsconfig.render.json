@@ -30,6 +30,7 @@
     "components/share/SharePanel.tsx",
     "components/HistoryDrawer.tsx",
     "components/icons/index.tsx",
+    "types/speech-recognition.d.ts",
     "lib/api.ts",
     "lib/access.ts",
     "lib/auditView.ts",

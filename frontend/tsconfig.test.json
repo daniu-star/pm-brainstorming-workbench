@@ -32,6 +32,10 @@
     "store/sessionStore.ts",
     "store/sessionModel.ts",
     "lib/loopSandbox.ts",
-    "lib/ops.ts"
+    "lib/ops.ts",
+    "lib/proctor-gaze/exportGazeFile.ts",
+    "lib/auditViewNormalize.ts",
+    "lib/auditViewLabels.ts",
+    "lib/reportExport.ts"
   ]
 }

@@ -7,7 +7,12 @@ from fastapi.testclient import TestClient
 
 from api.voice_routes import router
 from core.config import settings
-from core.voice import VoiceServiceUnavailable, _extension_for_content_type, transcribe_speech
+from core.voice import (
+    VoiceServiceUnavailable,
+    _extension_for_content_type,
+    _local_stt_ready,
+    transcribe_speech,
+)
 
 
 class VoiceRouteTests(unittest.TestCase):
@@ -17,8 +22,22 @@ class VoiceRouteTests(unittest.TestCase):
         app.include_router(router)
         cls.client = TestClient(app)
 
-    def test_capabilities_reports_disabled_stt_without_key(self) -> None:
+    def test_capabilities_reflects_local_engine_without_key(self) -> None:
         with patch.object(settings, "stt_api_key", ""):
+            response = self.client.get("/api/voice/capabilities")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["stt_enabled"], _local_stt_ready())
+        if _local_stt_ready():
+            self.assertEqual(response.json()["stt_model"], "faster-whisper-base")
+        else:
+            self.assertIsNone(response.json()["stt_model"])
+
+    def test_capabilities_reports_disabled_when_no_local_model(self) -> None:
+        with (
+            patch.object(settings, "stt_api_key", ""),
+            patch("api.voice_routes._local_stt_ready", return_value=False),
+        ):
             response = self.client.get("/api/voice/capabilities")
 
         self.assertEqual(response.status_code, 200)
@@ -53,7 +72,10 @@ class VoiceRouteTests(unittest.TestCase):
 
 class VoiceServiceTests(unittest.IsolatedAsyncioTestCase):
     async def test_transcription_requires_server_configuration(self) -> None:
-        with patch.object(settings, "stt_api_key", ""):
+        with (
+            patch.object(settings, "stt_api_key", ""),
+            patch("core.voice._local_stt_ready", return_value=False),
+        ):
             with self.assertRaises(VoiceServiceUnavailable):
                 await transcribe_speech(b"audio", "audio/webm")
 

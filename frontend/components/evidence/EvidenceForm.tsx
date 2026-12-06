@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { VoiceButton } from "@/components/common/VoiceButton";
+import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
 
 /** 表单提交值；空串由页面层转成 null，避免后端把空链接当来源。 */
 export interface EvidenceFormValues {
@@ -35,6 +37,29 @@ export function EvidenceForm({ numbers, suggestion, busy = false, onCancel, onSu
   const [sourceDate, setSourceDate] = useState("");
   const [sourceUri, setSourceUri] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const {
+    isRecording,
+    transcript,
+    start: startSpeech,
+    stop: stopSpeech,
+    status: speechStatus,
+    error: speechError,
+    isSupported: speechSupported,
+  } = useSpeechRecognition();
+  const appliedTranscriptRef = useRef("");
+
+  // 语音只往摘录里追加；用户可以先写日期口径，再口述实测值
+  useEffect(() => {
+    if (!transcript) {
+      appliedTranscriptRef.current = "";
+      return;
+    }
+    const addition = transcript.startsWith(appliedTranscriptRef.current)
+      ? transcript.slice(appliedTranscriptRef.current.length)
+      : transcript;
+    if (addition) setExcerpt((current) => current + addition);
+    appliedTranscriptRef.current = transcript;
+  }, [transcript]);
 
   const numbersText = numbers.length > 0 ? numbers.join("、") : "";
 
@@ -59,45 +84,66 @@ export function EvidenceForm({ numbers, suggestion, busy = false, onCancel, onSu
         补充来源{numbersText ? `：${numbersText}` : ""}
       </div>
       {suggestion ? (
-        <div className="mt-1 text-[11px] leading-relaxed text-orange-200/70">{suggestion}</div>
+        <div className="mt-1 text-[12px] leading-relaxed text-orange-200/70">{suggestion}</div>
       ) : null}
       <div className="mt-2 space-y-2">
-        <label className="block text-[11px] text-zinc-400">
+        <label className="block text-[12px] text-[color:var(--v-t3)]">
           证据标题（可选）
           <input
             aria-label="证据标题"
-            className="mt-1 w-full rounded border border-zinc-700/60 bg-dark-900/60 px-2 py-1.5 text-xs text-zinc-200 outline-none focus:border-orange-500/60"
+            className="mt-1 w-full rounded border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.60)] px-2 py-1.5 text-xs text-[color:var(--v-t2)] outline-none focus:border-orange-500/60"
             placeholder="例如：3 家客户 2 周试用的实测工时"
             value={title}
             onChange={(event) => setTitle(event.target.value)}
           />
         </label>
-        <label className="block text-[11px] text-zinc-400">
-          摘录原文（必填）
+        <div className="block text-[12px] text-[color:var(--v-t3)]">
+          <div className="flex items-center justify-between gap-2">
+            <span>摘录原文（必填）</span>
+            <VoiceButton
+              size="sm"
+              isRecording={isRecording}
+              status={speechStatus}
+              supported={speechSupported}
+              disabled={busy}
+              idleLabel="语音"
+              recordingLabel="停止"
+              processingLabel="转写中"
+              ariaLabel="语音录入证据"
+              stopAriaLabel="停止语音录入证据"
+              onStart={() => {
+                void startSpeech();
+              }}
+              onStop={stopSpeech}
+            />
+          </div>
           <textarea
             aria-label="证据摘录"
-            className="mt-1 min-h-[72px] w-full rounded border border-zinc-700/60 bg-dark-900/60 px-2 py-1.5 text-xs leading-relaxed text-zinc-200 outline-none focus:border-orange-500/60"
+            className="mt-1 min-h-[72px] w-full rounded border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.60)] px-2 py-1.5 text-xs leading-relaxed text-[color:var(--v-t2)] outline-none focus:border-orange-500/60"
             placeholder="把这几个数字对应的原文写进来：谁实测的、多少、统计区间（例如「2026-11 试点 3 家客户，对账从 6 小时降到 2 小时」）"
             value={excerpt}
             onChange={(event) => setExcerpt(event.target.value)}
           />
-        </label>
+          {speechError ? (
+            <span className="mt-1 block text-[12px] text-[color:var(--v-danger)]">{speechError}</span>
+          ) : null}
+        </div>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <label className="block text-[11px] text-zinc-400">
+          <label className="block text-[12px] text-[color:var(--v-t3)]">
             统计日期（可选）
             <input
               aria-label="统计日期"
               type="date"
-              className="mt-1 w-full rounded border border-zinc-700/60 bg-dark-900/60 px-2 py-1.5 text-xs text-zinc-200 outline-none focus:border-orange-500/60"
+              className="mt-1 w-full rounded border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.60)] px-2 py-1.5 text-xs text-[color:var(--v-t2)] outline-none focus:border-orange-500/60"
               value={sourceDate}
               onChange={(event) => setSourceDate(event.target.value)}
             />
           </label>
-          <label className="block text-[11px] text-zinc-400">
+          <label className="block text-[12px] text-[color:var(--v-t3)]">
             来源链接（可选）
             <input
               aria-label="来源链接"
-              className="mt-1 w-full rounded border border-zinc-700/60 bg-dark-900/60 px-2 py-1.5 text-xs text-zinc-200 outline-none focus:border-orange-500/60"
+              className="mt-1 w-full rounded border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.60)] px-2 py-1.5 text-xs text-[color:var(--v-t2)] outline-none focus:border-orange-500/60"
               placeholder="https://…"
               value={sourceUri}
               onChange={(event) => setSourceUri(event.target.value)}
@@ -106,14 +152,14 @@ export function EvidenceForm({ numbers, suggestion, busy = false, onCancel, onSu
         </div>
       </div>
       {error ? (
-        <div className="mt-2 text-[11px] text-red-400" role="alert">
+        <div className="mt-2 text-[12px] text-[color:var(--v-danger)]" role="alert">
           {error}
         </div>
       ) : null}
       <div className="mt-2 flex items-center gap-2">
         <button
           type="button"
-          className="min-h-[40px] rounded bg-orange-600/80 px-3 text-xs font-medium text-white disabled:opacity-50"
+          className="min-h-[40px] rounded bg-orange-600/80 px-3 text-xs font-medium text-[color:var(--v-t1)] disabled:opacity-70"
           disabled={busy}
           onClick={submit}
         >
@@ -121,7 +167,7 @@ export function EvidenceForm({ numbers, suggestion, busy = false, onCancel, onSu
         </button>
         <button
           type="button"
-          className="min-h-[40px] rounded border border-zinc-700/60 px-3 text-xs text-zinc-300"
+          className="min-h-[40px] rounded border border-[color:var(--v-line)] px-3 text-xs text-[color:var(--v-t2)]"
           onClick={onCancel}
         >
           取消
