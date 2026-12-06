@@ -628,3 +628,30 @@ textarea: ["我们访谈了 12 位目标用户，其中 9 位愿意在下周试�
 - 登录 31.4/11.2/5.1% → 31.2/**29.3**/58.2%
 
 > 结论：整体没有变亮成灰，而是把「文字/边框」从背景里拉出来——均值基本不变，标准差（分离度）与高光像素占比上升。截图 `design-audit/prototype/live/v13-{home,workbench,audit,loop,login}.png`。
+
+## 28. 上线记录（2026-12-06）
+
+**已上线**：`https://www.brainstorming.top`（Vercel，由 GitHub `main` 自动构建）。
+
+| 项 | 值 |
+| --- | --- |
+| 前端提交 | `92ada71`（v14 重构 + 可读性修复 + 报告导出） |
+| CI 修复提交 | `beb3bd9`（时区假失败，见 §28.1） |
+| Vercel Deployment | `8320580260`，状态 success |
+| 生产 CSS | `/_next/static/css/2cb2da626fe83442.css`（已含 `V Sans`/`V Serif`、`f4f1e9`、`a5b3c0`） |
+| 生产字体 | `/fonts/NotoSansSC-400.woff2` 529,832 B、`/fonts/NotoSerifSC-600.woff2` 705,628 B（均 200） |
+| 生产图片 | `/img/r1-report-stack.jpg` 53,301 B、`/img/p1-three-stones.jpg` 17,314 B（均 200） |
+| 生产后端 | HF Space，`/backend/health/detail` = 200 `status:ok`、llm/smtp/auth/worker 全 true |
+
+**真实浏览器复验（无头 Chrome 9339，1440×900，直接访问生产域名）**：`/login`、`/`、`/ops`、`/settings/llm` 渲染新版两栏登录页，`h1` 计算样式 `"V Serif", "Songti SC", SimSun, serif` 52px，`document.fonts` 中 `V Sans`/`V Serif` 均 `loaded`，对比度未达标 0 处；`/product` 72px 衬线标题、未达标 0 处、`scrollWidth 1430 ≤ 1440`。截图 `design-audit/prototype/live/prod-_login.png`、`prod-_product.png`。
+
+### 28.1 CI 时区假失败（已修）
+
+`frontend/tests/report-export.test.cjs` 把文件名断言写死成 `20261205-1630`（= Asia/Shanghai），GitHub Actions 跑在 UTC 得到 `20261205-0830`，`frontend (node 20)` 的 unit tests 步失败（其余 354 条全绿、typecheck 通过、build 与 e2e 被 skip）。修法：期望值按 `NOW` 的本机时区现算。本地 `TZ=UTC node --test` 与 Node 20.19.5 双环境复跑均 355/355。修完 CI 三项全绿（backend / frontend / browser e2e）。
+
+### 28.2 上线后的已知降级（须告知用户）
+
+1. **语音**：生产后端在 HF Space，容器内没有本地模型（807 MB 的 whisper/piper 不入镜像）。因此线上 `stt_enabled` 取决于 `STT_API_KEY`，未配则为 `false`；TTS 的 piper 分支不可用，前端会自动落到浏览器 `speechSynthesis`（有声音、但音色由系统决定）。
+2. **登录方式**：生产只开邮箱验证码 + 管理员密码（`password_emails: ["18229499131@163.com"]`），不同于本地测试账号。
+3. **报告导出**：纯前端能力，线上可用；但需要一条已完成审计才会出现按钮。
+4. **本地进程**仍未关：后端 8001 + Worker + 前端 3101（仅本机，不影响线上）。
