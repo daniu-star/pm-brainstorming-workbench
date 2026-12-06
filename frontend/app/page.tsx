@@ -150,7 +150,7 @@ export default function LandingPage() {
         <div id="start" className="scroll-mt-24">
           <div className="overflow-hidden rounded-[12px] border border-[color:var(--v-line)] bg-[var(--v-elev-2)] shadow-2xl">
             <div className="relative h-[128px] overflow-hidden">
-              <img src="/img/w2-four-objects.jpg" alt="" className="size-full object-cover opacity-[0.62] saturate-[0.65]" />
+              <img src="/img/w2-four-objects.jpg" alt="" className="size-full object-cover opacity-[0.95] saturate-[0.88]" />
               <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(13,19,26,0.18)_0%,rgba(18,26,35,0.70)_62%,rgba(24,33,43,1)_100%)]" />
             </div>
             <div className="flex items-center justify-between border-b border-[color:var(--v-line-soft)] px-6 py-4">

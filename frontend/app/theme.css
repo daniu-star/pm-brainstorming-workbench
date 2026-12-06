@@ -395,7 +395,7 @@ h3 {
    --------------------------------------------------------------------- */
 [class*="bg-[var(--v-card)]"] {
   box-shadow: var(--sh-1);
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0) 150px);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0) 150px);
 }
 [class*="bg-[var(--v-bg-hi)]"] {
   box-shadow: var(--sh-2);
@@ -410,9 +410,9 @@ html::before {
   z-index: -1;
   pointer-events: none;
   background:
-    linear-gradient(180deg, rgba(10, 15, 21, 0.52) 0%, rgba(10, 15, 21, 0.78) 55%, rgba(7, 11, 16, 0.90) 100%),
-    radial-gradient(1200px 720px at 16% -10%, rgba(99, 194, 222, 0.34), transparent 62%),
-    radial-gradient(1000px 640px at 94% 104%, rgba(245, 169, 82, 0.20), transparent 62%),
+    linear-gradient(180deg, rgba(10, 15, 21, 0.40) 0%, rgba(10, 15, 21, 0.66) 52%, rgba(7, 11, 16, 0.84) 100%),
+    radial-gradient(1300px 780px at 14% -12%, rgba(99, 194, 222, 0.44), transparent 64%),
+    radial-gradient(1050px 680px at 94% 106%, rgba(245, 169, 82, 0.28), transparent 64%),
     url("/img/l1-night-window.jpg") center / cover no-repeat;
-  filter: saturate(0.78);
+  filter: saturate(0.92) brightness(1.06);
 }
