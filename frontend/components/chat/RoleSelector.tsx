@@ -19,7 +19,7 @@ export function RoleSelector() {
         {ROLES.map((role) => {
           const selected = targetRole === role.id;
           return (
-            <button
+            <button type="button"
               key={role.id}
               onClick={() => handleRoleClick(role.id)}
               disabled={isStreaming}
@@ -45,7 +45,7 @@ export function RoleSelector() {
             </button>
           );
         })}
-        <button
+        <button type="button"
           onClick={() => handleRoleClick("all")}
           disabled={isStreaming}
           aria-pressed={targetRole === "all"}

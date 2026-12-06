@@ -104,7 +104,7 @@ export function HistoryDrawer({ isOpen, onClose }: HistoryDrawerProps) {
         {/* Header */}
         <div className="h-12 border-b border-[color:var(--v-line-soft)] flex items-center justify-between px-4 shrink-0">
           <span className="text-sm font-medium text-[color:var(--v-t2)]">历史会话</span>
-          <button
+          <button type="button"
             onClick={onClose}
             className="min-h-[44px] min-w-[44px] flex items-center justify-center text-[color:var(--v-t3)] hover:text-[color:var(--v-t2)] transition-colors"
             aria-label="关闭历史会话"
@@ -121,11 +121,7 @@ export function HistoryDrawer({ isOpen, onClose }: HistoryDrawerProps) {
             <div className="m-3 rounded-[12px] border border-[rgba(196,87,74,0.34)] bg-[rgba(196,87,74,0.1)] px-3 py-2 text-xs text-[#e0a49c]" role="alert">
               <div className="flex items-start gap-2">
                 <span className="min-w-0 flex-1">{deleteError}</span>
-                <button
-                  type="button"
-                  onClick={() => setDeleteError(null)}
-                  className="shrink-0 text-[14px] text-[color:var(--v-danger-soft)] hover:text-red-100"
-                >
+                <button type="button" onClick={() => setDeleteError(null)} className="shrink-0 text-[14px] text-[color:var(--v-danger-soft)] hover:text-red-100">
                   知道了
                 </button>
               </div>
@@ -149,7 +145,7 @@ export function HistoryDrawer({ isOpen, onClose }: HistoryDrawerProps) {
           {historyError && (
             <div className="p-4 text-center">
               <p className="text-sm text-[color:var(--v-danger)] mb-3">{historyError}</p>
-              <button
+              <button type="button"
                 onClick={() => void fetchHistory()}
                 className="px-4 py-2 text-xs text-[color:var(--v-teal-lit)] hover:text-[color:var(--v-teal-lit)] bg-[rgba(78,143,168,0.10)] rounded-lg transition-colors min-h-[44px] min-w-[44px]"
               >
@@ -161,7 +157,7 @@ export function HistoryDrawer({ isOpen, onClose }: HistoryDrawerProps) {
           {!historyLoading && !historyError && historySessions.length === 0 && (
             <div className="p-8 text-center">
               <p className="text-sm text-[color:var(--v-t3)] mb-4">暂无历史会话</p>
-              <button
+              <button type="button"
                 onClick={() => { onClose(); router.push("/"); }}
                 className="px-4 py-2 text-xs text-[color:var(--v-teal-lit)] hover:text-[color:var(--v-teal-lit)] bg-[rgba(78,143,168,0.10)] rounded-lg transition-colors min-h-[44px] min-w-[44px]"
               >
@@ -183,7 +179,7 @@ export function HistoryDrawer({ isOpen, onClose }: HistoryDrawerProps) {
                     key={s.id}
                     className="group relative bg-[var(--v-card)] hover:bg-[rgba(255,255,255,0.06)] border border-[color:var(--v-line-soft)] rounded-[12px] transition-all duration-200"
                   >
-                    <button
+                    <button type="button"
                       onClick={() => { onClose(); router.push(`/session/${s.id}`); }}
                       className="flex w-full items-start gap-3 p-3 text-left"
                     >
@@ -216,7 +212,7 @@ export function HistoryDrawer({ isOpen, onClose }: HistoryDrawerProps) {
                       </div>
                     </button>
                     {isOwner ? (
-                      <button
+                      <button type="button"
                         onClick={() => void handleDelete(s.id)}
                         disabled={deletingId === s.id}
                         aria-label={`删除会话：${s.problem_statement || "未命名会话"}`}

@@ -288,11 +288,7 @@ function LoginForm() {
         {emailUnavailable && passwordAvailable && mode === "email" && (
           <div className="mx-7 mt-5 rounded-lg border border-[rgba(237,179,107,0.25)] bg-[rgba(237,179,107,0.5)] px-3 py-2.5 text-xs leading-5 text-[color:var(--v-amber-lit)]">
             当前部署没有可用的邮件通道（验证码只会写进服务日志）。建议改用
-            <button
-              type="button"
-              onClick={() => switchMode("password")}
-              className="mx-1 underline decoration-[rgba(237,179,107,0.40)] underline-offset-2 hover:text-[color:var(--v-amber-lit)]"
-            >
+            <button type="button" onClick={() => switchMode("password")} className="mx-1 underline decoration-[rgba(237,179,107,0.40)] underline-offset-2 hover:text-[color:var(--v-amber-lit)]">
               管理员密码登录
             </button>
             。
@@ -323,12 +319,7 @@ function LoginForm() {
                     <label htmlFor="login-code" className="text-xs font-medium text-[color:var(--v-t2)]">
                       六位验证码
                     </label>
-                    <button
-                      type="button"
-                      disabled={cooldown > 0 || sendingCode}
-                      onClick={() => void sendCode()}
-                      className="text-[14px] text-[color:var(--v-teal-lit)] transition-colors hover:text-[color:var(--v-teal-lit)] disabled:text-[color:var(--v-t3)]"
-                    >
+                    <button type="button" disabled={cooldown> 0 || sendingCode} onClick={() => void sendCode()} className="text-[14px] text-[color:var(--v-teal-lit)] transition-colors hover:text-[color:var(--v-teal-lit)] disabled:text-[color:var(--v-t3)]">
                       {cooldown > 0 ? `${cooldown} 秒后重发` : sendingCode ? "发送中..." : "重新发送"}
                     </button>
                   </div>
@@ -404,14 +395,7 @@ function LoginForm() {
             </p>
           )}
 
-          <button
-            type="submit"
-            disabled={
-              busy ||
-              (mode === "password" ? !password : !email.trim() || (step === "code" && code.length !== 6))
-            }
-            className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-[12px] bg-[var(--v-teal)] text-sm font-semibold text-[#031014] transition-colors hover:bg-[rgba(143,201,219,1)] disabled:cursor-not-allowed disabled:bg-[rgba(255,255,255,0.06)] disabled:text-[color:var(--v-t3)]"
-          >
+          <button type="button" disabled={ busy || (mode === "password" ? !password : !email.trim() || (step === "code" && code.length !== 6)) } className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-[12px] bg-[var(--v-teal)] text-sm font-semibold text-[#031014] transition-colors hover:bg-[rgba(143,201,219,1)] disabled:cursor-not-allowed disabled:bg-[rgba(255,255,255,0.06)] disabled:text-[color:var(--v-t3)]">
             {busy ? (
               <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
             ) : mode === "password" ? (
@@ -424,25 +408,13 @@ function LoginForm() {
           </button>
 
           {mode === "email" && step === "code" && (
-            <button
-              type="button"
-              onClick={() => {
-                setStep("email");
-                setCode("");
-                setError(null);
-              }}
-              className="mt-3 h-10 w-full text-xs text-[color:var(--v-t3)] hover:text-[color:var(--v-t2)]"
-            >
+            <button type="button" onClick={() => { setStep("email"); setCode(""); setError(null); }} className="mt-3 h-10 w-full text-xs text-[color:var(--v-t3)] hover:text-[color:var(--v-t2)]">
               更换邮箱
             </button>
           )}
 
           {(passwordAvailable || (methods?.password && mode === "password")) && (
-            <button
-              type="button"
-              onClick={() => switchMode(mode === "password" ? "email" : "password")}
-              className="mt-3 h-10 w-full text-xs text-[color:var(--v-t3)] hover:text-[color:var(--v-t2)]"
-            >
+            <button type="button" onClick={() => switchMode(mode === "password" ? "email" : "password")} className="mt-3 h-10 w-full text-xs text-[color:var(--v-t3)] hover:text-[color:var(--v-t2)]">
               {mode === "password" ? "改用邮箱验证码登录" : "改用管理员密码登录"}
             </button>
           )}

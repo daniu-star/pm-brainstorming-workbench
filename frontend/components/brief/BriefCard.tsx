@@ -254,12 +254,7 @@ export function BriefCard() {
             v{version}
           </span>
         ) : null}
-        <button
-          type="button"
-          onClick={() => setEditing((value) => !value)}
-          disabled={busy || isSkipped || !canRevise}
-          className="ml-auto min-h-[32px] px-2 text-[14px] text-[color:var(--v-t3)] hover:text-[color:var(--v-t2)] disabled:opacity-70"
-        >
+        <button type="button" onClick={() => setEditing((value) => !value)} disabled={busy || isSkipped || !canRevise} className="ml-auto min-h-[32px] px-2 text-[14px] text-[color:var(--v-t3)] hover:text-[color:var(--v-t2)] disabled:opacity-70">
           {editing ? "收起编辑" : "编辑"}
         </button>
       </div>
@@ -328,22 +323,10 @@ export function BriefCard() {
       {staleNotice ? (
         <div className="mx-3 mb-2 flex flex-wrap items-center gap-2 rounded-lg border border-[rgba(224,135,37,0.3)] bg-[rgba(224,135,37,0.1)] px-2.5 py-1.5 text-[14px] text-[color:var(--v-amber)]">
           <span className="min-w-0 flex-1">{staleNotice}</span>
-          <button
-            type="button"
-            onClick={() => setStaleNotice(null)}
-            className="min-h-[32px] rounded-md border border-[rgba(224,135,37,0.34)] px-2 text-[14px] font-medium text-[color:var(--v-amber-lit)] hover:bg-[rgba(224,135,37,0.1)]"
-          >
+          <button type="button" onClick={() => setStaleNotice(null)} className="min-h-[32px] rounded-md border border-[rgba(224,135,37,0.34)] px-2 text-[14px] font-medium text-[color:var(--v-amber-lit)] hover:bg-[rgba(224,135,37,0.1)]">
             保留草稿（覆盖）
           </button>
-          <button
-            type="button"
-            onClick={() => {
-              setEdits({});
-              setStaleNotice(null);
-              setEditing(false);
-            }}
-            className="min-h-[32px] rounded-md px-2 text-[14px] text-[color:var(--v-amber-lit)] hover:text-[color:var(--v-amber-lit)]"
-          >
+          <button type="button" onClick={() => { setEdits({}); setStaleNotice(null); setEditing(false); }} className="min-h-[32px] rounded-md px-2 text-[14px] text-[color:var(--v-amber-lit)] hover:text-[color:var(--v-amber-lit)]">
             丢弃草稿
           </button>
         </div>
@@ -362,12 +345,7 @@ export function BriefCard() {
             <span className="min-w-0 flex-1 text-[color:var(--v-amber-lit)]">
               {`待并入：${driftFields.map((field) => BRIEF_FIELD_LABELS[field] ?? field).join("、")}`}
             </span>
-            <button
-              type="button"
-              onClick={handleConfirmDrift}
-              disabled={locked}
-              className="min-h-[32px] rounded-md border border-[rgba(224,135,37,0.34)] px-2 text-[14px] font-medium text-[color:var(--v-amber-lit)] hover:bg-[rgba(224,135,37,0.1)] disabled:cursor-not-allowed disabled:opacity-70"
-            >
+            <button type="button" onClick={handleConfirmDrift} disabled={locked} className="min-h-[32px] rounded-md border border-[rgba(224,135,37,0.34)] px-2 text-[14px] font-medium text-[color:var(--v-amber-lit)] hover:bg-[rgba(224,135,37,0.1)] disabled:cursor-not-allowed disabled:opacity-70">
               {pendingAction === "确认字段修订" ? "确认中…" : "确认字段修订"}
             </button>
           </div>
@@ -387,12 +365,7 @@ export function BriefCard() {
             </span>
           ) : canConfirmOrSkip && missingRequired.length > 0 ? (
             <>
-              <button
-                type="button"
-                onClick={handleSkip}
-                disabled={locked}
-                className="min-h-[40px] px-3 text-xs font-medium rounded-lg border border-[rgba(224,135,37,0.34)] bg-[rgba(224,135,37,0.20)] text-[color:var(--v-amber)] hover:bg-[rgba(224,135,37,0.30)] disabled:opacity-70 disabled:cursor-not-allowed inline-flex items-center gap-1.5"
-              >
+              <button type="button" onClick={handleSkip} disabled={locked} className="min-h-[40px] px-3 text-xs font-medium rounded-lg border border-[rgba(224,135,37,0.34)] bg-[rgba(224,135,37,0.20)] text-[color:var(--v-amber)] hover:bg-[rgba(224,135,37,0.30)] disabled:opacity-70 disabled:cursor-not-allowed inline-flex items-center gap-1.5">
                 {pendingAction === "skip_clarification" ? (
                   <span className="w-3 h-3 rounded-full border-2 border-current border-t-transparent animate-spin" />
                 ) : null}
@@ -405,12 +378,7 @@ export function BriefCard() {
               </p>
             </>
           ) : canConfirmOrSkip ? (
-            <button
-              type="button"
-              onClick={handleConfirm}
-              disabled={locked}
-              className="min-h-[40px] px-3 text-xs font-medium rounded-lg border border-[rgba(78,143,168,0.40)] bg-[rgba(48,107,127,0.20)] text-[color:var(--v-teal-lit)] hover:bg-[rgba(48,107,127,0.30)] disabled:opacity-70 disabled:cursor-not-allowed inline-flex items-center gap-1.5"
-            >
+            <button type="button" onClick={handleConfirm} disabled={locked} className="min-h-[40px] px-3 text-xs font-medium rounded-lg border border-[rgba(78,143,168,0.40)] bg-[rgba(48,107,127,0.20)] text-[color:var(--v-teal-lit)] hover:bg-[rgba(48,107,127,0.30)] disabled:opacity-70 disabled:cursor-not-allowed inline-flex items-center gap-1.5">
               {pendingAction === "confirm_brief" ? (
                 <span className="w-3 h-3 rounded-full border-2 border-current border-t-transparent animate-spin" />
               ) : null}
@@ -418,22 +386,12 @@ export function BriefCard() {
             </button>
           ) : null}
           {editing && canRevise ? (
-            <button
-              type="button"
-              onClick={handleRevise}
-              disabled={locked || Object.keys(changedFields).length === 0}
-              className="min-h-[40px] px-3 text-xs font-medium rounded-lg border border-[color:var(--v-line-strong)] bg-[var(--v-card)] text-[color:var(--v-t2)] hover:bg-[rgba(255,255,255,0.06)] disabled:opacity-60 disabled:cursor-not-allowed"
-            >
+            <button type="button" onClick={handleRevise} disabled={locked || Object.keys(changedFields).length === 0} className="min-h-[40px] px-3 text-xs font-medium rounded-lg border border-[color:var(--v-line-strong)] bg-[var(--v-card)] text-[color:var(--v-t2)] hover:bg-[rgba(255,255,255,0.06)] disabled:opacity-60 disabled:cursor-not-allowed">
               {pendingAction === "revise_brief" ? "提交中…" : "保存修订"}
             </button>
           ) : null}
           {canConfirmOrSkip && !isConfirmed && missingRequired.length === 0 ? (
-            <button
-              type="button"
-              onClick={handleSkip}
-              disabled={locked}
-              className="min-h-[40px] px-3 text-xs rounded-lg text-[color:var(--v-t3)] hover:text-[color:var(--v-t2)] hover:bg-[rgba(255,255,255,0.06)] disabled:opacity-70"
-            >
+            <button type="button" onClick={handleSkip} disabled={locked} className="min-h-[40px] px-3 text-xs rounded-lg text-[color:var(--v-t3)] hover:text-[color:var(--v-t2)] hover:bg-[rgba(255,255,255,0.06)] disabled:opacity-70">
               {pendingAction === "skip_clarification" ? "跳过中…" : "跳过澄清"}
             </button>
           ) : null}

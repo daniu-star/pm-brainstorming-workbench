@@ -109,6 +109,18 @@ export function LayersIcon({ size = 24, className, ...props }: IconProps) {
   return <svg className={className} {...data} {...props}>{children}</svg>;
 }
 
+/** 闭环：循环箭头（会话 → 审计 → 修订 → 回归） */
+export function LoopIcon({ size = 24, className, ...props }: IconProps) {
+  const { children, ...data } = makeIcon(size, "M17 2l4 4-4 4 M3 11V10a4 4 0 0 1 4-4h14 M7 22l-4-4 4-4 M21 13v1a4 4 0 0 1-4 4H3");
+  return <svg className={className} {...data} {...props}>{children}</svg>;
+}
+
+/** 设置：滑杆 */
+export function SettingsIcon({ size = 24, className, ...props }: IconProps) {
+  const { children, ...data } = makeIcon(size, "M4 6h9 M17 6h3 M4 12h3 M11 12h9 M4 18h9 M17 18h3 M15 8a2 2 0 1 0 4 0 2 2 0 0 0-4 0 M9 14a2 2 0 1 0 4 0 2 2 0 0 0-4 0");
+  return <svg className={className} {...data} {...props}>{children}</svg>;
+}
+
 export function SignalIcon({ size = 24, className, ...props }: IconProps) {
   const { children, ...data } = makeIcon(size, "M4 20v-4 M9 20v-8 M14 20V8 M19 20V4");
   return <svg className={className} {...data} {...props}>{children}</svg>;

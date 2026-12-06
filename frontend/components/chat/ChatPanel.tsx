@@ -162,7 +162,7 @@ export function ChatPanel() {
           <span className="min-w-0 flex-1 break-words">{displayError}</span>
           <span className="flex shrink-0 items-center gap-1">
             {failedBrainstormRunId ? (
-              <button
+              <button type="button"
                 onClick={() => void retryBrainstorm()}
                 disabled={isStreaming}
                 className="min-h-[40px] px-2 text-xs font-medium text-[#e0a49c] underline underline-offset-2 hover:text-red-100 disabled:cursor-not-allowed disabled:opacity-70"
@@ -170,7 +170,7 @@ export function ChatPanel() {
                 重试上一步
               </button>
             ) : null}
-            <button
+            <button type="button"
               onClick={clearError}
               aria-label="关闭错误提示"
               className="text-[#e0a49c] hover:text-[#e0a49c] ml-2 shrink-0 min-h-[44px] min-w-[44px] flex items-center justify-center"
@@ -187,13 +187,13 @@ export function ChatPanel() {
             发送失败{lastFailedSend.content ? `：${lastFailedSend.content.slice(0, 24)}${lastFailedSend.content.length > 24 ? "…" : ""}` : ""}
           </span>
           <span className="flex items-center gap-1 shrink-0">
-            <button
+            <button type="button"
               onClick={retrySend}
               className="min-h-[40px] px-3 text-xs font-medium text-[color:var(--v-amber-lit)] hover:text-[color:var(--v-amber-lit)] underline underline-offset-2"
             >
               重试
             </button>
-            <button
+            <button type="button"
               onClick={clearLastFailedSend}
               aria-label="放弃重试"
               className="min-h-[40px] min-w-[40px] flex items-center justify-center text-[color:var(--v-amber-lit)] hover:text-[color:var(--v-amber-lit)]"
@@ -217,14 +217,14 @@ export function ChatPanel() {
         <div className="mx-3 mt-2 px-3 py-2 bg-[rgba(224,135,37,0.08)] border border-[rgba(136,82,22,0.40)] rounded-[12px] text-[color:var(--v-amber)] text-sm flex justify-between items-center gap-2">
           <span className="min-w-0 flex-1 break-words">有专家本轮失败，可重试失败专家补齐</span>
           <span className="flex shrink-0 items-center gap-1">
-            <button
+            <button type="button"
               onClick={() => void retryPartialBrainstorm()}
               disabled={isStreaming}
               className="min-h-[40px] px-3 text-xs font-medium text-[color:var(--v-amber-lit)] hover:text-[color:var(--v-amber-lit)] underline underline-offset-2 disabled:cursor-not-allowed disabled:opacity-70"
             >
               重试失败专家
             </button>
-            <button
+            <button type="button"
               onClick={() => setDismissedPartialRunId(partialBrainstormRunId)}
               aria-label="关闭部分失败提示"
               className="min-h-[40px] min-w-[40px] flex items-center justify-center text-[color:var(--v-amber-lit)] hover:text-[color:var(--v-amber-lit)]"
@@ -238,7 +238,7 @@ export function ChatPanel() {
       {showStartDiscussion && (
         <div className="mx-3 mt-2 flex flex-wrap items-center gap-2 rounded-[12px] border border-[rgba(78,143,168,0.30)] bg-[rgba(48,107,127,0.10)] px-3 py-2">
           <span className="text-xs text-[color:var(--v-t2)]">简报已就绪，四位专家可以开始讨论了。</span>
-          <button
+          <button type="button"
             onClick={requestDiscussion}
             disabled={isStreaming || discussionRequested}
             className="ml-auto inline-flex min-h-[40px] items-center justify-center rounded-lg border border-[rgba(78,143,168,0.40)] bg-[rgba(48,107,127,0.25)] px-3 text-xs font-medium text-[color:var(--v-teal-lit)] transition-colors hover:bg-[rgba(48,107,127,0.35)] disabled:cursor-not-allowed disabled:opacity-70"

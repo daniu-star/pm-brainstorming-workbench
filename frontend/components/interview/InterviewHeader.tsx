@@ -41,14 +41,7 @@ export function InterviewHeader({
       {/* B094：flex-wrap + gap 防小屏挤压 */}
       <div className="flex flex-wrap items-center justify-end gap-2">
         <VoiceToggle mode={interviewMode} onChange={setInterviewMode} />
-        <button
-          type="button"
-          onClick={onEndInterview}
-          disabled={!onEndInterview}
-          aria-label="结束面试并返回工作台"
-          title="结束面试并导出监考数据"
-          className="flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg border border-[rgba(84,217,234,0.30)] bg-[rgba(78,143,168,0.1)] px-3 text-xs font-medium text-[color:var(--v-teal-lit)] transition-colors hover:bg-[rgba(78,143,168,0.2)] disabled:cursor-not-allowed disabled:opacity-60"
-        >
+        <button type="button" onClick={onEndInterview} disabled={!onEndInterview} aria-label="结束面试并返回工作台" title="结束面试并导出监考数据" className="flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg border border-[rgba(84,217,234,0.30)] bg-[rgba(78,143,168,0.1)] px-3 text-xs font-medium text-[color:var(--v-teal-lit)] transition-colors hover:bg-[rgba(78,143,168,0.2)] disabled:cursor-not-allowed disabled:opacity-60">
           <PhoneIcon size={13} />
           结束面试
         </button>

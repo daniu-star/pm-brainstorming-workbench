@@ -187,13 +187,7 @@ function DecisionNodeAction({ node }: { node: CanvasNode }) {
         </label>
       ) : null}
       <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          onClick={() => void handleConfirm()}
-          disabled={!gate.enabled || pending}
-          title={gate.reason ?? undefined}
-          className="min-h-[36px] px-3 text-xs font-medium rounded-lg border border-orange-500/40 bg-orange-600/20 text-orange-200 hover:bg-orange-600/30 disabled:opacity-70 disabled:cursor-not-allowed inline-flex items-center gap-1.5"
-        >
+        <button type="button" onClick={() => void handleConfirm()} disabled={!gate.enabled || pending} title={gate.reason ?? undefined} className="min-h-[36px] px-3 text-xs font-medium rounded-lg border border-orange-500/40 bg-orange-600/20 text-orange-200 hover:bg-orange-600/30 disabled:opacity-70 disabled:cursor-not-allowed inline-flex items-center gap-1.5">
           {pending ? (
             <span className="w-3 h-3 rounded-full border-2 border-current border-t-transparent animate-spin" />
           ) : null}
@@ -348,11 +342,7 @@ function CanvasV2() {
           {statusLabel}
         </span>
         {canRetry ? (
-          <button
-            type="button"
-            onClick={() => void refreshCanvas(version ?? undefined)}
-            className="ml-auto min-h-[40px] px-3 text-xs font-medium text-[color:var(--v-amber-lit)] border border-[rgba(224,135,37,0.34)] rounded-lg bg-[rgba(224,135,37,0.1)] hover:bg-[rgba(224,135,37,0.20)]"
-          >
+          <button type="button" onClick={() => void refreshCanvas(version ?? undefined)} className="ml-auto min-h-[40px] px-3 text-xs font-medium text-[color:var(--v-amber-lit)] border border-[rgba(224,135,37,0.34)] rounded-lg bg-[rgba(224,135,37,0.1)] hover:bg-[rgba(224,135,37,0.20)]">
             重试
           </button>
         ) : null}
@@ -361,12 +351,7 @@ function CanvasV2() {
       {stateWarnings.length > 0 ? (
         <div className="shrink-0 mx-3 mt-2 flex items-start gap-2 px-3 py-1.5 bg-[rgba(224,135,37,0.08)] border border-[rgba(136,82,22,0.40)] rounded-lg text-[14px] text-[color:var(--v-amber)]">
           <span className="min-w-0 flex-1">{stateWarnings[stateWarnings.length - 1]}</span>
-          <button
-            type="button"
-            onClick={clearStateWarnings}
-            className="shrink-0 rounded px-1 text-[color:var(--v-amber-lit)] hover:text-[color:var(--v-amber-lit)]"
-            aria-label="关闭告警"
-          >
+          <button type="button" onClick={clearStateWarnings} className="shrink-0 rounded px-1 text-[color:var(--v-amber-lit)] hover:text-[color:var(--v-amber-lit)]" aria-label="关闭告警">
             关闭
           </button>
         </div>
@@ -445,12 +430,7 @@ function CanvasLegacy() {
             ) : messages.length > 0 ? (
               <div>
                 <p className="text-sm text-[color:var(--v-t3)] mb-4">讨论进行中。</p>
-                <button
-                  type="button"
-                  onClick={() => void generateCanvas()}
-                  disabled={isGeneratingCanvas}
-                  className="min-h-[44px] px-5 text-sm font-medium rounded-[12px] border border-[rgba(78,143,168,0.40)] bg-[rgba(48,107,127,0.20)] text-[color:var(--v-teal-lit)] hover:bg-[rgba(48,107,127,0.30)] disabled:opacity-70 disabled:cursor-not-allowed inline-flex items-center gap-2"
-                >
+                <button type="button" onClick={() => void generateCanvas()} disabled={isGeneratingCanvas} className="min-h-[44px] px-5 text-sm font-medium rounded-[12px] border border-[rgba(78,143,168,0.40)] bg-[rgba(48,107,127,0.20)] text-[color:var(--v-teal-lit)] hover:bg-[rgba(48,107,127,0.30)] disabled:opacity-70 disabled:cursor-not-allowed inline-flex items-center gap-2">
                   {isGeneratingCanvas ? (
                     <>
                       <span className="w-3.5 h-3.5 rounded-full border-2 border-current border-t-transparent animate-spin" />

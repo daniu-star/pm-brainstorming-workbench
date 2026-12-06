@@ -220,12 +220,7 @@ export function SandboxPanel({ loopId, readOnly = false }: { loopId: string; rea
             className="mt-1 min-h-[40px] w-full rounded-lg border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.60)] px-2 text-[14px] text-[color:var(--v-t2)] disabled:opacity-60"
           />
         </label>
-        <button
-          type="button"
-          disabled={!canRun}
-          onClick={() => void submit()}
-          className="min-h-[40px] rounded-lg bg-[var(--v-teal)] px-3 text-[14px] font-semibold text-[var(--v-bg)] disabled:opacity-70"
-        >
+        <button type="button" disabled={!canRun} onClick={() => void submit()} className="min-h-[40px] rounded-lg bg-[var(--v-teal)] px-3 text-[14px] font-semibold text-[var(--v-bg)] disabled:opacity-70">
           {busy ? "执行中…" : "运行命令"}
         </button>
       </div>

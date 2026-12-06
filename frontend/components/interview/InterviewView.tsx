@@ -255,12 +255,7 @@ export function InterviewView({
                 className="mx-2 mb-2 flex items-center justify-between gap-2 rounded-lg border border-[rgba(224,135,37,0.25)] bg-[rgba(224,135,37,0.5)] px-3 py-2 text-[14px] leading-4 text-[color:var(--v-amber-lit)]"
               >
                 <span>{ttsNotice}</span>
-                <button
-                  type="button"
-                  onClick={() => setTtsNotice(null)}
-                  aria-label="关闭提示"
-                  className="shrink-0 text-[color:var(--v-amber-lit)] transition-colors hover:text-[color:var(--v-amber-lit)]"
-                >
+                <button type="button" onClick={() => setTtsNotice(null)} aria-label="关闭提示" className="shrink-0 text-[color:var(--v-amber-lit)] transition-colors hover:text-[color:var(--v-amber-lit)]">
                   ✕
                 </button>
               </div>

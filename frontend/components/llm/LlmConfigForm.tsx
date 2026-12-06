@@ -159,12 +159,7 @@ export function LlmConfigForm({ onSaved }: LlmConfigFormProps) {
         <p className="text-xs text-[color:var(--v-danger-soft)]">
           线上后端（Hugging Face Space）唤醒时偶发连接抖动，点击下面的按钮重试通常即可恢复。
         </p>
-        <button
-          type="button"
-          onClick={retryLoad}
-          disabled={busy}
-          className="min-h-[44px] w-fit rounded-lg border border-[rgba(110,125,139,0.70)] px-4 py-2 text-sm text-[color:var(--v-t2)] transition-colors hover:border-[rgba(78,143,168,0.70)] hover:text-[color:var(--v-teal-lit)] disabled:opacity-60"
-        >
+        <button type="button" onClick={retryLoad} disabled={busy} className="min-h-[44px] w-fit rounded-lg border border-[rgba(110,125,139,0.70)] px-4 py-2 text-sm text-[color:var(--v-t2)] transition-colors hover:border-[rgba(78,143,168,0.70)] hover:text-[color:var(--v-teal-lit)] disabled:opacity-60">
           {busy ? "正在重试…" : "重新读取配置"}
         </button>
       </div>
@@ -228,20 +223,11 @@ export function LlmConfigForm({ onSaved }: LlmConfigFormProps) {
       </label>
 
       <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="submit"
-          disabled={busy || view === null}
-          className="min-h-[44px] rounded-lg bg-[rgba(143,201,219,0.90)] px-4 py-2 text-sm font-medium text-[var(--v-bg)] transition-colors hover:bg-[var(--v-teal)] disabled:cursor-not-allowed disabled:opacity-60"
-        >
+        <button type="button" disabled={busy || view === null} className="min-h-[44px] rounded-lg bg-[rgba(143,201,219,0.90)] px-4 py-2 text-sm font-medium text-[var(--v-bg)] transition-colors hover:bg-[var(--v-teal)] disabled:cursor-not-allowed disabled:opacity-60">
           {busy ? "处理中…" : "保存并测试"}
         </button>
         {configured && (
-          <button
-            type="button"
-            onClick={() => void clear()}
-            disabled={busy}
-            className="min-h-[44px] rounded-lg border border-[color:var(--v-line-strong)] px-4 py-2 text-sm text-[color:var(--v-t3)] transition-colors hover:border-[rgba(110,46,39,0.60)] hover:text-[#e0a49c] disabled:opacity-60"
-          >
+          <button type="button" onClick={() => void clear()} disabled={busy} className="min-h-[44px] rounded-lg border border-[color:var(--v-line-strong)] px-4 py-2 text-sm text-[color:var(--v-t3)] transition-colors hover:border-[rgba(110,46,39,0.60)] hover:text-[#e0a49c] disabled:opacity-60">
             清除配置
           </button>
         )}

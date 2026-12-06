@@ -120,19 +120,7 @@ export function StartLoopBar({
         <span className="mt-1 block text-right text-[14px] text-[color:var(--v-dim)]">{focus.length}/2000</span>
       </label>
       {form.error ? <p className="mt-1 text-[14px] text-[color:var(--v-danger)]">{form.error}</p> : null}
-      <button
-        type="button"
-        className={`mt-3 ${BTN_PRIMARY}`}
-        disabled={busy || !form.ok}
-        onClick={() =>
-          onSubmit({
-            scope: form.scope,
-            maxRounds: form.max_rounds,
-            targetScore: form.target_score,
-            focus: form.focus,
-          })
-        }
-      >
+      <button type="button" className={`mt-3 ${BTN_PRIMARY}`} disabled={busy || !form.ok} onClick={() => onSubmit({ scope: form.scope, maxRounds: form.max_rounds, targetScore: form.target_score, focus: form.focus, }) }>
         {busy ? (
           <span className="inline-flex items-center gap-2">
             <Spinner /> 正在启动
@@ -210,29 +198,13 @@ export function DecisionBar({
             />
           </label>
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              className={BTN_AMBER}
-              disabled={busy !== null || !availability.iterate.enabled}
-              title={availability.iterate.enabled ? undefined : iterateReason}
-              onClick={() => onDecide("iterate")}
-            >
+            <button type="button" className={BTN_AMBER} disabled={busy !== null || !availability.iterate.enabled} title={availability.iterate.enabled ? undefined : iterateReason} onClick={() => onDecide("iterate")}>
               {busy === "iterate" ? "提交中…" : "继续迭代"}
             </button>
-            <button
-              type="button"
-              className={BTN_PRIMARY}
-              disabled={busy !== null || !availability.ship.enabled}
-              onClick={() => onDecide("ship")}
-            >
+            <button type="button" className={BTN_PRIMARY} disabled={busy !== null || !availability.ship.enabled} onClick={() => onDecide("ship")}>
               {busy === "ship" ? "提交中…" : "交付"}
             </button>
-            <button
-              type="button"
-              className={BTN_DANGER}
-              disabled={busy !== null || !availability.stop.enabled}
-              onClick={() => onDecide("stop")}
-            >
+            <button type="button" className={BTN_DANGER} disabled={busy !== null || !availability.stop.enabled} onClick={() => onDecide("stop")}>
               {busy === "stop" ? "提交中…" : "停止"}
             </button>
           </div>
@@ -255,13 +227,7 @@ export function DecisionBar({
           </p>
           {snapshot.status === "running" ? (
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                className={BTN_DANGER}
-                disabled={busy !== null || abortBusy || !snapshot.latest_run_id}
-                title={snapshot.latest_run_id ? undefined : "当前没有可中止的运行"}
-                onClick={onAbort}
-              >
+              <button type="button" className={BTN_DANGER} disabled={busy !== null || abortBusy || !snapshot.latest_run_id} title={snapshot.latest_run_id ? undefined : "当前没有可中止的运行"} onClick={onAbort}>
                 {abortBusy ? "中止中…" : "中止本轮"}
               </button>
               <span className="text-[14px] text-[color:var(--v-t3)]">

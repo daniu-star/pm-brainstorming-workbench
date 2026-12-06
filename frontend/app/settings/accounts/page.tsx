@@ -216,12 +216,7 @@ export default function AccountsSettingsPage() {
                   autoComplete="new-password"
                 />
               </label>
-              <button
-                type="button"
-                className={`${PRIMARY_CLASS} self-end`}
-                onClick={() => void submitCreate()}
-                disabled={busy}
-              >
+              <button type="button" className={`${PRIMARY_CLASS} self-end`} onClick={() => void submitCreate()} disabled={busy}>
                 开通
               </button>
             </div>
@@ -287,31 +282,13 @@ export default function AccountsSettingsPage() {
                         {accountStatusLabel(account)}
                       </span>
                       <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          className={BUTTON_CLASS}
-                          onClick={() => {
-                            setResetting(resetting === account.email ? null : account.email);
-                            setNewPassword("");
-                          }}
-                          disabled={busy}
-                        >
+                        <button type="button" className={BUTTON_CLASS} onClick={() => { setResetting(resetting === account.email ? null : account.email); setNewPassword(""); }} disabled={busy}>
                           改密码
                         </button>
-                        <button
-                          type="button"
-                          className={BUTTON_CLASS}
-                          onClick={() => void toggleDisabled(account)}
-                          disabled={busy}
-                        >
+                        <button type="button" className={BUTTON_CLASS} onClick={() => void toggleDisabled(account)} disabled={busy}>
                           {account.disabled ? "恢复" : "停用"}
                         </button>
-                        <button
-                          type="button"
-                          className={BUTTON_CLASS}
-                          onClick={() => void remove(account)}
-                          disabled={busy}
-                        >
+                        <button type="button" className={BUTTON_CLASS} onClick={() => void remove(account)} disabled={busy}>
                           删除
                         </button>
                       </div>
@@ -327,20 +304,10 @@ export default function AccountsSettingsPage() {
                           autoComplete="new-password"
                           aria-label={`${account.email} 的新密码`}
                         />
-                        <button
-                          type="button"
-                          className={PRIMARY_CLASS}
-                          onClick={() => void resetPassword(account)}
-                          disabled={busy}
-                        >
+                        <button type="button" className={PRIMARY_CLASS} onClick={() => void resetPassword(account)} disabled={busy}>
                           保存
                         </button>
-                        <button
-                          type="button"
-                          className={BUTTON_CLASS}
-                          onClick={() => setResetting(null)}
-                          disabled={busy}
-                        >
+                        <button type="button" className={BUTTON_CLASS} onClick={() => setResetting(null)} disabled={busy}>
                           取消
                         </button>
                       </div>

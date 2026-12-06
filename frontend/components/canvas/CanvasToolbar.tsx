@@ -32,7 +32,7 @@ export function CanvasToolbar() {
             {canvasTree.branches.length} 分支 · {canvasTree.branches.reduce((s, b) => s + (b.children?.length || 0), 0)} 节点
           </span>
         )}
-        <button
+        <button type="button"
           onClick={() => void generateCanvas()}
           disabled={isStreaming || isGeneratingCanvas}
           className="flex items-center gap-1.5 text-xs px-2.5 py-1 min-h-[44px] min-w-[44px] bg-[rgba(48,107,127,0.20)] text-[color:var(--v-teal-lit)] border border-[rgba(78,143,168,0.30)] rounded-md hover:bg-[rgba(48,107,127,0.30)] transition-colors duration-200 disabled:opacity-70 disabled:cursor-not-allowed"

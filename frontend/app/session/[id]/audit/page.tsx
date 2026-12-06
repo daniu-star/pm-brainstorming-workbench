@@ -63,6 +63,9 @@ function isStartAuditRecovery(receipt: CommandReceipt): receipt is StartAuditRec
   return !("run_id" in receipt) && !("control_id" in receipt);
 }
 
+/** 评审 P0（G-42）：至少回答 3 题才允许结束审计并生成报告，避免半份报告被当成结论。 */
+const MIN_ANSWERS_TO_END = 3;
+
 function AuditPageContent() {
   const params = useParams();
   const searchParams = useSearchParams();
@@ -160,6 +163,9 @@ function AuditPageContent() {
   const expectedProductVersion = productVersion || sessionView?.current_product_version || 1;
   const currentMessageViews = sessionId ? messagesBySession[sessionId] ?? [] : [];
   const finished = isAuditFinished(audit);
+  // 结束审计门槛：答题数不足时按钮置灰并给出当前进度（G-42）。
+  const answeredNow = audit ? answeredCount(audit) : 0;
+  const canEndNow = answeredNow >= MIN_ANSWERS_TO_END;
   // 只有 brainstorming / audit_completed 允许发起（重新）审计（state_machine.py:43）
   const canRestart = finished && Boolean(v2Phase && canStartAuditPhase(v2Phase));
   // 读取失败 ≠ 没有审计：非 404 的失败只渲染错误态 + 重试，禁止渲染成「开始审计」
@@ -360,9 +366,17 @@ function AuditPageContent() {
   ]);
 
   const handleEndAudit = useCallback(() => {
+    const answered = audit ? answeredCount(audit) : 0;
+    if (answered < MIN_ANSWERS_TO_END) {
+      setConfirmEnd(false);
+      setActionNotice(
+        `至少回答 ${MIN_ANSWERS_TO_END} 题后才能生成报告（当前 ${answered}/${MIN_ANSWERS_TO_END}）`
+      );
+      return;
+    }
     setConfirmEnd(false);
     void handleControl("end_audit");
-  }, [handleControl]);
+  }, [audit, handleControl]);
 
   // failed 审计的「重试生成报告」：优先重试已知失败 Run；刷新后没记录时用 start_audit 回执恢复。
   const handleRetryFailedAudit = useCallback(async () => {
@@ -528,7 +542,15 @@ function AuditPageContent() {
             href={`/session/${sessionIdParam}/loop`}
             className="min-h-[36px] rounded-lg border border-[rgba(78,143,168,0.40)] bg-[rgba(48,107,127,0.15)] px-2.5 text-[14px] font-medium text-[color:var(--v-teal-lit)] hover:bg-[rgba(48,107,127,0.25)]"
           >
-            进入 Loop 工作室 →
+            进入闭环工作室 →
+          </Link>
+        ) : null}
+        {finished && sessionIdParam ? (
+          <Link
+            href={`/session/${sessionIdParam}/report`}
+            className="min-h-[36px] rounded-lg border border-[rgba(224,135,37,0.45)] bg-[rgba(224,135,37,0.12)] px-2.5 text-[14px] font-medium text-[color:var(--v-amber-lit)] hover:bg-[rgba(224,135,37,0.22)]"
+          >
+            在报告页打开 →
           </Link>
         ) : null}
         {audit ? (
@@ -538,7 +560,7 @@ function AuditPageContent() {
               {auditProgressLabel(answeredCount(audit), audit.dimensionStates)}
             </span>
             <span className="text-[14px] text-[color:var(--v-t3)]">{`v${audit.productVersion}`}</span>
-            <button
+            <button type="button"
               onClick={() => {
                 void handleRefresh();
               }}
@@ -552,11 +574,6 @@ function AuditPageContent() {
 
       <main className="mx-auto flex w-full max-w-[1240px] items-start gap-5 px-4 py-4">
         <div className="mx-auto w-full min-w-0 max-w-[768px] flex-1 space-y-3">
-          <div className="relative -mb-1 h-[164px] overflow-hidden rounded-[12px]">
-            <img src="/img/poster-audit.jpg" alt="" className="size-full object-cover opacity-[0.90] saturate-[0.85]" />
-            <div className="absolute inset-0 bg-[linear-gradient(100deg,rgba(13,19,26,0.93)_0%,rgba(13,19,26,0.58)_55%,rgba(13,19,26,0.22)_100%)]" />
-            <div className="absolute inset-x-0 bottom-0 h-px bg-[linear-gradient(90deg,rgba(99,194,222,0.55),transparent)]" />
-          </div>
         {visibleActionNotice ? (
           <div className="rounded-[12px] border border-[rgba(84,122,95,0.40)] bg-[rgba(52,80,63,0.20)] px-3 py-2 text-xs text-[color:var(--v-sage)]">
             {visibleActionNotice}
@@ -572,12 +589,7 @@ function AuditPageContent() {
             <p className="leading-relaxed">{staleness.text}</p>
             <div className="flex flex-wrap items-center gap-2">
               {canRestart ? (
-                <button
-                  type="button"
-                  onClick={() => void handleStartAudit()}
-                  disabled={starting || isStreaming}
-                  className={BTN_AMBER}
-                >
+                <button type="button" onClick={() => void handleStartAudit()} disabled={starting || isStreaming} className={BTN_AMBER}>
                   {starting ? "重新审计中…" : "重新审计"}
                 </button>
               ) : null}
@@ -685,30 +697,41 @@ function AuditPageContent() {
               <Section title="审计控制">
                 <div className="flex flex-wrap items-center gap-2">
                   {canEndAudit(audit) ? (
-                    confirmEnd ? (
-                      <>
-                        <button
-                          onClick={handleEndAudit}
+                    canEndNow ? (
+                      confirmEnd ? (
+                        <>
+                          <button type="button"
+                            onClick={handleEndAudit}
+                            disabled={submitting || isStreaming}
+                            className={BTN_AMBER_LG}
+                          >
+                            确认结束并生成报告
+                          </button>
+                          <button type="button"
+                            onClick={() => setConfirmEnd(false)}
+                            className={BTN_GHOST}
+                          >
+                            继续回答
+                          </button>
+                        </>
+                      ) : (
+                        <button type="button"
+                          onClick={() => setConfirmEnd(true)}
                           disabled={submitting || isStreaming}
-                          className={BTN_AMBER_LG}
+                          className={BTN_SECONDARY}
                         >
-                          确认结束并生成报告
+                          结束审计并生成报告
                         </button>
-                        <button
-                          onClick={() => setConfirmEnd(false)}
-                          className={BTN_GHOST}
-                        >
-                          继续回答
-                        </button>
-                      </>
+                      )
                     ) : (
-                      <button
-                        onClick={() => setConfirmEnd(true)}
-                        disabled={submitting || isStreaming}
-                        className={BTN_SECONDARY}
-                      >
-                        结束审计并生成报告
-                      </button>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button type="button" disabled className={`${BTN_SECONDARY} cursor-not-allowed opacity-60`}>
+                          结束审计并生成报告
+                        </button>
+                        <span className="text-[14px] leading-relaxed text-[color:var(--v-t3)]">
+                          {`至少回答 ${MIN_ANSWERS_TO_END} 题后才能生成报告（当前 ${answeredNow}/${MIN_ANSWERS_TO_END}）`}
+                        </span>
+                      </div>
                     )
                   ) : (
                     <span className="text-[14px] leading-relaxed text-[color:var(--v-t3)]">
@@ -717,7 +740,7 @@ function AuditPageContent() {
                   )}
                   {confirmCancel ? (
                     <>
-                      <button
+                      <button type="button"
                         onClick={() => {
                           void handleControl("cancel_audit");
                         }}
@@ -726,7 +749,7 @@ function AuditPageContent() {
                       >
                         确认取消（不会生成结论）
                       </button>
-                      <button
+                      <button type="button"
                         onClick={() => setConfirmCancel(false)}
                         className={BTN_GHOST}
                       >
@@ -734,7 +757,7 @@ function AuditPageContent() {
                       </button>
                     </>
                   ) : (
-                    <button
+                    <button type="button"
                       onClick={() => setConfirmCancel(true)}
                       disabled={submitting || isStreaming}
                       className={BTN_GHOST_DANGER}

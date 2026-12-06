@@ -324,21 +324,12 @@ export function InterviewCamera({
                   {errorMessage ?? "准备开启摄像头"}
                 </span>
                 {/* B093：加大触控目标 */}
-                <button
-                  ref={retryButtonRef}
-                  type="button"
-                  onClick={() => void startCamera()}
-                  className="min-h-[44px] rounded-md border border-[rgba(84,217,234,0.25)] bg-[rgba(78,143,168,0.1)] px-4 py-2 text-xs text-[color:var(--v-teal-lit)] transition-colors hover:bg-[rgba(78,143,168,0.15)]"
-                >
+                <button type="button" ref={retryButtonRef} onClick={() => void startCamera()} className="min-h-[44px] rounded-md border border-[rgba(84,217,234,0.25)] bg-[rgba(78,143,168,0.1)] px-4 py-2 text-xs text-[color:var(--v-teal-lit)] transition-colors hover:bg-[rgba(78,143,168,0.15)]">
                   重新开启
                 </button>
                 {/* B048：摄像头失败降级为仅文字面试 */}
                 {status === "error" && onSkipCamera && (
-                  <button
-                    type="button"
-                    onClick={onSkipCamera}
-                    className="min-h-[44px] rounded-md px-4 py-2 text-xs text-[color:var(--v-t3)] underline-offset-4 transition-colors hover:text-[color:var(--v-t2)] hover:underline"
-                  >
+                  <button type="button" onClick={onSkipCamera} className="min-h-[44px] rounded-md px-4 py-2 text-xs text-[color:var(--v-t3)] underline-offset-4 transition-colors hover:text-[color:var(--v-t2)] hover:underline">
                     继续仅文字面试
                   </button>
                 )}

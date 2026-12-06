@@ -8,7 +8,7 @@ interface VoiceToggleProps {
 export function VoiceToggle({ mode, onChange }: VoiceToggleProps) {
   return (
     <div className="flex items-center rounded-lg border border-white/10 bg-[rgba(0,0,0,0.2)] p-0.5">
-      <button
+      <button type="button"
         onClick={() => onChange("text")}
         className={`flex min-h-[44px] min-w-[44px] items-center rounded-md px-3 py-1.5 text-xs transition-colors duration-150 ${
           mode === "text"
@@ -20,7 +20,7 @@ export function VoiceToggle({ mode, onChange }: VoiceToggleProps) {
       >
         文字
       </button>
-      <button
+      <button type="button"
         onClick={() => onChange("voice")}
         className={`flex min-h-[44px] min-w-[44px] items-center rounded-md px-3 py-1.5 text-xs transition-colors duration-150 ${
           mode === "voice"

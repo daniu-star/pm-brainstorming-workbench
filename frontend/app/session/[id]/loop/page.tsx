@@ -437,7 +437,7 @@ function LoopPageContent() {
           ← 返回工作台
         </Link>
         <LayersIcon size={16} className="text-[color:var(--v-teal-lit)]" />
-        <h1 className="text-sm font-semibold text-[color:var(--v-t1)]">循环工作室</h1>
+        <h1 className="text-sm font-semibold text-[color:var(--v-t1)]">闭环工作室</h1>
         {currentLoop ? (
           <>
             <Badge text={loopStatusText(currentLoop)} tone={loopStatusTone(currentLoop.status)} />
@@ -455,12 +455,7 @@ function LoopPageContent() {
             ) : null}
           </>
         ) : null}
-        <button
-          type="button"
-          onClick={() => void refresh()}
-          disabled={refreshing}
-          className="ml-auto inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[color:var(--v-line)] px-2.5 text-[14px] text-[color:var(--v-t3)] transition-colors hover:text-[color:var(--v-t2)] disabled:cursor-not-allowed disabled:opacity-70"
-        >
+        <button type="button" onClick={() => void refresh()} disabled={refreshing} className="ml-auto inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[color:var(--v-line)] px-2.5 text-[14px] text-[color:var(--v-t3)] transition-colors hover:text-[color:var(--v-t2)] disabled:cursor-not-allowed disabled:opacity-70">
           {refreshing ? <Spinner /> : null}
           刷新
         </button>
@@ -498,12 +493,7 @@ function LoopPageContent() {
         {stateWarnings.length > 0 ? (
           <div className="flex items-start gap-2 rounded-[12px] border border-[rgba(224,135,37,0.26)] bg-[rgba(224,135,37,0.08)] px-3 py-2 text-xs text-[color:var(--v-amber)]">
             <span className="min-w-0 flex-1">{stateWarnings[stateWarnings.length - 1]}</span>
-            <button
-              type="button"
-              onClick={clearStateWarnings}
-              className="shrink-0 text-[color:var(--v-amber-lit)] hover:text-[color:var(--v-amber-lit)]"
-              aria-label="关闭告警"
-            >
+            <button type="button" onClick={clearStateWarnings} className="shrink-0 text-[color:var(--v-amber-lit)] hover:text-[color:var(--v-amber-lit)]" aria-label="关闭告警">
               关闭
             </button>
           </div>
@@ -520,12 +510,7 @@ function LoopPageContent() {
         {entry.showGate ? (
           <Section title="暂不可用">
             <p className="text-[14px] leading-relaxed text-[color:var(--v-t3)]">{entry.gateText}</p>
-            <button
-              type="button"
-              className={`${BTN_SECONDARY} mt-3`}
-              disabled={refreshing}
-              onClick={() => void refresh()}
-            >
+            <button type="button" className={`${BTN_SECONDARY} mt-3`} disabled={refreshing} onClick={() => void refresh()}>
               {refreshing ? "刷新中…" : "刷新状态"}
             </button>
           </Section>
@@ -611,12 +596,7 @@ function LoopPageContent() {
                     {`失败原因：${failedRunError}`}
                   </p>
                 ) : null}
-                <button
-                  type="button"
-                  className={BTN_SECONDARY}
-                  disabled={retryBusy}
-                  onClick={() => void handleRetryRound()}
-                >
+                <button type="button" className={BTN_SECONDARY} disabled={retryBusy} onClick={() => void handleRetryRound()}>
                   {retryBusy ? "重试中…" : "重试本轮"}
                 </button>
               </Section>

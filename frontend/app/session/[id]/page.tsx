@@ -118,17 +118,7 @@ function WorkbenchContent() {
           <div className="text-[color:var(--v-danger)] text-lg font-semibold mb-2">加载失败</div>
           <div className="text-[color:var(--v-t3)] text-sm mb-4">{loadError ?? error}</div>
           <div className="flex items-center justify-center gap-4">
-            <button
-              type="button"
-              onClick={() => {
-                const id = params?.id as string;
-                if (!id) return;
-                setLoading(true);
-                setLoadError(null);
-                void loadSession(id).finally(() => setLoading(false));
-              }}
-              className="text-[color:var(--v-teal-lit)] hover:text-[color:var(--v-teal-lit)] text-sm underline"
-            >
+            <button type="button" onClick={() => { const id = params?.id as string; if (!id) return; setLoading(true); setLoadError(null); void loadSession(id).finally(() => setLoading(false)); }} className="text-[color:var(--v-teal-lit)] hover:text-[color:var(--v-teal-lit)] text-sm underline">
               重试
             </button>
             <a href="/" className="text-[color:var(--v-t3)] hover:text-[color:var(--v-t2)] text-sm underline">
@@ -151,13 +141,7 @@ function WorkbenchContent() {
           <StageTrack current={stageFromPhase(sessionView?.phase, phase)} />
           <div className="ml-auto flex items-center gap-2">
             {sessionView && canManageShares(sessionView.owner_email, myEmail) ? (
-              <button
-                type="button"
-                onClick={() => setShareOpen((prev) => !prev)}
-                aria-expanded={shareOpen}
-                aria-label="共享这个会话"
-                className="v-btn v-btn-quiet h-9 min-h-9 px-3 text-[14px]"
-              >
+              <button type="button" onClick={() => setShareOpen((prev) => !prev)} aria-expanded={shareOpen} aria-label="共享这个会话" className="v-btn v-btn-quiet h-9 min-h-9 px-3 text-[14px]">
                 {shareOpen ? "收起共享" : "共享会话"}
               </button>
             ) : null}
@@ -211,7 +195,7 @@ function WorkbenchContent() {
         role="tablist"
         aria-label="工作台视图切换"
       >
-        <button
+        <button type="button"
           role="tab"
           aria-selected={mobileTab === "canvas"}
           onClick={() => setMobileTab("canvas")}
@@ -223,7 +207,7 @@ function WorkbenchContent() {
         >
           画布
         </button>
-        <button
+        <button type="button"
           role="tab"
           aria-selected={mobileTab === "chat"}
           onClick={() => setMobileTab("chat")}

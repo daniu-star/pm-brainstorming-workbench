@@ -105,12 +105,7 @@ export default function AccessSettingsPage() {
           {accessTotalsText(overview?.totals)}
         </p>
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => void reload()}
-            disabled={loading}
-            className="min-h-[36px] rounded-lg border border-[color:var(--v-line-strong)] px-3 text-xs text-[color:var(--v-t2)] hover:bg-[rgba(255,255,255,0.06)] disabled:opacity-70"
-          >
+          <button type="button" onClick={() => void reload()} disabled={loading} className="min-h-[36px] rounded-lg border border-[color:var(--v-line-strong)] px-3 text-xs text-[color:var(--v-t2)] hover:bg-[rgba(255,255,255,0.06)] disabled:opacity-70">
             {loading ? "刷新中…" : "刷新"}
           </button>
           <Link
@@ -184,13 +179,7 @@ export default function AccessSettingsPage() {
                   >
                     打开会话
                   </Link>
-                  <button
-                    type="button"
-                    onClick={() => void leave(item)}
-                    disabled={busyId === item.session_id}
-                    aria-label={`退出共享：${item.title}`}
-                    className="min-h-[32px] rounded-lg px-2 text-[14px] text-[color:var(--v-t3)] hover:text-[#e0a49c] disabled:opacity-70"
-                  >
+                  <button type="button" onClick={() => void leave(item)} disabled={busyId === item.session_id} aria-label={`退出共享：${item.title}`} className="min-h-[32px] rounded-lg px-2 text-[14px] text-[color:var(--v-t3)] hover:text-[#e0a49c] disabled:opacity-70">
                     {busyId === item.session_id ? "处理中…" : "退出共享"}
                   </button>
                 </div>

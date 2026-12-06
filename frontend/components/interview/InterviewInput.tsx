@@ -61,13 +61,7 @@ export function InterviewInput({
               }
             }}
           />
-          <button
-            type="button"
-            onClick={handleTextSend}
-            disabled={!input.trim() || isStreaming}
-            aria-label="发送回答"
-            className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-[var(--v-teal)] text-[#031014] transition-colors duration-150 hover:bg-[rgba(143,201,219,1)] disabled:cursor-not-allowed disabled:bg-[rgba(255,255,255,0.06)] disabled:text-[color:var(--v-dim)]"
-          >
+          <button type="button" onClick={handleTextSend} disabled={!input.trim() || isStreaming} aria-label="发送回答" className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-[var(--v-teal)] text-[#031014] transition-colors duration-150 hover:bg-[rgba(143,201,219,1)] disabled:cursor-not-allowed disabled:bg-[rgba(255,255,255,0.06)] disabled:text-[color:var(--v-dim)]">
             <SendIcon size={17} />
           </button>
         </div>
@@ -117,29 +111,12 @@ export function InterviewInput({
           )}
 
           <div className="flex items-center justify-center gap-3">
-            <button
-              type="button"
-              onClick={isRecording ? stop : start}
-              disabled={!isSupported || status === "requesting" || isPlayingAudio}
-              aria-label={isRecording ? "停止语音识别" : "开始语音识别"}
-              title={isPlayingAudio ? "AI 正在发言，暂时无法录音" : undefined}
-              className={`flex size-12 items-center justify-center rounded-full border transition-colors duration-150 ${
-                isRecording
-                  ? "border-[rgba(196,87,74,0.40)] bg-[rgba(196,87,74,0.15)] text-[#e0a49c]"
-                  : "border-[rgba(84,217,234,0.30)] bg-[rgba(78,143,168,0.1)] text-[color:var(--v-teal-lit)] hover:bg-[rgba(78,143,168,0.15)]"
-              } disabled:cursor-not-allowed disabled:opacity-60`}
-            >
+            <button type="button" onClick={isRecording ? stop : start} disabled={!isSupported || status === "requesting" || isPlayingAudio} aria-label={isRecording ? "停止语音识别" : "开始语音识别"} title={isPlayingAudio ? "AI 正在发言，暂时无法录音" : undefined} className={`flex size-12 items-center justify-center rounded-full border transition-colors duration-150 ${ isRecording ? "border-[rgba(196,87,74,0.40)] bg-[rgba(196,87,74,0.15)] text-[#e0a49c]" : "border-[rgba(84,217,234,0.30)] bg-[rgba(78,143,168,0.1)] text-[color:var(--v-teal-lit)] hover:bg-[rgba(78,143,168,0.15)]" } disabled:cursor-not-allowed disabled:opacity-60`}>
               <MicIcon size={20} />
             </button>
 
             {(transcript || interim) && !isRecording && (
-              <button
-                type="button"
-                onClick={handleVoiceSend}
-                disabled={isStreaming || status === "processing"}
-                aria-label="发送语音转写结果"
-                className="flex size-11 items-center justify-center rounded-full bg-[var(--v-teal)] text-[#031014] hover:bg-[rgba(143,201,219,1)] disabled:cursor-not-allowed disabled:bg-[rgba(255,255,255,0.06)] disabled:text-[color:var(--v-dim)]"
-              >
+              <button type="button" onClick={handleVoiceSend} disabled={isStreaming || status === "processing"} aria-label="发送语音转写结果" className="flex size-11 items-center justify-center rounded-full bg-[var(--v-teal)] text-[#031014] hover:bg-[rgba(143,201,219,1)] disabled:cursor-not-allowed disabled:bg-[rgba(255,255,255,0.06)] disabled:text-[color:var(--v-dim)]">
                 <SendIcon size={17} />
               </button>
             )}

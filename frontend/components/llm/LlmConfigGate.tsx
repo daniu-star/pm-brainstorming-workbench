@@ -17,6 +17,9 @@ export function LlmConfigGate({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [view, setView] = useState<LlmConfigView | null>(null);
   const [failed, setFailed] = useState(false);
+  // 401（登录态失效）单独承状态：旧实现在这里直接 return，view 永远为 null，
+  // 于是整屏停在「正在检查模型配置…」永不退出（评审 P0：401 白屏）。
+  const [unauthorized, setUnauthorized] = useState(false);
   const [bypassNotice, setBypassNotice] = useState<string | null>(null);
   const [retrying, setRetrying] = useState(false);
 
@@ -28,13 +31,15 @@ export function LlmConfigGate({ children }: { children: React.ReactNode }) {
         if (cancelled) return;
         setView(next);
         setFailed(false);
+        setUnauthorized(false);
         setBypassNotice(null);
       })
       .catch((err) => {
         if (cancelled) return;
-        // 401 是「还没登录」，由 AuthGate 负责跳登录页；这里挂横幅只会让
-        // 登录页出现「模型配置读取失败」，反而误导用户（第 42 批线上复现）。
+        // 401 是「登录态失效」：AuthGate 会跳登录页，但闸门自己必须退出 loading，
+        // 否则两者互相等待，用户看到永久白屏（评审 P0 / G-03）。
         if (isUnauthenticated(err)) {
+          setUnauthorized(true);
           setFailed(false);
           setBypassNotice(null);
           return;
@@ -53,6 +58,7 @@ export function LlmConfigGate({ children }: { children: React.ReactNode }) {
     if (retrying) return;
     setRetrying(true);
     setFailed(false);
+    setUnauthorized(false);
     setView(null);
     getLlmConfig()
       .then((next) => {
@@ -61,6 +67,7 @@ export function LlmConfigGate({ children }: { children: React.ReactNode }) {
       })
       .catch((err) => {
         if (isUnauthenticated(err)) {
+          setUnauthorized(true);
           setFailed(false);
           setBypassNotice(null);
           return;
@@ -79,6 +86,31 @@ export function LlmConfigGate({ children }: { children: React.ReactNode }) {
   // 的横幅挂到登录页上（第 42 批线上复现）。
   if (GATE_ALLOWED_PATHS.includes(pathname)) return <>{children}</>;
 
+  // 登录态失效：给可操作出口，不再停留在 loading（评审 P0 / G-03）。
+  if (unauthorized) {
+    return (
+      <div className="flex min-h-dvh items-center justify-center bg-[var(--v-bg)] px-4 py-10">
+        <div className="w-full max-w-md rounded-[12px] border border-[color:var(--v-line)] bg-[var(--v-card)] p-6 shadow-2xl">
+          <h1 className="text-lg font-semibold text-[color:var(--v-t1)]">登录状态已失效</h1>
+          <p className="mt-3 text-sm leading-6 text-[color:var(--v-t3)]">
+            当前页面需要登录后才能继续。重新登录会回到本页，已填写的会话不会丢失。
+          </p>
+          <div className="mt-5 flex flex-wrap items-center gap-2">
+            <Link
+              href={`/login?next=${encodeURIComponent(pathname || "/")}`}
+              className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[rgba(143,201,219,0.90)] px-4 text-sm font-medium text-[var(--v-bg)] transition-colors hover:bg-[var(--v-teal)]"
+            >
+              重新登录
+            </Link>
+            <button type="button" onClick={retry} className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[color:var(--v-line-strong)] px-4 text-sm text-[color:var(--v-t2)] hover:bg-[rgba(255,255,255,0.05)]">
+              {retrying ? "重试中…" : "我已登录，重试"}
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (state === "ready") return <>{children}</>;
 
   if (state === "bypass") {
@@ -91,11 +123,7 @@ export function LlmConfigGate({ children }: { children: React.ReactNode }) {
           <span>
             模型配置读取失败（网络不稳），功能可能不可用：{bypassNotice ?? "未知原因"}
           </span>
-          <button
-            type="button"
-            onClick={retry}
-            className="min-h-[32px] rounded-md border border-[rgba(224,135,37,0.60)] px-2 py-1 font-medium text-[color:var(--v-amber-lit)] hover:bg-[rgba(224,135,37,0.20)]"
-          >
+          <button type="button" onClick={retry} className="min-h-[32px] rounded-md border border-[rgba(224,135,37,0.60)] px-2 py-1 font-medium text-[color:var(--v-amber-lit)] hover:bg-[rgba(224,135,37,0.20)]">
             {retrying ? "重试中…" : "重试读取"}
           </button>
         </div>

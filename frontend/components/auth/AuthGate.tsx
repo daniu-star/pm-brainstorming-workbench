@@ -6,8 +6,9 @@ import { BrainIcon } from "@/components/icons";
 import { api, ApiError, errorMessage } from "@/lib/api";
 import { toast } from "@/components/Toast";
 
-// /product 为静态营销页，无需登录即可访问（B127）。
-const PUBLIC_PATHS = new Set(["/login", "/product"]);
+// 公开页面：落地页 /、营销页 /product、登录页 /login 无需登录即可访问。
+// 落地页公开是产品评审决议 D7/G-01：陌生访客必须先看见产品，而不是先看见登录表单。
+const PUBLIC_PATHS = new Set(["/", "/login", "/product"]);
 
 // Module-level verification cache: once verified, route changes skip /api/auth/me.
 // Cleared on 401 or explicit logout so the gate re-checks.

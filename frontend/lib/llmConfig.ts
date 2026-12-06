@@ -65,8 +65,8 @@ export function testLlmConfig(): Promise<LlmConfigTestResult> {
   return apiV2<LlmConfigTestResult>("/api/v2/llm-config/test", { method: "POST", body: {} });
 }
 
-/** 不需要「先配 Key」就能看的页面：登录页、产品介绍页、配置页本身。 */
-export const GATE_ALLOWED_PATHS: readonly string[] = ["/login", "/product", "/settings/llm"];
+/** 不需要「先配 Key」就能看的页面：落地页、登录页、产品介绍页、配置页本身。 */
+export const GATE_ALLOWED_PATHS: readonly string[] = ["/", "/login", "/product", "/settings/llm"];
 
 export type LlmGateState = "bypass" | "loading" | "blocked" | "ready";
 

@@ -196,12 +196,7 @@ export default function LandingPage() {
 
               <div className="mt-3 flex flex-wrap gap-2">
                 {QUICK_STARTS.map((item) => (
-                  <button
-                    key={item}
-                    type="button"
-                    onClick={() => setProblem(item)}
-                    className="rounded-[6px] border border-[color:var(--v-line-soft)] px-2.5 py-1.5 text-left text-[14px] text-[color:var(--v-dim)] transition-colors duration-150 hover:border-[color:var(--v-line)] hover:text-[color:var(--v-t2)]"
-                  >
+                  <button type="button" key={item} onClick={() => setProblem(item)} className="rounded-[6px] border border-[color:var(--v-line-soft)] px-2.5 py-1.5 text-left text-[14px] text-[color:var(--v-dim)] transition-colors duration-150 hover:border-[color:var(--v-line)] hover:text-[color:var(--v-t2)]">
                     {item}
                   </button>
                 ))}
@@ -213,12 +208,7 @@ export default function LandingPage() {
                 </p>
               )}
 
-              <button
-                type="button"
-                onClick={handleCreate}
-                disabled={!problem.trim() || isCreating}
-                className="mt-5 flex h-[46px] w-full items-center justify-center gap-2 rounded-[8px] bg-[var(--v-teal)] text-[15px] font-medium text-[#04121a] transition-colors duration-150 hover:bg-[var(--v-teal-lit)] disabled:cursor-not-allowed disabled:bg-[var(--v-elev-3)] disabled:text-[color:var(--v-dim)]"
-              >
+              <button type="button" onClick={handleCreate} disabled={!problem.trim() || isCreating} className="mt-5 flex h-[46px] w-full items-center justify-center gap-2 rounded-[8px] bg-[var(--v-teal)] text-[15px] font-medium text-[#04121a] transition-colors duration-150 hover:bg-[var(--v-teal-lit)] disabled:cursor-not-allowed disabled:bg-[var(--v-elev-3)] disabled:text-[color:var(--v-dim)]">
                 {isCreating ? (
                   <>
                     <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" />

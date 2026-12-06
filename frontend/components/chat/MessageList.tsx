@@ -191,12 +191,7 @@ export function MessageList() {
       <div className="space-y-1 px-1">
         {hasEarlier ? (
           <div className="flex justify-center mb-2">
-            <button
-              type="button"
-              onClick={() => void loadEarlierMessages()}
-              disabled={loadingEarlier}
-              className="text-xs text-[color:var(--v-t3)] bg-[var(--v-card)] px-3 py-1.5 rounded-full border border-[color:var(--v-line)] hover:text-[color:var(--v-t2)] disabled:opacity-70 disabled:cursor-not-allowed"
-            >
+            <button type="button" onClick={() => void loadEarlierMessages()} disabled={loadingEarlier} className="text-xs text-[color:var(--v-t3)] bg-[var(--v-card)] px-3 py-1.5 rounded-full border border-[color:var(--v-line)] hover:text-[color:var(--v-t2)] disabled:opacity-70 disabled:cursor-not-allowed">
               {loadingEarlier
                 ? "加载中…"
                 : earlierCount > 0

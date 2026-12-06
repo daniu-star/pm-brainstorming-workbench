@@ -171,17 +171,7 @@ export function RoundSwitcher({
     >
       <div className="flex flex-wrap gap-1.5">
         {options.map((option) => (
-          <button
-            key={option.ordinal}
-            type="button"
-            onClick={() => onSelect(option.ordinal)}
-            aria-pressed={option.active}
-            className={`flex min-h-[40px] flex-col items-start justify-center rounded-[12px] border px-3 text-left transition-colors ${
-              option.active
-                ? "border-[rgba(78,143,168,0.50)] bg-[rgba(48,107,127,0.15)] text-[color:var(--v-teal-lit)]"
-                : "border-[color:var(--v-line)] text-[color:var(--v-t2)] hover:border-[color:var(--v-line)] hover:text-[color:var(--v-t1)]"
-            }`}
-          >
+          <button type="button" key={option.ordinal} onClick={() => onSelect(option.ordinal)} aria-pressed={option.active} className={`flex min-h-[40px] flex-col items-start justify-center rounded-[12px] border px-3 text-left transition-colors ${ option.active ? "border-[rgba(78,143,168,0.50)] bg-[rgba(48,107,127,0.15)] text-[color:var(--v-teal-lit)]" : "border-[color:var(--v-line)] text-[color:var(--v-t2)] hover:border-[color:var(--v-line)] hover:text-[color:var(--v-t1)]" }`}>
             <span className="text-[14px] font-medium">{option.label}</span>
             <span className="text-[14px] text-[color:var(--v-t3)]">
               {option.statusLabel} · {option.scoreText}
@@ -414,16 +404,7 @@ export function ArtifactPanel({
         {tabs.map((item) => {
           const active = item.kind === tab;
           return (
-            <button
-              key={item.kind}
-              type="button"
-              onClick={() => setTab(item.kind)}
-              className={`min-h-[32px] rounded-lg border px-2.5 text-[14px] font-medium transition-colors ${
-                active
-                  ? "border-[rgba(78,143,168,0.50)] bg-[rgba(48,107,127,0.15)] text-[color:var(--v-teal-lit)]"
-                  : "border-[color:var(--v-line)] text-[color:var(--v-t3)] hover:text-[color:var(--v-t2)]"
-              } ${item.available ? "" : "opacity-60"}`}
-            >
+            <button type="button" key={item.kind} onClick={() => setTab(item.kind)} className={`min-h-[32px] rounded-lg border px-2.5 text-[14px] font-medium transition-colors ${ active ? "border-[rgba(78,143,168,0.50)] bg-[rgba(48,107,127,0.15)] text-[color:var(--v-teal-lit)]" : "border-[color:var(--v-line)] text-[color:var(--v-t3)] hover:text-[color:var(--v-t2)]" } ${item.available ? "" : "opacity-60"}`}>
               {item.title}
               {item.available ? "" : "（未生成）"}
             </button>

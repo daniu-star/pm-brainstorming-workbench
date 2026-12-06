@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CodeIcon, HistoryIcon, LayersIcon, PlusIcon, ShieldIcon, UserIcon, VideoIcon } from "@/components/icons";
+import { HistoryIcon, LoopIcon, PlusIcon, SettingsIcon, UserIcon, VideoIcon } from "@/components/icons";
 import { QuotaBadge } from "@/components/quota/QuotaBadge";
 import { api } from "@/lib/api";
 import { useSessionStore } from "@/store/sessionStore";
@@ -43,7 +43,7 @@ export function NavButtons({ currentPage, sessionId, onToggleHistory }: NavButto
 
   return (
     <div className="flex items-center gap-1.5">
-      <button
+      <button type="button"
         onClick={onToggleHistory}
         className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs text-[color:var(--v-t3)] hover:text-[color:var(--v-t2)] hover:bg-[rgba(255,255,255,0.06)] rounded-lg transition-all duration-200 min-h-[44px] min-w-[44px] justify-center whitespace-nowrap"
         aria-label="历史会话"
@@ -52,7 +52,7 @@ export function NavButtons({ currentPage, sessionId, onToggleHistory }: NavButto
         <span className="hidden sm:inline">历史会话</span>
       </button>
 
-      <button
+      <button type="button"
         onClick={handleNewChat}
         className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs text-[color:var(--v-t3)] hover:text-[color:var(--v-t2)] hover:bg-[rgba(255,255,255,0.06)] rounded-lg transition-all duration-200 min-h-[44px] min-w-[44px] justify-center whitespace-nowrap"
         aria-label="添加新对话"
@@ -62,7 +62,7 @@ export function NavButtons({ currentPage, sessionId, onToggleHistory }: NavButto
       </button>
 
       {currentPage !== "interview" && (
-        <button
+        <button type="button"
           onClick={() => hasSession && !auditBlocked && router.push(`/session/${sessionId}/audit`)}
           disabled={!hasSession || auditBlocked}
           className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs rounded-lg transition-colors duration-150 min-h-[44px] min-w-[44px] justify-center whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed text-[color:var(--v-teal-lit)] hover:text-[color:var(--v-teal-lit)] hover:bg-[rgba(84,217,234,0.5)] disabled:hover:bg-transparent"
@@ -82,39 +82,29 @@ export function NavButtons({ currentPage, sessionId, onToggleHistory }: NavButto
 
       <QuotaBadge />
 
+      {hasSession ? (
+        <Link
+          href={`/session/${sessionId}/loop`}
+          className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs text-[color:var(--v-t3)] transition-all duration-200 hover:bg-[rgba(255,255,255,0.06)] hover:text-[color:var(--v-t2)] min-h-[44px] min-w-[44px] justify-center whitespace-nowrap"
+          aria-label="闭环工作室"
+        >
+          <LoopIcon size={16} />
+          <span className="hidden sm:inline">闭环</span>
+        </Link>
+      ) : null}
+
+      {/* 一级入口收敛为 5 个（会话 / 新会话 / 审计与报告 / 闭环 / 设置）：
+          模型、团队、权限三处收进设置页，不再与业务入口平铺（决议 D7）。 */}
       <Link
         href="/settings/llm"
         className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs text-[color:var(--v-t3)] hover:text-[color:var(--v-t2)] hover:bg-[rgba(255,255,255,0.06)] rounded-lg transition-all duration-200 min-h-[44px] min-w-[44px] justify-center whitespace-nowrap"
-        aria-label="模型 API 设置"
+        aria-label="设置：模型、团队与权限"
       >
-        <CodeIcon size={16} />
-        <span className="hidden sm:inline">模型 API</span>
+        <SettingsIcon size={16} />
+        <span className="hidden sm:inline">设置</span>
       </Link>
 
-      <Link
-        href="/settings/team"
-        className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs text-[color:var(--v-t3)] hover:text-[color:var(--v-t2)] hover:bg-[rgba(255,255,255,0.06)] rounded-lg transition-all duration-200 min-h-[44px] min-w-[44px] justify-center whitespace-nowrap"
-        aria-label="团队工作区"
-      >
-        <LayersIcon size={16} />
-        <span className="hidden sm:inline">团队</span>
-      </Link>
-
-      <Link
-        href="/settings/access"
-        className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs text-[color:var(--v-t3)] hover:text-[color:var(--v-t2)] hover:bg-[rgba(255,255,255,0.06)] rounded-lg transition-all duration-200 min-h-[44px] min-w-[44px] justify-center whitespace-nowrap"
-        aria-label="权限总览"
-      >
-        <ShieldIcon size={16} />
-        <span className="hidden sm:inline">权限</span>
-      </Link>
-
-      <button
-        type="button"
-        onClick={() => void logout()}
-        className="flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs text-[color:var(--v-t3)] transition-colors hover:bg-[rgba(255,255,255,0.06)] hover:text-[color:var(--v-t2)]"
-        aria-label="退出登录"
-      >
+      <button type="button" onClick={() => void logout()} className="flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs text-[color:var(--v-t3)] transition-colors hover:bg-[rgba(255,255,255,0.06)] hover:text-[color:var(--v-t2)]" aria-label="退出登录">
         <UserIcon size={16} />
         <span className="hidden sm:inline">退出</span>
       </button>

@@ -27,7 +27,7 @@ export default function ErrorPage({
         页面加载时发生异常，请重试；若持续失败请返回首页重新进入。
       </p>
       <div className="mt-8 flex items-center gap-3">
-        <button
+        <button type="button"
           onClick={reset}
           className="inline-flex h-11 items-center rounded-lg bg-[var(--v-teal)] px-6 text-sm font-semibold text-[var(--v-bg)] transition-opacity hover:opacity-90"
         >

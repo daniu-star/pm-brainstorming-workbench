@@ -79,17 +79,7 @@ export function VoiceButton({
       : "flex shrink-0 items-center transition-colors focus:outline-none focus:ring-2 focus:ring-[rgba(78,143,168,0.50)] focus:ring-offset-2 focus:ring-offset-[var(--v-bg)] disabled:cursor-not-allowed disabled:opacity-45";
 
   return (
-    <button
-      type="button"
-      onClick={() => {
-        if (isRecording) onStop();
-        else onStart();
-      }}
-      disabled={blocked}
-      aria-label={isRecording ? stopAriaLabel : ariaLabel}
-      aria-pressed={isRecording}
-      className={`${base} ${SIZE_CLASSES[size]} ${isRecording ? RECORDING_CLASSES[size] : IDLE_CLASSES[size]} ${className}`}
-    >
+    <button type="button" onClick={() => { if (isRecording) onStop(); else onStart(); }} disabled={blocked} aria-label={isRecording ? stopAriaLabel : ariaLabel} aria-pressed={isRecording} className={`${base} ${SIZE_CLASSES[size]} ${isRecording ? RECORDING_CLASSES[size] : IDLE_CLASSES[size]} ${className}`}>
       <MicIcon size={ICON_SIZE[size]} />
       {size !== "icon" ? <span className="truncate">{label}</span> : null}
     </button>

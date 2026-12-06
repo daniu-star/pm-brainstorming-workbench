@@ -196,18 +196,10 @@ function InterviewContent() {
             </div>
 
             <div className="mt-6 flex flex-col gap-2.5">
-              <button
-                type="button"
-                onClick={() => chooseConsent("camera")}
-                className="min-h-[44px] rounded-[12px] bg-[var(--v-teal)] px-4 py-2.5 text-sm font-semibold text-[#031014] transition-colors hover:bg-[rgba(143,201,219,1)]"
-              >
+              <button type="button" onClick={() => chooseConsent("camera")} className="min-h-[44px] rounded-[12px] bg-[var(--v-teal)] px-4 py-2.5 text-sm font-semibold text-[#031014] transition-colors hover:bg-[rgba(143,201,219,1)]">
                 同意并开启摄像头面试
               </button>
-              <button
-                type="button"
-                onClick={() => chooseConsent("text")}
-                className="min-h-[44px] rounded-[12px] border border-white/10 px-4 py-2.5 text-sm text-[color:var(--v-t2)] transition-colors hover:border-white/20 hover:text-[color:var(--v-t1)]"
-              >
+              <button type="button" onClick={() => chooseConsent("text")} className="min-h-[44px] rounded-[12px] border border-white/10 px-4 py-2.5 text-sm text-[color:var(--v-t2)] transition-colors hover:border-white/20 hover:text-[color:var(--v-t1)]">
                 仅文字面试（不开摄像头）
               </button>
             </div>
