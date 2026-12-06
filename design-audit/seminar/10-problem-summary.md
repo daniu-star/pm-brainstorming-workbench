@@ -67,6 +67,20 @@
 | G-39 | 额度在 BYOK 下不产生收入 | 计费口径与成本口径不同源 | 产品 |
 | G-40 | 测试与 lint 缺配 | `npm test` 357/358（本轮已修）；`next lint` 进交互向导；`strict` 关闭 | 客户端 |
 
+## 四·补 · 真实用户独有的四条（09-user）
+
+| 编号 | 问题 | 证据 | 级别 | 责任域 |
+| --- | --- | --- | --- | --- |
+| G-41 | 陌生访客第一屏就吃「登录已过期，请重新登录」 | `frontend/components/auth/AuthGate.tsx:52` | P1 | 客户端 |
+| G-42 | 「结束审计并生成报告」无答题门槛，5 题即可收尾，报告一半「未讨论」 | `frontend/app/session/[id]/audit/page.tsx:103,710` | **P0** | 客户端 + 算法 |
+| G-43 | 公开 `/product` 的 `68 / 100`、17 关键洞察是写死仪表盘，被用户当作演示 | `frontend/app/product/page.tsx:136,188-192` | P1 | 客户端 |
+| G-44 | 模型名填错的提示藏在页面最底部（「404 一般是 base_url 少了 /v1」） | `frontend/app/settings/llm/page.tsx:52-53` | P2 | 客户端 |
+| G-45 | 闭环页把后端函数名写进界面（「后端 retry_run 支持 loop 子 Run」） | `frontend/app/session/[id]/loop/page.tsx:607` | P2 | 客户端 + 文案 |
+
+G-42 是十条角色里唯一由用户直接判定为 P0 的问题：它让「结论可信」这个卖点当场失效。
+
+
+
 ## 五、问题 ↔ 角色 ↔ 决议 对照
 
 | 角色 | 独立提出的 P0 | 独立提出的 P1 | 直接支撑的决议 |
