@@ -1,6 +1,7 @@
 "use client";
 
 import { StageTrack } from "@/components/layout/StageTrack";
+import { PageAtmosphere } from "@/components/layout/PageAtmosphere";
 
 
 
@@ -423,7 +424,8 @@ function LoopPageContent() {
   }, [currentLoop, retryFailedRun, hydrateLoopById]);
 
   return (
-    <div className="min-h-screen bg-[var(--v-bg)] bg-mesh">
+    <div className="min-h-screen bg-transparent">
+      <PageAtmosphere photo="bg-silk-drape.jpg" light="left" tone="amber" veil={0.60} />
       <div className="shrink-0 border-b border-[color:var(--v-line-soft)] bg-[rgba(14,20,25,0.72)] px-6 py-2.5">
         <StageTrack current={4} />
       </div>
@@ -468,7 +470,7 @@ function LoopPageContent() {
         <figure className="relative overflow-hidden rounded-[12px] border border-[color:var(--v-line)]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/img/p1-three-stones.jpg"
+            src="/img/poster-loop.jpg"
             alt=""
             className="h-[168px] w-full object-cover opacity-85 saturate-[0.50]"
           />

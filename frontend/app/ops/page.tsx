@@ -8,6 +8,7 @@
  * 例如「发消息一直没反应」先看 Worker 是否 stalled，「执行按钮是灰的」看沙箱块。
  */
 import Link from "next/link";
+import { PageAtmosphere } from "@/components/layout/PageAtmosphere";
 import { useCallback, useEffect, useState } from "react";
 
 import { ArrowRightIcon, SignalIcon } from "@/components/icons";
@@ -130,9 +131,10 @@ function OpsPageContent() {
   const anonymousNote = visibilityNote(detail);
 
   return (
-    <main id="main-content" className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col gap-5 px-4 py-10">
-      <div className="relative -mx-4 -mt-10 mb-1 h-[120px] overflow-hidden">
-        <img src="/img/a2-evidence-wall.jpg" alt="" className="size-full object-cover opacity-[0.50] saturate-[0.62]" />
+    <main id="main-content" className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col gap-5 bg-transparent px-4 py-10">
+      <PageAtmosphere photo="bg-dusk-void.jpg" light="right" tone="cool" veil={0.64} />
+      <div className="relative -mx-4 -mt-10 mb-1 h-[176px] overflow-hidden">
+        <img src="/img/band-workbench.jpg" alt="" className="size-full object-cover opacity-[0.50] saturate-[0.62]" />
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(13,19,26,0.20)_0%,rgba(13,19,26,0.62)_58%,rgba(13,19,26,0.96)_100%)]" />
         <div className="absolute inset-x-0 bottom-0 h-px bg-[linear-gradient(90deg,transparent,rgba(99,194,222,0.55),transparent)]" />
       </div>

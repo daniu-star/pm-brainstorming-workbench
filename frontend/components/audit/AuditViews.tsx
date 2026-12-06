@@ -86,9 +86,9 @@ export function ReportView({
         <figure className="relative overflow-hidden rounded-[12px] border border-[color:var(--v-line)]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/img/r1-report-stack.jpg"
+            src="/img/poster-audit.jpg"
             alt=""
-            className="h-[188px] w-full object-cover opacity-90 saturate-[0.52]"
+            className="h-[228px] w-full object-cover opacity-90 saturate-[0.52]"
           />
           <div className="absolute inset-0 bg-[linear-gradient(96deg,rgba(12,17,22,0.97)_0%,rgba(12,17,22,0.78)_46%,rgba(12,17,22,0.22)_100%)]" />
           <figcaption className="absolute inset-0 flex flex-col justify-between px-6 py-5 sm:flex-row sm:items-end">

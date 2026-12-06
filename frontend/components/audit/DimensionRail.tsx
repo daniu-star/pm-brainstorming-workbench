@@ -44,7 +44,7 @@ export function DimensionRail({
       <figure className="relative mb-3 overflow-hidden rounded-[8px] border border-[color:var(--v-line-soft)]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/img/a2-evidence-wall.jpg"
+          src="/img/poster-audit.jpg"
           alt=""
           className="h-[64px] w-full object-cover opacity-70 saturate-[0.55]"
         />

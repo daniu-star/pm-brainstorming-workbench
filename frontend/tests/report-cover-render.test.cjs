@@ -96,7 +96,7 @@ function renderView(audit) {
 
 test("有报告时渲染封面图带与标题", () => {
   const html = renderView(baseAudit("completed"));
-  assert.ok(html.includes("/img/r1-report-stack.jpg"), "封面图必须出现");
+  assert.match(html, /\/img\/(poster-audit|r1-report-stack)\.jpg/, "封面图必须出现");
   assert.ok(html.includes("AUDIT REPORT"), "封面眉标必须出现");
   assert.ok(html.includes("六维审计结论"), "封面标题必须出现");
 });

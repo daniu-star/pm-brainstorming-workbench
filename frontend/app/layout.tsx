@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="zh-CN" className={inter.variable}>
-      <body className="min-h-dvh bg-[var(--v-bg)] text-[color:var(--v-t2)] antialiased">
+      <body className="min-h-dvh bg-transparent text-[color:var(--v-t2)] antialiased">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:top-2 focus:left-2 focus:px-3 focus:py-2 focus:bg-[var(--v-teal)] focus:text-[var(--v-bg)] focus:rounded"

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { PageAtmosphere } from "@/components/layout/PageAtmosphere";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createSession, errorMessage } from "@/lib/api";
@@ -73,6 +74,7 @@ export default function LandingPage() {
 
   return (
     <main id="main-content" className="landing-shell min-h-dvh overflow-hidden text-[color:var(--v-t1)]">
+      <PageAtmosphere photo="bg-fog-field.jpg" light="left" tone="mixed" veil={0.52} />
       <div className="landing-vignette" aria-hidden="true" />
 
       <header className="fixed inset-x-0 top-0 z-30 border-b border-[color:var(--v-line-soft)] bg-[rgba(13,19,25,0.88)] px-5 backdrop-blur safe-top">
@@ -149,8 +151,8 @@ export default function LandingPage() {
         {/* 推演入口：创建会话（能力不变，仅换形态） */}
         <div id="start" className="scroll-mt-24">
           <div className="overflow-hidden rounded-[12px] border border-[color:var(--v-line)] bg-[var(--v-elev-2)] shadow-2xl">
-            <div className="relative h-[128px] overflow-hidden">
-              <img src="/img/w2-four-objects.jpg" alt="" className="size-full object-cover opacity-[0.95] saturate-[0.88]" />
+            <div className="relative h-[188px] overflow-hidden">
+              <img src="/img/poster-decision.jpg" alt="" className="size-full object-cover opacity-[0.95] saturate-[0.88]" />
               <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(13,19,26,0.18)_0%,rgba(18,26,35,0.70)_62%,rgba(24,33,43,1)_100%)]" />
             </div>
             <div className="flex items-center justify-between border-b border-[color:var(--v-line-soft)] px-6 py-4">
@@ -243,6 +245,35 @@ export default function LandingPage() {
         </div>
       </section>
 
+
+      {/* 海报墙：把六维审计、闭环、会话库做成三张可读的招贴 */}
+      <section className="relative z-10 px-8 pb-6">
+        <div className="mx-auto max-w-[1320px]">
+          <div className="grid gap-4 md:grid-cols-3">
+            {[
+              { src: "poster-audit.jpg", kicker: "AUDIT", title: "证据墙", body: "六维逐题判定，缺口与待补分开记。" },
+              { src: "poster-loop.jpg", kicker: "LOOP", title: "三块石头", body: "每一轮都留下可落地的产物与判定。" },
+              { src: "poster-library.jpg", kicker: "LIBRARY", title: "档案抽屉", body: "会话、版本、报告都在同一个索引里。" },
+            ].map((poster) => (
+              <figure key={poster.src} className="group relative overflow-hidden rounded-[12px] border border-[color:var(--v-line-soft)] bg-[var(--v-elev-1)]">
+                <div className="relative h-[300px] overflow-hidden sm:h-[360px]">
+                  <img
+                    src={`/img/${poster.src}`}
+                    alt={`${poster.title} 海报`}
+                    className="size-full object-cover opacity-[0.92] saturate-[0.86] transition-transform duration-[560ms] ease-[cubic-bezier(.22,.61,.36,1)] group-hover:scale-[1.04]"
+                  />
+                  <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,12,17,0.10)_0%,rgba(8,12,17,0.62)_58%,rgba(8,12,17,0.96)_100%)]" />
+                  <figcaption className="absolute inset-x-0 bottom-0 p-5">
+                    <p className="font-mono text-[13px] tracking-[0.18em] text-[color:var(--v-teal-lit)]">{poster.kicker}</p>
+                    <h3 className="mt-2 text-[24px] font-semibold leading-[1.2] text-[color:var(--v-t1)]">{poster.title}</h3>
+                    <p className="mt-2 text-[15px] leading-[1.7] text-[color:var(--v-t3)]">{poster.body}</p>
+                  </figcaption>
+                </div>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
       {/* 五阶段：从问题到上线判定 */}
       <section className="relative z-10 border-t border-[color:var(--v-line-soft)] px-8 py-20">
         <div className="mx-auto max-w-[1320px]">

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PageAtmosphere } from "@/components/layout/PageAtmosphere";
 import {
   ArrowRightIcon,
   BrainIcon,
@@ -48,6 +49,7 @@ const STEPS = [
 export default function ProductPage() {
   return (
     <main className="product-cinema min-h-dvh overflow-hidden text-[color:var(--v-t1)]">
+      <PageAtmosphere photo="bg-dusk-void.jpg" light="right" tone="amber" veil={0.58} />
       <header className="fixed inset-x-0 top-0 z-30 border-b border-white/10 bg-[rgba(12,17,22,0.90)] px-5 safe-top">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between">
           <Link href="/" className="flex items-center gap-3">
@@ -104,7 +106,7 @@ export default function ProductPage() {
             <figure className="relative overflow-hidden rounded-[12px] border border-[color:var(--v-line)]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/img/w2-four-objects.jpg"
+                src="/img/band-product.jpg"
                 alt="四种角色在同一张台面上推演"
                 className="h-[190px] w-full object-cover saturate-[0.62]"
               />

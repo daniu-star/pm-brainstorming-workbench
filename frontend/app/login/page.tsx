@@ -2,6 +2,7 @@
 
 import { FormEvent, Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { PageAtmosphere } from "@/components/layout/PageAtmosphere";
 import { ArrowRightIcon, BrainIcon, ShieldIcon } from "@/components/icons";
 import { api, ApiError } from "@/lib/api";
 
@@ -222,7 +223,8 @@ function LoginForm() {
   };
 
   return (
-    <main className="relative flex min-h-dvh overflow-hidden bg-[var(--v-bg)] text-[color:var(--v-t1)]">
+    <main className="relative flex min-h-dvh overflow-hidden bg-transparent text-[color:var(--v-t1)]">
+      <PageAtmosphere photo="bg-silk-drape.jpg" light="left" tone="teal" veil={0.44} />
       <div className="landing-grid" aria-hidden="true" />
       <div className="landing-vignette" aria-hidden="true" />
 
@@ -231,11 +233,11 @@ function LoginForm() {
           <div aria-hidden="true" className="pointer-events-none absolute -inset-x-10 -inset-y-8 overflow-hidden rounded-[18px]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/img/l1-night-window.jpg"
+              src="/img/poster-altitude.jpg"
               alt=""
-              className="h-full w-full object-cover opacity-[0.55] saturate-[0.58]"
+              className="h-full w-full object-cover opacity-[0.88] saturate-[0.78]"
             />
-            <div className="absolute inset-0 bg-[linear-gradient(112deg,rgba(12,17,22,0.86)_0%,rgba(12,17,22,0.70)_40%,rgba(12,17,22,0.34)_76%,rgba(12,17,22,0.12)_100%)]" />
+            <div className="absolute inset-0 bg-[linear-gradient(104deg,rgba(10,15,21,0.90)_0%,rgba(10,15,21,0.74)_38%,rgba(10,15,21,0.28)_70%,rgba(10,15,21,0.04)_100%)]" />
             <div className="absolute inset-0 bg-[radial-gradient(720px_520px_at_8%_-10%,rgba(190,216,240,0.34),transparent_66%)]" />
           </div>
           <div className="relative z-10">

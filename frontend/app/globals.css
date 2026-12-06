@@ -48,10 +48,9 @@ input {
 
 /* Shared workbench backgrounds */
 .bg-mesh {
-  background-color: #06090e;
-  background-image:
-    radial-gradient(ellipse at 20% 30%, rgb(34 211 238 / 8%) 0%, transparent 44%),
-    radial-gradient(ellipse at 80% 70%, rgb(14 165 233 / 6%) 0%, transparent 42%);
+  /* 底色透明：主光与照片由 app/theme.css 的 body::before 与 PageAtmosphere 提供 */
+  background-color: transparent;
+  background-image: radial-gradient(ellipse at 20% 30%, rgb(34 211 238 / 5%) 0%, transparent 44%);
 }
 
 .bg-grid {
@@ -131,9 +130,7 @@ input {
 
 /* Product cinema page */
 .product-cinema {
-  background:
-    radial-gradient(circle at 50% -10%, rgb(34 211 238 / 13%), transparent 34rem),
-    #06090e;
+  background: radial-gradient(circle at 50% -10%, rgb(34 211 238 / 10%), transparent 34rem);
 }
 
 .film-frame {

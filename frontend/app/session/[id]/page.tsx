@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useSessionStore } from "@/store/sessionStore";
 import { Header } from "@/components/Header";
+import { PageAtmosphere } from "@/components/layout/PageAtmosphere";
 import { StageTrack, stageFromPhase } from "@/components/layout/StageTrack";
 import { ChatPanel } from "@/components/chat/ChatPanel";
 import { CanvasPanel } from "@/components/canvas/CanvasPanel";

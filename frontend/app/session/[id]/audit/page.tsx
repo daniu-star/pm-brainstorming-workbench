@@ -1,6 +1,7 @@
 "use client";
 
 import { StageTrack } from "@/components/layout/StageTrack";
+import { PageAtmosphere } from "@/components/layout/PageAtmosphere";
 import { DimensionRail } from "@/components/audit/DimensionRail";
 
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
@@ -506,7 +507,8 @@ function AuditPageContent() {
   }, [actionError, actionErrorCode, reloadSession, hydrateAuditById, auditId]);
 
   return (
-    <div className="min-h-screen bg-[var(--v-bg)] bg-mesh">
+    <div className="min-h-screen bg-transparent">
+      <PageAtmosphere photo="bg-fog-field.jpg" light="right" tone="cool" veil={0.62} />
       <div className="shrink-0 border-b border-[color:var(--v-line-soft)] bg-[rgba(14,20,25,0.72)] px-6 py-2.5">
         <StageTrack current={3} />
       </div>
@@ -550,8 +552,8 @@ function AuditPageContent() {
 
       <main className="mx-auto flex w-full max-w-[1240px] items-start gap-5 px-4 py-4">
         <div className="mx-auto w-full min-w-0 max-w-[768px] flex-1 space-y-3">
-          <div className="relative -mb-1 h-[104px] overflow-hidden rounded-[12px]">
-            <img src="/img/a2-evidence-wall.jpg" alt="" className="size-full object-cover opacity-[0.90] saturate-[0.85]" />
+          <div className="relative -mb-1 h-[164px] overflow-hidden rounded-[12px]">
+            <img src="/img/poster-audit.jpg" alt="" className="size-full object-cover opacity-[0.90] saturate-[0.85]" />
             <div className="absolute inset-0 bg-[linear-gradient(100deg,rgba(13,19,26,0.93)_0%,rgba(13,19,26,0.58)_55%,rgba(13,19,26,0.22)_100%)]" />
             <div className="absolute inset-x-0 bottom-0 h-px bg-[linear-gradient(90deg,rgba(99,194,222,0.55),transparent)]" />
           </div>

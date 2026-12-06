@@ -12,6 +12,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { SettingsTabs } from "@/components/layout/SettingsTabs";
+import { PageAtmosphere } from "@/components/layout/PageAtmosphere";
 import { errorMessage, isApiError } from "@/lib/api";
 import {
   accountInitial,
@@ -156,9 +157,10 @@ export default function AccountsSettingsPage() {
 
   return (
     <main className="mx-auto w-full max-w-[1080px] px-6 py-10">
-      <div className="relative -mx-6 -mt-10 mb-1 h-[132px] overflow-hidden">
-        <img src="/img/lib3-ink-on-paper.jpg" alt="" className="size-full object-cover opacity-[0.92] saturate-[0.86]" />
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(13,19,26,0.20)_0%,rgba(13,19,26,0.62)_58%,rgba(13,19,26,0.96)_100%)]" />
+      <PageAtmosphere photo="bg-dusk-void.jpg" light="left" tone="amber" veil={0.64} />
+      <div className="relative -mx-6 -mt-10 mb-1 h-[190px] overflow-hidden">
+        <img src="/img/poster-library.jpg" alt="" className="size-full object-cover opacity-[0.92] saturate-[0.86]" />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(13,19,26,0.04)_0%,rgba(13,19,26,0.62)_58%,rgba(13,19,26,0.96)_100%)]" />
         <div className="absolute inset-x-0 bottom-0 h-px bg-[linear-gradient(90deg,transparent,rgba(99,194,222,0.55),transparent)]" />
       </div>
       <header className="mb-5">

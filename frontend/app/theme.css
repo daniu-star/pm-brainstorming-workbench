@@ -133,12 +133,12 @@ body::before {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: 0;
+  z-index: -2;
   background:
     radial-gradient(1120px 820px at 12% -12%, rgba(190, 216, 240, 0.44), rgba(170, 198, 226, 0.13) 32%, transparent 64%),
     radial-gradient(820px 600px at 94% 94%, rgba(224, 135, 37, 0.11), transparent 70%),
     radial-gradient(700px 540px at 2% 100%, rgba(78, 143, 168, 0.12), transparent 72%),
-    linear-gradient(180deg, var(--v-bg-hi) 0%, var(--v-bg) 56%, var(--v-bg-lo) 100%);
+    linear-gradient(180deg, rgba(22,30,40,0.78) 0%, rgba(13,19,26,0.72) 56%, rgba(6,10,14,0.88) 100%);
 }
 
 ::selection {
@@ -410,9 +410,68 @@ html::before {
   z-index: -1;
   pointer-events: none;
   background:
-    linear-gradient(180deg, rgba(10, 15, 21, 0.40) 0%, rgba(10, 15, 21, 0.66) 52%, rgba(7, 11, 16, 0.84) 100%),
-    radial-gradient(1300px 780px at 14% -12%, rgba(99, 194, 222, 0.44), transparent 64%),
-    radial-gradient(1050px 680px at 94% 106%, rgba(245, 169, 82, 0.28), transparent 64%),
-    url("/img/l1-night-window.jpg") center / cover no-repeat;
-  filter: saturate(0.92) brightness(1.06);
+    linear-gradient(178deg, #0b1119 0%, #0a1017 46%, #060a0f 100%),
+    radial-gradient(1200px 700px at 12% -14%, rgba(99, 194, 222, 0.20), transparent 62%),
+    radial-gradient(1000px 620px at 96% 108%, rgba(245, 169, 82, 0.14), transparent 62%);
 }
+
+/* ============================================================
+   每页空气层（PageAtmosphere）：照片底板 + 一处主光 + 缓慢漂移
+   只做观感，不参与布局；reduced-motion 下静止。z-index:-1 不遮内容。
+   ============================================================ */
+.atmo {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.atmo-photo {
+  position: absolute;
+  inset: -6%;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  opacity: 0.86;
+  filter: saturate(0.88) contrast(1.05) brightness(1.0);
+  transform: scale(1.04);
+  animation: atmo-drift 46s ease-in-out infinite alternate;
+}
+.atmo-light {
+  position: absolute;
+  inset: -20%;
+  mix-blend-mode: screen;
+  opacity: 1;
+  animation: atmo-breathe 18s ease-in-out infinite alternate;
+}
+.atmo-light-2 {
+  animation-duration: 26s;
+  animation-delay: -9s;
+  opacity: 0.72;
+}
+.atmo-veil { position: absolute; inset: 0; }
+.atmo-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.55;
+  mix-blend-mode: overlay;
+  background-image: url("/img/noise.png");
+  background-repeat: repeat;
+  background-size: 96px 96px;
+}
+
+@keyframes atmo-drift {
+  from { transform: scale(1.04) translate3d(0, 0, 0); }
+  to   { transform: scale(1.12) translate3d(-2.2%, -1.4%, 0); }
+}
+@keyframes atmo-breathe {
+  from { opacity: 0.72; }
+  to   { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atmo-photo,
+  .atmo-light,
+  .atmo-light-2 { animation: none; }
+}
+
