@@ -68,6 +68,17 @@ export function testLlmConfig(): Promise<LlmConfigTestResult> {
 /** 不需要「先配 Key」就能看的页面：落地页、登录页、产品介绍页、配置页本身。 */
 export const GATE_ALLOWED_PATHS: readonly string[] = ["/", "/login", "/product", "/settings/llm"];
 
+/**
+ * 公开分享页 /r/<token> 也免登录、也免配置：拿链接的人既没账号也没 Key，
+ * 挡在这一层会让分享链接直接变成「登录状态已失效」。
+ * 因此白名单支持 /r 前缀，其余页面仍需逐个枚举。
+ */
+export function isGateAllowedPath(pathname: string | null | undefined): boolean {
+  if (!pathname) return false;
+  if (GATE_ALLOWED_PATHS.includes(pathname)) return true;
+  return pathname === "/r" || pathname.startsWith("/r/");
+}
+
 export type LlmGateState = "bypass" | "loading" | "blocked" | "ready";
 
 /**
@@ -85,7 +96,7 @@ export function gateState(input: {
   view: LlmConfigView | null;
   failed: boolean;
 }): LlmGateState {
-  if (GATE_ALLOWED_PATHS.includes(input.pathname)) return "bypass";
+  if (isGateAllowedPath(input.pathname)) return "bypass";
   if (input.failed) return "bypass";
   if (input.view === null) return "loading";
   return input.view.requires_config ? "blocked" : "ready";

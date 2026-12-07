@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BrainIcon, ShieldIcon } from "@/components/icons";
-import { GATE_ALLOWED_PATHS, gateState, getLlmConfig, type LlmConfigView } from "@/lib/llmConfig";
+import { gateState, getLlmConfig, isGateAllowedPath, type LlmConfigView } from "@/lib/llmConfig";
 import { errorMessage, isUnauthenticated } from "@/lib/api";
 
 /**
@@ -24,7 +24,7 @@ export function LlmConfigGate({ children }: { children: React.ReactNode }) {
   const [retrying, setRetrying] = useState(false);
 
   useEffect(() => {
-    if (GATE_ALLOWED_PATHS.includes(pathname)) return;
+    if (isGateAllowedPath(pathname)) return;
     let cancelled = false;
     getLlmConfig()
       .then((next) => {
@@ -84,7 +84,7 @@ export function LlmConfigGate({ children }: { children: React.ReactNode }) {
   // 上面 effect 里本来就不发请求，但用户可能从别的页面导航过来，
   // 此时 failed/bypassNotice 还是上一页的残留，会把「模型配置读取失败」
   // 的横幅挂到登录页上（第 42 批线上复现）。
-  if (GATE_ALLOWED_PATHS.includes(pathname)) return <>{children}</>;
+  if (isGateAllowedPath(pathname)) return <>{children}</>;
 
   // 登录态失效：给可操作出口，不再停留在 loading（评审 P0 / G-03）。
   if (unauthorized) {

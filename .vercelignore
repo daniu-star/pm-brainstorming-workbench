@@ -1,0 +1,15 @@
+.venv
+.git
+backend
+design-audit
+.ardot
+data
+docs
+.tmp
+.tmp_tests
+.pytest_cache
+.probe_dir
+.run
+__pycache__
+*.db
+*.md
