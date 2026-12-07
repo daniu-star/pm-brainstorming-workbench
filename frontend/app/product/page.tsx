@@ -58,13 +58,21 @@ export default function ProductPage() {
             </span>
             <span className="text-sm font-semibold text-[color:var(--v-t1)]">PM Brainstorm</span>
           </Link>
-          <Link
-            href="/"
-            className="inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--v-teal)] px-4 text-xs font-semibold text-[#031014] transition-colors duration-150 hover:bg-[rgba(143,201,219,1)]"
-          >
-            开始使用
-            <ArrowRightIcon size={14} />
-          </Link>
+          <div className="flex items-center gap-2">
+            <Link
+              href="/login"
+              className="inline-flex h-10 items-center rounded-lg px-3 text-xs font-medium text-[color:var(--v-t2)] transition-colors duration-150 hover:text-[color:var(--v-t1)]"
+            >
+              登录
+            </Link>
+            <Link
+              href="/"
+              className="inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--v-teal)] px-4 text-xs font-semibold text-[#031014] transition-colors duration-150 hover:bg-[rgba(143,201,219,1)]"
+            >
+              开始使用
+              <ArrowRightIcon size={14} />
+            </Link>
+          </div>
         </div>
       </header>
 

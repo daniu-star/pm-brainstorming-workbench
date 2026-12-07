@@ -136,7 +136,9 @@ export function LoginForm({ next, onSuccess, compact = false }: LoginFormProps) 
     }
     setSendingCode(true);
     setError(null);
-    setNotice(null);
+    // 发码要经过后端 → 邮件代理 → SMTP，正常要 4–6 秒。先给即时反馈，
+    // 否则用户会以为按钮没反应而重复点击。
+    setNotice("正在发送验证码…");
     try {
       const result = await api<{
         retry_after: number;
@@ -154,9 +156,11 @@ export function LoginForm({ next, onSuccess, compact = false }: LoginFormProps) 
           result.message ||
             "本站没有可用的邮件通道，验证码已写入服务日志（仅平台所有者可见）。",
         );
-      }
-      if (result.delivery === "email") {
-        setNotice(`验证码已发送到 ${email.trim()}，10 分钟内有效。`);
+      } else if (result.delivery === "email" || result.delivery === "proxy") {
+        // email = 后端直连 SMTP；proxy = 经由 Vercel 邮件代理投递。两者都真的发出了信。
+        setNotice(`验证码已发送到 ${maskEmail(email.trim())}，10 分钟内有效。未收到请查看垃圾邮件。`);
+      } else {
+        setNotice(`验证码已发出，10 分钟内有效。`);
       }
     } catch (requestError) {
       const retryAfter = readRetryAfter(requestError);
