@@ -1,0 +1,107 @@
+"""公开报告链接：签名令牌 + 只读端点用例（第 41 批）。
+
+覆盖三件事：
+1. 令牌自洽（签发/校验/篡改/过期）；
+2. 只有「已完成审计」的所有者能生成链接；
+3. 访客不带 Cookie 能读到报告，但拿不到问答原文与账号字段。
+"""
+from __future__ import annotations
+
+import time
+import unittest
+
+from api.v2 import public_reports
+from domain.errors import AppError, ErrorCode
+from tests.test_api_v2 import (  # noqa: F401  (C/database/session_repo 由基类基建提供)
+    C,
+    V2ApiTestBase,
+    audit_repo,
+    database,
+    session_repo,
+    uuid,
+)
+
+
+class PublicReportTokenTests(unittest.TestCase):
+    def test_roundtrip(self) -> None:
+        token, expires_at = public_reports.issue_token("s-1", "a-1")
+        session_id, audit_id, parsed = public_reports.verify_token(token)
+        self.assertEqual((session_id, audit_id), ("s-1", "a-1"))
+        self.assertEqual(parsed, expires_at)
+
+    def test_tampered_signature_rejected(self) -> None:
+        token, _ = public_reports.issue_token("s-1", "a-1")
+        payload_part, signature_part = token.split(".", 1)
+        forged = f"{payload_part}.{signature_part[:-2]}AA"
+        with self.assertRaises(AppError) as ctx:
+            public_reports.verify_token(forged)
+        self.assertEqual(ctx.exception.code, ErrorCode.NOT_FOUND)
+
+    def test_expired_token_rejected(self) -> None:
+        token, _ = public_reports.issue_token("s-1", "a-1", expires_at=int(time.time()) - 5)
+        with self.assertRaises(AppError) as ctx:
+            public_reports.verify_token(token)
+        self.assertEqual(ctx.exception.code, ErrorCode.INVALID_REQUEST)
+
+
+class PublicReportEndpointTests(V2ApiTestBase):
+    def _create_session(self) -> str:
+        resp = self.post("/api/v2/sessions", json={"problem_statement": "公开报告链接用例"})
+        self.assertEqual(resp.status_code, 201, resp.text)
+        return resp.json()["id"]
+
+    def _seed_audit(self, session_id: str, *, status: str) -> str:
+        with database.session_scope() as db:
+            audit = audit_repo.create_audit(
+                db,
+                session_id=session_id,
+                product_version=1,
+                now_iso=C.utc_now_iso(),
+            )
+            audit_repo.update_audit(db, audit, status=status, now_iso=C.utc_now_iso())
+            return audit.id
+
+    def test_link_requires_owner(self) -> None:
+        session_id = self._create_session()
+        self._seed_audit(session_id, status=C.AuditStatus.completed.value)
+        resp = self.post(
+            f"/api/v2/sessions/{session_id}/report-link",
+            email=f"other-{uuid.uuid4().hex[:6]}@example.com",
+        )
+        self.assertEqual(resp.status_code, 403, resp.text)
+
+    def test_link_requires_finished_audit(self) -> None:
+        session_id = self._create_session()
+        self._seed_audit(session_id, status=C.AuditStatus.active.value)
+        resp = self.post(f"/api/v2/sessions/{session_id}/report-link")
+        # INVALID_REQUEST 在错误契约里映射 422（不是 400），与其它 v2 端点一致。
+        self.assertEqual(resp.status_code, 422, resp.text)
+        self.assertEqual(resp.json()["error"]["code"], "INVALID_REQUEST")
+
+    def test_public_read_without_cookie(self) -> None:
+        session_id = self._create_session()
+        self._seed_audit(session_id, status=C.AuditStatus.completed.value)
+
+        created = self.post(f"/api/v2/sessions/{session_id}/report-link")
+        self.assertEqual(created.status_code, 201, created.text)
+        body = created.json()
+        self.assertTrue(body["path"].startswith("/r/"))
+
+        # 关键：不带 Cookie 也能读（访客视角）。
+        resp = self.client.get(f"/api/v2/public/reports/{body['token']}")
+        self.assertEqual(resp.status_code, 200, resp.text)
+        payload = resp.json()["audit"]
+        self.assertEqual(payload["status"], C.AuditStatus.completed.value)
+        self.assertIn("dimension_states", payload)
+        self.assertIn("report", payload)
+        # 问答原文与内部字段一律不出现。
+        for hidden in ("questions", "active_question_id", "pending_continuation", "last_error_message"):
+            self.assertNotIn(hidden, payload)
+
+    def test_unknown_token_is_404(self) -> None:
+        resp = self.client.get("/api/v2/public/reports/not-a-token")
+        self.assertEqual(resp.status_code, 404, resp.text)
+
+
+if __name__ == "__main__":
+    unittest.main()

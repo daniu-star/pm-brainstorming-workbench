@@ -49,7 +49,7 @@ import type {
   SendCommandOptions,
   V2RequestOptions,
 } from "./apiTypes";
-import { newRequestId, requestLegacy, requestV2 } from "./apiTransport";
+import { isApiError, newRequestId, requestLegacy, requestV2 } from "./apiTransport";
 
 /**
  * API 基址解析（第 42 批，线上登录 100% 失败的真因）。
@@ -90,7 +90,15 @@ export const API_BASE = resolveApiBase();
 // --------------------------------------------------------------------------- //
 
 export function api<T>(path: string, options?: RequestInit): Promise<T> {
-  return requestLegacy<T>(API_BASE, path, options);
+  const request = requestLegacy<T>(API_BASE, path, options);
+  if (typeof window === "undefined" || path.startsWith("/api/auth")) return request;
+  return request.catch((error: unknown) => {
+    // 业务接口 401 = 登录态过期：拉起全局登录弹窗，而不是把「请先登录」当错误文本抛给用户。
+    if (isApiError(error) && error.status === 401) {
+      window.dispatchEvent(new CustomEvent("pm:auth-required"));
+    }
+    throw error;
+  });
 }
 
 export function apiUrl(path: string): string {

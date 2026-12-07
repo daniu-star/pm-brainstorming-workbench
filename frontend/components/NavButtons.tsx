@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { HistoryIcon, LoopIcon, PlusIcon, SettingsIcon, UserIcon, VideoIcon } from "@/components/icons";
 import { QuotaBadge } from "@/components/quota/QuotaBadge";
 import { api } from "@/lib/api";
+import { useAuth } from "@/lib/useAuth";
 import { useSessionStore } from "@/store/sessionStore";
 import { resetAuthVerification } from "@/components/auth/AuthGate";
 
@@ -16,6 +17,7 @@ interface NavButtonsProps {
 
 export function NavButtons({ currentPage, sessionId, onToggleHistory }: NavButtonsProps) {
   const router = useRouter();
+  const { status } = useAuth();
   const isStreaming = useSessionStore((s) => s.isStreaming);
   const v2Phase = useSessionStore((s) => s.v2Phase);
   const hasSession = !!sessionId;
@@ -43,6 +45,23 @@ export function NavButtons({ currentPage, sessionId, onToggleHistory }: NavButto
 
   return (
     <div className="flex items-center gap-1.5">
+      {status === "anonymous" ? (
+        <button
+          type="button"
+          onClick={() =>
+            window.dispatchEvent(
+              new CustomEvent("pm:auth-required", {
+                detail: { reason: "登录后才能创建会话、查看历史与导出报告。" },
+              }),
+            )
+          }
+          className="flex min-h-[44px] items-center justify-center gap-1.5 whitespace-nowrap rounded-[8px] border border-[rgba(84,217,234,0.38)] px-3.5 py-1.5 text-[13px] font-medium text-[color:var(--v-teal-lit)] transition-colors hover:border-[rgba(84,217,234,0.62)] hover:bg-[rgba(84,217,234,0.08)]"
+        >
+          <UserIcon size={16} />
+          登录
+        </button>
+      ) : (
+        <>
       <button type="button"
         onClick={onToggleHistory}
         className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs text-[color:var(--v-t3)] hover:text-[color:var(--v-t2)] hover:bg-[rgba(255,255,255,0.06)] rounded-lg transition-all duration-200 min-h-[44px] min-w-[44px] justify-center whitespace-nowrap"
@@ -108,6 +127,8 @@ export function NavButtons({ currentPage, sessionId, onToggleHistory }: NavButto
         <UserIcon size={16} />
         <span className="hidden sm:inline">退出</span>
       </button>
+        </>
+      )}
     </div>
   );
 }

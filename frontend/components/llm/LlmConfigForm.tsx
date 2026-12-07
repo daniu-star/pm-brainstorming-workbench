@@ -223,7 +223,7 @@ export function LlmConfigForm({ onSaved }: LlmConfigFormProps) {
       </label>
 
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" disabled={busy || view === null} className="min-h-[44px] rounded-lg bg-[rgba(143,201,219,0.90)] px-4 py-2 text-sm font-medium text-[var(--v-bg)] transition-colors hover:bg-[var(--v-teal)] disabled:cursor-not-allowed disabled:opacity-60">
+        <button type="submit" disabled={busy || view === null} className="min-h-[44px] rounded-lg bg-[rgba(143,201,219,0.90)] px-4 py-2 text-sm font-medium text-[var(--v-bg)] transition-colors hover:bg-[var(--v-teal)] disabled:cursor-not-allowed disabled:opacity-60">
           {busy ? "处理中…" : "保存并测试"}
         </button>
         {configured && (

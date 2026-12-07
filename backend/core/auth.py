@@ -21,6 +21,7 @@ import secrets
 import smtplib
 import ssl
 import time
+import urllib.error
 import urllib.request
 from collections import deque
 from dataclasses import dataclass
@@ -453,8 +454,21 @@ def _send_via_proxy(message: EmailMessage) -> bool:
             return False
         logger.info("event=auth.email_proxy_sent")
         return True
+    except urllib.error.HTTPError as error:
+        try:
+            detail = error.read().decode("utf-8", "replace")[:200]
+        except Exception:  # noqa: BLE001 - 读不到 body 也要保留状态码
+            detail = ""
+        logger.warning(
+            "event=auth.email_proxy_http_error status=%s body=%s", error.code, detail
+        )
+        return False
     except Exception as error:  # noqa: BLE001 - 代理不可用时必须能回落直连
-        logger.warning("event=auth.email_proxy_failed error=%s", type(error).__name__)
+        logger.warning(
+            "event=auth.email_proxy_failed error=%s detail=%s",
+            type(error).__name__,
+            str(error)[:160],
+        )
         return False
 
 
@@ -553,6 +567,9 @@ def _send_verification_email(email: str, code: str) -> str:  # pragma: no cover 
                 settings.smtp_port,
                 timeout=settings.smtp_timeout_seconds,
                 context=context,
+                # 本机/容器主机名可能是非 ASCII（如中文 Windows 机器名），
+                # smtplib 默认用 socket.getfqdn() 拼 EHLO 参数会抛 UnicodeEncodeError。
+                local_hostname="localhost",
             ) as client:
                 client.login(settings.smtp_username, settings.smtp_password)
                 client.send_message(message)
@@ -562,6 +579,7 @@ def _send_verification_email(email: str, code: str) -> str:  # pragma: no cover 
             settings.smtp_host,
             settings.smtp_port,
             timeout=settings.smtp_timeout_seconds,
+            local_hostname="localhost",
         ) as client:
             client.ehlo()
             client.starttls(context=context)

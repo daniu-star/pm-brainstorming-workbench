@@ -114,8 +114,17 @@ class Settings(BaseSettings):
     smtp_timeout_seconds: float = 20.0
     # 邮件 HTTP 代理（第 40 批）：部分容器平台会封掉出站 25/465/587，
     # 直连 SMTP 会超时；配置代理后改为 POST 到该地址由外部转发，失败再回落直连。
-    email_proxy_url: str = ""
-    email_proxy_key: str = ""
+    # 别名兼容：Space/部署平台上的 Secret 名可能带 VERCEL_ 前缀
+    # （历史上的 email_service.py 直接读 VERCEL_EMAIL_PROXY_URL），
+    # 两种写法都必须认，否则代理永远配不上、验证码只能落日志。
+    email_proxy_url: str = Field(
+        default="",
+        validation_alias=AliasChoices("EMAIL_PROXY_URL", "VERCEL_EMAIL_PROXY_URL"),
+    )
+    email_proxy_key: str = Field(
+        default="",
+        validation_alias=AliasChoices("EMAIL_PROXY_KEY", "VERCEL_EMAIL_PROXY_KEY"),
+    )
     # 邮件兜底（第 40 批）：容器平台既封 SMTP 出站、又没有配置 HTTP 代理时，
     # 验证码发不出去会直接卡到超时，登录链路不可用。
     # 打开本开关后改为把验证码写进服务日志（只有平台所有者能看），

@@ -154,7 +154,12 @@ async def require_authenticated_api(request: Request, call_next):
     token = bind_request_id(request_id)
     try:
         path = request.url.path
-        is_public = path == "/health" or path.startswith("/api/auth")
+        # 公开报告链接：访客不带 Cookie 也要能读（令牌自带鉴权，见 api/v2/public_reports）。
+        is_public = (
+            path == "/health"
+            or path.startswith("/api/auth")
+            or path.startswith("/api/v2/public/")
+        )
         if path.startswith("/api/") and not is_public:
             email = verify_session_token(request.cookies.get(settings.auth_cookie_name))
             if not email:

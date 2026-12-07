@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { PageAtmosphere } from "@/components/layout/PageAtmosphere";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { createSession, errorMessage } from "@/lib/api";
+import { useAuth } from "@/lib/useAuth";
 import {
   ArrowRightIcon,
   BrainIcon,
@@ -54,9 +55,32 @@ export default function LandingPage() {
   const [isCreating, setIsCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { isHistoryOpen, toggleHistory } = useSessionStore();
+  const { status: authStatus } = useAuth();
+  const pendingCreate = useRef(false);
+
+  // 登录完成后自动继续被打断的「开始推演」动作。
+  useEffect(() => {
+    const onResolved = () => {
+      if (!pendingCreate.current) return;
+      pendingCreate.current = false;
+      void handleCreate();
+    };
+    window.addEventListener("pm:auth-resolved", onResolved);
+    return () => window.removeEventListener("pm:auth-resolved", onResolved);
+  });
 
   const handleCreate = async () => {
     if (!problem.trim() || isCreating) return;
+    if (authStatus !== "authed") {
+      // 未登录：先弹登录窗，登录成功后由 pm:auth-resolved 续跑。
+      pendingCreate.current = true;
+      window.dispatchEvent(
+        new CustomEvent("pm:auth-required", {
+          detail: { reason: "创建会话需要先登录，登录后会自动继续。" },
+        }),
+      );
+      return;
+    }
     setIsCreating(true);
     setError(null);
 

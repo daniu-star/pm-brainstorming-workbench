@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { AuthGate } from "@/components/auth/AuthGate";
+import { AuthDialogHost } from "@/components/auth/AuthDialogHost";
 import { ConnectionBanner } from "@/components/system/ConnectionBanner";
 import { LlmConfigGate } from "@/components/llm/LlmConfigGate";
 import { ToastProvider } from "@/components/Toast";
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <AuthGate>
             <LlmConfigGate>{children}</LlmConfigGate>
           </AuthGate>
+          <AuthDialogHost />
         </ToastProvider>
       </body>
     </html>

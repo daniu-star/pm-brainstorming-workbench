@@ -15,6 +15,7 @@ from api.v2 import (
     llm_config,
     loops,
     messages,
+    public_reports,
     quota,
     runs,
     sessions,
@@ -36,6 +37,7 @@ router.include_router(canvas.router)
 router.include_router(audits.router)
 router.include_router(controls.router)
 router.include_router(loops.router)
+router.include_router(public_reports.router)
 router.include_router(quota.router)
 router.include_router(llm_config.router)
 router.include_router(accounts.router)
