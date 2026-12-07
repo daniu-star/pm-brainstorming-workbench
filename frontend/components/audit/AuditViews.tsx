@@ -123,7 +123,10 @@ export function ReportView({
   const [exporting, setExporting] = useState<"md" | "json" | null>(null);
   const [evidenceOpen, setEvidenceOpen] = useState(false);
   const [evidenceBusy, setEvidenceBusy] = useState(false);
-  const dimensionStates = report?.dimensionStates ?? [];
+  // 报告自带六维快照；老数据没有时退回审计对象上的六维，避免统计恒为 0
+  const dimensionStates = report?.dimensionStates?.length
+    ? report.dimensionStates
+    : audit.dimensionStates;
   const countAssessment = (values: readonly string[]) =>
     dimensionStates.filter((state) => values.includes(state.assessment)).length;
   const supportedCount = countAssessment(["supported"]);
@@ -140,7 +143,7 @@ export function ReportView({
         >
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="min-w-0">
-              <span className="label">审计结论</span>
+              <span className="label">六维审计结论</span>
               <p className="mt-1 text-[22px] font-semibold leading-[1.32] text-[color:var(--v-t1)]">
                 {gapCount > 0
                   ? `六维里 ${supportedCount} 维有证据支撑，${gapCount} 维存在缺口`
@@ -156,7 +159,7 @@ export function ReportView({
                 <dd className="num mt-1 text-[24px] leading-none text-[color:var(--v-t1)]">{supportedCount}</dd>
               </div>
               <div>
-                <dt className="label">缺口</dt>
+                <dt className="label">存在缺口</dt>
                 <dd className="num mt-1 text-[24px] leading-none text-[color:var(--v-amber-lit)]">{gapCount}</dd>
               </div>
               <div>

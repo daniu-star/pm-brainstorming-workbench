@@ -96,9 +96,9 @@ function renderView(audit) {
 
 test("有报告时渲染封面图带与标题", () => {
   const html = renderView(baseAudit("completed"));
-  assert.match(html, /\/img\/(poster-audit|r1-report-stack)\.jpg/, "封面图必须出现");
-  assert.ok(html.includes("AUDIT REPORT"), "封面眉标必须出现");
-  assert.ok(html.includes("六维审计结论"), "封面标题必须出现");
+  assert.ok(!/\/img\/(poster-audit|r1-report-stack)\.jpg/.test(html), "结论区不再用装饰大图");
+  assert.ok(html.includes('aria-label="审计结论"'), "结论区必须可被读屏定位");
+  assert.ok(html.includes("六维审计结论"), "结论标题必须出现");
 });
 
 test("封面给出四档维度统计，且四档之和等于维度数", () => {
