@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useSessionStore } from "@/store/sessionStore";
 import { MessageBubble } from "./MessageBubble";
+import { DiscussionRound } from "./DiscussionRound";
 import { BrainIcon, getRoleAvatarSrc } from "@/components/icons";
 import { ROLES } from "@/lib/types";
 import type { Message } from "@/lib/types";
@@ -51,9 +52,15 @@ interface DisplayItem {
   message: Message;
   stage?: MessageStage;
   roleCode?: string;
+  /** 同一条 run 产出的消息共享 run_id：脑暴按轮折叠靠它 */
+  runId?: string | null;
   /** 流式占位（尚未完成的消息） */
   draft?: boolean;
 }
+
+type Row =
+  | { kind: "single"; key: string; item: DisplayItem }
+  | { kind: "round"; key: string; items: DisplayItem[] };
 
 function viewToMessage(view: MessageView): Message {
   const isHuman = view.sender_kind === "human";
@@ -106,6 +113,7 @@ export function MessageList() {
           message: viewToMessage(view),
           stage: view.stage,
           roleCode: view.role_code,
+          runId: view.run_id,
           draft: view.status === "draft",
         });
       }
@@ -116,6 +124,27 @@ export function MessageList() {
       message: msg,
     }));
   }, [useV2, sessionViews, messages]);
+
+  // 同一 run 的脑暴消息收成「一轮讨论」，只有一条的仍按单条气泡展示
+    const rows = useMemo<Row[]>(() => {
+    const out: Row[] = [];
+    for (const item of items) {
+      const prev = out[out.length - 1];
+      const groupable = item.stage === "brainstorm" && Boolean(item.runId) && item.draft !== true;
+      if (groupable && prev && prev.kind === "round" && prev.items[0].runId === item.runId) {
+        prev.items.push(item);
+      } else if (groupable) {
+        out.push({ kind: "round", key: `round-${item.runId}`, items: [item] });
+      } else {
+        out.push({ kind: "single", key: item.key, item });
+      }
+    }
+    return out.map((row) =>
+      row.kind === "round" && row.items.length < 2
+        ? { kind: "single" as const, key: row.items[0].key, item: row.items[0] }
+        : row
+    );
+  }, [items]);
 
   // 流式占位：同一 message_id 出现时替换而非追加
   const streamingItem = useMemo<DisplayItem | null>(() => {
@@ -210,12 +239,32 @@ export function MessageList() {
           </span>
         </div>
 
-        {rendered.map((item, index) => {
-          const showStage =
-            item.stage && item.stage !== rendered[index - 1]?.stage;
+        {rows.map((row, index) => {
+          if (row.kind === "round") {
+            const roundNumber =
+              rows.slice(0, index + 1).filter((entry) => entry.kind === "round").length;
+            const isLive = isStreaming && index === rows.length - 1;
+            return (
+              <div key={row.key} className="msg-enter py-0.5">
+                <DiscussionRound
+                  roundNumber={roundNumber}
+                  live={isLive}
+                  items={row.items.map((entry) => ({
+                    key: entry.key,
+                    message: entry.message,
+                    roleCode: entry.roleCode,
+                  }))}
+                />
+              </div>
+            );
+          }
+          const item = row.item;
+          const prevRow = index > 0 ? rows[index - 1] : undefined;
+          const prevStage = prevRow && prevRow.kind === "single" ? prevRow.item.stage : undefined;
+          const showStage = item.stage && item.stage !== prevStage;
           const isCopyDraft = item.draft === true;
           return (
-            <div key={item.key} className="msg-enter">
+            <div key={row.key} className="msg-enter">
               {showStage && item.stage ? (
                 <div className="flex px-1 mb-1.5 mt-2">
                   <span

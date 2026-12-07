@@ -27,8 +27,8 @@ export function Header() {
     PHASE_LABELS[phase] ?? { label: "脑暴中", color: "text-[color:var(--v-t3)]" };
 
   return (
-    <header className="h-14 bg-[var(--v-card)] backdrop-blur border-b border-[color:var(--v-line-soft)] flex items-center justify-between px-4 shrink-0">
-      <div className="flex items-center gap-4">
+    <header className="flex shrink-0 flex-wrap items-center justify-between gap-y-1 border-b border-[color:var(--v-line-soft)] bg-[var(--v-card)] px-3 py-1.5 backdrop-blur sm:h-14 sm:flex-nowrap sm:px-4 sm:py-0">
+      <div className="flex min-w-0 flex-1 items-center gap-4 sm:flex-none">
         <Link
           href="/"
           className="flex items-center gap-2.5 transition-colors"
@@ -39,14 +39,14 @@ export function Header() {
           </span>
           <span className="leading-tight">
             <span className="block text-xs font-bold tracking-wide text-[color:var(--v-teal-lit)]">PM BRAINSTORM</span>
-            <span className="block text-[14px] text-[color:var(--v-t3)]">产品决策智能工作台</span>
+            <span className="block text-[14px] text-[color:var(--v-t3)] max-sm:hidden">产品决策智能工作台</span>
           </span>
         </Link>
-        <span className="text-[color:var(--v-t3)]">|</span>
-        <span className={`text-xs font-medium ${phaseInfo.color}`}>{phaseInfo.label}</span>
+        <span className="max-sm:hidden text-[color:var(--v-t3)]">|</span>
+        <span className={`text-xs font-medium max-sm:hidden ${phaseInfo.color}`}>{phaseInfo.label}</span>
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="-mx-1 flex w-full items-center justify-end overflow-x-auto sm:mx-0 sm:w-auto">
         <NavButtons
           currentPage="workbench"
           sessionId={sessionId}
