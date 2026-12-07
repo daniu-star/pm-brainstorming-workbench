@@ -9,14 +9,11 @@ import { useAuth } from "@/lib/useAuth";
 import {
   ArrowRightIcon,
   BrainIcon,
-  ChartIcon,
-  CodeIcon,
   LayersIcon,
-  PaletteIcon,
   PlayIcon,
   SearchIcon,
   ShieldIcon,
-  UserIcon,
+  getRoleAvatarSrc,
 } from "@/components/icons";
 import { NavButtons } from "@/components/NavButtons";
 import dynamic from "next/dynamic";
@@ -34,18 +31,23 @@ const QUICK_STARTS = [
   "验证一款面向产品经理的 AI 工作台",
 ];
 
+// 与后端八角色名册同序（ROLE_ORDER），头像来自 public/avatars。
 const EXPERTS = [
-  { name: "CTO", caption: "技术与可行性", color: "text-sky-300", icon: CodeIcon },
-  { name: "产品设计", caption: "体验与认知", color: "text-[color:var(--v-teal-lit)]", icon: PaletteIcon },
-  { name: "商业运营", caption: "市场与增长", color: "text-[color:var(--v-sage)]", icon: ChartIcon },
-  { name: "目标用户", caption: "需求与采用", color: "text-[color:var(--v-amber)]", icon: UserIcon },
+  { id: "ops", name: "产品经理", caption: "范围与取舍" },
+  { id: "designer", name: "前端设计师", caption: "层级与状态" },
+  { id: "art", name: "美术组", caption: "风格与质感" },
+  { id: "cto", name: "服务端开发", caption: "接口与成本" },
+  { id: "client_dev", name: "客户端开发", caption: "端上与性能" },
+  { id: "algo", name: "算法组", caption: "模型与评测" },
+  { id: "qa", name: "测试组", caption: "风险与门禁" },
+  { id: "user", name: "用户", caption: "需求与采用" },
 ];
 
 const WORKFLOW = [
   { index: "01", title: "定义问题", body: "产品教练用关键追问校准用户、场景、替代方案与成功标准。" },
-  { index: "02", title: "多角色推演", body: "四位 AI 专家从技术、体验、商业与真实用户视角进行交叉质询。" },
+  { index: "02", title: "八位专家推演", body: "产品、设计、美术、服务端、客户端、算法、测试与用户八个席位交叉质询。" },
   { index: "03", title: "结构化沉淀", body: "把对话实时转化为功能、风险、洞察与待验证假设。" },
-  { index: "04", title: "专业审计", body: "进入 AI 审计专业通话，在六个维度上压力测试产品方案。" },
+  { index: "04", title: "专业审计", body: "六个维度逐题判定，缺口与待补分开记，不给出笼统分数。" },
   { index: "05", title: "闭环打磨", body: "五阶段闭环推进到可验证产物，多轮评分迭代后再交付。" },
 ];
 
@@ -135,7 +137,7 @@ export default function LandingPage() {
             <span className="text-[color:var(--v-teal-lit)]">再上线。</span>
           </h1>
           <p className="mt-6 max-w-[512px] text-pretty text-[17px] leading-[1.84] text-[color:var(--v-t2)]">
-            四种角色同一张台面，六维审计逐题追问，结论可回溯到原话。
+            八位专家同一张台面，六维审计逐题追问，结论可回溯到原话。
           </p>
 
           <div className="mt-10 flex flex-wrap items-center gap-3">
@@ -157,7 +159,7 @@ export default function LandingPage() {
 
           <dl className="mt-14 grid max-w-[512px] grid-cols-3 gap-6 border-t border-[color:var(--v-line-soft)] pt-7">
             {[
-              ["04", "常驻席位", "CTO、产品设计、商业运营、目标用户"],
+              ["08", "常驻席位", "产品经理、前端设计、美术、服务端、客户端、算法、测试、用户"],
               ["06", "审计维度", "证据、用户接受、落地成本逐项判定"],
               ["05", "闭环阶段", "从澄清到上线判定"],
             ].map(([value, label, note]) => (
@@ -188,15 +190,22 @@ export default function LandingPage() {
             </div>
 
             <div className="grid grid-cols-2 gap-px border-b border-[color:var(--v-line-soft)] bg-[var(--v-line-soft)]">
-              {EXPERTS.map((expert) => {
-                const Icon = expert.icon;
-                return (
-                  <div key={expert.name} className="flex items-center gap-2.5 bg-[var(--v-elev-2)] px-5 py-3">
-                    <Icon size={15} className={expert.color} />
-                    <span className="text-[15px] text-[color:var(--v-t2)]">{expert.name}</span>
-                  </div>
-                );
-              })}
+              {EXPERTS.map((expert) => (
+                <div key={expert.id} className="flex items-center gap-2.5 bg-[var(--v-elev-2)] px-4 py-2.5">
+                  <img
+                    src={getRoleAvatarSrc(expert.id)}
+                    alt=""
+                    width={26}
+                    height={26}
+                    loading="lazy"
+                    className="size-[26px] shrink-0 rounded-full object-cover"
+                  />
+                  <span className="min-w-0">
+                    <span className="block text-[14px] leading-tight text-[color:var(--v-t2)]">{expert.name}</span>
+                    <span className="block text-[12px] leading-tight text-[color:var(--v-dim)]">{expert.caption}</span>
+                  </span>
+                </div>
+              ))}
             </div>
 
             <div className="p-6">
@@ -240,7 +249,7 @@ export default function LandingPage() {
                   </>
                 ) : (
                   <>
-                    开始推演
+                    提交问题，进入澄清
                     <ArrowRightIcon size={16} />
                   </>
                 )}

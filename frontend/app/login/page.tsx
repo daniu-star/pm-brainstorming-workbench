@@ -38,7 +38,7 @@ function LoginShell() {
               再上线。
             </h1>
             <p className="lead mt-6 max-w-[440px]">
-              四种角色同一张台面，六维审计逐题追问，结论可回溯到原话。
+              八位专家同一张台面，六维审计逐题追问，结论可回溯到原话。
             </p>
             <dl className="mt-12 grid max-w-[420px] gap-5">
               <div className="grid grid-cols-[92px_1fr] items-baseline gap-4">

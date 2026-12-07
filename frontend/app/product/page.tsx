@@ -42,7 +42,7 @@ const CAPABILITIES = [
 const STEPS = [
   ["输入议题", "用一句话描述你正在推进、怀疑或难以取舍的产品方向。"],
   ["回答澄清", "产品教练通过 3–5 个问题建立完整的决策上下文。"],
-  ["观察推演", "四位专家依次给出判断，你可以随时追问任一角色。"],
+  ["观察推演", "八位专家依次给出判断，你可以随时追问任一角色。"],
   ["进入审计", "在专业通话中回答连续质询，最终得到未解决缺口清单。"],
 ];
 
@@ -115,12 +115,12 @@ export default function ProductPage() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/img/band-product.jpg"
-                alt="四种角色在同一张台面上推演"
+                alt="八位专家在同一张台面上推演"
                 className="h-[190px] w-full object-cover saturate-[0.62]"
               />
               <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(12,17,22,0.10)_0%,rgba(12,17,22,0.52)_58%,rgba(12,17,22,0.92)_100%)]" />
               <figcaption className="absolute inset-x-5 bottom-4 text-[14px] tracking-[0.08em] text-[color:var(--v-t2)]">
-                同一张台面 · 四种角色同时在场
+                同一张台面 · 八位专家同时在场
               </figcaption>
             </figure>
           <div className="film-frame rounded-[12px] p-5 md:p-8">

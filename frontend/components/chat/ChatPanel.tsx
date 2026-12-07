@@ -241,7 +241,7 @@ export function ChatPanel() {
 
       {showStartDiscussion && (
         <div className="mx-3 mt-2 flex flex-wrap items-center gap-2 rounded-[12px] border border-[rgba(78,143,168,0.30)] bg-[rgba(48,107,127,0.10)] px-3 py-2">
-          <span className="text-xs text-[color:var(--v-t2)]">简报已就绪，四位专家可以开始讨论了。</span>
+          <span className="text-xs text-[color:var(--v-t2)]">简报已就绪，八位专家可以开始讨论了。</span>
           <button type="button"
             onClick={requestDiscussion}
             disabled={isStreaming || discussionRequested}
