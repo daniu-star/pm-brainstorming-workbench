@@ -88,15 +88,20 @@ export function Section({
   children,
   collapsible = false,
   hint,
+  defaultOpen = false,
 }: {
   title: string;
   children: React.ReactNode;
   collapsible?: boolean;
   hint?: string;
+  defaultOpen?: boolean;
 }) {
   if (collapsible) {
     return (
-      <details className="group rounded-[12px] border border-[color:var(--v-line)] bg-[var(--v-card-raised)] px-4 py-3 shadow-[0_12px_28px_rgba(3,7,11,0.30)]">
+      <details
+        open={defaultOpen}
+        className="group rounded-[12px] border border-[color:var(--v-line)] bg-[var(--v-card-raised)] px-4 py-3 shadow-[0_12px_28px_rgba(3,7,11,0.30)]"
+      >
         <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-semibold tracking-wide text-[color:var(--v-t2)] [&::-webkit-details-marker]:hidden">
           <span className="flex min-w-0 items-center gap-2">
             <span className="truncate">{title}</span>

@@ -134,67 +134,55 @@ export function ReportView({
   return (
     <div className="space-y-3">
       {!cancelled && report ? (
-        <figure className="relative overflow-hidden rounded-[12px] border border-[color:var(--v-line)]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/img/poster-audit.jpg"
-            alt=""
-            className="h-[228px] w-full object-cover opacity-90 saturate-[0.52]"
-          />
-          <div className="absolute inset-0 bg-[linear-gradient(96deg,rgba(12,17,22,0.97)_0%,rgba(12,17,22,0.78)_46%,rgba(12,17,22,0.22)_100%)]" />
-          <figcaption className="absolute inset-0 flex flex-col justify-between px-6 py-5 sm:flex-row sm:items-end">
-            <div>
-              <span className="label">AUDIT REPORT · 六维审计</span>
-              <span className="mt-2 block text-[28px] font-semibold leading-[1.2] text-[color:var(--v-t1)]">
-                六维审计结论
-              </span>
-              <span className="mt-2 block text-[14px] text-[color:var(--v-t3)]">
+        <section
+          className="rounded-[12px] border border-[color:var(--v-line)] bg-[var(--v-card-raised)] px-5 py-4 shadow-[0_12px_28px_rgba(3,7,11,0.30)]"
+          aria-label="审计结论"
+        >
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="min-w-0">
+              <span className="label">审计结论</span>
+              <p className="mt-1 text-[22px] font-semibold leading-[1.32] text-[color:var(--v-t1)]">
+                {gapCount > 0
+                  ? `六维里 ${supportedCount} 维有证据支撑，${gapCount} 维存在缺口`
+                  : "六维都有结论，没有未解决缺口"}
+              </p>
+              <p className="mt-1 text-[13px] text-[color:var(--v-t3)]">
                 {`共 ${report.questionCount} 个问题 · ${report.endReasonLabel} · ${report.generatedBy === "fallback" ? "规则兜底生成" : "模型生成"}`}
-              </span>
+              </p>
             </div>
-            <dl className="mt-4 flex gap-6 sm:mt-0 sm:pb-1">
+            <dl className="flex shrink-0 gap-5 tabular-nums">
               <div>
                 <dt className="label">已支撑</dt>
-                <dd className="mt-1 num text-[26px] leading-none text-[color:var(--v-t1)]">{supportedCount}</dd>
+                <dd className="num mt-1 text-[24px] leading-none text-[color:var(--v-t1)]">{supportedCount}</dd>
               </div>
               <div>
-                <dt className="label">存在缺口</dt>
-                <dd className="mt-1 num text-[26px] leading-none text-[color:var(--v-amber-lit)]">{gapCount}</dd>
+                <dt className="label">缺口</dt>
+                <dd className="num mt-1 text-[24px] leading-none text-[color:var(--v-amber-lit)]">{gapCount}</dd>
               </div>
               <div>
                 <dt className="label">待补</dt>
-                <dd className="mt-1 num text-[26px] leading-none text-[color:var(--v-teal-lit)]">{pendingCount}</dd>
+                <dd className="num mt-1 text-[24px] leading-none text-[color:var(--v-teal-lit)]">{pendingCount}</dd>
               </div>
               <div>
                 <dt className="label">未讨论</dt>
-                <dd className="mt-1 num text-[26px] leading-none text-[color:var(--v-t3)]">{notDiscussedCount}</dd>
+                <dd className="num mt-1 text-[24px] leading-none text-[color:var(--v-t3)]">{notDiscussedCount}</dd>
               </div>
             </dl>
-          </figcaption>
-        </figure>
+          </div>
+        </section>
       ) : null}
       {cancelled ? (
         <div className="rounded-[12px] border border-[rgba(110,125,139,0.50)] bg-[rgba(183,205,229,0.20)] p-3 text-sm text-[color:var(--v-t2)]">
           已取消，未生成结论
         </div>
-      ) : (
+      ) : !report ? (
         <div className="flex flex-wrap items-center gap-2 text-xs text-[color:var(--v-t3)]">
           <Chip
             text={`审计${auditStatusLabel(audit.status)}`}
             className={AUDIT_STATUS_CLASSES[audit.status]}
           />
-          {report ? (
-            <>
-              <span>{`结束原因：${report.endReasonLabel}`}</span>
-              <span>·</span>
-              <span>{`问题数：${report.questionCount} / ${AUDIT_QUESTION_HARD_LIMIT}`}</span>
-              <span>·</span>
-              <span>{report.generatedBy === "fallback" ? "规则兜底生成" : "模型生成"}</span>
-              {report.humanRevised ? <Chip text="人工修订" className="text-sky-300 border-sky-500/40" /> : null}
-            </>
-          ) : null}
         </div>
-      )}
+      ) : null}
 
       {report && !cancelled ? (
         <div className="flex flex-wrap items-center gap-2">
@@ -228,7 +216,7 @@ export function ReportView({
         </Section>
       ) : (
         <>
-          <Section title="报告摘要">
+          <Section title="报告摘要" collapsible defaultOpen>
             {report.summary.trim().length > 0 ? (
               <div className="text-sm leading-relaxed text-[color:var(--v-t2)]">{report.summary}</div>
             ) : (
@@ -279,7 +267,7 @@ export function ReportView({
               }}
             />
           ) : null}
-          <Section title="维度评估">
+          <Section title="维度评估" hint={`${supportedCount} 支撑 · ${gapCount} 缺口`}>
             {report.dimensionStates.length === 0 ? (
               <div className="text-sm text-[color:var(--v-t3)]">{NOT_GENERATED}</div>
             ) : (
@@ -287,7 +275,7 @@ export function ReportView({
                 {report.dimensionStates.map((dimension) => (
                   <div
                     key={dimension.key}
-                    className="rounded-lg border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.40)] p-2.5"
+                    className="rounded-lg border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.40)] px-2.5 py-2"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-medium text-[color:var(--v-t2)]">{dimension.label}</span>
@@ -297,9 +285,12 @@ export function ReportView({
                       />
                     </div>
                     {dimension.rationale ? (
-                      <div className="mt-1 text-[14px] leading-relaxed text-[color:var(--v-t3)]">
-                        {dimension.rationale}
-                      </div>
+                      <details className="mt-1">
+                        <summary className="line-clamp-2 cursor-pointer list-none text-[13px] leading-relaxed text-[color:var(--v-t3)] [&::-webkit-details-marker]:hidden">
+                          {dimension.rationale}
+                        </summary>
+                        <p className="mt-1 text-[13px] leading-relaxed text-[color:var(--v-t2)]">{dimension.rationale}</p>
+                      </details>
                     ) : null}
                   </div>
                 ))}
@@ -307,16 +298,16 @@ export function ReportView({
             )}
           </Section>
 
-          <Section title="支持论据">
+          <Section title="支持论据" collapsible hint={`${report.supportedPoints.length} 条`}>
             <StringList items={report.supportedPoints} />
           </Section>
-          <Section title="未解决缺口">
+          <Section title="未解决缺口" collapsible defaultOpen={gapCount > 0} hint={`${report.unresolvedGaps.length} 条`}>
             <StringList items={report.unresolvedGaps} />
           </Section>
-          <Section title="建议实验">
+          <Section title="建议实验" collapsible hint={`${report.recommendedExperiments.length} 条`}>
             <StringList items={report.recommendedExperiments} />
           </Section>
-          <Section title="局限性说明">
+          <Section title="局限性说明" collapsible>
             {report.limitations.trim().length > 0 ? (
               <div className="text-sm leading-relaxed text-[color:var(--v-t2)]">{report.limitations}</div>
             ) : (
