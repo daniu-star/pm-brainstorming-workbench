@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { PageAtmosphere } from "@/components/layout/PageAtmosphere";
@@ -10,6 +10,7 @@ import { Chip } from "@/components/audit/AuditUiKit";
 import { ShieldIcon } from "@/components/icons";
 import { useSessionStore } from "@/store/sessionStore";
 import { isAuditFinished, normalizeAudit } from "@/lib/auditView";
+import { api, errorMessage } from "@/lib/api";
 
 /**
  * 审计报告独立路由（评审 P0-10 / D7）：
@@ -39,6 +40,26 @@ export default function ReportPage() {
     if (audits[auditId]) return;
     void hydrateAuditById(auditId);
   }, [auditId, audits, hydrateAuditById]);
+
+  const [linkBusy, setLinkBusy] = useState(false);
+  const [publicUrl, setPublicUrl] = useState<string | null>(null);
+  const [linkError, setLinkError] = useState<string | null>(null);
+
+  const createPublicLink = useCallback(async () => {
+    if (!sessionIdParam) return;
+    setLinkBusy(true);
+    setLinkError(null);
+    try {
+      const res = await api<{ path: string }>(`/api/v2/sessions/${sessionIdParam}/report-link`, {
+        method: "POST",
+      });
+      setPublicUrl(`${window.location.origin}${res.path}`);
+    } catch (err) {
+      setLinkError(errorMessage(err));
+    } finally {
+      setLinkBusy(false);
+    }
+  }, [sessionIdParam]);
 
   const audit = useMemo(
     () => (auditId ? normalizeAudit(audits[auditId]) : null),
@@ -82,6 +103,50 @@ export default function ReportPage() {
         {auditError ? (
           <div className="rounded-[12px] border border-[rgba(196,87,74,0.3)] bg-[rgba(196,87,74,0.1)] px-4 py-3 text-sm text-[color:var(--v-danger)]">
             报告读取失败，请刷新重试：{auditError.message}
+          </div>
+        ) : null}
+
+        {audit && finished ? (
+          <div className="mb-3 rounded-[12px] border border-[color:var(--v-line)] bg-[var(--v-card)] p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div className="text-sm font-medium text-[color:var(--v-t1)]">分享给没有账号的人</div>
+                <div className="mt-1 text-[13px] text-[color:var(--v-t3)]">
+                  链接 30 天有效，知道链接即可只读查看本报告（不含问答原文与内部字段）。
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => void createPublicLink()}
+                disabled={linkBusy}
+                className="inline-flex min-h-[44px] items-center rounded-lg bg-[rgba(143,201,219,0.90)] px-4 text-sm font-medium text-[var(--v-bg)] transition-colors hover:bg-[var(--v-teal)] disabled:cursor-not-allowed disabled:opacity-70"
+              >
+                {linkBusy ? "生成中…" : publicUrl ? "重新生成链接" : "生成公开链接"}
+              </button>
+            </div>
+            {linkError ? (
+              <p className="mt-2 text-[13px] text-[color:var(--v-danger)]">{linkError}</p>
+            ) : null}
+            {publicUrl ? (
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <input
+                  readOnly
+                  value={publicUrl}
+                  onFocus={(event) => event.currentTarget.select()}
+                  className="min-h-[40px] min-w-0 flex-1 rounded-lg border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.55)] px-3 text-[13px] text-[color:var(--v-t2)]"
+                  aria-label="公开报告链接"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    void navigator.clipboard?.writeText(publicUrl);
+                  }}
+                  className="min-h-[40px] rounded-lg border border-[color:var(--v-line-strong)] px-3 text-[13px] font-medium text-[color:var(--v-t2)] hover:text-[color:var(--v-teal-lit)]"
+                >
+                  复制
+                </button>
+              </div>
+            ) : null}
           </div>
         ) : null}
 

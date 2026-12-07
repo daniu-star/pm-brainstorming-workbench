@@ -10,6 +10,14 @@ import { toast } from "@/components/Toast";
 // 落地页公开是产品评审决议 D7/G-01：陌生访客必须先看见产品，而不是先看见登录表单。
 const PUBLIC_PATHS = new Set(["/", "/login", "/product"]);
 
+// 公开分享页 /r/<token> 也是免登录的：拿链接的人本来就没有账号。
+// 用前缀匹配而不是枚举，避免每个 token 都进白名单。
+function isPublicPath(pathname: string | null): boolean {
+  if (!pathname) return false;
+  if (PUBLIC_PATHS.has(pathname)) return true;
+  return pathname === "/r" || pathname.startsWith("/r/");
+}
+
 // Module-level verification cache: once verified, route changes skip /api/auth/me.
 // Cleared on 401 or explicit logout so the gate re-checks.
 let authVerified = false;
@@ -21,10 +29,10 @@ export function resetAuthVerification() {
 export function AuthGate({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const [authorized, setAuthorized] = useState(PUBLIC_PATHS.has(pathname) || authVerified);
+  const [authorized, setAuthorized] = useState(isPublicPath(pathname) || authVerified);
 
   useEffect(() => {
-    if (PUBLIC_PATHS.has(pathname)) {
+    if (isPublicPath(pathname)) {
       setAuthorized(true);
       return;
     }

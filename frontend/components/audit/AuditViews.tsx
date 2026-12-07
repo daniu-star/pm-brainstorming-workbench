@@ -108,10 +108,13 @@ export function ReportView({
   audit,
   onRestart,
   restarting = false,
+  readOnly = false,
 }: {
   audit: NormalizedAudit;
   onRestart?: () => void;
   restarting?: boolean;
+  /** 公开分享页（/r/<token>）用：隐藏「补充来源」「重新审计」等需要登录态的动作。 */
+  readOnly?: boolean;
 }) {
   const report = audit.report;
   const cancelled = audit.status === "cancelled";
@@ -210,7 +213,7 @@ export function ReportView({
         </div>
       ) : null}
 
-      {onRestart ? (
+      {onRestart && !readOnly ? (
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" onClick={onRestart} disabled={restarting} className="min-h-[36px] rounded-lg border border-[rgba(78,143,168,0.40)] bg-[rgba(48,107,127,0.20)] px-3 text-xs font-medium text-[color:var(--v-teal-lit)] transition-colors hover:bg-[rgba(48,107,127,0.30)] disabled:cursor-not-allowed disabled:opacity-70">
             {restarting ? "启动中…" : "重新审计"}
@@ -242,12 +245,14 @@ export function ReportView({
             >
               <span className="font-medium">数字未验证</span>
               <span>{report.unverifiedNumbers.join("、")}</span>
-              <button type="button" className="ml-1 rounded border border-orange-500/50 px-2 py-0.5 text-[14px] text-orange-200 underline-offset-2 hover:underline" onClick={() => setEvidenceOpen((open) => !open)}>
-                {evidenceOpen ? "收起" : "补充来源"}
-              </button>
+              {readOnly ? null : (
+                <button type="button" className="ml-1 rounded border border-orange-500/50 px-2 py-0.5 text-[14px] text-orange-200 underline-offset-2 hover:underline" onClick={() => setEvidenceOpen((open) => !open)}>
+                  {evidenceOpen ? "收起" : "补充来源"}
+                </button>
+              )}
             </div>
           ) : null}
-          {evidenceOpen ? (
+          {!readOnly && evidenceOpen ? (
             <EvidenceForm
               numbers={report.unverifiedNumbers}
               suggestion={report.verificationSuggestion}
