@@ -83,7 +83,33 @@ export function Chip({ text, className }: { text: string; className: string }) {
   );
 }
 
-export function Section({ title, children }: { title: string; children: React.ReactNode }) {
+export function Section({
+  title,
+  children,
+  collapsible = false,
+  hint,
+}: {
+  title: string;
+  children: React.ReactNode;
+  collapsible?: boolean;
+  hint?: string;
+}) {
+  if (collapsible) {
+    return (
+      <details className="group rounded-[12px] border border-[color:var(--v-line)] bg-[var(--v-card-raised)] px-4 py-3 shadow-[0_12px_28px_rgba(3,7,11,0.30)]">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-semibold tracking-wide text-[color:var(--v-t2)] [&::-webkit-details-marker]:hidden">
+          <span className="flex min-w-0 items-center gap-2">
+            <span className="truncate">{title}</span>
+            {hint ? <span className="shrink-0 text-[11px] font-normal text-[color:var(--v-t3)]">{hint}</span> : null}
+          </span>
+          <span className="text-[color:var(--v-t4)] transition-transform group-open:rotate-180" aria-hidden>
+            ⌄
+          </span>
+        </summary>
+        <div className="pt-3">{children}</div>
+      </details>
+    );
+  }
   return (
     <section className="rounded-[12px] border border-[color:var(--v-line)] bg-[var(--v-card-raised)] p-4 shadow-[0_12px_28px_rgba(3,7,11,0.30)]">
       <h3 className="mb-2 text-xs font-semibold tracking-wide text-[color:var(--v-t2)]">{title}</h3>

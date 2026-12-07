@@ -166,6 +166,9 @@ function AuditPageContent() {
   // 结束审计门槛：答题数不足时按钮置灰并给出当前进度（G-42）。
   const answeredNow = audit ? answeredCount(audit) : 0;
   const canEndNow = answeredNow >= MIN_ANSWERS_TO_END;
+  const dimensionCovered = (audit?.dimensionStates ?? []).filter(
+    (state) => state.assessment === "supported" || state.assessment === "gap" || state.assessment === "not_applicable"
+  ).length;
   // 只有 brainstorming / audit_completed 允许发起（重新）审计（state_machine.py:43）
   const canRestart = finished && Boolean(v2Phase && canStartAuditPhase(v2Phase));
   // 读取失败 ≠ 没有审计：非 404 的失败只渲染错误态 + 重试，禁止渲染成「开始审计」
@@ -523,10 +526,7 @@ function AuditPageContent() {
   return (
     <div className="min-h-screen bg-transparent">
       <PageAtmosphere photo="bg-fog-field.jpg" light="right" tone="cool" veil={0.62} />
-      <div className="shrink-0 border-b border-[color:var(--v-line-soft)] bg-[rgba(14,20,25,0.72)] px-6 py-2.5">
-        <StageTrack current={3} />
-      </div>
-      <header className="sticky top-0 z-10 flex min-h-[52px] items-center gap-3 border-b border-[color:var(--v-line-soft)] bg-[var(--v-bg)] px-4 backdrop-blur">
+      <header className="sticky top-0 z-10 flex min-h-[56px] items-center gap-3 border-b border-[color:var(--v-line-soft)] bg-[rgba(10,15,21,0.92)] px-6 backdrop-blur">
         <Link
           href={sessionIdParam ? `/session/${sessionIdParam}` : "/"}
           className="text-xs text-[color:var(--v-t3)] underline-offset-2 hover:text-[color:var(--v-t2)] hover:underline"
@@ -536,6 +536,9 @@ function AuditPageContent() {
         <div className="flex items-center gap-2">
           <ShieldIcon className="h-4 w-4 text-[color:var(--v-teal-lit)]" />
           <h1 className="text-sm font-semibold text-[color:var(--v-t1)]">专家审计</h1>
+        </div>
+        <div className="hidden min-w-0 max-w-[430px] flex-1 md:block">
+          <StageTrack current={3} className="max-w-[430px]" />
         </div>
         {v2Phase === "audit_completed" && sessionIdParam ? (
           <Link
@@ -554,23 +557,36 @@ function AuditPageContent() {
           </Link>
         ) : null}
         {audit ? (
-          <div className="ml-auto flex flex-wrap items-center gap-2">
+          <div className="ml-auto flex shrink-0 items-center gap-2">
             <Chip text={audit.statusLabel} className={AUDIT_STATUS_CLASSES[audit.status]} />
-            <span className="text-[14px] text-[color:var(--v-t3)]">
-              {auditProgressLabel(answeredCount(audit), audit.dimensionStates)}
+            <span className="hidden text-[13px] tabular-nums text-[color:var(--v-t3)] lg:inline">
+              {`已回答 ${answeredNow} · 六维 ${dimensionCovered}/6`}
             </span>
-            <span className="text-[14px] text-[color:var(--v-t3)]">{`v${audit.productVersion}`}</span>
+            <span className="text-[12px] tabular-nums text-[color:var(--v-t4)]" title={`审计版本 v${audit.productVersion}`}>
+              {`v${audit.productVersion}`}
+            </span>
             <button type="button"
               onClick={() => {
                 void handleRefresh();
               }}
-              className="min-h-[36px] rounded-lg border border-[color:var(--v-line)] px-2.5 text-[14px] text-[color:var(--v-t3)] hover:text-[color:var(--v-t2)]"
+              aria-label="刷新审计状态"
+              title="刷新审计状态"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[color:var(--v-line)] text-[15px] leading-none text-[color:var(--v-t3)] hover:text-[color:var(--v-t2)]"
             >
-              刷新
+              ↻
             </button>
           </div>
         ) : null}
       </header>
+
+      <details className="mx-auto w-full max-w-[1240px] px-4 pt-3 lg:hidden">
+        <summary className="cursor-pointer list-none text-[13px] text-[color:var(--v-t3)]">
+          六维状态 · 窄屏展开
+        </summary>
+        <div className="pt-2">
+          <DimensionRail audit={audit} />
+        </div>
+      </details>
 
       <main className="mx-auto flex w-full max-w-[1240px] items-start gap-5 px-4 py-4">
         <div className="mx-auto w-full min-w-0 max-w-[768px] flex-1 space-y-3">
@@ -689,12 +705,22 @@ function AuditPageContent() {
               </>
             ) : null}
 
-            <Section title={`问题记录（${audit.questions.length}）`}>
+            <Section title={`问题记录（${audit.questions.length}）`} collapsible>
               <QuestionHistory audit={audit} messages={currentMessageViews} />
             </Section>
 
             {canControlAudit(audit) ? (
-              <Section title="审计控制">
+              <Section
+              title="审计控制"
+              collapsible
+              hint={
+                canEndAudit(audit)
+                  ? canEndNow
+                    ? "可结束"
+                    : `${answeredNow}/${MIN_ANSWERS_TO_END} 题`
+                  : "准备中"
+              }
+            >
                 <div className="flex flex-wrap items-center gap-2">
                   {canEndAudit(audit) ? (
                     canEndNow ? (
@@ -774,7 +800,7 @@ function AuditPageContent() {
               </Section>
             ) : null}
 
-            <Section title="审计信息">
+            <Section title="审计信息" collapsible>
               <div className="space-y-1 text-[14px] text-[color:var(--v-t3)]">
                 <div>{`审计 ID：${audit.id}`}</div>
                 <div>{`产品版本：v${audit.productVersion} · 审计版本：${audit.auditVersion}`}</div>
@@ -788,7 +814,7 @@ function AuditPageContent() {
         )}
         </div>
 
-        <aside className="sticky top-[64px] hidden w-[336px] shrink-0 space-y-3 lg:block">
+        <aside className="sticky top-[68px] hidden w-[336px] shrink-0 space-y-3 lg:block">
           <DimensionRail audit={audit} />
         </aside>
       </main>

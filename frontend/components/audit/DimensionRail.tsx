@@ -49,7 +49,7 @@ export function DimensionRail({
       </div>
       <p className="mb-3 text-[14px] leading-relaxed text-[color:var(--v-t3)]">
         {audit
-          ? auditProgressLabel(answered, states)
+          ? `${answered} 问已回答 · 覆盖 ${covered}/${AUDIT_DIMENSIONS.length}`
           : "审计开始后，每一维的结论会在这里逐条落定。"}
       </p>
 
