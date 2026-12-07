@@ -42,8 +42,8 @@ function LoginShell() {
             </p>
             <dl className="mt-12 grid max-w-[420px] gap-5">
               <div className="grid grid-cols-[92px_1fr] items-baseline gap-4">
-                <dt className="text-[24px] font-bold tabular-nums text-[color:var(--v-t1)]">04</dt>
-                <dd className="meta">常驻席位：CTO、产品设计、商业运营、目标用户</dd>
+                <dt className="text-[24px] font-bold tabular-nums text-[color:var(--v-t1)]">08</dt>
+                <dd className="meta">常驻席位：产品经理、前端设计、美术、服务端、客户端、算法、测试、用户</dd>
               </div>
               <div className="grid grid-cols-[92px_1fr] items-baseline gap-4">
                 <dt className="text-[24px] font-bold tabular-nums text-[color:var(--v-t1)]">06</dt>

@@ -84,13 +84,12 @@ export default function ProductPage() {
               Product Intelligence Film / 2026
             </div>
             <h1 className="text-balance text-5xl font-semibold leading-[1.02] text-[color:var(--v-t1)] md:text-7xl">
-              产品决策，
-              <span className="block text-[color:var(--v-teal-lit)]">不再依赖孤独思考。</span>
+              决策先摊开，
+              <span className="block text-[color:var(--v-teal-lit)]">结论后落地。</span>
             </h1>
             <p className="mt-7 max-w-xl text-pretty text-base leading-8 text-[color:var(--v-t3)]">
-              PM Brainstorm 是面向产品经理的 AI 决策推演系统。
-              它不是另一个聊天机器人，而是一间随时待命的产品作战室：
-              负责澄清问题、制造观点冲突、沉淀结构，并审计你的方案。
+              PM Brainstorm 把产品决策摊到一张台面上：八位专家轮流出招，澄清问题、制造观点冲突、沉淀结构，
+              最后用六维审计逐题判定你的方案。
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
               <Link
