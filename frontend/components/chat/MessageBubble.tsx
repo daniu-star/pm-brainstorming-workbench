@@ -3,7 +3,7 @@
 import type { Message } from "@/lib/types";
 import { ROLE_MAP } from "@/lib/types";
 import ReactMarkdown from "react-markdown";
-import { getRoleAvatar } from "@/components/icons";
+import { getRoleAvatar, getRoleAvatarSrc } from "@/components/icons";
 import { AiGeneratedBadge } from "@/components/common/AiGeneratedBadge";
 
 interface Props {
@@ -22,7 +22,7 @@ export function MessageBubble({ message, isStreaming }: Props) {
       <div className="msg-enter flex justify-end mb-4">
         <div className="max-w-[75%]">
           <div className="bg-[rgba(48,107,127,0.25)] border border-[rgba(78,143,168,0.20)] rounded-[12px] rounded-br-md px-4 py-2.5">
-            <p className="text-[color:var(--v-t2)] text-sm leading-relaxed whitespace-pre-wrap">
+            <p className="text-[15px] leading-[1.75] text-[color:var(--v-t2)] whitespace-pre-wrap">
               {message.content}
             </p>
           </div>
@@ -36,7 +36,7 @@ export function MessageBubble({ message, isStreaming }: Props) {
     return (
       <div className="msg-enter flex gap-3 mb-4">
         <div className="w-9 h-9 rounded-full border border-[rgba(196,87,74,0.3)] flex items-center justify-center shrink-0 mt-0.5 overflow-hidden">
-          <img src={getRoleAvatar(roleName)} alt="AI 面试官" loading="lazy" className="w-full h-full object-cover" />
+          <img src={getRoleAvatarSrc(roleName)} alt="AI 面试官" loading="lazy" className="w-full h-full object-cover" />
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
@@ -57,26 +57,31 @@ export function MessageBubble({ message, isStreaming }: Props) {
   // Agent role message - group chat style
   return (
     <div className="msg-enter flex gap-3 mb-4">
-      {/* Avatar */}
+      {/* Avatar：8 位角色用实拍头像，外圈用角色色做细环，不再用描边卡片 */}
       <div
-        className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 mt-0.5 overflow-hidden"
-        style={{
-          border: `1.5px solid ${roleInfo?.color || "#52525b"}40`,
-        }}
+        className="mt-0.5 h-10 w-10 shrink-0 overflow-hidden rounded-full"
+        style={{ boxShadow: `0 0 0 1.5px ${roleInfo?.color || "#52525b"}55` }}
       >
         {roleName ? (
-          <img src={getRoleAvatar(roleName)} alt={roleInfo?.name || roleName} loading="lazy" className="w-full h-full object-cover" />
+          <img
+            src={getRoleAvatarSrc(roleName)}
+            alt={roleInfo?.name || roleName}
+            width={40}
+            height={40}
+            loading="lazy"
+            className="h-full w-full object-cover"
+          />
         ) : (
-          <span className="text-[color:var(--v-t3)]">?</span>
+          <span className="flex h-full w-full items-center justify-center text-[color:var(--v-t3)]">?</span>
         )}
       </div>
 
       {/* Message body */}
-      <div className="flex-1 min-w-0">
-        {/* Role name */}
-        <div className="flex items-center gap-2 mb-1">
+      <div className="min-w-0 flex-1">
+        {/* 角色名 + 来源标记，一行解决，避免每条消息多出一行 */}
+        <div className="mb-1 flex items-center gap-2">
           <span
-            className="text-xs font-semibold"
+            className="text-[13px] font-semibold leading-none"
             style={{ color: roleInfo?.color || "#a1a1aa" }}
           >
             {roleInfo?.name || roleName || "未知角色"}
@@ -84,9 +89,12 @@ export function MessageBubble({ message, isStreaming }: Props) {
           <AiGeneratedBadge />
         </div>
 
-        {/* Bubble */}
-        <div className={`bg-[var(--v-card)] border border-[color:var(--v-line)] rounded-[12px] rounded-tl-sm px-4 py-2.5 ${isStreaming ? "streaming-cursor" : ""}`}>
-          <div className="prose prose-invert prose-sm max-w-none text-[color:var(--v-t2)] leading-relaxed">
+        {/* 气泡：改用更宽的引线式容器（左侧 2px 色条），而不是又一圈描边卡 */}
+        <div
+          className={`rounded-[10px] bg-[var(--v-card)] py-2.5 pl-3 pr-4 ${isStreaming ? "streaming-cursor" : ""}`}
+          style={{ borderLeft: `2px solid ${roleInfo?.color || "#52525b"}66` }}
+        >
+          <div className="prose prose-invert prose-sm max-w-none text-[15px] leading-[1.78] text-[color:var(--v-t2)] prose-p:my-1.5 prose-li:my-0.5">
             <ReactMarkdown>{message.content}</ReactMarkdown>
           </div>
         </div>

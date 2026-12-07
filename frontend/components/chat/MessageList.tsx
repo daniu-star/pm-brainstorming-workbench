@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useSessionStore } from "@/store/sessionStore";
 import { MessageBubble } from "./MessageBubble";
-import { BrainIcon } from "@/components/icons";
+import { BrainIcon, getRoleAvatarSrc } from "@/components/icons";
 import { ROLES } from "@/lib/types";
 import type { Message } from "@/lib/types";
 import type { MessageStage, MessageView } from "@/lib/contracts.generated";
@@ -28,10 +28,14 @@ const STAGE_COLORS: Record<MessageStage, string> = {
 /** RoleCode → 展示名（同时作为 MessageBubble 的 role_name，兼容 ROLE_MAP 中文别名） */
 const ROLE_CODE_LABELS: Record<string, string> = {
   coach: "产品教练",
-  cto: "技术负责人",
-  designer: "设计师",
-  ops: "运营负责人",
-  target_user: "目标用户",
+  cto: "服务端开发",
+  designer: "前端设计师",
+  ops: "产品经理",
+  art: "美术组",
+  client_dev: "客户端开发",
+  algo: "算法组",
+  qa: "测试组",
+  target_user: "用户",
   moderator: "主持",
   interviewer: "AI 面试官",
 };
@@ -154,7 +158,7 @@ export function MessageList() {
             </div>
             <h3 className="text-lg font-medium text-[color:var(--v-t2)] mb-1.5">准备开始脑暴</h3>
             <p className="text-sm text-[color:var(--v-t3)] leading-relaxed">
-              还没有消息。可以先在下方补充想法；简报就绪后，四位专家会在这里依次发言
+              还没有消息。可以先在下方补充想法；简报就绪后，八位角色会按问题自动分配发言人，在这里依次发言
             </p>
             <div className="mt-6 flex items-center justify-center gap-3">
               {ROLES.map((r) => (
@@ -164,7 +168,7 @@ export function MessageList() {
                     style={{ border: `1.5px solid ${r.color}30` }}
                   >
                     <img
-                      src={`/avatars/${r.id}.svg`}
+                      src={getRoleAvatarSrc(r.id)}
                       alt={r.name}
                       loading="lazy"
                       className="w-full h-full object-cover"

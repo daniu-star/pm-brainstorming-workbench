@@ -2,7 +2,7 @@
 
 import { useSessionStore } from "@/store/sessionStore";
 import { ROLES, type Role } from "@/lib/types";
-import { CrosshairIcon } from "@/components/icons";
+import { CrosshairIcon, getRoleAvatarSrc } from "@/components/icons";
 
 export function RoleSelector() {
   const { isStreaming, targetRole, setTargetRole } = useSessionStore();
@@ -34,7 +34,7 @@ export function RoleSelector() {
               aria-label={`向 ${role.name} 提问${selected ? "（当前定向对象）" : ""}`}
             >
               <span className="w-5 h-5 rounded-full overflow-hidden shrink-0">
-                <img src={`/avatars/${role.id}.svg`} alt={role.name} loading="lazy" className="w-full h-full object-cover" />
+                <img src={getRoleAvatarSrc(role.id)} alt={role.name} loading="lazy" className="w-full h-full object-cover" />
               </span>
               <span>{role.name}</span>
               {selected && (

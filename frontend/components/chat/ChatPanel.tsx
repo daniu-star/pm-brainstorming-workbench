@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useSessionStore } from "@/store/sessionStore";
 import { displayChatError, latestChatFailure, latestPartialBrainstormRun, queuedRunHint } from "@/lib/chatNotices";
 import { shouldShowStartDiscussion } from "@/lib/phaseRouter";
+import { DiscussionRoster } from "./DiscussionRoster";
 import { MessageList } from "./MessageList";
 import { RoleSelector } from "./RoleSelector";
 import { InputBox } from "./InputBox";
@@ -25,6 +26,7 @@ export function ChatPanel() {
     retryFailedRun,
     sendMessage,
     isStreaming,
+    streamingRole,
   } = useSessionStore();
 
   // 「开始讨论」的 once 守卫：点击后在回执到达（runs 出现 brainstorm）前禁用，防止重复提交
@@ -153,6 +155,8 @@ export function ChatPanel() {
           {messages.length} 条消息
         </span>
       </div>
+
+      {!auditing ? <DiscussionRoster activeRole={isStreaming ? streamingRole : null} /> : null}
 
       {displayError && (
         <div

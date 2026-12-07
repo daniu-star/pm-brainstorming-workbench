@@ -12,6 +12,7 @@ import { CanvasPanel } from "@/components/canvas/CanvasPanel";
 import { BriefCard } from "@/components/brief/BriefCard";
 import { HistoryDrawer } from "@/components/HistoryDrawer";
 import { ROLES } from "@/lib/types";
+import { getRoleAvatarSrc } from "@/components/icons";
 import { BrainIcon } from "@/components/icons";
 import { shouldShowLoopEntry } from "@/lib/loopView";
 import { SharePanel } from "@/components/share/SharePanel";
@@ -99,7 +100,7 @@ function WorkbenchContent() {
                   animationDelay: `${i * 0.15}s`,
                 }}
               >
-                <img src={`/avatars/${r.id}.svg`} alt={r.name} loading="lazy" className="w-full h-full object-cover" />
+                <img src={getRoleAvatarSrc(r.id)} alt={r.name} loading="lazy" className="w-full h-full object-cover" />
               </div>
             ))}
           </div>

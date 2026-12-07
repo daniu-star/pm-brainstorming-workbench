@@ -128,7 +128,7 @@ test("MessageList 渲染 v2 消息：内容 / 角色名 / 阶段标签", () => {
   assert.match(html, /中小企业对账工具/, "用户消息必须渲染");
   assert.match(html, /目标用户具体是财务还是老板/, "助手消息必须渲染");
   assert.match(html, /产品教练/, "coach 应显示中文角色名");
-  assert.match(html, /技术负责人/, "cto 应显示中文角色名");
+  assert.match(html, /服务端开发/, "cto 应显示新的中文角色名");
   assert.match(html, /澄清/, "clarify 阶段标签必须渲染");
   assert.match(html, /脑暴/, "brainstorm 阶段标签必须渲染");
 });

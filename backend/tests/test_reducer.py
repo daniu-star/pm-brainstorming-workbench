@@ -108,7 +108,7 @@ def canonical(state: ProductState) -> str:
 
 
 class SelectRolesTests(unittest.TestCase):
-    def test_all_returns_four_roles_in_fixed_order(self) -> None:
+    def test_all_returns_eight_roles_in_fixed_order(self) -> None:
         self.assertEqual(select_roles(TargetRole.all, "随便什么内容"), list(ROLE_ORDER))
 
     def test_specific_role_only_runs_itself(self) -> None:
@@ -136,9 +136,9 @@ class SelectRolesTests(unittest.TestCase):
         self.assertEqual(roles, [RoleCode.target_user])
 
     def test_auto_ties_fall_back_to_role_order(self) -> None:
-        # 技术、设计各命中一次 ⇒ 平分，按固定顺序 cto 在前。
+        # 技术与设计各命中一次 ⇒ 平分，按固定顺序 designer（前端设计师）在 cto 之前。
         roles = select_roles(TargetRole.auto, "技术架构 与 交互体验")
-        self.assertEqual(roles, [RoleCode.cto, RoleCode.designer])
+        self.assertEqual(roles, [RoleCode.designer, RoleCode.cto])
 
     def test_auto_returns_default_roles_when_nothing_matches(self) -> None:
         self.assertEqual(select_roles(TargetRole.auto, "嗯，我们再想想"), list(DEFAULT_ROLES))
@@ -148,6 +148,8 @@ class SelectRolesTests(unittest.TestCase):
         roles = select_roles(TargetRole.auto, content)
         self.assertLessEqual(len(roles), MAX_AUTO_ROLES)
         self.assertEqual(len(roles), MAX_AUTO_ROLES)
+        # 命中数：ops/cto 各 4、designer 3；选人按得分，出场恒按 ROLE_ORDER ⇒ ops→designer→cto
+        self.assertEqual(roles, [RoleCode.ops, RoleCode.designer, RoleCode.cto])
         # 顺序始终是固定的 role_order 子序列
         indexes = [ROLE_ORDER.index(role) for role in roles]
         self.assertEqual(indexes, sorted(indexes))
@@ -227,7 +229,7 @@ class MergeRoleResultsTests(unittest.TestCase):
 
         self.assertEqual(canonical(forward), canonical(backward))
         self.assertEqual(canonical(forward), canonical(shuffled))
-        self.assertEqual([claim.id for claim in forward.claims], ["claim:cto:c1", "claim:designer:d1", "claim:ops:o1"])
+        self.assertEqual([claim.id for claim in forward.claims], ["claim:ops:o1", "claim:designer:d1", "claim:cto:c1"])
 
     def test_same_local_id_in_different_roles_gets_distinct_server_ids(self) -> None:
         cto = make_result(RoleCode.cto, claims=[make_claim("c1", "技术主张")])
@@ -248,10 +250,11 @@ class MergeRoleResultsTests(unittest.TestCase):
         merged = merge_role_results(self.state, [cto, designer], run_id=self.run_id, id_factory=det_factory)
         self.assertEqual(len(merged.claims), 1)
         claim = merged.claims[0]
-        self.assertEqual(claim.source_message_ids, ["m1", "m2"])
-        self.assertEqual(claim.evidence_refs, ["e1", "e2"])
-        # 保留排序在前（cto）的那条
-        self.assertIs(claim.role_code, RoleCode.cto)
+        # 新的 8 角色顺序里前端设计师(designer)排在服务端开发(cto)之前，
+        # 因此保留 designer 那条，来源按合并顺序累加。
+        self.assertEqual(claim.source_message_ids, ["m2", "m1"])
+        self.assertEqual(claim.evidence_refs, ["e2", "e1"])
+        self.assertIs(claim.role_code, RoleCode.designer)
 
     def test_duplicate_option_title_merges_references(self) -> None:
         cto = make_result(
@@ -267,8 +270,8 @@ class MergeRoleResultsTests(unittest.TestCase):
         merged = merge_role_results(self.state, [cto, ops], run_id=self.run_id, id_factory=det_factory)
         self.assertEqual(len(merged.options), 1)
         option = merged.options[0]
-        self.assertEqual(option.id, "option:cto:o1")
-        self.assertEqual(option.claim_ids, ["claim:cto:c1", "claim:ops:p1"])
+        self.assertEqual(option.id, "option:ops:q1")
+        self.assertEqual(option.claim_ids, ["claim:ops:p1", "claim:cto:c1"])
 
     def test_distinct_option_titles_are_kept_separately(self) -> None:
         result = make_result(

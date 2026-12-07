@@ -134,14 +134,52 @@ export function PhoneIcon({ size = 24, className, ...props }: IconProps) {
 export function getRoleIcon(role: Role, size?: number) {
   const s = size ?? 24;
   switch (role) {
-    case "cto": return <CodeIcon size={s} />;
-    case "designer": return <PaletteIcon size={s} />;
     case "ops": return <ChartIcon size={s} />;
+    case "designer": return <PaletteIcon size={s} />;
+    case "art": return <PaletteIcon size={s} />;
+    case "cto": return <CodeIcon size={s} />;
+    case "client_dev": return <CodeIcon size={s} />;
+    case "algo": return <BrainIcon size={s} />;
+    case "qa": return <ShieldIcon size={s} />;
     case "user": return <UserIcon size={s} />;
     case "coach": return <UserIcon size={s} />;
     case "interviewer": return <VideoIcon size={s} />;
     default: return <UserIcon size={s} />;
   }
+}
+
+/** RoleCode / 中文名 → 头像文件 id（前端 public/avatars/<id>.jpg）。 */
+const ROLE_AVATAR_ID: Record<string, string> = {
+  ops: "ops",
+  designer: "designer",
+  art: "art",
+  cto: "cto",
+  client_dev: "client_dev",
+  algo: "algo",
+  qa: "qa",
+  user: "user",
+  coach: "coach",
+  interviewer: "interviewer",
+  "产品经理": "ops",
+  "运营负责人": "ops",
+  "前端设计师": "designer",
+  "设计师": "designer",
+  "美术组": "art",
+  "服务端开发": "cto",
+  "技术负责人": "cto",
+  "客户端开发": "client_dev",
+  "算法组": "algo",
+  "测试组": "qa",
+  "用户": "user",
+  "目标用户": "user",
+  "产品教练": "coach",
+  "AI 面试官": "interviewer",
+  "AI面试官": "interviewer",
+};
+
+export function roleAvatarId(role?: string | null): string {
+  if (!role) return "coach";
+  return ROLE_AVATAR_ID[role] ?? ROLE_AVATAR_ID[role.toLowerCase()] ?? "coach";
 }
 
 const ROLE_NAME_TO_FILENAME: Record<string, string> = {
@@ -153,4 +191,11 @@ export function getRoleAvatar(roleName?: string): string {
   if (!roleName) return "/avatars/coach.svg";
   const filename = ROLE_NAME_TO_FILENAME[roleName] || roleName;
   return `/avatars/${filename}.svg`;
+}
+
+/** 8 位产品角色用实拍头像（jpg）；教练/面试官仍用线性 SVG 图形。 */
+export function getRoleAvatarSrc(role?: string | null): string {
+  const id = roleAvatarId(role);
+  if (id === "coach" || id === "interviewer") return `/avatars/${id}.svg`;
+  return `/avatars/${id}.jpg`;
 }

@@ -62,7 +62,17 @@ from services.reducer import role_logical_key  # noqa: E402
 from tests.test_runner import OWNER, RunnerTestCase  # noqa: E402
 from workflows import runner  # noqa: E402
 
-FOUR_ROLES = (RoleCode.cto, RoleCode.designer, RoleCode.ops, RoleCode.target_user)
+#: 脑暴名册顺序与 ``services.reducer.ROLE_ORDER`` 保持一致（8 角色）。
+FOUR_ROLES = (
+    RoleCode.ops,
+    RoleCode.designer,
+    RoleCode.art,
+    RoleCode.cto,
+    RoleCode.client_dev,
+    RoleCode.algo,
+    RoleCode.qa,
+    RoleCode.target_user,
+)
 TERMINAL_EVENT_TYPES = {event.value for event in C.TERMINAL_EVENT_TYPES}
 TOP_STEP_KEY = "brainstorm.generate"
 #: brainstorm 每个角色的原生 usage（与 coach 的测试替身保持一致的量级）。

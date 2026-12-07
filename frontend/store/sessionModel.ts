@@ -299,11 +299,15 @@ export function phaseToStage(phase: LegacyPhase): MessageStage {
 
 export const ROLE_CODE_LABELS: Record<RoleCode, string> = {
   coach: "产品教练",
-  cto: "技术负责人",
-  designer: "设计师",
-  ops: "运营负责人",
-  target_user: "目标用户",
-  moderator: "主持人",
+  cto: "服务端开发",
+  designer: "前端设计师",
+  ops: "产品经理",
+  art: "美术组",
+  client_dev: "客户端开发",
+  algo: "算法组",
+  qa: "测试组",
+  target_user: "用户",
+  moderator: "主持",
   interviewer: "AI 面试官",
 };
 
@@ -317,6 +321,14 @@ export function mapTargetRole(target: Role | "all"): TargetRole {
       return "designer";
     case "ops":
       return "ops";
+    case "art":
+      return "art";
+    case "client_dev":
+      return "client_dev";
+    case "algo":
+      return "algo";
+    case "qa":
+      return "qa";
     case "user":
       return "target_user";
     default:

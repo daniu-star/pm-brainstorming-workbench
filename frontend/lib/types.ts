@@ -1,4 +1,4 @@
-export type Role = "cto" | "designer" | "ops" | "user" | "coach" | "interviewer";
+export type Role = "ops" | "designer" | "art" | "cto" | "client_dev" | "algo" | "qa" | "user" | "coach" | "interviewer";
 
 export type SessionPhase = "define" | "coach" | "brainstorm" | "interview";
 
@@ -42,19 +42,31 @@ export interface RoleInfo {
 }
 
 export const ROLES: RoleInfo[] = [
-  { id: "cto", name: "技术负责人", color: "#3b82f6" },
-  { id: "designer", name: "设计师", color: "#a855f7" },
-  { id: "ops", name: "运营负责人", color: "#22c55e" },
-  { id: "user", name: "目标用户", color: "#f97316" },
+  { id: "ops", name: "产品经理", color: "#4e8fa8" },
+  { id: "designer", name: "前端设计师", color: "#8a86c8" },
+  { id: "art", name: "美术组", color: "#c08a5e" },
+  { id: "cto", name: "服务端开发", color: "#5f8f6f" },
+  { id: "client_dev", name: "客户端开发", color: "#6f9aa8" },
+  { id: "algo", name: "算法组", color: "#9a8fb0" },
+  { id: "qa", name: "测试组", color: "#b08a8a" },
+  { id: "user", name: "用户", color: "#c0a070" },
 ];
 
 export const ROLE_MAP: Record<string, RoleInfo> = {};
 ROLES.forEach((r) => (ROLE_MAP[r.id] = r));
-// Chinese aliases for all core roles
-ROLE_MAP["技术负责人"] = { id: "cto", name: "技术负责人", color: "#3b82f6" };
-ROLE_MAP["设计师"] = { id: "designer", name: "设计师", color: "#a855f7" };
-ROLE_MAP["运营负责人"] = { id: "ops", name: "运营负责人", color: "#22c55e" };
-ROLE_MAP["目标用户"] = { id: "user", name: "目标用户", color: "#f97316" };
+// Chinese aliases for all core roles（旧名保留，兼容历史消息）
+ROLE_MAP["产品经理"] = { id: "ops", name: "产品经理", color: "#4e8fa8" };
+ROLE_MAP["运营负责人"] = { id: "ops", name: "产品经理", color: "#4e8fa8" };
+ROLE_MAP["前端设计师"] = { id: "designer", name: "前端设计师", color: "#8a86c8" };
+ROLE_MAP["设计师"] = { id: "designer", name: "前端设计师", color: "#8a86c8" };
+ROLE_MAP["美术组"] = { id: "art", name: "美术组", color: "#c08a5e" };
+ROLE_MAP["服务端开发"] = { id: "cto", name: "服务端开发", color: "#5f8f6f" };
+ROLE_MAP["技术负责人"] = { id: "cto", name: "服务端开发", color: "#5f8f6f" };
+ROLE_MAP["客户端开发"] = { id: "client_dev", name: "客户端开发", color: "#6f9aa8" };
+ROLE_MAP["算法组"] = { id: "algo", name: "算法组", color: "#9a8fb0" };
+ROLE_MAP["测试组"] = { id: "qa", name: "测试组", color: "#b08a8a" };
+ROLE_MAP["用户"] = { id: "user", name: "用户", color: "#c0a070" };
+ROLE_MAP["目标用户"] = { id: "user", name: "用户", color: "#c0a070" };
 // Coach and interviewer get their own ids (not aliased to "user")
 ROLE_MAP["coach"] = { id: "coach", name: "产品教练", color: "#f59e0b" };
 ROLE_MAP["产品教练"] = { id: "coach", name: "产品教练", color: "#f59e0b" };

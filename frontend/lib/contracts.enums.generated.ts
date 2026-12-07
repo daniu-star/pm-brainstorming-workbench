@@ -56,7 +56,7 @@ export type MessageStatus = (typeof MESSAGE_STATUSES)[number];
 export const SENDER_KINDS = ["human", "agent", "system"] as const;
 export type SenderKind = (typeof SENDER_KINDS)[number];
 
-export const ROLE_CODES = ["coach", "cto", "designer", "ops", "target_user", "moderator", "interviewer"] as const;
+export const ROLE_CODES = ["coach", "cto", "designer", "ops", "target_user", "art", "client_dev", "algo", "qa", "moderator", "interviewer"] as const;
 export type RoleCode = (typeof ROLE_CODES)[number];
 
 export const MESSAGE_STAGES = ["clarify", "brainstorm", "audit", "system"] as const;
@@ -120,7 +120,7 @@ export type Assessment = (typeof ASSESSMENTS)[number];
 export const END_REASONS = ["completed", "user_ended", "cancelled", "failed", "legacy_unstructured"] as const;
 export type EndReason = (typeof END_REASONS)[number];
 
-export const TARGET_ROLES = ["auto", "all", "cto", "designer", "ops", "target_user"] as const;
+export const TARGET_ROLES = ["auto", "all", "cto", "designer", "ops", "target_user", "art", "client_dev", "algo", "qa"] as const;
 export type TargetRole = (typeof TARGET_ROLES)[number];
 
 export const ACTIONS = [
@@ -233,13 +233,17 @@ export const AUDIT_DIMENSION_LABELS: Record<AuditDimension, string> = {
   execution_risk: "执行风险",
 };
 
-export const EXPERT_ROLES: readonly RoleCode[] = ["cto", "designer", "ops", "target_user"];
+export const EXPERT_ROLES: readonly RoleCode[] = ["cto", "designer", "ops", "target_user", "art", "client_dev", "algo", "qa"];
 export const ALL_ROLE_CODES: readonly RoleCode[] = [
   "coach",
   "cto",
   "designer",
   "ops",
   "target_user",
+  "art",
+  "client_dev",
+  "algo",
+  "qa",
   "moderator",
   "interviewer",
 ];

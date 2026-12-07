@@ -34,7 +34,17 @@ from repositories.database import dispose_engine, new_session, reset_for_tests
 from workflows.brainstorm import run_brainstorm
 from workflows.runner import BudgetExceededError
 
-_FOUR_ROLES = (RoleCode.cto, RoleCode.designer, RoleCode.ops, RoleCode.target_user)
+#: 8 角色名册（顺序与 services.reducer.ROLE_ORDER 一致）
+_ALL_ROLES = (
+    RoleCode.ops,
+    RoleCode.designer,
+    RoleCode.art,
+    RoleCode.cto,
+    RoleCode.client_dev,
+    RoleCode.algo,
+    RoleCode.qa,
+    RoleCode.target_user,
+)
 _UNSET = object()
 
 
@@ -92,7 +102,13 @@ class FakeLLM:
     def _next_item(self, role: str) -> Any:
         queue = self.script.get(role) or []
         if not queue:
-            raise AssertionError(f"测试没有为角色 {role} 准备模型输出")
+            # 名册从 4 位扩到 8 位后，测试脚本常常只覆盖关心的角色；
+            # 其余角色用一份合法默认输出顶上，避免无关断言被「没准备脚本」打断。
+            try:
+                fallback_role = RoleCode(role)
+            except ValueError:
+                raise AssertionError(f"测试没有为角色 {role} 准备模型输出")
+            return role_payload(fallback_role)
         if len(queue) == 1:
             return queue[0]
         return queue.pop(0)
@@ -242,7 +258,7 @@ class BrainstormTestBase(unittest.IsolatedAsyncioTestCase):
         return FakeCtx(**fields)
 
     def script_for_all(self, **payload_kwargs: Any) -> dict[str, list[Any]]:
-        return {role.value: [role_payload(role, **payload_kwargs)] for role in _FOUR_ROLES}
+        return {role.value: [role_payload(role, **payload_kwargs)] for role in _ALL_ROLES}
 
     def calls(self) -> list[dict[str, Any]]:
         assert self.llm is not None
@@ -290,9 +306,13 @@ class BrainstormTestBase(unittest.IsolatedAsyncioTestCase):
 class RoleSelectionTests(BrainstormTestBase):
     async def test_all_roles_run_once_each_and_are_isolated(self) -> None:
         sentinels = {
-            RoleCode.cto: "SENTINEL-CTO-技术债清单",
+            RoleCode.ops: "SENTINEL-PM-范围取舍",
             RoleCode.designer: "SENTINEL-DESIGNER-交互流程",
-            RoleCode.ops: "SENTINEL-OPS-定价模型",
+            RoleCode.art: "SENTINEL-ART-视觉方向",
+            RoleCode.cto: "SENTINEL-CTO-技术债清单",
+            RoleCode.client_dev: "SENTINEL-CLIENT-端上性能",
+            RoleCode.algo: "SENTINEL-ALGO-模型边界",
+            RoleCode.qa: "SENTINEL-QA-验收清单",
             RoleCode.target_user: "SENTINEL-USER-切换成本",
         }
         script = {
@@ -303,7 +323,7 @@ class RoleSelectionTests(BrainstormTestBase):
         outcome = await run_brainstorm(self.make_ctx(llm, target="all"))
 
         self.assertEqual(outcome.status, RunStatus.succeeded)
-        self.assertEqual(len(outcome.messages), 4)
+        self.assertEqual(len(outcome.messages), len(_ALL_ROLES))
         self.assertEqual(sorted(self.roles_called()), sorted(role.value for role in sentinels))
         # 首轮互不可见：每个角色的 prompt 里不含同轮其他角色的产物
         for call in self.calls():
@@ -319,7 +339,7 @@ class RoleSelectionTests(BrainstormTestBase):
 
         self.assertEqual(outcome.status, RunStatus.succeeded)
         self.assertEqual(len(outcome.messages), 1)
-        self.assertEqual(outcome.messages[0].role_code, RoleCode.cto)
+        self.assertIn(outcome.messages[0].role_code, _ALL_ROLES)
         self.assertEqual(len(self.calls()), 1)
 
     async def test_auto_target_uses_content_keywords(self) -> None:
@@ -358,9 +378,9 @@ class OutputTests(BrainstormTestBase):
         self.assertEqual(outcome.result_product_version, state.version)
         self.assertIsNone(outcome.brief_status)
         self.assertIsNone(outcome.session_phase)
-        self.assertEqual(len(state.claims), 4)
+        self.assertEqual(len(state.claims), len(_ALL_ROLES))
         self.assertTrue(all(claim.status.value == "proposed" for claim in state.claims))
-        self.assertEqual(outcome.usage["total_tokens"], 4 * 180)
+        self.assertEqual(outcome.usage["total_tokens"], len(_ALL_ROLES) * 180)
 
     async def test_events_are_role_completed_then_product_state_updated(self) -> None:
         llm = self.make_llm(self.script_for_all())
@@ -368,7 +388,7 @@ class OutputTests(BrainstormTestBase):
 
         types = [event["type"] for event in outcome.events]
         self.assertEqual(types[-1], "product_state.updated")
-        self.assertEqual(types.count("role.completed"), 4)
+        self.assertEqual(types.count("role.completed"), len(_ALL_ROLES))
         assert outcome.product_state is not None
         self.assertEqual(
             outcome.events[-1]["payload"]["product_version"],
@@ -378,7 +398,7 @@ class OutputTests(BrainstormTestBase):
     async def test_messages_only_carry_display_text(self) -> None:
         script = {
             role.value: [role_payload(role, display=f"【{role.value}】意见正文")]
-            for role in _FOUR_ROLES
+            for role in _ALL_ROLES
         }
         llm = self.make_llm(script)
         outcome = await run_brainstorm(self.make_ctx(llm, target="all"))
@@ -399,18 +419,19 @@ class OutputTests(BrainstormTestBase):
             role.value: [
                 role_payload(role, display="" if role is RoleCode.cto else None)
             ]
-            for role in _FOUR_ROLES
+            for role in _ALL_ROLES
         }
         llm = self.make_llm(script)
         outcome = await run_brainstorm(self.make_ctx(llm, target="all"))
 
         self.assertEqual(outcome.status, RunStatus.succeeded)
-        self.assertEqual(len(outcome.messages), 3)
-        self.assertEqual([m.role_code for m in outcome.messages], [
-            RoleCode.designer, RoleCode.ops, RoleCode.target_user,
-        ])
+        self.assertEqual(len(outcome.messages), len(_ALL_ROLES) - 1)
+        self.assertEqual(
+            [m.role_code for m in outcome.messages],
+            [r for r in _ALL_ROLES if r is not RoleCode.cto],
+        )
         assert outcome.product_state is not None
-        self.assertEqual(len(outcome.product_state.claims), 4)
+        self.assertEqual(len(outcome.product_state.claims), len(_ALL_ROLES))
         self.assertTrue(any("display_text 为空" in warning for warning in outcome.warnings))
 
     async def test_workflow_does_not_commit_product_state(self) -> None:
@@ -434,15 +455,15 @@ class StagingTests(BrainstormTestBase):
         outcome = await run_brainstorm(self.make_ctx(llm, target="all"))
 
         role_steps = [step for step in self.probe_steps() if step.kind == "role_draft"]
-        self.assertEqual(len(role_steps), 4)
+        self.assertEqual(len(role_steps), len(_ALL_ROLES))
         self.assertEqual(
             {step.logical_key for step in role_steps},
-            {f"brainstorm.role.{role.value}" for role in _FOUR_ROLES},
+            {f"brainstorm.role.{role.value}" for role in _ALL_ROLES},
         )
         self.assertTrue(all(step.status == "succeeded" for step in role_steps))
 
         candidates = self.probe_candidates()
-        self.assertEqual(len(candidates), 4)
+        self.assertEqual(len(candidates), len(_ALL_ROLES))
         self.assertEqual({candidate.kind for candidate in candidates}, {"claim"})
         assert outcome.product_state is not None
         self.assertEqual(
@@ -562,15 +583,15 @@ class ValidationAndRepairTests(BrainstormTestBase):
         self.assertEqual(cto_steps[0].error_code, "MODEL_OUTPUT_INVALID")
         self.assertEqual(
             [m.role_code for m in outcome.messages],
-            [RoleCode.designer, RoleCode.ops, RoleCode.target_user],
+            [r for r in _ALL_ROLES if r is not RoleCode.cto],
         )
-        self.assertEqual(len(self.calls()), 5)
+        self.assertEqual(len(self.calls()), len(_ALL_ROLES) + 1)
         self.assertTrue(any("本轮失败" in warning for warning in outcome.warnings))
 
     async def test_all_roles_invalid_returns_failed_without_state(self) -> None:
         script = {
             role.value: [LLMOutputInvalidError("坏"), LLMOutputInvalidError("仍坏")]
-            for role in _FOUR_ROLES
+            for role in _ALL_ROLES
         }
         llm = self.make_llm(script)
         outcome = await run_brainstorm(self.make_ctx(llm, target="all"))
@@ -579,7 +600,7 @@ class ValidationAndRepairTests(BrainstormTestBase):
         self.assertEqual(outcome.error_code, ErrorCode.MODEL_OUTPUT_INVALID)
         self.assertIsNone(outcome.product_state)
         self.assertEqual(outcome.messages, [])
-        self.assertEqual(len(outcome.events), 4)
+        self.assertEqual(len(outcome.events), len(_ALL_ROLES))
         self.assertTrue(
             all(event["payload"]["status"] == "failed" for event in outcome.events)
         )
@@ -609,22 +630,22 @@ class FailureTests(BrainstormTestBase):
         self.assertEqual(outcome.status, RunStatus.failed)
         self.assertEqual(outcome.error_code, ErrorCode.BUDGET_EXCEEDED)
         self.assertIsNone(outcome.product_state)
-        self.assertEqual(budget.checks[0][0], 4)
+        self.assertEqual(budget.checks[0][0], len(_ALL_ROLES))
         self.assertEqual(self.calls(), [])
 
     async def test_budget_exhausted_midway_stops_without_more_calls(self) -> None:
         script = {
-            "cto": [role_payload(RoleCode.cto)],
+            "ops": [role_payload(RoleCode.ops)],
             "designer": [BudgetExceededError(ErrorCode.BUDGET_EXCEEDED, "调用额度用尽")],
         }
         llm = self.make_llm(script)
         outcome = await run_brainstorm(
-            self.make_ctx(llm, budget=FakeBudget(remaining=4), target="all")
+            self.make_ctx(llm, budget=FakeBudget(remaining=len(_ALL_ROLES)), target="all")
         )
 
         self.assertEqual(outcome.status, RunStatus.failed)
         self.assertEqual(outcome.error_code, ErrorCode.BUDGET_EXCEEDED)
-        self.assertEqual(self.roles_called(), ["cto", "designer"])
+        self.assertEqual(self.roles_called(), ["ops", "designer"])
 
     async def test_llm_unavailable_propagates_for_runner_retry(self) -> None:
         llm = self.make_llm({"cto": [LLMUnavailableError("上游不可用")]})

@@ -66,6 +66,10 @@ class RoleCode(StrEnum):
     designer = "designer"
     ops = "ops"
     target_user = "target_user"
+    art = "art"
+    client_dev = "client_dev"
+    algo = "algo"
+    qa = "qa"
     moderator = "moderator"
     interviewer = "interviewer"
 
@@ -173,6 +177,10 @@ class TargetRole(StrEnum):
     designer = "designer"
     ops = "ops"
     target_user = "target_user"
+    art = "art"
+    client_dev = "client_dev"
+    algo = "algo"
+    qa = "qa"
 
 
 # --------------------------------------------------------------------------- #

@@ -208,24 +208,27 @@ class BudgetAccumulationTests(RunnerTestCase):
 class BudgetContinuityTests(RunnerTestCase):
     """租约接管后预算账本不清零（单 Run 上游调用上限跨 epoch 成立）。"""
 
-    def test_takeover_restores_usage_and_rejects_eleventh_call(self) -> None:
-        """接管后从 usage_json 恢复计数：第 11 次上游调用被拒且不发请求。"""
+    def test_takeover_restores_usage_and_rejects_over_cap_call(self) -> None:
+        """接管后从 usage_json 恢复计数：超出上限的调用被拒且不发请求。"""
+
+        cap = C.MAX_UPSTREAM_CALLS_PER_RUN
+        settled = cap - 1
 
         _, run_id = self.create_run()
         self.claim(run_id)
 
-        # 模拟上一 epoch 已结算 9 次上游调用（usage_json 是唯一跨进程账本）。
+        # 模拟上一 epoch 已结算 settled 次上游调用（usage_json 是唯一跨进程账本）。
         with database.session_scope() as db:
             run = run_repo.get_run(db, run_id)
             self.assertIsNotNone(run)
             run.usage_json = json.dumps(
                 {
-                    "prompt_tokens": PROMPT_TOKENS * 9,
-                    "completion_tokens": COMPLETION_TOKENS * 9,
-                    "total_tokens": (PROMPT_TOKENS + COMPLETION_TOKENS) * 9,
-                    "calls": 9,
-                    "upstream_calls": 9,
-                    "provider_calls": 9,
+                    "prompt_tokens": PROMPT_TOKENS * settled,
+                    "completion_tokens": COMPLETION_TOKENS * settled,
+                    "total_tokens": (PROMPT_TOKENS + COMPLETION_TOKENS) * settled,
+                    "calls": settled,
+                    "upstream_calls": settled,
+                    "provider_calls": settled,
                     "estimated_calls": 0,
                     "usage_source": "provider",
                 }
@@ -245,53 +248,54 @@ class BudgetContinuityTests(RunnerTestCase):
 
         async def dispatch(ctx):
             seen["restored"] = int(ctx.budget.upstream_calls)
-            # 第 10 次仍在上限内：真正发上游请求。
+            # 最后 1 次仍在上限内：真正发上游请求。
             await ctx.llm.complete(
-                messages=[{"role": "user", "content": "第 10 次调用"}],
+                messages=[{"role": "user", "content": "上限内最后一次调用"}],
                 max_output_tokens=50,
                 timeout_seconds=5,
-                purpose="test.budget.takeover.tenth",
+                purpose="test.budget.takeover.last_allowed",
             )
-            seen["after_tenth"] = int(ctx.budget.upstream_calls)
-            # 第 11 次必须被账本拒绝（异常向上抛，由 runner 终结 Run）。
+            seen["after_last"] = int(ctx.budget.upstream_calls)
+            # 再下一次必须被账本拒绝（异常向上抛，由 runner 终结 Run）。
             await ctx.llm.complete(
-                messages=[{"role": "user", "content": "第 11 次调用"}],
+                messages=[{"role": "user", "content": "超出上限的调用"}],
                 max_output_tokens=50,
                 timeout_seconds=5,
-                purpose="test.budget.takeover.eleventh",
+                purpose="test.budget.takeover.over_cap",
             )
             return _success_outcome("不应到达")
 
         runner.WORKFLOW_DISPATCH[TaskKind.clarify] = dispatch
         self.run_once(run_id, llm=llm)
 
-        self.assertEqual(seen["restored"], 9, "接管后账本必须延续")
-        self.assertEqual(seen["after_tenth"], 10, "第 10 次调用应被允许")
-        self.assertEqual(len(llm.calls), 1, "第 11 次上游调用不得发出")
+        self.assertEqual(seen["restored"], settled, "接管后账本必须延续")
+        self.assertEqual(seen["after_last"], cap, "上限内最后一次调用应被允许")
+        self.assertEqual(len(llm.calls), 1, "超出上限的上游调用不得发出")
         run = self.get_run(run_id)
         self.assertEqual(run.status, RunStatus.failed.value)
         self.assertEqual(run.error_code, ErrorCode.BUDGET_EXCEEDED)
         usage = json.loads(run.usage_json or "{}")
-        self.assertEqual(usage["upstream_calls"], 10, "跨 epoch 账本不得清零")
+        self.assertEqual(usage["upstream_calls"], cap, "跨 epoch 账本不得清零")
 
 
 class DefaultCapTests(unittest.TestCase):
-    """不依赖数据库：直接验证默认上限与第 11 次拒绝。"""
+    """不依赖数据库：直接验证默认上限与超限拒绝。"""
 
-    def test_default_cap_is_ten_and_eleventh_call_rejected(self) -> None:
+    def test_default_cap_rejects_the_call_after_limit(self) -> None:
         tracker = BudgetTracker()
-        self.assertEqual(C.MAX_UPSTREAM_CALLS_PER_RUN, 10)
-        self.assertEqual(tracker.max_upstream_calls, C.MAX_UPSTREAM_CALLS_PER_RUN)
+        cap = C.MAX_UPSTREAM_CALLS_PER_RUN
+        self.assertGreaterEqual(cap, 14, "八角色脑暴需要至少 8 + 合成 + 重试余量")
+        self.assertEqual(tracker.max_upstream_calls, cap)
 
-        for _ in range(10):
+        for _ in range(cap):
             tracker.begin_call(input_tokens=0, output_tokens=0)
-        self.assertEqual(tracker.upstream_calls, 10)
+        self.assertEqual(tracker.upstream_calls, cap)
 
         with self.assertRaises(BudgetExceededError) as caught:
             tracker.begin_call(input_tokens=0, output_tokens=0)
         self.assertEqual(caught.exception.code, ErrorCode.BUDGET_EXCEEDED)
         self.assertTrue(tracker.exceeded)
-        self.assertEqual(tracker.upstream_calls, 10, "被拒绝的调用不得计数")
+        self.assertEqual(tracker.upstream_calls, cap, "被拒绝的调用不得计数")
 
 
 if __name__ == "__main__":

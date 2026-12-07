@@ -148,7 +148,7 @@ class BrainstormRunnerTests(RunnerTestCase):
         self.assertEqual(run.result_product_version, 3)
 
         # 四个角色各一次模型调用（全部首轮合法，无修复）。
-        self.assertEqual(len(llm.calls), 4)
+        self.assertEqual(len(llm.calls), len(FOUR_ROLES))
         self.assertEqual(
             sorted(call["role"] for call in llm.calls), sorted(role.value for role in FOUR_ROLES)
         )
@@ -157,7 +157,7 @@ class BrainstormRunnerTests(RunnerTestCase):
 
         # 四条对外消息，只含 display_text，角色齐全。
         messages = self._agent_messages(session_id)
-        self.assertEqual(len(messages), 4)
+        self.assertEqual(len(messages), len(FOUR_ROLES))
         self.assertEqual(
             [message.content for message in messages],
             [f"{role.value} 的评审意见" for role in FOUR_ROLES],
@@ -187,7 +187,7 @@ class BrainstormRunnerTests(RunnerTestCase):
         self.assertEqual(types.count(EventType.run_queued.value), 1)
         self.assertEqual(types.count(EventType.run_started.value), 1)
         self.assertGreaterEqual(types.count(EventType.step_started.value), 1)
-        self.assertEqual(types.count(EventType.role_completed.value), 4)
+        self.assertEqual(types.count(EventType.role_completed.value), len(FOUR_ROLES))
         self.assertEqual(types.count(EventType.product_state_updated.value), 1)
         terminal = [event for event in self.events(run_id) if str(event.type) in TERMINAL_EVENT_TYPES]
         self.assertEqual(len(terminal), 1)
@@ -195,11 +195,11 @@ class BrainstormRunnerTests(RunnerTestCase):
 
         # usage 落库：调用次数 + 来源（供 FR-08 审计）。
         usage = self._usage(run_id)
-        self.assertEqual(usage["calls"], 4)
-        self.assertEqual(usage["upstream_calls"], 4)
+        self.assertEqual(usage["calls"], len(FOUR_ROLES))
+        self.assertEqual(usage["upstream_calls"], len(FOUR_ROLES))
         self.assertEqual(usage["usage_source"], "provider")
-        self.assertEqual(usage["prompt_tokens"], PROMPT_TOKENS * 4)
-        self.assertEqual(usage["completion_tokens"], COMPLETION_TOKENS * 4)
+        self.assertEqual(usage["prompt_tokens"], PROMPT_TOKENS * len(FOUR_ROLES))
+        self.assertEqual(usage["completion_tokens"], COMPLETION_TOKENS * len(FOUR_ROLES))
 
     def test_target_role_runs_single_role(self) -> None:
         session_id = self._prepare_brainstorm_session()
@@ -246,7 +246,7 @@ class BrainstormRunnerTests(RunnerTestCase):
         # 非法角色被回喂修复一次 → 两次调用；其余角色各一次。
         ops_calls = [call for call in llm.calls if call["role"] == RoleCode.ops.value]
         self.assertEqual(len(ops_calls), 2)
-        self.assertEqual(len(llm.calls), 5)
+        self.assertEqual(len(llm.calls), len(FOUR_ROLES) + 1)
 
         role_steps = self._role_steps(run_id)
         self.assertEqual(set(role_steps), {role.value for role in FOUR_ROLES})
@@ -255,14 +255,15 @@ class BrainstormRunnerTests(RunnerTestCase):
         # 修复由 brainstorm 在工作流内部完成（同一 step 内两次模型调用），
         # 不经过 runner 的步骤重试，因此 attempt_count 仍为 1。
         self.assertEqual(role_steps[RoleCode.ops.value].attempt_count, 1)
-        for role in (RoleCode.cto, RoleCode.designer, RoleCode.target_user):
+        healthy_roles = [role for role in FOUR_ROLES if role is not RoleCode.ops]
+        for role in healthy_roles:
             self.assertEqual(role_steps[role.value].status, StepStatus.succeeded.value)
 
-        # 其余三个角色的产物照常合并并各写一条对外消息。
+        # 其余角色的产物照常合并并各写一条对外消息。
         messages = self._agent_messages(session_id)
         self.assertEqual(
             {message.role_code for message in messages},
-            {RoleCode.cto.value, RoleCode.designer.value, RoleCode.target_user.value},
+            {role.value for role in healthy_roles},
         )
         self.assertEqual(self._product_versions(session_id), [1, 2, 3])
         terminal = [event for event in self.events(run_id) if str(event.type) in TERMINAL_EVENT_TYPES]
@@ -355,7 +356,7 @@ class BrainstormRunnerTests(RunnerTestCase):
         self.assertEqual(set(self._role_steps(child.id)), {RoleCode.target_user.value})
         self.assertEqual(self._usage(child.id)["calls"], 1)
         self.assertEqual(self._product_versions(session_id), [1, 2, 3])
-        self.assertEqual(len(self._agent_messages(session_id)), 4)
+        self.assertEqual(len(self._agent_messages(session_id)), len(FOUR_ROLES))
 
         # 复用而非重新生成：父 Run cto 的候选 ID 原样出现在最终产品状态中。
         parent_cto_step = self.get_step(parent_id, role_logical_key(RoleCode.cto))
@@ -435,7 +436,7 @@ class BrainstormRunnerTests(RunnerTestCase):
         )
         # 父 Run 已把两个成功角色提交为 v3；重试在 v3 上合并新角色 → v4。
         self.assertEqual(self._product_versions(session_id), [1, 2, 3, 4])
-        self.assertEqual(len(self._agent_messages(session_id)), 4)
+        self.assertEqual(len(self._agent_messages(session_id)), len(FOUR_ROLES))
 
         # 必要汇总：重试成功后同事务排入主持人归并 Run。
         with database.session_scope() as db:
@@ -562,26 +563,27 @@ class BrainstormRunnerTests(RunnerTestCase):
         self.assertEqual(len(terminal), 1)
         self.assertEqual(terminal[0].type, EventType.run_failed.value)
 
-    def test_eleventh_upstream_call_is_rejected(self) -> None:
-        # 默认预算 MAX_UPSTREAM_CALLS_PER_RUN=10：第 11 次调用必须在发请求前被拒绝。
+    def test_over_cap_upstream_call_is_rejected(self) -> None:
+        # 默认预算上限：超出一次即必须在发请求前被拒绝。
+        cap = C.MAX_UPSTREAM_CALLS_PER_RUN
         session_id, run_id = self.create_run()
         self.claim(run_id)
         llm = _ElevenCallLLM()
 
         async def dispatch(ctx: Any) -> Any:
-            for index in range(11):
+            for index in range(cap + 1):
                 await ctx.llm.complete(
                     messages=[{"role": "user", "content": f"hi-{index}"}],
                     max_output_tokens=50,
                     timeout_seconds=5,
                     purpose=f"test.eleven.{index}",
                 )
-            raise AssertionError("第 11 次调用不应到达模型")
+            raise AssertionError("超出上限的调用不应到达模型")
 
         runner.WORKFLOW_DISPATCH[TaskKind.clarify] = dispatch
         self.run_once(run_id, llm=llm)
 
-        self.assertEqual(len(llm.calls), 10, "第 11 次调用必须在 begin_call 处被拒绝")
+        self.assertEqual(len(llm.calls), cap, "超出上限的调用必须在 begin_call 处被拒绝")
         run = self.get_run(run_id)
         self.assertEqual(run.status, RunStatus.failed.value)
         self.assertEqual(run.error_code, ErrorCode.BUDGET_EXCEEDED)
@@ -610,7 +612,7 @@ class BrainstormRunnerTests(RunnerTestCase):
         # 越权引用被回喂修复一次 → 该角色两次调用；其余角色各一次。
         cto_calls = [call for call in llm.calls if call["role"] == RoleCode.cto.value]
         self.assertEqual(len(cto_calls), 2, "引用校验失败必须走一次修复")
-        self.assertEqual(len(llm.calls), 5)
+        self.assertEqual(len(llm.calls), len(FOUR_ROLES) + 1)
 
         step = self.get_step(run_id, role_logical_key(RoleCode.cto))
         self.assertIsNotNone(step)
