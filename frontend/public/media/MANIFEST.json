@@ -1,7 +1,7 @@
 {
   "version": 1,
   "generated": {
-    "at": "2026-12-08T15:18:56",
+    "at": "2026-12-08T23:54:18",
     "ffmpeg": "ffmpeg version 5.1.2 Copyright (c) 2000-2022 the FFmpeg developers"
   },
   "items": [
@@ -15,9 +15,9 @@
       "license": "CC BY 3.0",
       "upstream_size": "3749x2500",
       "file": "doc-letterpress.webp",
-      "bytes": 138336,
-      "sha256": "e5530d934675092a",
-      "size": "1600x1067"
+      "bytes": 89426,
+      "sha256": "471cc937c58c6c33",
+      "size": "1200x801"
     },
     {
       "id": "doc-paper-scan",
@@ -29,9 +29,9 @@
       "license": "Public domain",
       "upstream_size": "2714x4752",
       "file": "doc-paper-scan.webp",
-      "bytes": 299634,
-      "sha256": "54e87631e2285d4a",
-      "size": "1600x900"
+      "bytes": 172732,
+      "sha256": "34d20bd25f5fc801",
+      "size": "1200x675"
     },
     {
       "id": "doc-reading-room",
@@ -43,9 +43,9 @@
       "license": "Public domain",
       "upstream_size": "6144x4098",
       "file": "doc-reading-room.webp",
-      "bytes": 254896,
-      "sha256": "4e8ea83dfeae4d45",
-      "size": "1600x1067"
+      "bytes": 136060,
+      "sha256": "4c41330a0a428e55",
+      "size": "1200x801"
     },
     {
       "id": "loop-night-desk",
@@ -57,8 +57,8 @@
       "note": "落地页 hero 环境层；reduced-motion / save-data 时只保留 poster",
       "license": "derived from self-owned plate",
       "file": "loop-night-desk.mp4",
-      "bytes": 246911,
-      "sha256": "b093074dc995f778"
+      "bytes": 85672,
+      "sha256": "b339d4299911108b"
     },
     {
       "id": "plate-night-window",
@@ -69,9 +69,9 @@
       "note": "工作台与审计页底板：夜窗",
       "license": "AI generated (self-owned, no third-party rights)",
       "file": "plate-night-window.webp",
-      "bytes": 98082,
-      "sha256": "255209a49f66619e",
-      "size": "2400x1600"
+      "bytes": 59212,
+      "sha256": "0288adc24a631ae6",
+      "size": "1920x1280"
     },
     {
       "id": "plate-paper-stack",
@@ -82,9 +82,9 @@
       "note": "报告与档案页底板：纸堆",
       "license": "AI generated (self-owned, no third-party rights)",
       "file": "plate-paper-stack.webp",
-      "bytes": 61488,
-      "sha256": "5b76d906a7d235cc",
-      "size": "2400x1600"
+      "bytes": 38908,
+      "sha256": "26691c8a0df83040",
+      "size": "1920x1280"
     },
     {
       "id": "plate-proof-desk",
@@ -95,9 +95,9 @@
       "note": "落地页与产品页底板：校样台",
       "license": "AI generated (self-owned, no third-party rights)",
       "file": "plate-proof-desk.webp",
-      "bytes": 41880,
-      "sha256": "fe699e2c9b3b7c2c",
-      "size": "2400x1029"
+      "bytes": 27884,
+      "sha256": "1e4303ff71465080",
+      "size": "1920x823"
     },
     {
       "id": "plate-typewriter",
@@ -108,9 +108,9 @@
       "note": "闭环与设置页底板：打字机",
       "license": "AI generated (self-owned, no third-party rights)",
       "file": "plate-typewriter.webp",
-      "bytes": 75772,
-      "sha256": "280422991cf332d9",
-      "size": "2400x1600"
+      "bytes": 49918,
+      "sha256": "04ec056f91342d3e",
+      "size": "1920x1280"
     },
     {
       "id": "tex-ink-wash",

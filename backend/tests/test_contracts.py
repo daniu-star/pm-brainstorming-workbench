@@ -281,10 +281,24 @@ class EnumCoverageTests(unittest.TestCase):
     def test_run_status_has_eight_values(self):
         self.assertEqual(len(list(RunStatus)), 8)
 
-    def test_role_codes_include_target_user(self):
+    def test_role_codes_cover_eight_seats(self):
+        # 八席位：产品经理(ops)/前端设计师(designer)/美术组(art)/服务端开发(cto)/
+        # 客户端开发(client_dev)/算法组(algo)/测试组(qa)/用户(target_user)，外加流程角色。
         self.assertEqual(
             {r.value for r in RoleCode},
-            {"coach", "cto", "designer", "ops", "target_user", "moderator", "interviewer"},
+            {
+                "coach",
+                "ops",
+                "designer",
+                "art",
+                "cto",
+                "client_dev",
+                "algo",
+                "qa",
+                "target_user",
+                "moderator",
+                "interviewer",
+            },
         )
 
     def test_audit_dimensions_six(self):
@@ -302,8 +316,9 @@ class EnumCoverageTests(unittest.TestCase):
         )
 
     def test_audit_question_limits(self):
-        self.assertEqual(C.AUDIT_QUESTION_TARGET, 12)
-        self.assertEqual(C.AUDIT_QUESTION_HARD_LIMIT, 18)
+        self.assertEqual(C.AUDIT_QUESTION_TARGET, 6)
+        self.assertEqual(C.AUDIT_QUESTION_HARD_LIMIT, 12)
+        self.assertEqual(C.AUDIT_MIN_ANSWERED_FOR_REPORT, 3)
 
     def test_event_types_twelve(self):
         self.assertEqual(len(list(EventType)), 12)

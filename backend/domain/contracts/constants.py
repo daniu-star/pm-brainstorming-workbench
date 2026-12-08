@@ -107,8 +107,10 @@ SESSIONS_PAGE_DEFAULT = 20
 SESSIONS_PAGE_MAX = 100
 
 # 审计（FR-07）
-AUDIT_QUESTION_TARGET = 12
-AUDIT_QUESTION_HARD_LIMIT = 18
+# 目标 6 问 = 六个维度各至少一问；用户可随时收尾，但报告至少需要 3 个已答问题才有判定基础。
+AUDIT_QUESTION_TARGET = 6
+AUDIT_QUESTION_HARD_LIMIT = 12
+AUDIT_MIN_ANSWERED_FOR_REPORT = 3
 AUDIT_DIMENSIONS: tuple[str, ...] = (
     "problem_validity",
     "solution_effectiveness",

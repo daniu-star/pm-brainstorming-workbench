@@ -53,7 +53,7 @@ export default function ProductPage() {
       <header className="fixed inset-x-0 top-0 z-30 border-b border-white/10 bg-[rgba(12,17,22,0.90)] px-5 safe-top">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between">
           <Link href="/" className="flex min-h-[44px] items-center gap-3">
-            <span className="flex size-9 items-center justify-center rounded-lg border border-[rgba(84,217,234,0.30)] bg-[rgba(78,143,168,0.1)] text-[color:var(--v-teal-lit)]">
+            <span className="flex size-9 items-center justify-center rounded-lg border border-[rgba(99,194,222,0.30)] bg-[rgba(78,143,168,0.10)] text-[color:var(--v-teal-lit)]">
               <BrainIcon size={18} />
             </span>
             <span className="text-[15px] font-semibold text-[color:var(--v-t1)]">PM Brainstorm</span>
@@ -79,7 +79,7 @@ export default function ProductPage() {
       <section className="relative mx-auto flex min-h-dvh max-w-7xl items-center px-5 pb-16 pt-28 lg:px-8">
         <div className="grid w-full items-center gap-14 lg:grid-cols-[0.9fr_1.1fr]">
           <div className="cinema-reveal">
-            <div className="mb-7 flex items-center gap-3 text-[15px] font-semibold uppercase text-[color:var(--v-teal-lit)]">
+            <div className="mb-7 flex items-center gap-3 text-[13px] font-semibold uppercase text-[color:var(--v-teal-lit)]">
               <span className="h-px w-12 bg-[rgba(143,201,219,0.50)]" />
               Product Intelligence Film / 2026
             </div>
@@ -154,7 +154,7 @@ export default function ProductPage() {
               ))}
             </ol>
             <p className="mt-5 text-[13px] text-[color:var(--v-t3)]">
-              摘自上表同源的一次真实审计报告，未做美化。
+              示例结构与真实报告一致；具体判定随你的会话而变。
             </p>
           </div>
           </div>
@@ -165,7 +165,7 @@ export default function ProductPage() {
         <div className="mx-auto max-w-7xl">
           <div className="max-w-3xl">
             <p className="text-[13px] font-semibold uppercase text-[color:var(--v-teal-lit)]">The system</p>
-            <h2 className="mt-4 text-balance text-[34px] font-semibold text-[color:var(--v-t1)] md:text-[34px]">
+            <h2 className="mt-4 text-balance text-[34px] font-semibold text-[color:var(--v-t1)]">
               四个能力模块，组成一条完整决策链
             </h2>
           </div>
@@ -193,12 +193,12 @@ export default function ProductPage() {
           <div className="grid gap-16 lg:grid-cols-[0.8fr_1.2fr]">
             <div>
               <p className="text-[13px] font-semibold uppercase text-[color:var(--v-teal-lit)]">Field guide</p>
-              <h2 className="mt-4 text-balance text-[34px] font-semibold text-[color:var(--v-t1)]">五步完成一次产品闭环</h2>
+              <h2 className="mt-4 text-balance text-[34px] font-semibold text-[color:var(--v-t1)]">四步完成一次产品闭环</h2>
               <p className="mt-5 text-pretty text-[15px] leading-7 text-[color:var(--v-t3)]">
                 无需学习复杂框架，方法论已经嵌进对话、审计与闭环三段流程。
                 让你专注于判断本身。
               </p>
-              <div className="mt-8 flex items-center gap-3 rounded-[4px] border border-[rgba(84,217,234,0.15)] bg-[rgba(84,217,234,0.5)] p-4">
+              <div className="mt-8 flex items-center gap-3 rounded-[4px] border border-[rgba(99,194,222,0.18)] bg-[rgba(99,194,222,0.08)] p-4">
                 <ShieldIcon size={20} className="shrink-0 text-[color:var(--v-teal-lit)]" />
                 <p className="text-[13px] leading-5 text-[color:var(--v-t1)]">
                   审计覆盖六个维度：问题有效性、方案有效性、技术风险、商业可行性、用户采用、执行风险。
@@ -212,7 +212,7 @@ export default function ProductPage() {
                   <span className="font-mono text-[15px] text-[color:var(--v-teal-lit)] tabular-nums">0{index + 1}</span>
                   <div>
                     <h3 className="text-[15px] font-semibold text-[color:var(--v-t1)]">{title}</h3>
-                    <p className="mt-2 text-pretty text-[13px] leading-6 text-[color:var(--v-t3)]">{body}</p>
+                    <p className="mt-2 text-pretty text-[15px] leading-7 text-[color:var(--v-t3)]">{body}</p>
                   </div>
                 </li>
               ))}
@@ -223,10 +223,10 @@ export default function ProductPage() {
 
       <section className="border-t border-white/10 px-5 py-24 lg:px-8">
         <div className="mx-auto max-w-5xl text-center">
-          <div className="mx-auto flex size-12 items-center justify-center rounded-[4px] border border-[rgba(84,217,234,0.20)] bg-[rgba(78,143,168,0.1)] text-[color:var(--v-teal-lit)]">
+          <div className="mx-auto flex size-12 items-center justify-center rounded-[4px] border border-[rgba(99,194,222,0.20)] bg-[rgba(78,143,168,0.10)] text-[color:var(--v-teal-lit)]">
             <SignalIcon size={21} />
           </div>
-          <h2 className="mt-7 text-balance text-[34px] font-semibold text-[color:var(--v-t1)] md:text-[34px]">
+          <h2 className="mt-7 text-balance text-[34px] font-semibold text-[color:var(--v-t1)]">
             下一次重要评审之前，先让 AI 审计一遍。
           </h2>
           <p className="mx-auto mt-5 max-w-2xl text-pretty text-[15px] leading-7 text-[color:var(--v-t3)]">
@@ -243,7 +243,7 @@ export default function ProductPage() {
       </section>
 
       <footer className="border-t border-white/10 px-5 py-8">
-        <div className="mx-auto flex max-w-7xl items-center justify-between text-[15px] text-[color:var(--v-t3)]">
+        <div className="mx-auto flex max-w-7xl items-center justify-between text-[13px] text-[color:var(--v-t3)]">
           <span>PM Brainstorm © 2026</span>
           <span className="hidden items-center gap-2 sm:flex">
             <CodeIcon size={12} />

@@ -252,9 +252,12 @@ def should_close(*, ordinal: int, question_count: int, states: Sequence[Dimensio
     """是否在本轮结束审计（进入 closing 并产报告）。
 
     规则（确定性）：
-    * 第 ``AUDIT_QUESTION_HARD_LIMIT``(18) 问的回答被接收后必须收尾，禁止第 19 问；
+    * 第 ``AUDIT_QUESTION_HARD_LIMIT``(12) 问的回答被接收后必须收尾，禁止第 13 问；
     * 六个维度都已有结论时收尾；
-    * 否则达到目标问题数 ``AUDIT_QUESTION_TARGET``(12) 时收尾。
+    * 否则达到目标问题数 ``AUDIT_QUESTION_TARGET``(6) 时收尾。
+
+    目标是「六维各至少一问」，因此正常一次审计落在 3–6 问；报告至少需要
+    ``AUDIT_MIN_ANSWERED_FOR_REPORT``(3) 个已答问题才有判定基础。
     """
 
     if int(ordinal) >= AUDIT_QUESTION_HARD_LIMIT:
