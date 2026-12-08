@@ -587,7 +587,7 @@ export function CurrentQuestionCard({
                 void handleSubmit();
               }}
               disabled={submitting}
-              className="min-h-[48px] rounded-[6px] bg-[rgba(78,143,168,0.22)] px-6 text-[15px] font-medium text-[color:var(--v-teal-lit)] transition-colors hover:bg-[rgba(78,143,168,0.32)] disabled:cursor-not-allowed disabled:opacity-70"
+              className="min-h-[48px] rounded-[6px] bg-[var(--v-teal)] px-6 text-[15px] font-medium text-[#04121a] shadow-[0_6px_20px_rgba(78,143,168,0.28)] transition-colors hover:bg-[var(--v-teal-lit)] disabled:cursor-not-allowed disabled:bg-[var(--v-elev-3)] disabled:text-[color:var(--v-dim)] disabled:shadow-none"
             >
               {submitting ? "提交中…" : "提交回答"}
             </button>
