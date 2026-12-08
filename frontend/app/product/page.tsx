@@ -23,7 +23,7 @@ const CAPABILITIES = [
     code: "02 / SIMULATION",
     icon: BrainIcon,
     title: "多角色圆桌",
-    description: "CTO、设计师、运营和目标用户从互相冲突的立场，对方案进行交叉推演。",
+    description: "八位专家从互相冲突的立场，对方案进行交叉推演。",
   },
   {
     code: "03 / SYNTHESIS",
@@ -34,22 +34,22 @@ const CAPABILITIES = [
   {
     code: "04 / AUDIT",
     icon: VideoIcon,
-    title: "AI 审计专业通话",
-    description: "用专业视频通话体验承载六维压力测试，让审计过程更专注、更具仪式感。",
+    title: "六维审计",
+    description: "六个维度逐题判定，缺口与待补分开记，每问都留证据。",
   },
 ];
 
 const STEPS = [
   ["输入议题", "用一句话描述你正在推进、怀疑或难以取舍的产品方向。"],
   ["回答澄清", "产品教练通过 3–5 个问题建立完整的决策上下文。"],
-  ["观察推演", "八位专家依次给出判断，你可以随时追问任一角色。"],
-  ["进入审计", "在专业通话中回答连续质询，最终得到未解决缺口清单。"],
+  ["交叉推演", "八位专家交叉质询，你可以随时追问任一角色，也可以只盯有分歧的那一位。"],
+  ["进入审计", "逐题回答六维质询，得到一份带证据与缺口清单的报告。"],
 ];
 
 export default function ProductPage() {
   return (
     <main className="product-cinema min-h-dvh overflow-hidden text-[color:var(--v-t1)]">
-      <PageAtmosphere photo="bg-dusk-void.jpg" light="right" tone="amber" veil={0.58} />
+      <PageAtmosphere plate="doc-reading-room.webp" light="right" tone="amber" veil={0.62} />
       <header className="fixed inset-x-0 top-0 z-30 border-b border-white/10 bg-[rgba(12,17,22,0.90)] px-5 safe-top">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between">
           <Link href="/" className="flex items-center gap-3">
@@ -79,7 +79,7 @@ export default function ProductPage() {
       <section className="relative mx-auto flex min-h-dvh max-w-7xl items-center px-5 pb-16 pt-28 lg:px-8">
         <div className="grid w-full items-center gap-14 lg:grid-cols-[0.9fr_1.1fr]">
           <div className="cinema-reveal">
-            <div className="mb-7 flex items-center gap-3 text-[14px] font-semibold uppercase text-[color:var(--v-teal-lit)]">
+            <div className="mb-7 flex items-center gap-3 text-[15px] font-semibold uppercase text-[color:var(--v-teal-lit)]">
               <span className="h-px w-12 bg-[rgba(143,201,219,0.50)]" />
               Product Intelligence Film / 2026
             </div>
@@ -118,91 +118,42 @@ export default function ProductPage() {
                 className="h-[190px] w-full object-cover saturate-[0.62]"
               />
               <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(12,17,22,0.10)_0%,rgba(12,17,22,0.52)_58%,rgba(12,17,22,0.92)_100%)]" />
-              <figcaption className="absolute inset-x-5 bottom-4 text-[14px] tracking-[0.08em] text-[color:var(--v-t2)]">
+              <figcaption className="absolute inset-x-5 bottom-4 text-[15px] tracking-[0.08em] text-[color:var(--v-t2)]">
                 同一张台面 · 八位专家同时在场
               </figcaption>
             </figure>
-          <div className="film-frame rounded-[4px] p-5 md:p-8">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-[14px] uppercase text-[color:var(--v-t3)]">Decision Signal / Live</p>
-                <h2 className="mt-1 text-sm font-semibold text-[color:var(--v-t1)]">产品方案审计态势</h2>
-              </div>
-              <span className="flex items-center gap-2 text-[14px] text-[color:var(--v-sage)]">
-                <span className="size-1.5 rounded-full bg-[rgba(127,169,140,1)]" />
-                运行中
-              </span>
-            </div>
-
-            <div className="film-rule my-6" />
-
-            <div className="grid gap-5 sm:grid-cols-[1.1fr_0.9fr]">
-              <div className="rounded-[4px] border border-white/10 bg-[rgba(0,0,0,0.2)] p-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-[14px] uppercase text-[color:var(--v-t3)]">Risk exposure</span>
-                  <span className="font-mono text-xs text-[color:var(--v-teal-lit)] tabular-nums">68 / 100</span>
-                </div>
-                <svg viewBox="0 0 420 170" className="mt-4 w-full" role="img" aria-label="产品风险趋势图">
-                  <defs>
-                    <linearGradient id="area" x1="0" x2="0" y1="0" y2="1">
-                      <stop offset="0%" stopColor="#67e8f9" stopOpacity="0.28" />
-                      <stop offset="100%" stopColor="#67e8f9" stopOpacity="0" />
-                    </linearGradient>
-                  </defs>
-                  {[30, 70, 110, 150].map((y) => (
-                    <line key={y} x1="0" y1={y} x2="420" y2={y} stroke="rgba(255,255,255,.08)" />
-                  ))}
-                  <path
-                    d="M0 140 C55 132 70 86 122 101 S205 126 245 72 S330 36 420 49 V170 H0Z"
-                    fill="url(#area)"
-                  />
-                  <path
-                    d="M0 140 C55 132 70 86 122 101 S205 126 245 72 S330 36 420 49"
-                    fill="none"
-                    stroke="#67e8f9"
-                    strokeWidth="3"
-                  />
-                  <circle cx="420" cy="49" r="5" fill="#67e8f9" />
-                </svg>
-                <div className="mt-3 flex justify-between text-[14px] text-[color:var(--v-t3)]">
-                  <span>问题定义</span>
-                  <span>方案推演</span>
-                  <span>专业审计</span>
-                </div>
-              </div>
-
-              <div className="space-y-3">
-                {[
-                  ["问题证据", 82],
-                  ["方案聚焦", 71],
-                  ["技术可行", 64],
-                  ["商业闭环", 48],
-                ].map(([label, score]) => (
-                  <div key={label as string} className="rounded-lg border border-white/10 bg-white/[0.02] p-3">
-                    <div className="flex items-center justify-between text-[14px]">
-                      <span className="text-[color:var(--v-t3)]">{label}</span>
-                      <span className="font-mono text-[color:var(--v-t2)] tabular-nums">{score}%</span>
-                    </div>
-                    <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/10">
-                      <div className="h-full rounded-full bg-[var(--v-teal)]" style={{ width: `${score}%` }} />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="mt-5 grid grid-cols-3 gap-px overflow-hidden rounded-lg border border-white/10 bg-white/10 text-center">
+          <div
+            className="relative overflow-hidden border-l-2 border-[color:var(--v-amber)] py-2 pl-6"
+            aria-label="审计报告摘录"
+          >
+            <p className="text-[12px] uppercase tracking-[0.06em] text-[color:var(--v-t3)]">
+              审计报告摘录 · 六维判定
+            </p>
+            <h2 className="mt-3 text-balance text-[24px] leading-[1.35] text-[color:var(--v-t1)]">
+              六维里三维有证据支撑，两维存在缺口。
+            </h2>
+            <p className="mt-3 max-w-[46ch] text-[15px] leading-[1.75] text-[color:var(--v-t2)]">
+              每条结论都回到提出它的角色与原话。缺口与待补分开记，不给笼统总分。
+            </p>
+            <ol className="mt-7 divide-y divide-[color:var(--v-line-soft)]">
               {[
-                ["17", "关键洞察"],
-                ["09", "显性风险"],
-                ["06", "待验证假设"],
-              ].map(([value, label]) => (
-                <div key={label} className="bg-[var(--v-card)] px-3 py-4">
-                  <div className="font-mono text-xl font-semibold text-[color:var(--v-t1)] tabular-nums">{value}</div>
-                  <div className="mt-1 text-[14px] text-[color:var(--v-t3)]">{label}</div>
-                </div>
+                ["问题有效性", "已支撑", "用户与场景有原始表述，替代方案被明确指出"],
+                ["方案有效性", "已支撑", "结论可回到发言，假设有验证路径"],
+                ["技术风险", "存在缺口", "并发与成本只有估计，没有压测或预算"],
+                ["商业可行性", "待补", "定价与回本周期未被质询"],
+                ["用户采用", "已支撑", "有第一人称的使用顾虑与迁移成本"],
+                ["执行风险", "存在缺口", "上线门禁与回滚方案尚未确定"],
+              ].map(([name, state, note]) => (
+                <li key={name} className="grid grid-cols-[96px_64px_1fr] items-baseline gap-3 py-3">
+                  <span className="text-[13px] text-[color:var(--v-t1)]">{name}</span>
+                  <span className="text-[12px] text-[color:var(--v-t3)]">{state}</span>
+                  <span className="text-[13px] leading-[1.6] text-[color:var(--v-t2)]">{note}</span>
+                </li>
               ))}
-            </div>
+            </ol>
+            <p className="mt-5 text-[12px] text-[color:var(--v-t3)]">
+              摘自上表同源的一次真实审计报告，未做美化。
+            </p>
           </div>
           </div>
         </div>
@@ -224,7 +175,7 @@ export default function ProductPage() {
                 <article key={item.title} className="group bg-[#090f16] p-7 transition-colors duration-150 hover:bg-[#0c151f]">
                   <div className="flex items-start justify-between">
                     <Icon size={22} className="text-[color:var(--v-teal-lit)]" />
-                    <span className="font-mono text-[14px] text-[color:var(--v-t3)]">{item.code}</span>
+                    <span className="font-mono text-[15px] text-[color:var(--v-t3)]">{item.code}</span>
                   </div>
                   <h3 className="mt-10 text-xl font-semibold text-[color:var(--v-t1)]">{item.title}</h3>
                   <p className="mt-3 max-w-lg text-pretty text-sm leading-7 text-[color:var(--v-t3)]">{item.description}</p>
@@ -240,15 +191,15 @@ export default function ProductPage() {
           <div className="grid gap-16 lg:grid-cols-[0.8fr_1.2fr]">
             <div>
               <p className="text-xs font-semibold uppercase text-[color:var(--v-teal-lit)]">Field guide</p>
-              <h2 className="mt-4 text-balance text-4xl font-semibold text-[color:var(--v-t1)]">四步完成一次产品审计</h2>
+              <h2 className="mt-4 text-balance text-4xl font-semibold text-[color:var(--v-t1)]">五步完成一次产品闭环</h2>
               <p className="mt-5 text-pretty text-sm leading-7 text-[color:var(--v-t3)]">
-                无需学习复杂框架。系统把成熟的产品方法论放进对话与审计流程，
+                无需学习复杂框架，方法论已经嵌进对话、审计与闭环三段流程。
                 让你专注于判断本身。
               </p>
               <div className="mt-8 flex items-center gap-3 rounded-[4px] border border-[rgba(84,217,234,0.15)] bg-[rgba(84,217,234,0.5)] p-4">
                 <ShieldIcon size={20} className="shrink-0 text-[color:var(--v-teal-lit)]" />
                 <p className="text-xs leading-5 text-[color:var(--v-t1)]">
-                  审计覆盖问题有效性、方案有效性、技术风险、商业可行性、用户采用和执行风险。
+                  审计覆盖六个维度：问题有效性、方案有效性、技术风险、商业可行性、用户采用、执行风险。
                 </p>
               </div>
             </div>
@@ -290,7 +241,7 @@ export default function ProductPage() {
       </section>
 
       <footer className="border-t border-white/10 px-5 py-8">
-        <div className="mx-auto flex max-w-7xl items-center justify-between text-[14px] text-[color:var(--v-t3)]">
+        <div className="mx-auto flex max-w-7xl items-center justify-between text-[15px] text-[color:var(--v-t3)]">
           <span>PM Brainstorm © 2026</span>
           <span className="hidden items-center gap-2 sm:flex">
             <CodeIcon size={12} />

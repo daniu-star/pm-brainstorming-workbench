@@ -11,9 +11,8 @@ function LoginShell() {
 
   return (
     <main className="relative flex min-h-dvh overflow-hidden bg-transparent text-[color:var(--v-t1)]">
-      <PageAtmosphere photo="bg-silk-drape.jpg" light="left" tone="teal" veil={0.44} />
+      <PageAtmosphere plate="plate-night-window.webp" light="left" tone="teal" veil={0.46} />
       <div className="landing-grid" aria-hidden="true" />
-      <div className="landing-vignette" aria-hidden="true" />
 
       <div className="relative z-10 mx-auto grid w-full max-w-[1180px] items-center gap-16 px-8 py-16 lg:grid-cols-[1.05fr_420px]">
         <div className="relative hidden lg:block">

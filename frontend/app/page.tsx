@@ -16,6 +16,8 @@ import {
   getRoleAvatarSrc,
 } from "@/components/icons";
 import { NavButtons } from "@/components/NavButtons";
+import { Reveal } from "@/components/motion/Reveal";
+import { useMagnetic, useTilt } from "@/lib/interaction";
 import dynamic from "next/dynamic";
 
 // 历史抽屉只在点击后出现：延迟加载可减少首屏 JS（冷启动 FCP 的关键路径）。
@@ -53,6 +55,9 @@ const WORKFLOW = [
 
 export default function LandingPage() {
   const router = useRouter();
+  // 交互原语：卡片微倾 ≤3°、CTA 磁吸 ≤8px；触屏与减少动效时 hook 自行停用。
+  const tiltRef = useTilt<HTMLDivElement>(2.8);
+  const magnetRef = useMagnetic<HTMLAnchorElement>(7, 58);
   const [problem, setProblem] = useState("");
   const [isCreating, setIsCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -100,8 +105,13 @@ export default function LandingPage() {
 
   return (
     <main id="main-content" className="landing-shell min-h-dvh overflow-hidden text-[color:var(--v-t1)]">
-      <PageAtmosphere photo="bg-fog-field.jpg" light="left" tone="mixed" veil={0.52} />
-      <div className="landing-vignette" aria-hidden="true" />
+      <PageAtmosphere
+        plate="plate-proof-desk.webp"
+        media={{ src: "loop-night-desk.mp4", poster: "plate-proof-desk.webp" }}
+        light="left"
+        tone="amber"
+        veil={0.58}
+      />
 
       <header className="fixed inset-x-0 top-0 z-30 border-b border-[color:var(--v-line-soft)] bg-[rgba(13,19,25,0.88)] px-5 backdrop-blur safe-top">
         <div className="mx-auto flex h-16 max-w-[1320px] items-center justify-between">
@@ -129,10 +139,10 @@ export default function LandingPage() {
       {/* hero: 左侧主张，右侧推演入口 */}
       <section className="relative z-10 mx-auto grid min-h-dvh max-w-[1320px] items-center gap-12 px-8 pb-16 pt-24 lg:grid-cols-[minmax(0,1fr)_470px]">
         <div className="hero-reveal">
-          <p className="text-[14px] font-medium tracking-[0.06em] text-[color:var(--v-teal-lit)]">
+          <p className="text-[15px] font-medium tracking-[0.06em] text-[color:var(--v-teal-lit)]">
             产品决策工作台 · 五阶段
           </p>
-          <h1 className="mt-5 text-balance text-[52px] font-semibold leading-[1.18] tracking-[-0.004em] text-[color:var(--v-t1)]">
+          <h1 className="v-display mt-5 text-balance text-[52px] leading-[1.14] tracking-[-0.012em] text-[color:var(--v-t1)]">
             先过审，
             <span className="text-[color:var(--v-teal-lit)]">再上线。</span>
           </h1>
@@ -142,15 +152,16 @@ export default function LandingPage() {
 
           <div className="mt-10 flex flex-wrap items-center gap-3">
             <a
+              ref={magnetRef}
               href="#start"
-              className="inline-flex h-[52px] items-center gap-2 rounded-[8px] bg-[var(--v-teal)] px-6 text-[15px] font-medium text-[#04121a] transition-colors duration-150 hover:bg-[var(--v-teal-lit)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--v-teal-lit)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--v-bg)]"
+              className="inline-flex h-[52px] items-center gap-2 rounded-[8px] border border-[color:var(--v-line)] px-6 text-[15px] text-[color:var(--v-t1)] transition-colors duration-150 hover:border-[color:var(--v-line-strong)] hover:bg-[rgba(255,255,255,0.03)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--v-teal-lit)]"
             >
-              开始推演
-              <ArrowRightIcon size={16} />
+              写下你要决定的事
+              <span aria-hidden="true" className="text-[color:var(--v-teal-lit)]">↓</span>
             </a>
             <Link
               href="/product"
-              className="inline-flex h-[52px] items-center gap-2 rounded-[8px] border border-[color:var(--v-line)] px-6 text-[15px] text-[color:var(--v-t2)] transition-colors duration-150 hover:border-[color:var(--v-line-strong)] hover:text-[color:var(--v-t1)]"
+              className="inline-flex h-[52px] items-center gap-2 px-2 text-[15px] text-[color:var(--v-t3)] transition-colors duration-150 hover:text-[color:var(--v-t1)]"
             >
               <PlayIcon size={15} />
               看一场演示
@@ -164,11 +175,11 @@ export default function LandingPage() {
               ["05", "闭环阶段", "从澄清到上线判定"],
             ].map(([value, label, note]) => (
               <div key={label}>
-                <dd className="font-mono text-[29px] font-semibold leading-none tracking-[-0.01em] text-[color:var(--v-t1)] tabular-nums">
+                <dd className="font-mono text-[24px] font-semibold leading-none tracking-[-0.01em] text-[color:var(--v-t1)] tabular-nums">
                   {value}
                 </dd>
                 <dt className="mt-2 text-[15px] text-[color:var(--v-t2)]">{label}</dt>
-                <p className="mt-1 text-[14px] leading-[1.6] text-[color:var(--v-dim)]">{note}</p>
+                <p className="mt-1 text-[15px] leading-[1.6] text-[color:var(--v-dim)]">{note}</p>
               </div>
             ))}
           </dl>
@@ -176,22 +187,14 @@ export default function LandingPage() {
 
         {/* 推演入口：创建会话（能力不变，仅换形态） */}
         <div id="start" className="scroll-mt-24">
-          <div className="overflow-hidden rounded-[4px] border border-[color:var(--v-line)] bg-[var(--v-elev-2)] shadow-2xl">
-            <div className="relative h-[188px] overflow-hidden">
-              <img src="/img/poster-decision.jpg" alt="" className="size-full object-cover opacity-[0.95] saturate-[0.88]" />
-              <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(13,19,26,0.18)_0%,rgba(18,26,35,0.70)_62%,rgba(24,33,43,1)_100%)]" />
-            </div>
-            <div className="flex items-center justify-between border-b border-[color:var(--v-line-soft)] px-6 py-4">
+          <div ref={tiltRef} className="overflow-hidden rounded-[4px] border border-[color:var(--v-line)] bg-[var(--v-elev-2)] shadow-2xl will-change-transform">
+            <div className="border-b border-[color:var(--v-line-soft)] px-6 py-3.5">
               <h2 className="text-[15px] font-semibold text-[color:var(--v-t1)]">开始一次推演</h2>
-              <span className="inline-flex items-center gap-2 text-[14px] text-[color:var(--v-sage)]">
-                <span className="size-1.5 rounded-full bg-[var(--v-sage)]" />
-                就绪
-              </span>
             </div>
 
-            <div className="grid grid-cols-2 gap-px border-b border-[color:var(--v-line-soft)] bg-[var(--v-line-soft)]">
+            <div className="group/names grid grid-cols-2 gap-px border-b border-[color:var(--v-line-soft)] bg-[var(--v-line-soft)]">
               {EXPERTS.map((expert) => (
-                <div key={expert.id} className="flex items-center gap-2.5 bg-[var(--v-elev-2)] px-4 py-2.5">
+                <div key={expert.id} className="peer-dim flex items-center gap-2.5 bg-[var(--v-elev-2)] px-4 py-2">
                   <img
                     src={getRoleAvatarSrc(expert.id)}
                     alt=""
@@ -201,15 +204,15 @@ export default function LandingPage() {
                     className="size-[26px] shrink-0 rounded-full object-cover"
                   />
                   <span className="min-w-0">
-                    <span className="block text-[14px] leading-tight text-[color:var(--v-t2)]">{expert.name}</span>
-                    <span className="block text-[12px] leading-tight text-[color:var(--v-dim)]">{expert.caption}</span>
+                    <span className="block text-[15px] leading-tight text-[color:var(--v-t2)]">{expert.name}</span>
+                    <span className="role-caption block text-[12px] leading-tight text-[color:var(--v-dim)]">{expert.caption}</span>
                   </span>
                 </div>
               ))}
             </div>
 
-            <div className="p-6">
-              <label htmlFor="product-direction" className="mb-2.5 block text-[14px] font-medium tracking-[0.04em] text-[color:var(--v-dim)]">
+            <div className="p-6 pt-5">
+              <label htmlFor="product-direction" className="mb-2.5 block text-[15px] font-medium tracking-[0.04em] text-[color:var(--v-dim)]">
                 你在决定什么
               </label>
               <textarea
@@ -217,7 +220,7 @@ export default function LandingPage() {
                 value={problem}
                 onChange={(event) => setProblem(event.target.value)}
                 placeholder="例如：需要重新设计企业 SaaS 的新用户激活路径，但不确定流失发生在哪个环节。"
-                rows={4}
+                rows={3}
                 className="w-full resize-none rounded-[8px] border border-[color:var(--v-line)] bg-[var(--v-elev-0)] px-4 py-3 text-[15px] leading-[1.7] text-[color:var(--v-t1)] outline-none transition-colors duration-150 placeholder:text-[color:var(--v-dim)] focus:border-[color:var(--v-teal)] focus-visible:ring-2 focus-visible:ring-[color:var(--v-teal-deep)]"
                 onKeyDown={(event) => {
                   if (event.key === "Enter" && !event.shiftKey) {
@@ -229,14 +232,14 @@ export default function LandingPage() {
 
               <div className="mt-3 flex flex-wrap gap-2">
                 {QUICK_STARTS.map((item) => (
-                  <button type="button" key={item} onClick={() => setProblem(item)} className="rounded-[6px] border border-[color:var(--v-line-soft)] px-2.5 py-1.5 text-left text-[14px] text-[color:var(--v-dim)] transition-colors duration-150 hover:border-[color:var(--v-line)] hover:text-[color:var(--v-t2)]">
+                  <button type="button" key={item} onClick={() => setProblem(item)} className="rounded-[6px] border border-[color:var(--v-line-soft)] px-2.5 py-1.5 text-left text-[15px] text-[color:var(--v-dim)] transition-colors duration-150 hover:border-[color:var(--v-line)] hover:text-[color:var(--v-t2)]">
                     {item}
                   </button>
                 ))}
               </div>
 
               {error && (
-                <p role="alert" className="mt-4 rounded-[6px] border border-[rgba(196,87,74,0.32)] bg-[rgba(196,87,74,0.12)] px-3 py-2 text-[14px] text-[#e0a49c]">
+                <p role="alert" className="mt-4 rounded-[6px] border border-[rgba(196,87,74,0.32)] bg-[rgba(196,87,74,0.12)] px-3 py-2 text-[15px] text-[#e0a49c]">
                   {error}
                 </p>
               )}
@@ -256,21 +259,13 @@ export default function LandingPage() {
               </button>
             </div>
 
-            <div className="flex items-center gap-1.5 border-t border-[color:var(--v-line-soft)] px-6 py-3.5">
-              {["澄清", "提问", "推演", "审计", "闭环"].map((stage, index) => (
-                <div key={stage} className="flex flex-1 items-center gap-1.5">
-                  <span className={`h-[3px] flex-1 rounded-full ${index === 0 ? "bg-[var(--v-teal)]" : "bg-[var(--v-line-soft)]"}`} />
-                  <span className={`text-[14px] ${index === 0 ? "text-[color:var(--v-t2)]" : "text-[color:var(--v-dim)]"}`}>{stage}</span>
-                </div>
-              ))}
-            </div>
           </div>
         </div>
       </section>
 
 
       {/* 海报墙：把六维审计、闭环、会话库做成三张可读的招贴 */}
-      <section className="relative z-10 px-8 pb-6">
+      <Reveal as="section" className="relative z-10 px-8 pb-6">
         <div className="mx-auto max-w-[1320px]">
           <div className="grid gap-4 md:grid-cols-3">
             {[
@@ -287,7 +282,7 @@ export default function LandingPage() {
                   />
                   <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,12,17,0.10)_0%,rgba(8,12,17,0.62)_58%,rgba(8,12,17,0.96)_100%)]" />
                   <figcaption className="absolute inset-x-0 bottom-0 p-5">
-                    <p className="font-mono text-[13px] tracking-[0.18em] text-[color:var(--v-teal-lit)]">{poster.kicker}</p>
+                    <p className="font-mono text-[13px] tracking-[0.06em] text-[color:var(--v-teal-lit)]">{poster.kicker}</p>
                     <h3 className="mt-2 text-[24px] font-semibold leading-[1.2] text-[color:var(--v-t1)]">{poster.title}</h3>
                     <p className="mt-2 text-[15px] leading-[1.7] text-[color:var(--v-t3)]">{poster.body}</p>
                   </figcaption>
@@ -296,9 +291,9 @@ export default function LandingPage() {
             ))}
           </div>
         </div>
-      </section>
+      </Reveal>
       {/* 五阶段：从问题到上线判定 */}
-      <section className="relative z-10 border-t border-[color:var(--v-line-soft)] px-8 py-20">
+      <Reveal as="section" className="relative z-10 border-t border-[color:var(--v-line-soft)] px-8 py-20">
         <div className="mx-auto max-w-[1320px]">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div>
@@ -318,7 +313,7 @@ export default function LandingPage() {
           <ol className="mt-12 divide-y divide-[color:var(--v-line-soft)] border-y border-[color:var(--v-line-soft)]">
             {WORKFLOW.map((item) => (
               <li key={item.index} className="grid gap-3 py-5 md:grid-cols-[64px_220px_minmax(0,1fr)] md:items-baseline">
-                <span className="font-mono text-[14px] text-[color:var(--v-teal)] tabular-nums">{item.index}</span>
+                <span className="font-mono text-[15px] text-[color:var(--v-teal)] tabular-nums">{item.index}</span>
                 <h3 className="text-[17px] font-semibold text-[color:var(--v-t1)]">{item.title}</h3>
                 <p className="text-[15px] leading-[1.75] text-[color:var(--v-t2)]">{item.body}</p>
               </li>
@@ -342,9 +337,9 @@ export default function LandingPage() {
             })}
           </div>
         </div>
-      </section>
+      </Reveal>
 
-      <footer className="relative z-10 border-t border-[color:var(--v-line-soft)] px-8 py-8 text-center text-[14px] text-[color:var(--v-dim)]">
+      <footer className="relative z-10 border-t border-[color:var(--v-line-soft)] px-8 py-8 text-center text-[15px] text-[color:var(--v-dim)]">
         产品脑暴工作台 · PM Brainstorm
       </footer>
     </main>

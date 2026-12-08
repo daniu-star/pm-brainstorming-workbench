@@ -19,14 +19,17 @@ export function stageFromPhase(v2Phase?: string | null, legacyPhase?: string | n
     case "clarifying":
     case "coach":
       return 0;
-    case "brainstorming":
-      return 2;
     case "interview":
+    case "interviewing":
+      return 1;
+    case "brainstorming":
+    case "brainstorm":
       return 2;
     case "auditing":
       return 3;
+    // 审计完成仍停在「审计」这一段：报告出来了不等于已经进入闭环
     case "audit_completed":
-      return 4;
+      return 3;
     case "brainstorm":
       return 2;
     default:

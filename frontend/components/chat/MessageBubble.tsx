@@ -41,11 +41,11 @@ export function MessageBubble({ message, isStreaming }: Props) {
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
             <span className="text-xs font-semibold text-[color:var(--v-danger)]">AI 面试官</span>
-            <span className="text-[14px] text-[color:var(--v-t3)]">压力测试中</span>
+            <span className="text-[15px] text-[color:var(--v-t3)]">压力测试中</span>
             <AiGeneratedBadge title="面试官提问由模型生成，回答前请自行判断" />
           </div>
           <div className={`bg-[rgba(196,87,74,0.5)] border border-[rgba(196,87,74,0.15)] rounded-[4px] rounded-tl-sm px-4 py-2.5 ${isStreaming ? "streaming-cursor" : ""}`}>
-            <div className="prose prose-invert prose-sm max-w-none text-[color:var(--v-t2)]">
+            <div className="msg-body max-w-none text-[color:var(--v-t2)]">
               <ReactMarkdown>{message.content}</ReactMarkdown>
             </div>
           </div>
@@ -94,7 +94,7 @@ export function MessageBubble({ message, isStreaming }: Props) {
           className={`rounded-[10px] bg-[var(--v-card)] py-2.5 pl-3 pr-4 ${isStreaming ? "streaming-cursor" : ""}`}
           style={{ borderLeft: `2px solid ${roleInfo?.color || "#52525b"}66` }}
         >
-          <div className="prose prose-invert prose-sm max-w-none text-[15px] leading-[1.78] text-[color:var(--v-t2)] prose-p:my-1.5 prose-li:my-0.5">
+          <div className="msg-body max-w-none text-[15px] leading-[1.78] text-[color:var(--v-t2)]">
             <ReactMarkdown>{message.content}</ReactMarkdown>
           </div>
         </div>

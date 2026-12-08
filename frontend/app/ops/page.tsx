@@ -49,7 +49,7 @@ const TONE_CHIP: Record<OpsTone, string> = {
 
 function Badge({ text, tone = "zinc" }: { text: string; tone?: OpsTone }) {
   return (
-    <span className={`rounded-full border px-2 py-0.5 text-[14px] leading-relaxed ${TONE_CHIP[tone]}`}>
+    <span className={`rounded-full border px-2 py-0.5 text-[15px] leading-relaxed ${TONE_CHIP[tone]}`}>
       {text}
     </span>
   );
@@ -79,14 +79,14 @@ function Card({
 
 function RowTable({ rows, emptyText = "暂无数据" }: { rows: OpsRow[]; emptyText?: string }) {
   if (rows.length === 0) {
-    return <p className="text-[14px] leading-relaxed text-[color:var(--v-t3)]">{emptyText}</p>;
+    return <p className="text-[15px] leading-relaxed text-[color:var(--v-t3)]">{emptyText}</p>;
   }
   return (
     <dl className="grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2">
       {rows.map((row) => (
         <div key={row.key} className="flex items-baseline justify-between gap-3 border-b border-[color:var(--v-line-soft)] py-1">
-          <dt className="text-[14px] text-[color:var(--v-t3)]">{row.label}</dt>
-          <dd className="font-mono text-[14px] text-[color:var(--v-t2)]">{row.value}</dd>
+          <dt className="text-[15px] text-[color:var(--v-t3)]">{row.label}</dt>
+          <dd className="font-mono text-[15px] text-[color:var(--v-t2)]">{row.value}</dd>
         </div>
       ))}
     </dl>
@@ -132,7 +132,7 @@ function OpsPageContent() {
 
   return (
     <main id="main-content" className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col gap-5 bg-transparent px-4 py-10">
-      <PageAtmosphere photo="bg-dusk-void.jpg" light="right" tone="cool" veil={0.64} />
+      <PageAtmosphere plate="plate-night-window.webp" light="right" tone="cool" veil={0.66} />
       <div className="relative -mx-4 -mt-10 mb-1 h-[176px] overflow-hidden">
         <img src="/img/band-workbench.jpg" alt="" className="size-full object-cover opacity-[0.50] saturate-[0.62]" />
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(13,19,26,0.20)_0%,rgba(13,19,26,0.62)_58%,rgba(13,19,26,0.96)_100%)]" />
@@ -153,12 +153,12 @@ function OpsPageContent() {
             text={overall ? STATUS_LABELS[overall] ?? overall : "读取中…"}
             tone={statusTone(overall)}
           />
-          <button type="button" onClick={() => void load()} disabled={busy} className="ml-auto min-h-[36px] rounded-lg border border-[color:var(--v-line)] px-3 text-[14px] text-[color:var(--v-t2)] disabled:opacity-70">
+          <button type="button" onClick={() => void load()} disabled={busy} className="ml-auto min-h-[36px] rounded-lg border border-[color:var(--v-line)] px-3 text-[15px] text-[color:var(--v-t2)] disabled:opacity-70">
             {busy ? "刷新中…" : "刷新"}
           </button>
         </div>
         <p className="text-sm leading-6 text-[color:var(--v-t3)]">
-          只读聚合 <code className="rounded bg-[rgba(0,0,0,0.36)] px-1 text-[14px]">GET /health/detail</code>
+          只读聚合 <code className="rounded bg-[rgba(0,0,0,0.36)] px-1 text-[15px]">GET /health/detail</code>
           ：Worker 存活、队列深度、存储用量、持久化与写触发、模型配置、报告质量与沙箱开关。
           未登录时只返回监控必需的脱敏子集。
           {loadedAt ? ` 最近读取：${formatTimestamp(loadedAt)}。` : ""}
@@ -166,7 +166,7 @@ function OpsPageContent() {
       </header>
 
       {loadError ? (
-        <p role="alert" className="rounded-[4px] border border-[rgba(140,58,49,0.40)] bg-[rgba(196,87,74,0.1)] px-4 py-3 text-[14px] leading-relaxed text-[#e0a49c]">
+        <p role="alert" className="rounded-[4px] border border-[rgba(140,58,49,0.40)] bg-[rgba(196,87,74,0.1)] px-4 py-3 text-[15px] leading-relaxed text-[#e0a49c]">
           {loadError}
           {loadError.includes("请先登录") || loadError.includes("登录") ? "（请先登录再访问 /ops）" : ""}
         </p>
@@ -175,7 +175,7 @@ function OpsPageContent() {
       {anonymousNote ? (
         <p
           role="status"
-          className="rounded-[4px] border border-[rgba(224,135,37,0.3)] bg-[rgba(224,135,37,0.10)] px-4 py-3 text-[14px] leading-relaxed text-[color:var(--v-amber-lit)]"
+          className="rounded-[4px] border border-[rgba(224,135,37,0.3)] bg-[rgba(224,135,37,0.10)] px-4 py-3 text-[15px] leading-relaxed text-[color:var(--v-amber-lit)]"
         >
           {anonymousNote}
         </p>
@@ -187,9 +187,9 @@ function OpsPageContent() {
           badge={ready ? (worker.tone === "red" ? "需要处理" : "正常") : pendingText ?? "—"}
           tone={ready ? worker.tone : "zinc"}
         >
-          <p className={`text-[14px] leading-relaxed ${TONE_TEXT[worker.tone]}`}>{worker.text}</p>
+          <p className={`text-[15px] leading-relaxed ${TONE_TEXT[worker.tone]}`}>{worker.text}</p>
           {detail?.worker?.hint ? (
-            <p className="mt-2 rounded-lg border border-[color:var(--v-line)] bg-[rgba(0,0,0,0.28)] px-2 py-1 text-[14px] leading-relaxed text-[color:var(--v-t3)]">
+            <p className="mt-2 rounded-lg border border-[color:var(--v-line)] bg-[rgba(0,0,0,0.28)] px-2 py-1 text-[15px] leading-relaxed text-[color:var(--v-t3)]">
               {detail.worker.hint}
             </p>
           ) : null}
@@ -216,7 +216,7 @@ function OpsPageContent() {
           badge={ready ? (detail.persistence?.durable ? "已开启" : "会丢数据") : pendingText ?? "—"}
           tone={ready ? persistence.tone : "zinc"}
         >
-          <p className={`text-[14px] leading-relaxed ${TONE_TEXT[persistence.tone]}`}>
+          <p className={`text-[15px] leading-relaxed ${TONE_TEXT[persistence.tone]}`}>
             {persistence.text}
           </p>
           <RowTable rows={persistenceRows(detail?.persistence)} emptyText="读不到持久化状态" />
@@ -227,15 +227,15 @@ function OpsPageContent() {
           badge={ready ? (detail.sandbox?.enabled ? "已开启" : "未开启") : pendingText ?? "—"}
           tone={ready ? sandbox.tone : "zinc"}
         >
-          <p className={`text-[14px] leading-relaxed ${TONE_TEXT[sandbox.tone]}`}>{sandbox.text}</p>
+          <p className={`text-[15px] leading-relaxed ${TONE_TEXT[sandbox.tone]}`}>{sandbox.text}</p>
           {detail?.sandbox?.note ? (
-            <p className="mt-2 text-[14px] leading-relaxed text-[color:var(--v-t3)]">{detail.sandbox.note}</p>
+            <p className="mt-2 text-[15px] leading-relaxed text-[color:var(--v-t3)]">{detail.sandbox.note}</p>
           ) : null}
         </Card>
 
         <Card title="模型" badge={ready ? (detail.budget_profile ?? "standard") : pendingText ?? "—"}>
           <RowTable rows={llmSummary(detail?.llm)} emptyText="读不到模型配置" />
-          <p className="mt-2 text-[14px] leading-relaxed text-[color:var(--v-t3)]">
+          <p className="mt-2 text-[15px] leading-relaxed text-[color:var(--v-t3)]">
             预算档位：{budgetSummary(detail?.budget_profile, detail?.budget_limits)}
           </p>
         </Card>
@@ -245,13 +245,13 @@ function OpsPageContent() {
           badge={ready ? reportQuality.text : pendingText ?? "—"}
           tone={ready ? reportQuality.tone : "zinc"}
         >
-          <p className={`text-[14px] leading-relaxed ${TONE_TEXT[reportQuality.tone]}`}>
+          <p className={`text-[15px] leading-relaxed ${TONE_TEXT[reportQuality.tone]}`}>
             {detail?.report_quality?.hint ?? "报告里的数字是否都有来源，会在这里汇总成信号。"}
           </p>
         </Card>
       </div>
 
-      <section className="rounded-[4px] border border-[rgba(183,205,229,0.80)] bg-[rgba(12,17,22,0.60)] p-4 text-[14px] leading-6 text-[color:var(--v-t3)]">
+      <section className="rounded-[4px] border border-[rgba(183,205,229,0.80)] bg-[rgba(12,17,22,0.60)] p-4 text-[15px] leading-6 text-[color:var(--v-t3)]">
         <p className="font-medium text-[color:var(--v-t3)]">常见问题的排查顺序</p>
         <ol className="mt-1 list-decimal space-y-1 pl-5">
           <li>「发消息一直没反应」→ 看 Worker 是否 stalled；stalled 时按提示重启 Worker。</li>

@@ -160,7 +160,7 @@ function DecisionNodeAction({ node }: { node: CanvasNode }) {
       {needsReview ? (
         <p
           role="note"
-          className="rounded-md border border-[rgba(224,135,37,0.26)] bg-[rgba(224,135,37,0.08)] px-2 py-1.5 text-[14px] leading-relaxed text-[color:var(--v-amber)]"
+          className="rounded-md border border-[rgba(224,135,37,0.26)] bg-[rgba(224,135,37,0.08)] px-2 py-1.5 text-[15px] leading-relaxed text-[color:var(--v-amber)]"
         >
           {node.detail && node.detail.trim()
             ? node.detail
@@ -169,13 +169,13 @@ function DecisionNodeAction({ node }: { node: CanvasNode }) {
         </p>
       ) : null}
       {options.length > 1 ? (
-        <label className="flex items-center gap-2 text-[14px] text-[color:var(--v-t3)]">
+        <label className="flex items-center gap-2 text-[15px] text-[color:var(--v-t3)]">
           采用方案
           <select
             value={currentOption}
             onChange={(event) => setOptionId(event.target.value)}
             disabled={pending || !gate.enabled}
-            className="min-h-[32px] min-w-0 flex-1 rounded-md border border-[color:var(--v-line)] bg-[var(--v-bg)] px-2 py-1 text-[14px] text-[color:var(--v-t2)] focus:border-[rgba(78,143,168,0.60)] focus:outline-none disabled:opacity-60"
+            className="min-h-[32px] min-w-0 flex-1 rounded-md border border-[color:var(--v-line)] bg-[var(--v-bg)] px-2 py-1 text-[15px] text-[color:var(--v-t2)] focus:border-[rgba(78,143,168,0.60)] focus:outline-none disabled:opacity-60"
           >
             <option value="">不指定具体方案</option>
             {options.map((option) => (
@@ -194,10 +194,10 @@ function DecisionNodeAction({ node }: { node: CanvasNode }) {
           {needsReview ? "复核并确认" : "确认决策"}
         </button>
         {gate.reason ? (
-          <span className="text-[14px] leading-relaxed text-[color:var(--v-amber)]">{gate.reason}</span>
+          <span className="text-[15px] leading-relaxed text-[color:var(--v-amber)]">{gate.reason}</span>
         ) : null}
       </div>
-      {errorText ? <div className="text-[14px] text-[#e0a49c]">{errorText}</div> : null}
+      {errorText ? <div className="text-[15px] text-[#e0a49c]">{errorText}</div> : null}
     </div>
   );
 }
@@ -226,21 +226,21 @@ function CanvasNodeCard({ node, root = false }: { node: CanvasNode; root?: boole
         <Icon size={14} className={`mt-0.5 shrink-0 ${meta.tone}`} />
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className={`text-[14px] leading-none px-1.5 py-0.5 rounded border border-[rgba(110,125,139,0.40)] ${meta.tone}`}>
+            <span className={`text-[15px] leading-none px-1.5 py-0.5 rounded border border-[rgba(110,125,139,0.40)] ${meta.tone}`}>
               {meta.label}
             </span>
             <span className="text-sm font-medium text-[color:var(--v-t2)] break-words">{node.title}</span>
             {statusLabel ? (
-              <span className="text-[14px] text-[color:var(--v-t3)]">{statusLabel}</span>
+              <span className="text-[15px] text-[color:var(--v-t3)]">{statusLabel}</span>
             ) : null}
             {speculative ? (
-              <span className="text-[14px] leading-none px-1.5 py-0.5 rounded-full border border-[rgba(224,135,37,0.34)] bg-[rgba(224,135,37,0.1)] text-[color:var(--v-amber)]">
+              <span className="text-[15px] leading-none px-1.5 py-0.5 rounded-full border border-[rgba(224,135,37,0.34)] bg-[rgba(224,135,37,0.1)] text-[color:var(--v-amber)]">
                 模型推测
               </span>
             ) : null}
             {unverifiedNumbers.length > 0 ? (
               <span
-                className="text-[14px] leading-none px-1.5 py-0.5 rounded-full border border-orange-500/40 bg-orange-500/10 text-orange-300"
+                className="text-[15px] leading-none px-1.5 py-0.5 rounded-full border border-orange-500/40 bg-orange-500/10 text-orange-300"
                 title={node.verification_suggestion ?? "来源中找不到这些数字，请补充出处与统计日期"}
               >
                 数字未验证 {unverifiedNumbers.join("、")}
@@ -254,13 +254,13 @@ function CanvasNodeCard({ node, root = false }: { node: CanvasNode; root?: boole
           ) : null}
           <>
             {node.evidence_refs?.length ? (
-              <div className="mt-2 text-[14px] text-[color:var(--v-t3)]">
+              <div className="mt-2 text-[15px] text-[color:var(--v-t3)]">
                 证据 {node.evidence_refs.length}
                 {node.source_message_ids?.length ? ` · 消息 ${node.source_message_ids.length}` : ""}
                 {node.claim_ids?.length ? ` · 论断 ${node.claim_ids.length}` : ""}
               </div>
             ) : node.source_message_ids?.length ? (
-              <div className="mt-2 text-[14px] text-[color:var(--v-t3)]">消息 {node.source_message_ids.length}</div>
+              <div className="mt-2 text-[15px] text-[color:var(--v-t3)]">消息 {node.source_message_ids.length}</div>
             ) : null}
           </>
           {node.kind === "decision" ? <DecisionNodeAction node={node} /> : null}
@@ -276,7 +276,7 @@ function CanvasBranchColumn({ branch }: { branch: CanvasBranch }) {
       <div className="flex items-center gap-2 mb-2">
         <span className="w-1.5 h-1.5 rounded-full bg-[rgba(78,143,168,0.70)]" />
         <h3 className="text-xs font-medium text-[color:var(--v-t2)] truncate">{branch.title || branch.key}</h3>
-        <span className="ml-auto text-[14px] text-[color:var(--v-dim)]">{branch.nodes?.length ?? 0}</span>
+        <span className="ml-auto text-[15px] text-[color:var(--v-dim)]">{branch.nodes?.length ?? 0}</span>
       </div>
       {branch.nodes?.length ? (
         <div className="flex flex-col gap-2">
@@ -353,12 +353,12 @@ function CanvasV2({ onCollapse }: { onCollapse?: () => void }) {
           </button>
         ) : null}
         {version ? (
-          <span className="text-[14px] text-[color:var(--v-t3)] px-1.5 py-0.5 rounded border border-[color:var(--v-line)]">
+          <span className="text-[15px] text-[color:var(--v-t3)] px-1.5 py-0.5 rounded border border-[color:var(--v-line)]">
             v{version}
           </span>
         ) : null}
         <span
-          className={`text-[14px] leading-none px-2 py-1 rounded-full border ${statusClass}`}
+          className={`text-[15px] leading-none px-2 py-1 rounded-full border ${statusClass}`}
           title={isGenerating ? "正在读取新的画布投影" : undefined}
         >
           {statusLabel}
@@ -371,7 +371,7 @@ function CanvasV2({ onCollapse }: { onCollapse?: () => void }) {
       </div>
 
       {stateWarnings.length > 0 ? (
-        <div className="shrink-0 mx-3 mt-2 flex items-start gap-2 px-3 py-1.5 bg-[rgba(224,135,37,0.08)] border border-[rgba(136,82,22,0.40)] rounded-lg text-[14px] text-[color:var(--v-amber)]">
+        <div className="shrink-0 mx-3 mt-2 flex items-start gap-2 px-3 py-1.5 bg-[rgba(224,135,37,0.08)] border border-[rgba(136,82,22,0.40)] rounded-lg text-[15px] text-[color:var(--v-amber)]">
           <span className="min-w-0 flex-1">{stateWarnings[stateWarnings.length - 1]}</span>
           <button type="button" onClick={clearStateWarnings} className="shrink-0 rounded px-1 text-[color:var(--v-amber-lit)] hover:text-[color:var(--v-amber-lit)]" aria-label="关闭告警">
             关闭

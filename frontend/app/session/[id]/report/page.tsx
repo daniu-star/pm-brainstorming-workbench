@@ -1,5 +1,6 @@
 "use client";
 
+import { PageAtmosphere } from "@/components/layout/PageAtmosphere";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
@@ -69,8 +70,9 @@ export default function ReportPage() {
 
   return (
     <div className="min-h-screen bg-transparent">
+      <PageAtmosphere plate="plate-paper-stack.webp" light="left" tone="amber" veil={0.66} />
       <div className="shrink-0 border-b border-[color:var(--v-line-soft)] bg-[rgba(14,20,25,0.72)] px-6 py-2.5">
-        <StageTrack current={4} />
+        <StageTrack current={3} />
       </div>
       <header className="sticky top-0 z-10 flex min-h-[52px] items-center gap-3 border-b border-[color:var(--v-line-soft)] bg-[var(--v-bg)] px-4 backdrop-blur">
         <Link
@@ -92,7 +94,7 @@ export default function ReportPage() {
         {audit ? (
           <div className="ml-auto flex items-center gap-2">
             <Chip text={audit.statusLabel} className={""} />
-            <span className="text-[14px] text-[color:var(--v-t3)]">{`v${audit.productVersion}`}</span>
+            <span className="text-[15px] text-[color:var(--v-t3)]">{`v${audit.productVersion}`}</span>
           </div>
         ) : null}
       </header>

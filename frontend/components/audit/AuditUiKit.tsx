@@ -76,7 +76,7 @@ export const CARD_AMBER =
 export function Chip({ text, className }: { text: string; className: string }) {
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[14px] font-medium ${className}`}
+      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[15px] font-medium ${className}`}
     >
       {text}
     </span>
@@ -105,7 +105,7 @@ export function Section({
         <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-semibold tracking-wide text-[color:var(--v-t2)] [&::-webkit-details-marker]:hidden">
           <span className="flex min-w-0 items-center gap-2">
             <span className="truncate">{title}</span>
-            {hint ? <span className="shrink-0 text-[11px] font-normal text-[color:var(--v-t3)]">{hint}</span> : null}
+            {hint ? <span className="shrink-0 text-[12px] font-normal text-[color:var(--v-t3)]">{hint}</span> : null}
           </span>
           <span className="text-[color:var(--v-t4)] transition-transform group-open:rotate-180" aria-hidden>
             ⌄

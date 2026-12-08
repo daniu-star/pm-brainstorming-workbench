@@ -11,7 +11,7 @@ export function CanvasToolbar() {
         <div className="flex items-center gap-2">
           <span className="text-xs font-semibold text-[color:var(--v-t2)]">实时画布</span>
           {isStreaming && (
-            <span className="flex items-center gap-1 text-[14px] text-[color:var(--v-teal-lit)]">
+            <span className="flex items-center gap-1 text-[15px] text-[color:var(--v-teal-lit)]">
               <span className="w-1.5 h-1.5 bg-[var(--v-teal-deep)] rounded-full animate-pulse" />
               分析中
             </span>
@@ -28,7 +28,7 @@ export function CanvasToolbar() {
       </div>
       <div className="flex items-center gap-2">
         {canvasTree?.branches && (
-          <span className="text-[14px] text-[color:var(--v-t3)]">
+          <span className="text-[15px] text-[color:var(--v-t3)]">
             {canvasTree.branches.length} 分支 · {canvasTree.branches.reduce((s, b) => s + (b.children?.length || 0), 0)} 节点
           </span>
         )}

@@ -67,7 +67,7 @@ export function DimensionRail({
                 <span className="text-[12px] tabular-nums text-[color:var(--v-t4)]">
                   {String(index + 1).padStart(2, "0")}
                 </span>
-                <span className="text-[14px] font-medium text-[color:var(--v-t1)]">
+                <span className="text-[15px] font-medium text-[color:var(--v-t1)]">
                   {dimensionLabel(key)}
                 </span>
                 <span

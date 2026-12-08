@@ -42,7 +42,7 @@ export function QuotaBadge() {
 
   return (
     <span
-      className={`hidden items-center rounded-full border px-2 py-0.5 text-[14px] md:inline-flex ${tone}`}
+      className={`hidden items-center rounded-full border px-2 py-0.5 text-[15px] md:inline-flex ${tone}`}
       title={title}
       aria-label={`模型额度：${summary.label}`}
       data-quota-kind={summary.kind}

@@ -315,12 +315,12 @@ export function InterviewCamera({
             {status === "requesting" ? (
               <>
                 <span className="size-5 animate-spin rounded-full border-2 border-[rgba(143,201,219,0.20)] border-t-cyan-200" />
-                <span className="text-[14px] text-[color:var(--v-t3)]">正在连接摄像头与测量模型…</span>
+                <span className="text-[15px] text-[color:var(--v-t3)]">正在连接摄像头与测量模型…</span>
               </>
             ) : (
               <>
                 <UserIcon size={28} className="text-[color:var(--v-dim)]" />
-                <span className="text-[14px] leading-4 text-[color:var(--v-t3)]">
+                <span className="text-[15px] leading-4 text-[color:var(--v-t3)]">
                   {errorMessage ?? "准备开启摄像头"}
                 </span>
                 {/* B093：加大触控目标 */}
@@ -340,7 +340,7 @@ export function InterviewCamera({
 
         {status === "active" && (
           <span
-            className={`absolute left-2 top-2 flex items-center gap-1 rounded-full px-2 py-1 text-[14px] backdrop-blur-sm ${MEASUREMENT_STYLES[measurementStatus]}`}
+            className={`absolute left-2 top-2 flex items-center gap-1 rounded-full px-2 py-1 text-[15px] backdrop-blur-sm ${MEASUREMENT_STYLES[measurementStatus]}`}
           >
             <span className="size-1.5 rounded-full bg-current" />
             {MEASUREMENT_LABELS[measurementStatus]}
@@ -349,7 +349,7 @@ export function InterviewCamera({
 
         {/* B044：校准阶段提示 */}
         {status === "active" && calibrationSecond !== null && (
-          <div className="absolute inset-x-2 top-9 rounded-lg border border-[rgba(84,217,234,0.25)] bg-black/60 px-2.5 py-1.5 text-center text-[14px] leading-4 text-[color:var(--v-teal-lit)] backdrop-blur-sm">
+          <div className="absolute inset-x-2 top-9 rounded-lg border border-[rgba(84,217,234,0.25)] bg-black/60 px-2.5 py-1.5 text-center text-[15px] leading-4 text-[color:var(--v-teal-lit)] backdrop-blur-sm">
             请正对摄像头保持 3 秒（校准中 {calibrationSecond}/{CALIBRATION_SECONDS}s）
           </div>
         )}
@@ -357,11 +357,11 @@ export function InterviewCamera({
 
       <div className="flex items-center justify-between gap-2 px-3 py-2">
         <div className="min-w-0">
-          <p className="truncate text-[14px] text-[color:var(--v-t2)]">
+          <p className="truncate text-[15px] text-[color:var(--v-t2)]">
             你 · {status === "active" ? "人脸与视线测量中" : "等待视频"}
           </p>
           {status === "active" && (
-            <p className="mt-0.5 truncate font-mono text-[14px] text-[color:var(--v-t3)]">
+            <p className="mt-0.5 truncate font-mono text-[15px] text-[color:var(--v-t3)]">
               {captureInfo
                 ? `${captureInfo.width}×${captureInfo.height} · ${captureInfo.sampleHz}Hz · ${faceCount} face${
                     // B049：CPU 回退提示

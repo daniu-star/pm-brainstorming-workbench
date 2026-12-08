@@ -1,5 +1,6 @@
 "use client";
 
+import { PageAtmosphere } from "@/components/layout/PageAtmosphere";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
@@ -62,6 +63,7 @@ export default function PublicReportPage() {
 
   return (
     <div className="min-h-dvh bg-[var(--v-bg)]">
+      <PageAtmosphere plate="plate-paper-stack.webp" light="right" tone="amber" veil={0.68} />
       <header className="sticky top-0 z-10 flex min-h-[56px] items-center gap-3 border-b border-[color:var(--v-line-soft)] bg-[rgba(12,17,22,0.92)] px-4 backdrop-blur">
         <span
           className="flex h-[26px] w-[26px] items-center justify-center rounded-[7px] text-[13px] font-semibold"
@@ -71,7 +73,7 @@ export default function PublicReportPage() {
           审
         </span>
         <span className="text-[13px] font-semibold text-[color:var(--v-t1)]">产品脑暴工作台</span>
-        <span className="rounded-full border border-[color:var(--v-line)] px-2 py-0.5 text-[11px] text-[color:var(--v-t3)]">
+        <span className="rounded-full border border-[color:var(--v-line)] px-2 py-0.5 text-[12px] text-[color:var(--v-t3)]">
           公开报告 · 只读
         </span>
         <Link

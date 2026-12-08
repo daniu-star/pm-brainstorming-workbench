@@ -130,12 +130,12 @@ export function InputBox() {
               ✕
             </span>
           </button>
-          <span className="text-[14px] text-[color:var(--v-t3)]">已定向该角色，点击取消恢复群发</span>
+          <span className="text-[15px] text-[color:var(--v-t3)]">已定向该角色，点击取消恢复群发</span>
         </div>
       )}
 
       {speechError && (
-        <p role="alert" className="mb-2 rounded-lg border border-[rgba(196,87,74,0.20)] bg-[rgba(196,87,74,0.5)] px-3 py-2 text-[14px] text-[#e0a49c]">
+        <p role="alert" className="mb-2 rounded-lg border border-[rgba(196,87,74,0.20)] bg-[rgba(196,87,74,0.5)] px-3 py-2 text-[15px] text-[#e0a49c]">
           {speechError}
         </p>
       )}

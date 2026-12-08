@@ -43,7 +43,7 @@ export function PipelineCard({ branch }: Props) {
                 className="w-5 h-5 rounded-full shrink-0 mt-0.5"
               />
               <span
-                className="text-[14px] px-1 py-0.5 rounded-full font-medium shrink-0 mt-0.5 leading-none"
+                className="text-[15px] px-1 py-0.5 rounded-full font-medium shrink-0 mt-0.5 leading-none"
                 style={{ backgroundColor: cfg.bg, color: cfg.color }}
               >
                 {cfg.label}

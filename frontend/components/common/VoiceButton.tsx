@@ -17,9 +17,9 @@ export type VoiceButtonSize = "sm" | "md" | "icon";
 
 const SIZE_CLASSES: Record<VoiceButtonSize, string> = {
   // 证据补录：小尺寸，和 12px 标签行同高
-  sm: "min-h-[32px] rounded border px-2 py-1 gap-1 text-[14px]",
+  sm: "min-h-[32px] rounded border px-2 py-1 gap-1 text-[15px]",
   // 审计作答：与提交按钮同高
-  md: "min-h-[40px] rounded-lg border px-3 gap-1.5 text-[14px]",
+  md: "min-h-[40px] rounded-lg border px-3 gap-1.5 text-[15px]",
   // 聊天框：48px 方形图标按钮，满足 44px 热区
   icon: "h-12 w-12 min-h-[48px] min-w-[48px] rounded-[4px] justify-center",
 };

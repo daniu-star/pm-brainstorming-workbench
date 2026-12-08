@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { HistoryIcon, LoopIcon, PlusIcon, SettingsIcon, UserIcon, VideoIcon } from "@/components/icons";
+import { useEffect, useRef } from "react";
+import { useHoverIntent } from "@/lib/interaction";
 import { QuotaBadge } from "@/components/quota/QuotaBadge";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/useAuth";
@@ -21,6 +23,24 @@ export function NavButtons({ currentPage, sessionId, onToggleHistory }: NavButto
   const isStreaming = useSessionStore((s) => s.isStreaming);
   const v2Phase = useSessionStore((s) => s.v2Phase);
   const hasSession = !!sessionId;
+  // 「更多」菜单：移开不立刻消失（900ms 缓冲），否则从按钮斜着移进菜单会丢内容。
+  const menu = useHoverIntent(900);
+  const menuRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!menu.open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") menu.setOpen(false);
+    };
+    const onClick = (event: MouseEvent) => {
+      if (!menuRef.current?.contains(event.target as Node)) menu.setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onClick);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onClick);
+    };
+  }, [menu]);
   // clarifying 阶段后端不允许 start_audit（state_machine.py:43），入口直接置灰；
   // auditing 仍可进入页面查看正在生成的报告，不能一起拦掉
   const auditBlocked = v2Phase === "clarifying";
@@ -114,14 +134,47 @@ export function NavButtons({ currentPage, sessionId, onToggleHistory }: NavButto
 
       {/* 一级入口收敛为 5 个（会话 / 新会话 / 审计与报告 / 闭环 / 设置）：
           模型、团队、权限三处收进设置页，不再与业务入口平铺（决议 D7）。 */}
-      <Link
-        href="/settings/llm"
-        className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs text-[color:var(--v-t3)] hover:text-[color:var(--v-t2)] hover:bg-[rgba(255,255,255,0.06)] rounded-lg transition-all duration-200 min-h-[44px] min-w-[44px] justify-center whitespace-nowrap"
-        aria-label="设置：模型、团队与权限"
+      <div
+        ref={menuRef}
+        className="relative"
+        onPointerEnter={menu.show}
+        onPointerLeave={menu.hide}
       >
-        <SettingsIcon size={16} />
-        <span className="hidden sm:inline">设置</span>
-      </Link>
+        <button
+          type="button"
+          onClick={menu.toggle}
+          aria-haspopup="menu"
+          aria-expanded={menu.open}
+          aria-label="更多：模型、团队、权限与账号"
+          className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs text-[color:var(--v-t3)] hover:text-[color:var(--v-t2)] hover:bg-[rgba(255,255,255,0.06)] rounded-lg transition-all duration-200 min-h-[44px] min-w-[44px] justify-center whitespace-nowrap"
+        >
+          <SettingsIcon size={16} />
+          <span className="hidden sm:inline">更多</span>
+        </button>
+        {menu.open ? (
+          <div
+            role="menu"
+            className="overlay absolute right-0 top-[calc(100%+6px)] z-50 w-[176px] p-1.5"
+          >
+            {[
+              { href: "/settings/llm", label: "模型配置" },
+              { href: "/settings/team", label: "成员组" },
+              { href: "/settings/access", label: "权限总览" },
+              { href: "/settings/accounts", label: "账号与额度" },
+            ].map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                role="menuitem"
+                onClick={() => menu.setOpen(false)}
+                className="block rounded-[4px] px-3 py-2 text-[13px] text-[color:var(--v-t2)] transition-colors duration-150 hover:bg-[rgba(255,255,255,0.05)] hover:text-[color:var(--v-t1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--v-teal-lit)]"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </div>
+        ) : null}
+      </div>
 
       <button type="button" onClick={() => void logout()} className="flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs text-[color:var(--v-t3)] transition-colors hover:bg-[rgba(255,255,255,0.06)] hover:text-[color:var(--v-t2)]" aria-label="退出登录">
         <UserIcon size={16} />

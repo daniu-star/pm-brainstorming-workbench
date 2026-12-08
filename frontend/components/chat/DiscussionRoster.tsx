@@ -62,7 +62,7 @@ export function DiscussionRoster({ activeRole, compact = false }: Props) {
                 />
               </div>
               <span
-                className={`w-full truncate text-center text-[11px] leading-none ${
+                className={`w-full truncate text-center text-[12px] leading-none ${
                   active ? "font-medium text-[color:var(--v-t1)]" : "text-[color:var(--v-t3)]"
                 }`}
               >

@@ -4,6 +4,7 @@ import { AuthGate } from "@/components/auth/AuthGate";
 import { AuthDialogHost } from "@/components/auth/AuthDialogHost";
 import { ConnectionBanner } from "@/components/system/ConnectionBanner";
 import { LlmConfigGate } from "@/components/llm/LlmConfigGate";
+import { CursorSpotlight } from "@/components/motion/CursorSpotlight";
 import { ToastProvider } from "@/components/Toast";
 import "./globals.css";
 
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <LlmConfigGate>{children}</LlmConfigGate>
           </AuthGate>
           <AuthDialogHost />
+          <CursorSpotlight />
         </ToastProvider>
       </body>
     </html>

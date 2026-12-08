@@ -27,11 +27,11 @@ export function InterviewHeader({
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <h1 className="truncate text-sm font-semibold text-[color:var(--v-t1)]">AI 审计专业通话</h1>
-            <span className="hidden rounded border border-[rgba(84,217,234,0.20)] bg-[rgba(84,217,234,0.5)] px-1.5 py-0.5 text-[14px] font-semibold uppercase text-[color:var(--v-teal-lit)] sm:inline">
+            <span className="hidden rounded border border-[rgba(84,217,234,0.20)] bg-[rgba(84,217,234,0.5)] px-1.5 py-0.5 text-[15px] font-semibold uppercase text-[color:var(--v-teal-lit)] sm:inline">
               Secure
             </span>
           </div>
-          <p className="mt-0.5 flex items-center gap-1.5 text-[14px] text-[color:var(--v-t3)]">
+          <p className="mt-0.5 flex items-center gap-1.5 text-[15px] text-[color:var(--v-t3)]">
             <ShieldIcon size={10} className="text-[color:var(--v-sage)]" />
             产品方案审计频道 · 通话内容实时结构化
           </p>

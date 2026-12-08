@@ -1,5 +1,6 @@
 "use client";
 
+import { PageAtmosphere } from "@/components/layout/PageAtmosphere";
 import { useCallback, useEffect, useRef, useState, Suspense } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useSessionStore } from "@/store/sessionStore";
@@ -165,6 +166,7 @@ function InterviewContent() {
   if (!consent && !isPreview && consentChecked && sessionId) {
     return (
       <div className="min-h-screen bg-[var(--v-bg)] bg-mesh bg-grid px-4 py-10">
+        <PageAtmosphere plate="plate-typewriter.webp" light="left" tone="amber" veil={0.66} />
         <div className="mx-auto max-w-lg">
           <div className="rounded-[4px] border border-white/10 bg-[#0b1118] p-6 shadow-2xl sm:p-8">
             <div className="mb-5 flex items-center gap-3">
@@ -173,7 +175,7 @@ function InterviewContent() {
               </span>
               <div>
                 <h1 className="text-base font-semibold text-[color:var(--v-t1)]">面试监考告知与同意</h1>
-                <p className="mt-0.5 text-[14px] text-[color:var(--v-t3)]">开始前请阅读以下说明</p>
+                <p className="mt-0.5 text-[15px] text-[color:var(--v-t3)]">开始前请阅读以下说明</p>
               </div>
             </div>
 

@@ -21,7 +21,7 @@ export function SettingsTabs({ current }: { current: SettingsSection }) {
             key={tab.key}
             href={tab.href}
             aria-current={active ? "page" : undefined}
-            className={`inline-flex h-9 items-center rounded-[6px] px-3 text-[14px] transition-colors ${
+            className={`inline-flex h-9 items-center rounded-[6px] px-3 text-[15px] transition-colors ${
               active
                 ? "bg-[rgba(78,143,168,0.16)] text-[color:var(--v-teal-lit)]"
                 : "text-[color:var(--v-t3)] hover:bg-[var(--v-elev-1)] hover:text-[color:var(--v-t2)]"

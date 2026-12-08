@@ -175,10 +175,12 @@ export function ReportView({
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="min-w-0">
               <span className="label">六维审计结论</span>
-              <p className="mt-1 text-[22px] font-semibold leading-[1.32] text-[color:var(--v-t1)]">
+              <p className="mt-1 text-[24px] font-semibold leading-[1.32] text-[color:var(--v-t1)]">
                 {gapCount > 0
                   ? `六维里 ${supportedCount} 维有证据支撑，${gapCount} 维存在缺口`
-                  : "六维都有结论，没有未解决缺口"}
+                  : pendingCount + notDiscussedCount > 0
+                    ? `${supportedCount} 维有证据支撑，${pendingCount + notDiscussedCount} 维还没有结论`
+                    : "六维都有结论，没有未解决缺口"}
               </p>
               <p className="mt-1 text-[13px] text-[color:var(--v-t3)]">
                 {`共 ${report.questionCount} 个问题 · ${report.endReasonLabel} · ${report.generatedBy === "fallback" ? "规则兜底生成" : "模型生成"}`}
@@ -186,19 +188,19 @@ export function ReportView({
             </div>
             <dl className="flex shrink-0 gap-5 tabular-nums">
               <div>
-                <dt className="label">已支撑</dt>
+                <dt className="label">已支撑维度</dt>
                 <dd className="num mt-1 text-[24px] leading-none text-[color:var(--v-t1)]">{supportedCount}</dd>
               </div>
               <div>
-                <dt className="label">存在缺口</dt>
+                <dt className="label">缺口维度</dt>
                 <dd className="num mt-1 text-[24px] leading-none text-[color:var(--v-amber-lit)]">{gapCount}</dd>
               </div>
               <div>
-                <dt className="label">待补</dt>
+                <dt className="label">待补维度</dt>
                 <dd className="num mt-1 text-[24px] leading-none text-[color:var(--v-teal-lit)]">{pendingCount}</dd>
               </div>
               <div>
-                <dt className="label">未讨论</dt>
+                <dt className="label">未讨论维度</dt>
                 <dd className="num mt-1 text-[24px] leading-none text-[color:var(--v-t3)]">{notDiscussedCount}</dd>
               </div>
             </dl>
@@ -229,7 +231,7 @@ export function ReportView({
                   : "导出 JSON"}
             </button>
           ))}
-          <span className="text-[14px] text-[color:var(--v-t3)]">
+          <span className="text-[15px] text-[color:var(--v-t3)]">
             导出内容与下方报告同源，未做二次改写
           </span>
         </div>
@@ -240,7 +242,7 @@ export function ReportView({
           <button type="button" onClick={onRestart} disabled={restarting} className="min-h-[36px] rounded-lg border border-[rgba(78,143,168,0.40)] bg-[rgba(48,107,127,0.20)] px-3 text-xs font-medium text-[color:var(--v-teal-lit)] transition-colors hover:bg-[rgba(48,107,127,0.30)] disabled:cursor-not-allowed disabled:opacity-70">
             {restarting ? "启动中…" : "重新审计"}
           </button>
-          <span className="text-[14px] text-[color:var(--v-t3)]">基于当前产品版本重新发起一轮审计</span>
+          <span className="text-[15px] text-[color:var(--v-t3)]">基于当前产品版本重新发起一轮审计</span>
         </div>
       ) : null}
 
@@ -364,7 +366,7 @@ export function ReportView({
             )}
           </Section>
           {report.missingFields.length > 0 ? (
-            <div className="text-[14px] text-[color:var(--v-amber-lit)]">
+            <div className="text-[15px] text-[color:var(--v-amber-lit)]">
               {`报告缺字段（显示为「${NOT_GENERATED}」）：${report.missingFields.join("、")}`}
             </div>
           ) : null}
@@ -394,7 +396,7 @@ export function QuestionHistory({
             className="rounded-lg border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.40)] p-3"
           >
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[14px] text-[color:var(--v-t3)]">{question.ordinalText}</span>
+              <span className="text-[15px] text-[color:var(--v-t3)]">{question.ordinalText}</span>
               <Chip text={question.dimensionLabel} className="text-[color:var(--v-t2)] border-[rgba(110,125,139,0.50)]" />
               <Chip
                 text={question.assessmentLabel}
@@ -405,11 +407,11 @@ export function QuestionHistory({
               {question.hasText ? question.questionText : "（问题文本未生成）"}
             </div>
             {answer ? (
-              <div className="mt-1.5 border-l-2 border-[rgba(78,143,168,0.40)] pl-2 text-[14px] leading-relaxed text-[color:var(--v-t3)]">
+              <div className="mt-1.5 border-l-2 border-[rgba(78,143,168,0.40)] pl-2 text-[15px] leading-relaxed text-[color:var(--v-t3)]">
                 {answer}
               </div>
             ) : question.answerMessageId ? (
-              <div className="mt-1.5 text-[14px] text-[color:var(--v-t3)]">已回答（回答正文未加载）</div>
+              <div className="mt-1.5 text-[15px] text-[color:var(--v-t3)]">已回答（回答正文未加载）</div>
             ) : null}
           </div>
         );
@@ -595,10 +597,10 @@ export function CurrentQuestionCard({
           回答会作为审计证据写入报告；按下 Ctrl / ⌘ + Enter 也可以提交。
         </p>
         {warning ? (
-          <div className="mt-2 text-[14px] text-[color:var(--v-amber)]">{warning}</div>
+          <div className="mt-2 text-[15px] text-[color:var(--v-amber)]">{warning}</div>
         ) : null}
         {error ? (
-          <div className="mt-2 rounded-[4px] bg-[rgba(196,87,74,0.12)] px-3 py-2 text-[14px] text-[color:var(--v-danger)]">
+          <div className="mt-2 rounded-[4px] bg-[rgba(196,87,74,0.12)] px-3 py-2 text-[15px] text-[color:var(--v-danger)]">
             {error}
           </div>
         ) : null}
@@ -695,13 +697,13 @@ export function AuditEntrySection({
                 {starting ? "启动中…" : "开始审计"}
               </button>
               {sessionLoading ? (
-                <span className="text-[14px] text-[color:var(--v-t3)]">正在读取会话…</span>
+                <span className="text-[15px] text-[color:var(--v-t3)]">正在读取会话…</span>
               ) : null}
             </div>
             {!hasSessionView ? (
-              <div className="flex flex-wrap items-center gap-2 text-[14px] text-[color:var(--v-amber-lit)]">
+              <div className="flex flex-wrap items-center gap-2 text-[15px] text-[color:var(--v-amber-lit)]">
                 <span>会话状态尚未加载，暂时无法启动审计。</span>
-                <button type="button" onClick={onReloadSession} className="min-h-[32px] rounded-md border border-[rgba(224,135,37,0.34)] px-2 text-[14px] font-medium text-[color:var(--v-amber-lit)] hover:bg-[rgba(224,135,37,0.1)]">
+                <button type="button" onClick={onReloadSession} className="min-h-[32px] rounded-md border border-[rgba(224,135,37,0.34)] px-2 text-[15px] font-medium text-[color:var(--v-amber-lit)] hover:bg-[rgba(224,135,37,0.1)]">
                   重新加载会话
                 </button>
               </div>

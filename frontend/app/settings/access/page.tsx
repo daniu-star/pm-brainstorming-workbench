@@ -79,7 +79,7 @@ export default function AccessSettingsPage() {
       id="main-content"
       className="mx-auto flex min-h-dvh w-full max-w-[1080px] flex-col gap-5 px-6 py-10"
     >
-      <PageAtmosphere photo="bg-dusk-void.jpg" light="right" tone="cool" veil={0.66} />
+      <PageAtmosphere plate="plate-paper-stack.webp" light="right" tone="cool" veil={0.70} />
       <div className="relative -mx-6 -mt-10 mb-1 h-[190px] overflow-hidden">
         <img src="/img/poster-library.jpg" alt="" className="size-full object-cover opacity-[0.92] saturate-[0.86]" />
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(13,19,26,0.04)_0%,rgba(13,19,26,0.62)_58%,rgba(13,19,26,0.96)_100%)]" />
@@ -163,23 +163,23 @@ export default function AccessSettingsPage() {
                     {item.title}
                   </h3>
                   {badge ? (
-                    <span className="shrink-0 rounded-full border border-[rgba(78,143,168,0.40)] bg-[rgba(48,107,127,0.10)] px-2 text-[14px] text-[color:var(--v-teal-lit)]">
+                    <span className="shrink-0 rounded-full border border-[rgba(78,143,168,0.40)] bg-[rgba(48,107,127,0.10)] px-2 text-[15px] text-[color:var(--v-teal-lit)]">
                       {badge}
                     </span>
                   ) : null}
                 </div>
-                <p className="mt-1 text-[14px] text-[color:var(--v-t3)]">
+                <p className="mt-1 text-[15px] text-[color:var(--v-t3)]">
                   来自 {item.owner_email} · {phaseLabel(item.phase)} · 更新于{" "}
                   {formatUpdated(item.updated_at)}
                 </p>
                 <div className="mt-3 flex flex-wrap items-center gap-2">
                   <Link
                     href={`/session/${item.session_id}`}
-                    className="inline-flex min-h-[32px] items-center rounded-lg border border-[color:var(--v-line-strong)] px-2.5 text-[14px] text-[color:var(--v-t2)] hover:bg-[rgba(255,255,255,0.06)]"
+                    className="inline-flex min-h-[32px] items-center rounded-lg border border-[color:var(--v-line-strong)] px-2.5 text-[15px] text-[color:var(--v-t2)] hover:bg-[rgba(255,255,255,0.06)]"
                   >
                     打开会话
                   </Link>
-                  <button type="button" onClick={() => void leave(item)} disabled={busyId === item.session_id} aria-label={`退出共享：${item.title}`} className="min-h-[32px] rounded-lg px-2 text-[14px] text-[color:var(--v-t3)] hover:text-[#e0a49c] disabled:opacity-70">
+                  <button type="button" onClick={() => void leave(item)} disabled={busyId === item.session_id} aria-label={`退出共享：${item.title}`} className="min-h-[32px] rounded-lg px-2 text-[15px] text-[color:var(--v-t3)] hover:text-[#e0a49c] disabled:opacity-70">
                     {busyId === item.session_id ? "处理中…" : "退出共享"}
                   </button>
                 </div>
@@ -208,11 +208,11 @@ export default function AccessSettingsPage() {
             <article key={group.id} className={CARD_CLASS}>
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="text-sm font-medium text-[color:var(--v-t1)]">{group.name}</h3>
-                <span className="rounded-full border border-[color:var(--v-line-strong)] px-2 text-[14px] text-[color:var(--v-t3)]">
+                <span className="rounded-full border border-[color:var(--v-line-strong)] px-2 text-[15px] text-[color:var(--v-t3)]">
                   {group.members.length} 人
                 </span>
               </div>
-              <p className="mt-1 text-[14px] text-[color:var(--v-t3)]">
+              <p className="mt-1 text-[15px] text-[color:var(--v-t3)]">
                 {group.members.length === 0
                   ? "还没有成员"
                   : group.members
@@ -224,7 +224,7 @@ export default function AccessSettingsPage() {
         )}
       </section>
 
-      <footer className="text-[14px] leading-5 text-[color:var(--v-t3)]">
+      <footer className="text-[15px] leading-5 text-[color:var(--v-t3)]">
         安全提醒：「可操作」成员能替你提交命令，额度与模型 Key 仍记在会话所有者名下；
         不再需要的共享请及时移除，退出共享只影响你自己。
       </footer>
@@ -237,11 +237,11 @@ function OwnedCard({ item }: { item: OwnedSession }) {
     <article className={CARD_CLASS}>
       <div className="flex flex-wrap items-center gap-2">
         <h3 className="min-w-0 flex-1 truncate text-sm font-medium text-[color:var(--v-t1)]">{item.title}</h3>
-        <span className="shrink-0 rounded-full border border-[color:var(--v-line-strong)] px-2 text-[14px] text-[color:var(--v-t3)]">
+        <span className="shrink-0 rounded-full border border-[color:var(--v-line-strong)] px-2 text-[15px] text-[color:var(--v-t3)]">
           {phaseLabel(item.phase)}
         </span>
       </div>
-      <p className="mt-1 text-[14px] text-[color:var(--v-t3)]">
+      <p className="mt-1 text-[15px] text-[color:var(--v-t3)]">
         {sharesSummary(item.shares)} · 更新于 {formatUpdated(item.updated_at)}
       </p>
       {item.shares.length > 0 ? (
@@ -249,7 +249,7 @@ function OwnedCard({ item }: { item: OwnedSession }) {
           {item.shares.map((share) => (
             <li
               key={share.email}
-              className="rounded-full border border-[color:var(--v-line-strong)] bg-[rgba(12,17,22,0.60)] px-2 py-0.5 text-[14px] text-[color:var(--v-t2)]"
+              className="rounded-full border border-[color:var(--v-line-strong)] bg-[rgba(12,17,22,0.60)] px-2 py-0.5 text-[15px] text-[color:var(--v-t2)]"
             >
               {share.email}
               <span className="ml-1 text-[color:var(--v-t3)]">{SHARE_ROLE_LABELS[share.role]}</span>
@@ -260,11 +260,11 @@ function OwnedCard({ item }: { item: OwnedSession }) {
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <Link
           href={`/session/${item.session_id}`}
-          className="inline-flex min-h-[32px] items-center rounded-lg border border-[color:var(--v-line-strong)] px-2.5 text-[14px] text-[color:var(--v-t2)] hover:bg-[rgba(255,255,255,0.06)]"
+          className="inline-flex min-h-[32px] items-center rounded-lg border border-[color:var(--v-line-strong)] px-2.5 text-[15px] text-[color:var(--v-t2)] hover:bg-[rgba(255,255,255,0.06)]"
         >
           打开会话
         </Link>
-        <span className="text-[14px] text-[color:var(--v-t3)]">改成员/角色：打开会话 →「共享」</span>
+        <span className="text-[15px] text-[color:var(--v-t3)]">改成员/角色：打开会话 →「共享」</span>
       </div>
     </article>
   );

@@ -1,12 +1,18 @@
 /**
- * 每页一套空气层：一张照片底板 + 一处主光 + 一处副光 + 缓慢漂移。
- * 只做背景，不参与布局与命中测试；prefers-reduced-motion 下自动静止。
+ * 每页一套空气层：一张材质底板（+ 可选环境视频）+ 一处主光 + 一处副光 + 颗粒。
+ * 只做背景，不参与布局与命中测试；prefers-reduced-motion 下视频不渲染、光不动。
+ *
+ * 底图优先级：media（视频，仅落地页）> plate（public/media/*.webp）> photo（public/img/*）。
  */
 export type AtmosphereTone = "teal" | "amber" | "mixed" | "cool";
 
 export interface PageAtmosphereProps {
-  /** public/img 下的文件名，不带路径 */
-  photo: string;
+  /** public/img 下的旧图，不带路径（兼容存量页面） */
+  photo?: string;
+  /** public/media 下的材质底板，不带路径 */
+  plate?: string;
+  /** 环境视频层，只有落地页用；reduced-motion 与省流时自动跳过 */
+  media?: { src: string; poster?: string };
   /** 主光来自哪一侧 */
   light?: "left" | "right";
   tone?: AtmosphereTone;
@@ -23,6 +29,8 @@ const TONE_RGB: Record<AtmosphereTone, [string, string]> = {
 
 export function PageAtmosphere({
   photo,
+  plate,
+  media,
   light = "left",
   tone = "mixed",
   veil = 0.62,
@@ -30,13 +38,25 @@ export function PageAtmosphere({
   const [primary, secondary] = TONE_RGB[tone];
   const mainAt = light === "left" ? "14% -10%" : "88% -8%";
   const secondAt = light === "left" ? "92% 104%" : "8% 106%";
+  const src = plate ? `/media/${plate}` : photo ? `/img/${photo}` : null;
 
   return (
     <div aria-hidden="true" className="atmo">
-      <div
-        className="atmo-photo"
-        style={{ backgroundImage: `url("/img/${photo}")` }}
-      />
+      {src ? (
+        <div className="atmo-photo" style={{ backgroundImage: `url("${src}")` }} />
+      ) : null}
+      {media ? (
+        <video
+          className="atmo-media"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="none"
+          poster={media.poster ? `/media/${media.poster}` : src ?? undefined}
+          src={`/media/${media.src}`}
+        />
+      ) : null}
       <div
         className="atmo-light"
         style={{

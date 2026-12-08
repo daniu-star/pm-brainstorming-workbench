@@ -121,7 +121,7 @@ export function HistoryDrawer({ isOpen, onClose }: HistoryDrawerProps) {
             <div className="m-3 rounded-[12px] border border-[rgba(196,87,74,0.34)] bg-[rgba(196,87,74,0.1)] px-3 py-2 text-xs text-[#e0a49c]" role="alert">
               <div className="flex items-start gap-2">
                 <span className="min-w-0 flex-1">{deleteError}</span>
-                <button type="button" onClick={() => setDeleteError(null)} className="shrink-0 text-[14px] text-[color:var(--v-danger-soft)] hover:text-red-100">
+                <button type="button" onClick={() => setDeleteError(null)} className="shrink-0 text-[15px] text-[color:var(--v-danger-soft)] hover:text-red-100">
                   知道了
                 </button>
               </div>
@@ -194,18 +194,18 @@ export function HistoryDrawer({ isOpen, onClose }: HistoryDrawerProps) {
                         {s.problem_statement || "未命名会话"}
                       </p>
                       <div className="flex items-center gap-2">
-                        <span className={`text-[14px] px-2 py-0.5 rounded-full border ${badge.color}`}>
+                        <span className={`text-[15px] px-2 py-0.5 rounded-full border ${badge.color}`}>
                           {badge.label}
                         </span>
                         {sharedBadge ? (
-                          <span className="text-[14px] px-2 py-0.5 rounded-full border border-[rgba(78,143,168,0.40)] bg-[rgba(48,107,127,0.10)] text-[color:var(--v-teal-lit)]">
+                          <span className="text-[15px] px-2 py-0.5 rounded-full border border-[rgba(78,143,168,0.40)] bg-[rgba(48,107,127,0.10)] text-[color:var(--v-teal-lit)]">
                             {sharedBadge}
                           </span>
                         ) : null}
-                        <span className="text-[14px] text-[color:var(--v-t3)]">
+                        <span className="text-[15px] text-[color:var(--v-t3)]">
                           {s.message_count} 条消息
                         </span>
-                        <span className="text-[14px] text-[color:var(--v-t3)] ml-auto">
+                        <span className="text-[15px] text-[color:var(--v-t3)] ml-auto">
                           {formatTime(s.created_at)}
                         </span>
                       </div>

@@ -41,7 +41,7 @@ const TONE_CLASSES: Record<"green" | "red" | "amber" | "zinc", string> = {
 
 function Badge({ text, tone = "zinc" }: { text: string; tone?: keyof typeof TONE_CLASSES }) {
   return (
-    <span className={`rounded-full border px-2 py-0.5 text-[14px] leading-relaxed ${TONE_CLASSES[tone]}`}>
+    <span className={`rounded-full border px-2 py-0.5 text-[15px] leading-relaxed ${TONE_CLASSES[tone]}`}>
       {text}
     </span>
   );
@@ -51,8 +51,8 @@ function OutputBlock({ label, text }: { label: string; text: string }) {
   if (!text) return null;
   return (
     <div className="mt-2">
-      <p className="mb-1 text-[14px] uppercase tracking-wide text-[color:var(--v-t3)]">{label}</p>
-      <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-[color:var(--v-line)] bg-[rgba(0,0,0,0.36)] p-2 text-[14px] leading-relaxed text-[color:var(--v-t2)]">
+      <p className="mb-1 text-[15px] uppercase tracking-wide text-[color:var(--v-t3)]">{label}</p>
+      <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-[color:var(--v-line)] bg-[rgba(0,0,0,0.36)] p-2 text-[15px] leading-relaxed text-[color:var(--v-t2)]">
         {text}
       </pre>
     </div>
@@ -161,7 +161,7 @@ export function SandboxPanel({ loopId, readOnly = false }: { loopId: string; rea
       className="rounded-[4px] border border-[color:var(--v-line)] bg-[var(--v-elev-2)] px-4 py-3"
     >
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-[14px] font-semibold text-[color:var(--v-t2)]">执行沙箱</h2>
+        <h2 className="text-[15px] font-semibold text-[color:var(--v-t2)]">执行沙箱</h2>
         <div className="flex flex-wrap items-center gap-2">
           <Badge
             text={status?.enabled ? "已开启" : "未开启"}
@@ -171,32 +171,32 @@ export function SandboxPanel({ loopId, readOnly = false }: { loopId: string; rea
         </div>
       </div>
 
-      <p className="mb-3 text-[14px] leading-relaxed text-[color:var(--v-t3)]">
+      <p className="mb-3 text-[15px] leading-relaxed text-[color:var(--v-t3)]">
         命令以 argv 直传（不经过 shell），在独立临时目录里执行，超时会强制结束；每次运行都作为
         <code className="mx-1 rounded bg-[rgba(0,0,0,0.36)] px-1">sandbox_run</code>
         产物留档。这是<b>进程级隔离，不是安全边界</b>，只建议在本地 / 受信环境开启。
       </p>
 
       {statusError ? (
-        <p role="alert" className="mb-3 text-[14px] leading-relaxed text-[color:var(--v-danger)]">
+        <p role="alert" className="mb-3 text-[15px] leading-relaxed text-[color:var(--v-danger)]">
           {statusError}
         </p>
       ) : null}
 
       {blockedHint ? (
-        <p className="mb-3 rounded-lg border border-[rgba(224,135,37,0.3)] bg-[rgba(224,135,37,0.1)] px-3 py-2 text-[14px] leading-relaxed text-[color:var(--v-amber)]">
+        <p className="mb-3 rounded-lg border border-[rgba(224,135,37,0.3)] bg-[rgba(224,135,37,0.1)] px-3 py-2 text-[15px] leading-relaxed text-[color:var(--v-amber)]">
           {blockedHint}
         </p>
       ) : null}
 
       {readOnly ? (
-        <p className="mb-3 rounded-lg border border-[color:var(--v-line)] bg-[rgba(255,255,255,0.04)] px-3 py-2 text-[14px] leading-relaxed text-[color:var(--v-t3)]">
+        <p className="mb-3 rounded-lg border border-[color:var(--v-line)] bg-[rgba(255,255,255,0.04)] px-3 py-2 text-[15px] leading-relaxed text-[color:var(--v-t3)]">
           历史闭环只读回看：要再执行命令，请先在「历史闭环」里切回当前闭环。
         </p>
       ) : null}
 
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
-        <label className="flex-1 text-[14px] text-[color:var(--v-t3)]">
+        <label className="flex-1 text-[15px] text-[color:var(--v-t3)]">
           命令
           <input
             aria-label="沙箱命令"
@@ -204,10 +204,10 @@ export function SandboxPanel({ loopId, readOnly = false }: { loopId: string; rea
             disabled={busy || Boolean(blockedHint) || readOnly}
             onChange={(event) => setCommand(event.target.value)}
             placeholder='例如 python -c "print(1+1)"'
-            className="mt-1 min-h-[40px] w-full rounded-lg border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.60)] px-2 font-mono text-[14px] text-[color:var(--v-t2)] disabled:opacity-60"
+            className="mt-1 min-h-[40px] w-full rounded-lg border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.60)] px-2 font-mono text-[15px] text-[color:var(--v-t2)] disabled:opacity-60"
           />
         </label>
-        <label className="text-[14px] text-[color:var(--v-t3)] sm:w-28">
+        <label className="text-[15px] text-[color:var(--v-t3)] sm:w-28">
           超时（秒）
           <input
             aria-label="超时秒数"
@@ -217,44 +217,44 @@ export function SandboxPanel({ loopId, readOnly = false }: { loopId: string; rea
             value={timeoutSeconds}
             disabled={busy || Boolean(blockedHint) || readOnly}
             onChange={(event) => setTimeoutSeconds(event.target.value)}
-            className="mt-1 min-h-[40px] w-full rounded-lg border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.60)] px-2 text-[14px] text-[color:var(--v-t2)] disabled:opacity-60"
+            className="mt-1 min-h-[40px] w-full rounded-lg border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.60)] px-2 text-[15px] text-[color:var(--v-t2)] disabled:opacity-60"
           />
         </label>
-        <button type="button" disabled={!canRun} onClick={() => void submit()} className="min-h-[40px] rounded-lg bg-[var(--v-teal)] px-3 text-[14px] font-semibold text-[var(--v-bg)] disabled:opacity-70">
+        <button type="button" disabled={!canRun} onClick={() => void submit()} className="min-h-[40px] rounded-lg bg-[var(--v-teal)] px-3 text-[15px] font-semibold text-[var(--v-bg)] disabled:opacity-70">
           {busy ? "执行中…" : "运行命令"}
         </button>
       </div>
 
       {argv.length > 0 && !blockedHint && !readOnly ? (
-        <p className="mt-2 text-[14px] leading-relaxed text-[color:var(--v-t3)]">
+        <p className="mt-2 text-[15px] leading-relaxed text-[color:var(--v-t3)]">
           将执行：<code className="rounded bg-[rgba(0,0,0,0.36)] px-1">{formatCommandLine(argv)}</code>
           {argv.some((arg) => arg.length > MAX_COMMAND_ARG_LEN) ? "（有参数超长）" : ""}
         </p>
       ) : null}
 
       {formError ? (
-        <p role="alert" className="mt-2 text-[14px] leading-relaxed text-[color:var(--v-danger)]">
+        <p role="alert" className="mt-2 text-[15px] leading-relaxed text-[color:var(--v-danger)]">
           {formError}
         </p>
       ) : null}
       {notice ? (
-        <p role="status" className="mt-2 text-[14px] leading-relaxed text-[color:var(--v-amber)]">
+        <p role="status" className="mt-2 text-[15px] leading-relaxed text-[color:var(--v-amber)]">
           {notice}
         </p>
       ) : null}
 
       <div className="mt-3 border-t border-[color:var(--v-line)] pt-3">
         <div className="mb-2 flex items-center gap-2">
-          <h3 className="text-[14px] font-semibold text-[color:var(--v-t2)]">运行记录</h3>
+          <h3 className="text-[15px] font-semibold text-[color:var(--v-t2)]">运行记录</h3>
           {runs ? <Badge text={`${runs.length} 条`} /> : <Badge text="读取中…" />}
         </div>
         {runsError ? (
-          <p role="alert" className="text-[14px] leading-relaxed text-[color:var(--v-danger)]">
+          <p role="alert" className="text-[15px] leading-relaxed text-[color:var(--v-danger)]">
             {runsError}
           </p>
         ) : null}
         {runs && runs.length === 0 && !runsError ? (
-          <p className="text-[14px] leading-relaxed text-[color:var(--v-t3)]">还没有运行记录。</p>
+          <p className="text-[15px] leading-relaxed text-[color:var(--v-t3)]">还没有运行记录。</p>
         ) : null}
         <ul className="flex flex-col gap-2">
           {(runs ?? []).map((receipt) => {
@@ -270,9 +270,9 @@ export function SandboxPanel({ loopId, readOnly = false }: { loopId: string; rea
                     text={SANDBOX_STATUS_LABELS[receipt.status] ?? receipt.status}
                     tone={SANDBOX_STATUS_TONES[receipt.status] ?? "zinc"}
                   />
-                  <code className="text-[14px] text-[color:var(--v-t2)]">{receipt.command_display}</code>
+                  <code className="text-[15px] text-[color:var(--v-t2)]">{receipt.command_display}</code>
                 </div>
-                <p className="mt-1 text-[14px] leading-relaxed text-[color:var(--v-t3)]">
+                <p className="mt-1 text-[15px] leading-relaxed text-[color:var(--v-t3)]">
                   {sandboxRunSummary(receipt)}
                   {receipt.truncated ? " · 输出已截断" : ""}
                 </p>

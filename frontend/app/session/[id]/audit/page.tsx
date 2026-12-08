@@ -1,5 +1,6 @@
 "use client";
 
+import { PageAtmosphere } from "@/components/layout/PageAtmosphere";
 import { StageTrack } from "@/components/layout/StageTrack";
 import { DimensionRail } from "@/components/audit/DimensionRail";
 
@@ -524,6 +525,7 @@ function AuditPageContent() {
 
   return (
     <div className="min-h-screen bg-transparent">
+      <PageAtmosphere plate="plate-night-window.webp" light="left" tone="teal" veil={0.64} />
       <header className="sticky top-0 z-10 flex min-h-[56px] items-center gap-3 border-b border-[color:var(--v-line-soft)] bg-[rgba(10,15,21,0.92)] px-6 backdrop-blur">
         <Link
           href={sessionIdParam ? `/session/${sessionIdParam}` : "/"}
@@ -541,7 +543,7 @@ function AuditPageContent() {
         {v2Phase === "audit_completed" && sessionIdParam ? (
           <Link
             href={`/session/${sessionIdParam}/loop`}
-            className="min-h-[36px] rounded-lg border border-[rgba(78,143,168,0.40)] bg-[rgba(48,107,127,0.15)] px-2.5 text-[14px] font-medium text-[color:var(--v-teal-lit)] hover:bg-[rgba(48,107,127,0.25)]"
+            className="min-h-[36px] rounded-lg border border-[rgba(78,143,168,0.40)] bg-[rgba(48,107,127,0.15)] px-2.5 text-[15px] font-medium text-[color:var(--v-teal-lit)] hover:bg-[rgba(48,107,127,0.25)]"
           >
             进入闭环工作室 →
           </Link>
@@ -549,7 +551,7 @@ function AuditPageContent() {
         {finished && sessionIdParam ? (
           <Link
             href={`/session/${sessionIdParam}/report`}
-            className="min-h-[36px] rounded-lg border border-[rgba(224,135,37,0.45)] bg-[rgba(224,135,37,0.12)] px-2.5 text-[14px] font-medium text-[color:var(--v-amber-lit)] hover:bg-[rgba(224,135,37,0.22)]"
+            className="min-h-[36px] rounded-lg border border-[rgba(224,135,37,0.45)] bg-[rgba(224,135,37,0.12)] px-2.5 text-[15px] font-medium text-[color:var(--v-amber-lit)] hover:bg-[rgba(224,135,37,0.22)]"
           >
             在报告页打开 →
           </Link>
@@ -755,13 +757,13 @@ function AuditPageContent() {
                         <button type="button" disabled className={`${BTN_SECONDARY} cursor-not-allowed opacity-60`}>
                           结束审计并生成报告
                         </button>
-                        <span className="text-[14px] leading-relaxed text-[color:var(--v-t3)]">
+                        <span className="text-[15px] leading-relaxed text-[color:var(--v-t3)]">
                           {`至少回答 ${MIN_ANSWERS_TO_END} 题后才能生成报告（当前 ${answeredNow}/${MIN_ANSWERS_TO_END}）`}
                         </span>
                       </div>
                     )
                   ) : (
-                    <span className="text-[14px] leading-relaxed text-[color:var(--v-t3)]">
+                    <span className="text-[15px] leading-relaxed text-[color:var(--v-t3)]">
                       审计还在准备中，可取消但暂不能结束并生成报告。
                     </span>
                   )}
