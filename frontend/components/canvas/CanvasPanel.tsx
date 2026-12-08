@@ -36,13 +36,13 @@ interface NodeKindMeta {
 
 const NODE_KIND_META: Record<string, NodeKindMeta> = {
   problem: { label: "问题", icon: CrosshairIcon, tone: "text-[#e0a49c]" },
-  user: { label: "用户", icon: UserIcon, tone: "text-sky-300" },
+  user: { label: "用户", icon: UserIcon, tone: "text-[color:var(--v-t2)]" },
   option: { label: "方案", icon: LayersIcon, tone: "text-[color:var(--v-teal-lit)]" },
   risk: { label: "风险", icon: ShieldIcon, tone: "text-[color:var(--v-amber)]" },
-  assumption: { label: "假设", icon: BrainIcon, tone: "text-violet-300" },
+  assumption: { label: "假设", icon: BrainIcon, tone: "text-[color:var(--v-t3)]" },
   question: { label: "问题", icon: SearchIcon, tone: "text-[color:var(--v-sage)]" },
-  experiment: { label: "实验", icon: PlayIcon, tone: "text-teal-300" },
-  decision: { label: "决策", icon: ArrowRightIcon, tone: "text-orange-300" },
+  experiment: { label: "实验", icon: PlayIcon, tone: "text-[color:var(--v-teal-lit)]" },
+  decision: { label: "决策", icon: ArrowRightIcon, tone: "text-[color:var(--v-amber)]" },
   claim: { label: "论断", icon: SignalIcon, tone: "text-[color:var(--v-t2)]" },
 };
 
@@ -187,7 +187,7 @@ function DecisionNodeAction({ node }: { node: CanvasNode }) {
         </label>
       ) : null}
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" onClick={() => void handleConfirm()} disabled={!gate.enabled || pending} title={gate.reason ?? undefined} className="min-h-[36px] px-3 text-xs font-medium rounded-lg border border-orange-500/40 bg-orange-600/20 text-orange-200 hover:bg-orange-600/30 disabled:opacity-70 disabled:cursor-not-allowed inline-flex items-center gap-1.5">
+        <button type="button" onClick={() => void handleConfirm()} disabled={!gate.enabled || pending} title={gate.reason ?? undefined} className="min-h-[36px] px-3 text-[13px] font-medium rounded-[4px] border border-[rgba(224,135,37,0.40)] bg-[rgba(224,135,37,0.10)] text-[color:var(--v-amber)] hover:bg-[rgba(224,135,37,0.18)] disabled:opacity-70 disabled:cursor-not-allowed inline-flex items-center gap-1.5">
           {pending ? (
             <span className="w-3 h-3 rounded-full border-2 border-current border-t-transparent animate-spin" />
           ) : null}
@@ -240,7 +240,7 @@ function CanvasNodeCard({ node, root = false }: { node: CanvasNode; root?: boole
             ) : null}
             {unverifiedNumbers.length > 0 ? (
               <span
-                className="text-[15px] leading-none px-1.5 py-0.5 rounded-full border border-orange-500/40 bg-orange-500/10 text-orange-300"
+                className="text-[13px] leading-none px-1.5 py-0.5 rounded-[3px] border border-[rgba(224,135,37,0.40)] bg-[rgba(224,135,37,0.10)] text-[color:var(--v-amber)]"
                 title={node.verification_suggestion ?? "来源中找不到这些数字，请补充出处与统计日期"}
               >
                 数字未验证 {unverifiedNumbers.join("、")}

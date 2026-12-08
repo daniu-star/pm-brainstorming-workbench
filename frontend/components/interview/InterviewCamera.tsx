@@ -28,10 +28,10 @@ const MEASUREMENT_ARIA: Record<MeasurementStatus, string> = {
 /** B096：missing 用 amber、away 用 orange 区分 */
 const MEASUREMENT_STYLES: Record<MeasurementStatus, string> = {
   loading: "bg-black/55 text-[color:var(--v-teal-lit)]",
-  normal: "bg-emerald-950/75 text-[color:var(--v-sage)]",
-  missing: "bg-amber-950/80 text-[color:var(--v-amber-lit)]",
-  multiple: "bg-red-950/80 text-[#e0a49c]",
-  away: "bg-orange-950/80 text-orange-200",
+  normal: "bg-[rgba(18,26,30,0.78)] text-[color:var(--v-sage)]",
+  missing: "bg-[rgba(28,24,16,0.80)] text-[color:var(--v-amber-lit)]",
+  multiple: "bg-[rgba(30,18,18,0.80)] text-[#e0a49c]",
+  away: "bg-[rgba(28,22,18,0.80)] text-[color:var(--v-amber-lit)]",
 };
 
 /** B044：校准建议持续时长（与 baselineLearnMs 对齐） */

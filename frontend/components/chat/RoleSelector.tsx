@@ -26,10 +26,10 @@ export function RoleSelector() {
               aria-pressed={selected}
               className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border transition-all duration-200 disabled:opacity-70 disabled:cursor-not-allowed hover:scale-105 active:scale-95 shrink-0 min-h-[44px] focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-offset-dark-900"
               style={{
-                color: role.color,
-                borderColor: selected ? role.color : `${role.color}30`,
-                backgroundColor: selected ? `${role.color}2e` : `${role.color}0a`,
-                boxShadow: selected ? `0 0 0 1px ${role.color}55` : undefined,
+                color: selected ? "var(--v-t1)" : "var(--v-t2)",
+                borderColor: selected ? "rgba(224,135,37,0.72)" : "rgba(206,224,242,0.24)",
+                backgroundColor: selected ? "rgba(224,135,37,0.14)" : "transparent",
+                boxShadow: selected ? "0 0 0 1px rgba(224,135,37,0.35)" : undefined,
               }}
               aria-label={`向 ${role.name} 提问${selected ? "（当前定向对象）" : ""}`}
             >

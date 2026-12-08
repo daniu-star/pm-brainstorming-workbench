@@ -60,7 +60,7 @@ export function MessageBubble({ message, isStreaming }: Props) {
       {/* Avatar：8 位角色用实拍头像，外圈用角色色做细环，不再用描边卡片 */}
       <div
         className="mt-0.5 h-10 w-10 shrink-0 overflow-hidden rounded-full"
-        style={{ boxShadow: `0 0 0 1.5px ${roleInfo?.color || "#52525b"}55` }}
+        style={{ boxShadow: "0 0 0 1px rgba(206,224,242,0.26)" }}
       >
         {roleName ? (
           <img
@@ -82,7 +82,7 @@ export function MessageBubble({ message, isStreaming }: Props) {
         <div className="mb-1 flex items-center gap-2">
           <span
             className="text-[13px] font-semibold leading-none"
-            style={{ color: roleInfo?.color || "#a1a1aa" }}
+            style={{ color: "var(--v-t2)" }}
           >
             {roleInfo?.name || roleName || "未知角色"}
           </span>
@@ -92,7 +92,7 @@ export function MessageBubble({ message, isStreaming }: Props) {
         {/* 气泡：改用更宽的引线式容器（左侧 2px 色条），而不是又一圈描边卡 */}
         <div
           className={`rounded-[10px] bg-[var(--v-card)] py-2.5 pl-3 pr-4 ${isStreaming ? "streaming-cursor" : ""}`}
-          style={{ borderLeft: `2px solid ${roleInfo?.color || "#52525b"}66` }}
+          style={{ borderLeft: "2px solid rgba(206,224,242,0.18)" }}
         >
           <div className="msg-body max-w-none text-[15px] leading-[1.78] text-[color:var(--v-t2)]">
             <ReactMarkdown>{message.content}</ReactMarkdown>

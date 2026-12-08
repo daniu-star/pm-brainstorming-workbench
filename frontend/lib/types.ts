@@ -41,37 +41,43 @@ export interface RoleInfo {
   color: string;
 }
 
+/**
+ * 角色识别靠照片 + 名字，不靠色相：全站只有一个主色（青）与一个灯色（琥珀）。
+ * 这里保留 color 字段只为兼容旧调用点，取值统一压到同一条低彩度色阶上，
+ * 避免「八个角色八种颜色」把一屏撑成调色盘。
+ */
+const ROLE_INK = "#8b98a5";
 export const ROLES: RoleInfo[] = [
-  { id: "ops", name: "产品经理", color: "#4e8fa8" },
-  { id: "designer", name: "前端设计师", color: "#8a86c8" },
-  { id: "art", name: "美术组", color: "#c08a5e" },
-  { id: "cto", name: "服务端开发", color: "#5f8f6f" },
-  { id: "client_dev", name: "客户端开发", color: "#6f9aa8" },
-  { id: "algo", name: "算法组", color: "#9a8fb0" },
-  { id: "qa", name: "测试组", color: "#b08a8a" },
-  { id: "user", name: "用户", color: "#c0a070" },
+  { id: "ops", name: "产品经理", color: ROLE_INK },
+  { id: "designer", name: "前端设计师", color: ROLE_INK },
+  { id: "art", name: "美术组", color: ROLE_INK },
+  { id: "cto", name: "服务端开发", color: ROLE_INK },
+  { id: "client_dev", name: "客户端开发", color: ROLE_INK },
+  { id: "algo", name: "算法组", color: ROLE_INK },
+  { id: "qa", name: "测试组", color: ROLE_INK },
+  { id: "user", name: "用户", color: ROLE_INK },
 ];
 
 export const ROLE_MAP: Record<string, RoleInfo> = {};
 ROLES.forEach((r) => (ROLE_MAP[r.id] = r));
 // Chinese aliases for all core roles（旧名保留，兼容历史消息）
-ROLE_MAP["产品经理"] = { id: "ops", name: "产品经理", color: "#4e8fa8" };
-ROLE_MAP["运营负责人"] = { id: "ops", name: "产品经理", color: "#4e8fa8" };
-ROLE_MAP["前端设计师"] = { id: "designer", name: "前端设计师", color: "#8a86c8" };
-ROLE_MAP["设计师"] = { id: "designer", name: "前端设计师", color: "#8a86c8" };
-ROLE_MAP["美术组"] = { id: "art", name: "美术组", color: "#c08a5e" };
-ROLE_MAP["服务端开发"] = { id: "cto", name: "服务端开发", color: "#5f8f6f" };
-ROLE_MAP["技术负责人"] = { id: "cto", name: "服务端开发", color: "#5f8f6f" };
-ROLE_MAP["客户端开发"] = { id: "client_dev", name: "客户端开发", color: "#6f9aa8" };
-ROLE_MAP["算法组"] = { id: "algo", name: "算法组", color: "#9a8fb0" };
-ROLE_MAP["测试组"] = { id: "qa", name: "测试组", color: "#b08a8a" };
-ROLE_MAP["用户"] = { id: "user", name: "用户", color: "#c0a070" };
-ROLE_MAP["目标用户"] = { id: "user", name: "用户", color: "#c0a070" };
+ROLE_MAP["产品经理"] = { id: "ops", name: "产品经理", color: ROLE_INK };
+ROLE_MAP["运营负责人"] = { id: "ops", name: "产品经理", color: ROLE_INK };
+ROLE_MAP["前端设计师"] = { id: "designer", name: "前端设计师", color: ROLE_INK };
+ROLE_MAP["设计师"] = { id: "designer", name: "前端设计师", color: ROLE_INK };
+ROLE_MAP["美术组"] = { id: "art", name: "美术组", color: ROLE_INK };
+ROLE_MAP["服务端开发"] = { id: "cto", name: "服务端开发", color: ROLE_INK };
+ROLE_MAP["技术负责人"] = { id: "cto", name: "服务端开发", color: ROLE_INK };
+ROLE_MAP["客户端开发"] = { id: "client_dev", name: "客户端开发", color: ROLE_INK };
+ROLE_MAP["算法组"] = { id: "algo", name: "算法组", color: ROLE_INK };
+ROLE_MAP["测试组"] = { id: "qa", name: "测试组", color: ROLE_INK };
+ROLE_MAP["用户"] = { id: "user", name: "用户", color: ROLE_INK };
+ROLE_MAP["目标用户"] = { id: "user", name: "用户", color: ROLE_INK };
 // Coach and interviewer get their own ids (not aliased to "user")
-ROLE_MAP["coach"] = { id: "coach", name: "产品教练", color: "#f59e0b" };
-ROLE_MAP["产品教练"] = { id: "coach", name: "产品教练", color: "#f59e0b" };
-ROLE_MAP["interviewer"] = { id: "interviewer", name: "AI 面试官", color: "#ef4444" };
-ROLE_MAP["AI面试官"] = { id: "interviewer", name: "AI 面试官", color: "#ef4444" };
+ROLE_MAP["coach"] = { id: "coach", name: "产品教练", color: ROLE_INK };
+ROLE_MAP["产品教练"] = { id: "coach", name: "产品教练", color: ROLE_INK };
+ROLE_MAP["interviewer"] = { id: "interviewer", name: "AI 面试官", color: ROLE_INK };
+ROLE_MAP["AI面试官"] = { id: "interviewer", name: "AI 面试官", color: ROLE_INK };
 
 export interface SessionSummary {
   id: string;
@@ -86,13 +92,13 @@ export interface SessionSummary {
 }
 
 export const TYPE_CONFIG: Record<string, { label: string; color: string; bg: string }> = {
-  feature:  { label: "功能", color: "#22c55e", bg: "#22c55e18" },
-  risk:     { label: "风险", color: "#ef4444", bg: "#ef444418" },
-  question: { label: "问题", color: "#f59e0b", bg: "#f59e0b18" },
-  insight:  { label: "洞察", color: "#06b6d4", bg: "#06b6d418" },
+  feature:  { label: "功能", color: "#7fa98c", bg: "#7fa98c18" },
+  risk:     { label: "风险", color: "#c4574a", bg: "#c4574a18" },
+  question: { label: "问题", color: "#e08725", bg: "#e0872518" },
+  insight:  { label: "洞察", color: "#4e8fa8", bg: "#4e8fa818" },
   // Chinese aliases
-  "功能": { label: "功能", color: "#22c55e", bg: "#22c55e18" },
-  "风险": { label: "风险", color: "#ef4444", bg: "#ef444418" },
-  "问题": { label: "问题", color: "#f59e0b", bg: "#f59e0b18" },
-  "洞察": { label: "洞察", color: "#06b6d4", bg: "#06b6d418" },
+  "功能": { label: "功能", color: "#7fa98c", bg: "#7fa98c18" },
+  "风险": { label: "风险", color: "#c4574a", bg: "#c4574a18" },
+  "问题": { label: "问题", color: "#e08725", bg: "#e0872518" },
+  "洞察": { label: "洞察", color: "#4e8fa8", bg: "#4e8fa818" },
 };

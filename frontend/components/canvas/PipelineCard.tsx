@@ -32,8 +32,8 @@ export function PipelineCard({ branch }: Props) {
       {/* Leaves */}
       <div className="flex-1 px-2 py-2 space-y-1">
         {visibleLeaves.map((leaf, j) => {
-          const roleColor = ROLE_MAP[leaf.source_role]?.color || "#6b7280";
-          const cfg = TYPE_CONFIG[leaf.type] || { label: leaf.type, color: "#6b7280", bg: "#6b728018" };
+          const roleColor = ROLE_MAP[leaf.source_role]?.color || "#8b98a5";
+          const cfg = TYPE_CONFIG[leaf.type] || { label: leaf.type, color: "#8b98a5", bg: "#8b98a518" };
           return (
             <div key={j} className="flex items-start gap-2 px-2 py-1.5 rounded-md hover:bg-[rgba(27,32,42,0.30)] transition-colors group">
               <img

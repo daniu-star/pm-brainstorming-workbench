@@ -79,19 +79,19 @@ export function EvidenceForm({ numbers, suggestion, busy = false, onCancel, onSu
   };
 
   return (
-    <div className="rounded-lg border border-orange-500/30 bg-orange-500/5 p-3">
-      <div className="text-xs font-medium text-orange-300">
+    <div className="rounded-[4px] border-l-2 border-[rgba(224,135,37,0.55)] bg-[rgba(224,135,37,0.05)] p-3 pl-3">
+      <div className="text-[13px] font-medium text-[color:var(--v-amber)]">
         补充来源{numbersText ? `：${numbersText}` : ""}
       </div>
       {suggestion ? (
-        <div className="mt-1 text-[15px] leading-relaxed text-orange-200/70">{suggestion}</div>
+        <div className="mt-1 text-[15px] leading-relaxed text-[color:var(--v-t2)]">{suggestion}</div>
       ) : null}
       <div className="mt-2 space-y-2">
         <label className="block text-[15px] text-[color:var(--v-t3)]">
           证据标题（可选）
           <input
             aria-label="证据标题"
-            className="mt-1 w-full rounded border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.60)] px-2 py-1.5 text-xs text-[color:var(--v-t2)] outline-none focus:border-orange-500/60"
+            className="mt-1 w-full rounded border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.60)] px-2 py-1.5 text-xs text-[color:var(--v-t2)] outline-none focus:border-[color:var(--v-amber)]"
             placeholder="例如：3 家客户 2 周试用的实测工时"
             value={title}
             onChange={(event) => setTitle(event.target.value)}
@@ -119,7 +119,7 @@ export function EvidenceForm({ numbers, suggestion, busy = false, onCancel, onSu
           </div>
           <textarea
             aria-label="证据摘录"
-            className="mt-1 min-h-[72px] w-full rounded border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.60)] px-2 py-1.5 text-xs leading-relaxed text-[color:var(--v-t2)] outline-none focus:border-orange-500/60"
+            className="mt-1 min-h-[72px] w-full rounded border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.60)] px-2 py-1.5 text-xs leading-relaxed text-[color:var(--v-t2)] outline-none focus:border-[color:var(--v-amber)]"
             placeholder="把这几个数字对应的原文写进来：谁实测的、多少、统计区间（例如「2026-11 试点 3 家客户，对账从 6 小时降到 2 小时」）"
             value={excerpt}
             onChange={(event) => setExcerpt(event.target.value)}
@@ -134,7 +134,7 @@ export function EvidenceForm({ numbers, suggestion, busy = false, onCancel, onSu
             <input
               aria-label="统计日期"
               type="date"
-              className="mt-1 w-full rounded border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.60)] px-2 py-1.5 text-xs text-[color:var(--v-t2)] outline-none focus:border-orange-500/60"
+              className="mt-1 w-full rounded border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.60)] px-2 py-1.5 text-xs text-[color:var(--v-t2)] outline-none focus:border-[color:var(--v-amber)]"
               value={sourceDate}
               onChange={(event) => setSourceDate(event.target.value)}
             />
@@ -143,7 +143,7 @@ export function EvidenceForm({ numbers, suggestion, busy = false, onCancel, onSu
             来源链接（可选）
             <input
               aria-label="来源链接"
-              className="mt-1 w-full rounded border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.60)] px-2 py-1.5 text-xs text-[color:var(--v-t2)] outline-none focus:border-orange-500/60"
+              className="mt-1 w-full rounded border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.60)] px-2 py-1.5 text-xs text-[color:var(--v-t2)] outline-none focus:border-[color:var(--v-amber)]"
               placeholder="https://…"
               value={sourceUri}
               onChange={(event) => setSourceUri(event.target.value)}
@@ -157,7 +157,7 @@ export function EvidenceForm({ numbers, suggestion, busy = false, onCancel, onSu
         </div>
       ) : null}
       <div className="mt-2 flex items-center gap-2">
-        <button type="button" className="min-h-[40px] rounded bg-orange-600/80 px-3 text-xs font-medium text-[color:var(--v-t1)] disabled:opacity-70" disabled={busy} onClick={submit}>
+        <button type="button" className="min-h-[40px] rounded-[4px] bg-[rgba(224,135,37,0.22)] px-3 text-[13px] font-medium text-[color:var(--v-t1)] disabled:opacity-70" disabled={busy} onClick={submit}>
           {busy ? "保存中…" : "保存证据"}
         </button>
         <button type="button" className="min-h-[40px] rounded border border-[color:var(--v-line)] px-3 text-xs text-[color:var(--v-t2)]" onClick={onCancel}>

@@ -82,8 +82,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             key={item.id}
             className={`msg-enter rounded-lg border px-4 py-2.5 text-sm shadow-lg backdrop-blur ${
               item.kind === "success"
-                ? "border-[rgba(127,169,140,0.30)] bg-emerald-950/85 text-[color:var(--v-sage)]"
-                : "border-[rgba(196,87,74,0.30)] bg-red-950/85 text-[#e0a49c]"
+                ? "border-[rgba(127,169,140,0.30)] bg-[rgba(18,26,30,0.96)] text-[color:var(--v-sage)]"
+                : "border-[rgba(196,87,74,0.30)] bg-[rgba(26,18,18,0.96)] text-[#e0a49c]"
             }`}
           >
             {item.message}

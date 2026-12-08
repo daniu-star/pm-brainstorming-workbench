@@ -46,8 +46,8 @@ export function DiscussionRoster({ activeRole, compact = false }: Props) {
                 }`}
                 style={{
                   boxShadow: active
-                    ? `0 0 0 2px ${role.color}, 0 0 14px ${role.color}55`
-                    : `0 0 0 1px ${role.color}44`,
+                    ? "0 0 0 2px #e08725, 0 0 14px rgba(224,135,37,0.36)"
+                    : "0 0 0 1px rgba(206,224,242,0.28)",
                 }}
                 role="img"
                 aria-label={active ? `${label} 正在发言` : label}

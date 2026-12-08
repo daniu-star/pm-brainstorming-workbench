@@ -20,7 +20,7 @@ const STAGE_LABELS: Record<MessageStage, string> = {
 };
 
 const STAGE_COLORS: Record<MessageStage, string> = {
-  clarify: "text-sky-300 border-sky-500/30 bg-sky-500/10",
+  clarify: "text-[color:var(--v-t2)] border-[rgba(206,224,242,0.24)] bg-transparent",
   brainstorm: "text-[color:var(--v-teal-lit)] border-[rgba(78,143,168,0.30)] bg-[rgba(78,143,168,0.10)]",
   audit: "text-[#e0a49c] border-[rgba(196,87,74,0.3)] bg-[rgba(196,87,74,0.1)]",
   system: "text-[color:var(--v-t3)] border-[rgba(110,125,139,0.40)] bg-[rgba(183,205,229,0.20)]",
@@ -194,7 +194,7 @@ export function MessageList() {
                 <div key={r.id} className="flex flex-col items-center gap-1.5">
                   <div
                     className="w-10 h-10 rounded-full overflow-hidden bg-[var(--v-card)]"
-                    style={{ border: `1.5px solid ${r.color}30` }}
+                    style={{ border: "1px solid rgba(206,224,242,0.22)" }}
                   >
                     <img
                       src={getRoleAvatarSrc(r.id)}
