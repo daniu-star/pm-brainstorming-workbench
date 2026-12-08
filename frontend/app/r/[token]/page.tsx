@@ -84,13 +84,13 @@ export default function PublicReportPage() {
 
       <main className="mx-auto w-full max-w-[900px] px-4 py-6">
         {loading ? (
-          <div className="rounded-[12px] border border-[color:var(--v-line)] bg-[var(--v-card)] p-6 text-sm text-[color:var(--v-t3)]">
+          <div className="rounded-[4px] bg-[rgba(255,255,255,0.028)] p-6 text-sm text-[color:var(--v-t3)]">
             正在读取报告…
           </div>
         ) : null}
 
         {error ? (
-          <div className="rounded-[12px] border border-[rgba(196,87,74,0.32)] bg-[rgba(196,87,74,0.10)] p-6">
+          <div className="rounded-[4px] border border-[rgba(196,87,74,0.32)] bg-[rgba(196,87,74,0.10)] p-6">
             <h1 className="text-base font-semibold text-[color:var(--v-t1)]">这份报告打不开</h1>
             <p className="mt-2 text-sm leading-6 text-[color:var(--v-t2)]">{error}</p>
             <p className="mt-2 text-[13px] text-[color:var(--v-t3)]">
@@ -108,7 +108,7 @@ export default function PublicReportPage() {
         {audit && finished ? <ReportView audit={audit} readOnly /> : null}
 
         {audit && !finished ? (
-          <div className="rounded-[12px] border border-[color:var(--v-line)] bg-[var(--v-card)] p-6">
+          <div className="rounded-[4px] bg-[rgba(255,255,255,0.028)] p-6">
             <h1 className="text-lg font-semibold text-[color:var(--v-t1)]">这份审计还没结束</h1>
             <p className="mt-2 text-sm leading-6 text-[color:var(--v-t3)]">
               当前状态为「{audit.statusLabel}」，结论尚未生成。等所有者结束后再打开这个链接。

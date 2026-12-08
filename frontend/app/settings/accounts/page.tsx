@@ -26,7 +26,7 @@ import {
   type LoginAccount,
 } from "@/lib/accounts";
 
-const CARD_CLASS = "rounded-[12px] border border-[color:var(--v-line)] bg-[var(--v-card)] p-4";
+const CARD_CLASS = "rounded-[4px] bg-[rgba(255,255,255,0.028)] p-4";
 const INPUT_CLASS =
   "w-full min-h-[40px] rounded-lg border border-[color:var(--v-line-strong)] bg-[var(--v-bg)] px-3 text-sm text-[color:var(--v-t1)] placeholder:text-[color:var(--v-dim)] focus:border-[rgba(78,143,168,0.60)] focus:outline-none";
 const BUTTON_CLASS =

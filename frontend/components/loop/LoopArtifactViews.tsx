@@ -203,7 +203,7 @@ export function PrototypeView({ prototype }: { prototype: PrototypeSpec | null }
         </div>
       </div>
       {prototype.requires_human_build ? (
-        <p className="rounded-[12px] border border-[rgba(224,135,37,0.26)] bg-[rgba(224,135,37,0.08)] px-3 py-2 text-[14px] leading-relaxed text-[color:var(--v-amber)]">
+        <p className="rounded-[4px] border border-[rgba(224,135,37,0.26)] bg-[rgba(224,135,37,0.08)] px-3 py-2 text-[14px] leading-relaxed text-[color:var(--v-amber)]">
           原型代码由模型生成，未在真实环境构建运行；落地前需人工搭环境、补依赖并自测。
         </p>
       ) : null}
@@ -256,7 +256,7 @@ export function TestReportView({ report }: { report: LoopTestReport | null }) {
         ))}
       </div>
       {report.simulated ? (
-        <p className="rounded-[12px] border border-[rgba(224,135,37,0.26)] bg-[rgba(224,135,37,0.08)] px-3 py-2 text-[14px] leading-relaxed text-[color:var(--v-amber)]">
+        <p className="rounded-[4px] border border-[rgba(224,135,37,0.26)] bg-[rgba(224,135,37,0.08)] px-3 py-2 text-[14px] leading-relaxed text-[color:var(--v-amber)]">
           本报告为模拟执行结果（simulated），不等于真实构建/运行通过，交付前需人工复测。
         </p>
       ) : null}

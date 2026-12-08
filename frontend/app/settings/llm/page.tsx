@@ -36,13 +36,13 @@ export default function LlmSettingsPage() {
 
       <SettingsTabs current="llm" />
 
-      <section className="rounded-[12px] border border-[color:var(--v-line)] bg-[var(--v-card)] p-5">
+      <section className="rounded-[4px] bg-[rgba(255,255,255,0.028)] p-5">
         <LlmConfigForm />
       </section>
 
       <QuotaMeter />
 
-      <section className="rounded-[12px] border border-[rgba(183,205,229,0.80)] bg-[rgba(12,17,22,0.60)] p-4 text-xs leading-6 text-[color:var(--v-t3)]">
+      <section className="rounded-[4px] border border-[rgba(183,205,229,0.80)] bg-[rgba(12,17,22,0.60)] p-4 text-xs leading-6 text-[color:var(--v-t3)]">
         <p className="font-medium text-[color:var(--v-t3)]">怎么拿到 Key</p>
         <p className="mt-1">
           DeepSeek：登录 platform.deepseek.com 创建 API Key，接口地址填 https://api.deepseek.com/v1，模型填

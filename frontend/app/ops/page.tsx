@@ -67,7 +67,7 @@ function Card({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-[12px] border border-[color:var(--v-line)] bg-[var(--v-card)] p-4">
+    <section className="rounded-[4px] bg-[rgba(255,255,255,0.028)] p-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-sm font-semibold text-[color:var(--v-t1)]">{title}</h2>
         {badge ? <Badge text={badge} tone={tone} /> : null}
@@ -166,7 +166,7 @@ function OpsPageContent() {
       </header>
 
       {loadError ? (
-        <p role="alert" className="rounded-[12px] border border-[rgba(140,58,49,0.40)] bg-[rgba(196,87,74,0.1)] px-4 py-3 text-[14px] leading-relaxed text-[#e0a49c]">
+        <p role="alert" className="rounded-[4px] border border-[rgba(140,58,49,0.40)] bg-[rgba(196,87,74,0.1)] px-4 py-3 text-[14px] leading-relaxed text-[#e0a49c]">
           {loadError}
           {loadError.includes("请先登录") || loadError.includes("登录") ? "（请先登录再访问 /ops）" : ""}
         </p>
@@ -175,7 +175,7 @@ function OpsPageContent() {
       {anonymousNote ? (
         <p
           role="status"
-          className="rounded-[12px] border border-[rgba(224,135,37,0.3)] bg-[rgba(224,135,37,0.10)] px-4 py-3 text-[14px] leading-relaxed text-[color:var(--v-amber-lit)]"
+          className="rounded-[4px] border border-[rgba(224,135,37,0.3)] bg-[rgba(224,135,37,0.10)] px-4 py-3 text-[14px] leading-relaxed text-[color:var(--v-amber-lit)]"
         >
           {anonymousNote}
         </p>
@@ -251,7 +251,7 @@ function OpsPageContent() {
         </Card>
       </div>
 
-      <section className="rounded-[12px] border border-[rgba(183,205,229,0.80)] bg-[rgba(12,17,22,0.60)] p-4 text-[14px] leading-6 text-[color:var(--v-t3)]">
+      <section className="rounded-[4px] border border-[rgba(183,205,229,0.80)] bg-[rgba(12,17,22,0.60)] p-4 text-[14px] leading-6 text-[color:var(--v-t3)]">
         <p className="font-medium text-[color:var(--v-t3)]">常见问题的排查顺序</p>
         <ol className="mt-1 list-decimal space-y-1 pl-5">
           <li>「发消息一直没反应」→ 看 Worker 是否 stalled；stalled 时按提示重启 Worker。</li>

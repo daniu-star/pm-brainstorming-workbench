@@ -462,7 +462,7 @@ function LoopPageContent() {
       </header>
 
       <main className="mx-auto w-full max-w-[1080px] space-y-3 px-4 py-4">
-        <figure className="relative overflow-hidden rounded-[12px] border border-[color:var(--v-line)]">
+        <figure className="relative overflow-hidden rounded-[4px] border border-[color:var(--v-line)]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/img/poster-loop.jpg"
@@ -481,17 +481,17 @@ function LoopPageContent() {
           </figcaption>
         </figure>
         {notice ? (
-          <div className="rounded-[12px] border border-[rgba(84,122,95,0.40)] bg-[rgba(52,80,63,0.20)] px-3 py-2 text-xs text-[color:var(--v-sage)]">
+          <div className="rounded-[4px] border border-[rgba(84,122,95,0.40)] bg-[rgba(52,80,63,0.20)] px-3 py-2 text-xs text-[color:var(--v-sage)]">
             {notice}
           </div>
         ) : null}
         {actionError ? (
-          <div className="rounded-[12px] border border-[rgba(196,87,74,0.3)] bg-[rgba(196,87,74,0.1)] px-3 py-2 text-xs text-[color:var(--v-danger)]">
+          <div className="rounded-[4px] border border-[rgba(196,87,74,0.3)] bg-[rgba(196,87,74,0.1)] px-3 py-2 text-xs text-[color:var(--v-danger)]">
             {actionError}
           </div>
         ) : null}
         {stateWarnings.length > 0 ? (
-          <div className="flex items-start gap-2 rounded-[12px] border border-[rgba(224,135,37,0.26)] bg-[rgba(224,135,37,0.08)] px-3 py-2 text-xs text-[color:var(--v-amber)]">
+          <div className="flex items-start gap-2 rounded-[4px] border border-[rgba(224,135,37,0.26)] bg-[rgba(224,135,37,0.08)] px-3 py-2 text-xs text-[color:var(--v-amber)]">
             <span className="min-w-0 flex-1">{stateWarnings[stateWarnings.length - 1]}</span>
             <button type="button" onClick={clearStateWarnings} className="shrink-0 text-[color:var(--v-amber-lit)] hover:text-[color:var(--v-amber-lit)]" aria-label="关闭告警">
               关闭

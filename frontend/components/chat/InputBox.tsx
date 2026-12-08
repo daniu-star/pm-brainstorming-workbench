@@ -165,7 +165,7 @@ export function InputBox() {
                   ? "回答产品教练的问题"
                   : "输入你的想法或追问"
             }
-            className="w-full bg-[var(--v-card)] border border-[color:var(--v-line)] rounded-[12px] px-4 py-2.5 text-sm text-[color:var(--v-t2)] placeholder-[rgba(154,166,178,1)] resize-none focus:outline-none focus:border-[rgba(78,143,168,0.50)] focus:ring-2 focus:ring-[rgba(78,143,168,0.30)] transition-all"
+            className="w-full bg-[var(--v-card)] border border-[color:var(--v-line)] rounded-[4px] px-4 py-2.5 text-sm text-[color:var(--v-t2)] placeholder-[rgba(154,166,178,1)] resize-none focus:outline-none focus:border-[rgba(78,143,168,0.50)] focus:ring-2 focus:ring-[rgba(78,143,168,0.30)] transition-all"
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();
@@ -191,7 +191,7 @@ export function InputBox() {
           onClick={handleSend}
           disabled={!input.trim() || isStreaming}
           aria-label="发送消息"
-          className="shrink-0 w-12 h-12 min-w-[48px] min-h-[48px] bg-[var(--v-teal)] hover:bg-[var(--v-teal-deep)] disabled:bg-[rgba(255,255,255,0.08)] disabled:text-[color:var(--v-t3)] text-[color:var(--v-t1)] rounded-[12px] transition-all duration-200 flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-[rgba(78,143,168,0.50)] focus:ring-offset-2 focus:ring-offset-dark-900"
+          className="shrink-0 w-12 h-12 min-w-[48px] min-h-[48px] bg-[var(--v-teal)] hover:bg-[var(--v-teal-deep)] disabled:bg-[rgba(255,255,255,0.08)] disabled:text-[color:var(--v-t3)] text-[color:var(--v-t1)] rounded-[4px] transition-all duration-200 flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-[rgba(78,143,168,0.50)] focus:ring-offset-2 focus:ring-offset-dark-900"
         >
           <SendIcon size={18} />
         </button>

@@ -10,9 +10,9 @@
   --v-bg: rgba(13, 19, 26, 0.72);
   --v-bg-hi: rgba(22, 30, 40, 0.97);
   --v-bg-lo: rgba(6, 10, 14, 0.98);
-  --v-card: #222d3b;
-  --v-card-raised: #243040;
-  --v-card-solid: #202a35;
+  --v-card: #1a232e;
+  --v-card-raised: #1f2934;
+  --v-card-solid: #171f28;
   --v-line: rgba(206, 224, 242, 0.42);
   --v-line-soft: rgba(206, 224, 242, 0.28);
   --v-line-strong: rgba(206, 224, 242, 0.52);
@@ -190,22 +190,53 @@ h3 {
 
 /* ---- surfaces -------------------------------------------------------- */
 .surface {
-  background: var(--v-card);
-  border: 1px solid var(--v-line);
-  border-radius: var(--r-lg);
-  box-shadow: var(--sh-1);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .surface-quiet {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--v-line-soft);
-  border-radius: var(--r-lg);
+  background: rgba(255, 255, 255, 0.028);
+  border: 0;
+  border-radius: 4px;
 }
 
 .divider {
   height: 1px;
   background: var(--v-line-soft);
   border: 0;
+}
+
+
+/* ---- flat surfaces (de-carded) --------------------------------------
+   内容区不再使用「描边 + 投影」的盒子。层级只靠明度与版式表达：
+   .rule 发丝线分区，.section-title 小标题，.overlay 仅给真正的浮层。
+   ------------------------------------------------------------------- */
+.rule {
+  height: 0;
+  border: 0;
+  border-top: 1px solid var(--v-line-soft);
+}
+
+.section-title {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--v-t2);
+}
+
+.flat {
+  background: rgba(255, 255, 255, 0.028);
+  border: 0;
+  border-radius: 4px;
+}
+
+.overlay {
+  background: var(--v-card-solid);
+  border: 1px solid var(--v-line-soft);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-2);
 }
 
 /* ---- controls -------------------------------------------------------- */
@@ -387,19 +418,7 @@ h3 {
   scrollbar-color: rgba(183, 205, 229, 0.22) transparent;
 }
 
-/* ---- compat layer -----------------------------------------------------
-   Components migrated from the zinc palette use three literal utilities.
-   Give the shared card recipe real depth (luminance + one soft shadow)
-   without editing 50 files: attribute selectors match the emitted class
-   names themselves.
-   --------------------------------------------------------------------- */
-[class*="bg-[var(--v-card)]"] {
-  box-shadow: var(--sh-1);
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0) 150px);
-}
-[class*="bg-[var(--v-bg-hi)]"] {
-  box-shadow: var(--sh-2);
-}
+
 
 /* 全局空气层：照片纹理 + 两处色温 + 压暗，让页面不是纯黑盒子。
    固定在 html 上，页面根容器保持半透明即可透出，正文对比度由卡片实体面保证。 */

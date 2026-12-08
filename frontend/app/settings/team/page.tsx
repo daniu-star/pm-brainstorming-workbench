@@ -171,7 +171,7 @@ export default function TeamSettingsPage() {
 
       <section
         aria-label="创建成员组"
-        className="rounded-[12px] border border-[color:var(--v-line)] bg-[var(--v-card)] p-5"
+        className="rounded-[4px] bg-[rgba(255,255,255,0.028)] p-5"
       >
         <h2 className="text-xs font-semibold text-[color:var(--v-t2)]">新建成员组</h2>
         <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -213,7 +213,7 @@ export default function TeamSettingsPage() {
             return (
               <article
                 key={group.id}
-                className="rounded-[12px] border border-[color:var(--v-line)] bg-[var(--v-card)] p-4"
+                className="rounded-[4px] bg-[rgba(255,255,255,0.028)] p-4"
               >
                 <div className="flex flex-wrap items-center gap-2">
                   <h3 className="text-sm font-semibold text-[color:var(--v-t1)]">{group.name}</h3>
@@ -287,7 +287,7 @@ export default function TeamSettingsPage() {
         )}
       </section>
 
-      <section className="rounded-[12px] border border-[rgba(183,205,229,0.80)] bg-[rgba(12,17,22,0.60)] p-4 text-xs leading-6 text-[color:var(--v-t3)]">
+      <section className="rounded-[4px] border border-[rgba(183,205,229,0.80)] bg-[rgba(12,17,22,0.60)] p-4 text-xs leading-6 text-[color:var(--v-t3)]">
         <p className="font-medium text-[color:var(--v-t3)]">下一步</p>
         <p className="mt-1">
           进入某个会话页，点右上「共享」→ 选成员组 → 「应用到这个会话」，组内成员会按各自的

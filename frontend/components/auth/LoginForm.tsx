@@ -240,13 +240,13 @@ export function LoginForm({ next, onSuccess, compact = false }: LoginFormProps) 
   };
 
   const inputClass =
-    "h-12 w-full rounded-[12px] border border-white/10 bg-[rgba(0,0,0,0.2)] px-4 text-sm text-[color:var(--v-t1)] outline-none transition-colors placeholder:text-[color:var(--v-t3)] focus:border-[rgba(84,217,234,0.45)] focus:ring-2 focus:ring-[rgba(84,217,234,0.10)]";
+    "h-12 w-full rounded-[4px] border border-white/10 bg-[rgba(0,0,0,0.2)] px-4 text-sm text-[color:var(--v-t1)] outline-none transition-colors placeholder:text-[color:var(--v-t3)] focus:border-[rgba(84,217,234,0.45)] focus:ring-2 focus:ring-[rgba(84,217,234,0.10)]";
 
   return (
     <div className={compact ? "" : "px-7"}>
       {!compact && (
         <div className="border-b border-white/10 px-7 py-6">
-          <div className="flex size-11 items-center justify-center rounded-[12px] border border-[rgba(84,217,234,0.30)] bg-[rgba(78,143,168,0.1)] text-[color:var(--v-teal-lit)]">
+          <div className="flex size-11 items-center justify-center rounded-[4px] border border-[rgba(84,217,234,0.30)] bg-[rgba(78,143,168,0.1)] text-[color:var(--v-teal-lit)]">
             <BrainIcon size={21} />
           </div>
           <p className="mt-6 text-[14px] font-semibold uppercase tracking-[0.18em] text-[color:var(--v-teal-lit)]">
@@ -332,7 +332,7 @@ export function LoginForm({ next, onSuccess, compact = false }: LoginFormProps) 
                   onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
                   placeholder="000000"
                   autoFocus
-                  className="h-14 w-full rounded-[12px] border border-white/10 bg-[rgba(0,0,0,0.2)] px-4 text-center font-mono text-xl tracking-[0.45em] text-[color:var(--v-t1)] outline-none transition-colors placeholder:text-[color:var(--v-t3)] focus:border-[rgba(84,217,234,0.45)] focus:ring-2 focus:ring-[rgba(84,217,234,0.10)]"
+                  className="h-14 w-full rounded-[4px] border border-white/10 bg-[rgba(0,0,0,0.2)] px-4 text-center font-mono text-xl tracking-[0.45em] text-[color:var(--v-t1)] outline-none transition-colors placeholder:text-[color:var(--v-t3)] focus:border-[rgba(84,217,234,0.45)] focus:ring-2 focus:ring-[rgba(84,217,234,0.10)]"
                 />
               </div>
             )}
@@ -397,7 +397,7 @@ export function LoginForm({ next, onSuccess, compact = false }: LoginFormProps) 
         <button
           type="submit"
           disabled={busy || (mode === "password" ? !password : !email.trim() || (step === "code" && code.length !== 6))}
-          className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-[12px] bg-[var(--v-teal)] text-sm font-semibold text-[#031014] transition-colors hover:bg-[rgba(143,201,219,1)] disabled:cursor-not-allowed disabled:bg-[rgba(255,255,255,0.06)] disabled:text-[color:var(--v-t3)]"
+          className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-[4px] bg-[var(--v-teal)] text-sm font-semibold text-[#031014] transition-colors hover:bg-[rgba(143,201,219,1)] disabled:cursor-not-allowed disabled:bg-[rgba(255,255,255,0.06)] disabled:text-[color:var(--v-t3)]"
         >
           {busy ? (
             <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" />

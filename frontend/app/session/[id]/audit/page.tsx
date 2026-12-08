@@ -1,7 +1,6 @@
 "use client";
 
 import { StageTrack } from "@/components/layout/StageTrack";
-import { PageAtmosphere } from "@/components/layout/PageAtmosphere";
 import { DimensionRail } from "@/components/audit/DimensionRail";
 
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
@@ -525,7 +524,6 @@ function AuditPageContent() {
 
   return (
     <div className="min-h-screen bg-transparent">
-      <PageAtmosphere photo="bg-fog-field.jpg" light="right" tone="cool" veil={0.62} />
       <header className="sticky top-0 z-10 flex min-h-[56px] items-center gap-3 border-b border-[color:var(--v-line-soft)] bg-[rgba(10,15,21,0.92)] px-6 backdrop-blur">
         <Link
           href={sessionIdParam ? `/session/${sessionIdParam}` : "/"}
@@ -579,7 +577,7 @@ function AuditPageContent() {
         ) : null}
       </header>
 
-      <details className="mx-auto w-full max-w-[1240px] px-4 pt-3 lg:hidden">
+      <details className="mx-auto w-full max-w-[1320px] px-6 pt-4 lg:hidden">
         <summary className="cursor-pointer list-none text-[13px] text-[color:var(--v-t3)]">
           六维状态 · 窄屏展开
         </summary>
@@ -588,20 +586,20 @@ function AuditPageContent() {
         </div>
       </details>
 
-      <main className="mx-auto flex w-full max-w-[1240px] items-start gap-5 px-4 py-4">
-        <div className="mx-auto w-full min-w-0 max-w-[768px] flex-1 space-y-3">
+      <main className="mx-auto flex w-full max-w-[1320px] items-start gap-10 px-6 py-6">
+        <div className="flex min-h-[calc(100vh-136px)] w-full min-w-0 flex-1 flex-col gap-6">
         {visibleActionNotice ? (
-          <div className="rounded-[12px] border border-[rgba(84,122,95,0.40)] bg-[rgba(52,80,63,0.20)] px-3 py-2 text-xs text-[color:var(--v-sage)]">
+          <div className="rounded-[4px] border border-[rgba(84,122,95,0.40)] bg-[rgba(52,80,63,0.20)] px-3 py-2 text-xs text-[color:var(--v-sage)]">
             {visibleActionNotice}
           </div>
         ) : null}
         {actionError ? (
-          <div className="rounded-[12px] border border-[rgba(196,87,74,0.3)] bg-[rgba(196,87,74,0.1)] px-3 py-2 text-xs text-[color:var(--v-danger)]">
+          <div className="rounded-[4px] border border-[rgba(196,87,74,0.3)] bg-[rgba(196,87,74,0.1)] px-3 py-2 text-xs text-[color:var(--v-danger)]">
             {actionError}
           </div>
         ) : null}
         {audit && staleness.stale ? (
-          <div className="space-y-1.5 rounded-[12px] border border-[rgba(224,135,37,0.26)] bg-[rgba(224,135,37,0.08)] px-3 py-2 text-xs text-[color:var(--v-amber)]">
+          <div className="space-y-1.5 rounded-[4px] border border-[rgba(224,135,37,0.26)] bg-[rgba(224,135,37,0.08)] px-3 py-2 text-xs text-[color:var(--v-amber)]">
             <p className="leading-relaxed">{staleness.text}</p>
             <div className="flex flex-wrap items-center gap-2">
               {canRestart ? (
@@ -705,11 +703,14 @@ function AuditPageContent() {
               </>
             ) : null}
 
-            <Section title={`问题记录（${audit.questions.length}）`} collapsible>
-              <QuestionHistory audit={audit} messages={currentMessageViews} />
-            </Section>
+            <div className="max-w-[720px]">
+              <Section title={`问题记录（${audit.questions.length}）`} collapsible>
+                <QuestionHistory audit={audit} messages={currentMessageViews} />
+              </Section>
+            </div>
 
             {canControlAudit(audit) ? (
+              <div className="mt-auto max-w-[720px] border-t border-[color:var(--v-line-soft)] pt-4">
               <Section
               title="审计控制"
               collapsible
@@ -792,16 +793,21 @@ function AuditPageContent() {
                     </button>
                   )}
                 </div>
-                <div className="mt-2 text-[14px] leading-relaxed text-[color:var(--v-t3)]">
+                <div className="mt-2 text-[13px] leading-relaxed text-[color:var(--v-t3)]">
                   结束 / 取消是控制动作：若当前仍有生成任务在跑，回执状态为「{controlStatusHint(
                     "scheduled"
                   )}」。
                 </div>
               </Section>
+              <p className="mt-4 text-[12px] leading-relaxed text-[color:var(--v-dim)]">
+                {`审计 ${audit.id.slice(0, 8)} · 产品版本 v${audit.productVersion} · 审计版本 ${audit.auditVersion} · 已答 ${answeredNow}/${audit.questions.length} 题`}
+              </p>
+              </div>
             ) : null}
 
+            <div className="lg:hidden">
             <Section title="审计信息" collapsible>
-              <div className="space-y-1 text-[14px] text-[color:var(--v-t3)]">
+              <div className="space-y-1 text-[13px] text-[color:var(--v-t3)]">
                 <div>{`审计 ID：${audit.id}`}</div>
                 <div>{`产品版本：v${audit.productVersion} · 审计版本：${audit.auditVersion}`}</div>
                 {audit.endReasonRaw ? (
@@ -810,12 +816,34 @@ function AuditPageContent() {
                 {audit.closeRequested ? <div>已请求收尾</div> : null}
               </div>
             </Section>
+            </div>
           </>
         )}
         </div>
 
-        <aside className="sticky top-[68px] hidden w-[336px] shrink-0 space-y-3 lg:block">
+        <aside className="sticky top-[84px] hidden max-h-[calc(100vh-104px)] w-[300px] shrink-0 overflow-y-auto border-l border-[color:var(--v-line-soft)] pl-8 pb-8 lg:block">
           <DimensionRail audit={audit} />
+          {audit ? (
+            <>
+              <div className="mt-6">
+                <Section title={`问题记录（${audit.questions.length}）`} collapsible>
+                  <QuestionHistory audit={audit} messages={currentMessageViews} />
+                </Section>
+              </div>
+              <div className="mt-4">
+                <Section title="审计信息" collapsible>
+                  <div className="space-y-1 text-[13px] text-[color:var(--v-t3)]">
+                    <div>{`审计 ID：${audit.id}`}</div>
+                    <div>{`产品版本：v${audit.productVersion} · 审计版本：${audit.auditVersion}`}</div>
+                    {audit.endReasonRaw ? (
+                      <div>{`结束原因：${endReasonLabel(audit.endReasonRaw)}`}</div>
+                    ) : null}
+                    {audit.closeRequested ? <div>已请求收尾</div> : null}
+                  </div>
+                </Section>
+              </div>
+            </>
+          ) : null}
         </aside>
       </main>
     </div>

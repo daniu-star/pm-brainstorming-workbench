@@ -166,9 +166,9 @@ function InterviewContent() {
     return (
       <div className="min-h-screen bg-[var(--v-bg)] bg-mesh bg-grid px-4 py-10">
         <div className="mx-auto max-w-lg">
-          <div className="rounded-[12px] border border-white/10 bg-[#0b1118] p-6 shadow-2xl sm:p-8">
+          <div className="rounded-[4px] border border-white/10 bg-[#0b1118] p-6 shadow-2xl sm:p-8">
             <div className="mb-5 flex items-center gap-3">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-[12px] border border-[rgba(84,217,234,0.20)] bg-[rgba(78,143,168,0.1)] text-[color:var(--v-teal-lit)]">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-[4px] border border-[rgba(84,217,234,0.20)] bg-[rgba(78,143,168,0.1)] text-[color:var(--v-teal-lit)]">
                 <VideoIcon size={20} />
               </span>
               <div>
@@ -196,10 +196,10 @@ function InterviewContent() {
             </div>
 
             <div className="mt-6 flex flex-col gap-2.5">
-              <button type="button" onClick={() => chooseConsent("camera")} className="min-h-[44px] rounded-[12px] bg-[var(--v-teal)] px-4 py-2.5 text-sm font-semibold text-[#031014] transition-colors hover:bg-[rgba(143,201,219,1)]">
+              <button type="button" onClick={() => chooseConsent("camera")} className="min-h-[44px] rounded-[4px] bg-[var(--v-teal)] px-4 py-2.5 text-sm font-semibold text-[#031014] transition-colors hover:bg-[rgba(143,201,219,1)]">
                 同意并开启摄像头面试
               </button>
-              <button type="button" onClick={() => chooseConsent("text")} className="min-h-[44px] rounded-[12px] border border-white/10 px-4 py-2.5 text-sm text-[color:var(--v-t2)] transition-colors hover:border-white/20 hover:text-[color:var(--v-t1)]">
+              <button type="button" onClick={() => chooseConsent("text")} className="min-h-[44px] rounded-[4px] border border-white/10 px-4 py-2.5 text-sm text-[color:var(--v-t2)] transition-colors hover:border-white/20 hover:text-[color:var(--v-t1)]">
                 仅文字面试（不开摄像头）
               </button>
             </div>

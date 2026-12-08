@@ -90,7 +90,7 @@ export function LlmConfigGate({ children }: { children: React.ReactNode }) {
   if (unauthorized) {
     return (
       <div className="flex min-h-dvh items-center justify-center bg-[var(--v-bg)] px-4 py-10">
-        <div className="w-full max-w-md rounded-[12px] border border-[color:var(--v-line)] bg-[var(--v-card)] p-6 shadow-2xl">
+        <div className="w-full max-w-md rounded-[4px] bg-[rgba(255,255,255,0.028)] p-6 shadow-2xl">
           <h1 className="text-lg font-semibold text-[color:var(--v-t1)]">登录状态已失效</h1>
           <p className="mt-3 text-sm leading-6 text-[color:var(--v-t3)]">
             当前页面需要登录后才能继续。重新登录会回到本页，已填写的会话不会丢失。
@@ -145,7 +145,7 @@ export function LlmConfigGate({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-dvh items-center justify-center bg-[var(--v-bg)] px-4 py-10">
-      <div className="w-full max-w-lg rounded-[12px] border border-[color:var(--v-line)] bg-[var(--v-card)] p-6 shadow-2xl">
+      <div className="w-full max-w-lg rounded-[4px] bg-[rgba(255,255,255,0.028)] p-6 shadow-2xl">
         <div className="flex items-center gap-2 text-[color:var(--v-teal-lit)]">
           <ShieldIcon size={22} />
           <h1 className="text-lg font-semibold text-[color:var(--v-t1)]">先配置你自己的模型 API</h1>

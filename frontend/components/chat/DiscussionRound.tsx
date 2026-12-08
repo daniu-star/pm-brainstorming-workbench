@@ -39,14 +39,14 @@ export function DiscussionRound({
 
   return (
     <section
-      className="rounded-[12px] border border-[color:var(--v-line)] bg-[var(--v-card-raised)]"
+      className="border border-[color:var(--v-line-soft)] bg-[rgba(255,255,255,0.03)]"
       aria-label={`第 ${roundNumber} 轮讨论`}
     >
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
-        className="flex w-full items-start gap-3 rounded-[12px] px-3 py-2.5 text-left"
+        className="flex w-full items-start gap-3 rounded-[4px] px-3 py-2.5 text-left"
       >
         <span className="mt-0.5 shrink-0 rounded-full border border-[color:var(--v-line)] px-2 py-0.5 text-[11px] tabular-nums text-[color:var(--v-t3)]">
           {`第 ${roundNumber} 轮`}

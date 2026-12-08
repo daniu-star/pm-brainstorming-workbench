@@ -61,7 +61,7 @@ export function StartLoopBar({
         检验结论、原型代码与测试报告；达到目标分后可交付，或继续迭代。
       </p>
       {error ? (
-        <p className="mb-3 rounded-[12px] border border-[rgba(196,87,74,0.3)] bg-[rgba(196,87,74,0.1)] px-3 py-2 text-[14px] text-[color:var(--v-danger)]">
+        <p className="mb-3 rounded-[4px] border border-[rgba(196,87,74,0.3)] bg-[rgba(196,87,74,0.1)] px-3 py-2 text-[14px] text-[color:var(--v-danger)]">
           {error}
         </p>
       ) : null}

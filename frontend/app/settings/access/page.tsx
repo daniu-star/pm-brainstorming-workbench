@@ -28,7 +28,7 @@ import {
   type OwnedSession,
 } from "@/lib/access";
 
-const CARD_CLASS = "rounded-[12px] border border-[color:var(--v-line)] bg-[var(--v-card)] p-4";
+const CARD_CLASS = "rounded-[4px] bg-[rgba(255,255,255,0.028)] p-4";
 
 export default function AccessSettingsPage() {
   const [overview, setOverview] = useState<AccessOverview | null>(null);
@@ -121,13 +121,13 @@ export default function AccessSettingsPage() {
       <SettingsTabs current="access" />
 
       {notice ? (
-        <p role="status" className="rounded-[12px] border border-[rgba(224,135,37,0.34)] bg-[rgba(224,135,37,0.1)] px-3 py-2 text-xs text-[color:var(--v-amber-lit)]">
+        <p role="status" className="rounded-[4px] border border-[rgba(224,135,37,0.34)] bg-[rgba(224,135,37,0.1)] px-3 py-2 text-xs text-[color:var(--v-amber-lit)]">
           {notice}
         </p>
       ) : null}
 
       {loadError ? (
-        <p role="alert" className="rounded-[12px] border border-[rgba(196,87,74,0.34)] bg-[rgba(196,87,74,0.1)] px-3 py-2 text-xs text-[#e0a49c]">
+        <p role="alert" className="rounded-[4px] border border-[rgba(196,87,74,0.34)] bg-[rgba(196,87,74,0.1)] px-3 py-2 text-xs text-[#e0a49c]">
           {loadError}
         </p>
       ) : null}

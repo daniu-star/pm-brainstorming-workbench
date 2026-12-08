@@ -110,7 +110,7 @@ export default function ProductPage() {
           </div>
 
           <div className="cinema-reveal grid gap-4">
-            <figure className="relative overflow-hidden rounded-[12px] border border-[color:var(--v-line)]">
+            <figure className="relative overflow-hidden rounded-[4px] border border-[color:var(--v-line)]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/img/band-product.jpg"
@@ -122,7 +122,7 @@ export default function ProductPage() {
                 同一张台面 · 八位专家同时在场
               </figcaption>
             </figure>
-          <div className="film-frame rounded-[12px] p-5 md:p-8">
+          <div className="film-frame rounded-[4px] p-5 md:p-8">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-[14px] uppercase text-[color:var(--v-t3)]">Decision Signal / Live</p>
@@ -137,7 +137,7 @@ export default function ProductPage() {
             <div className="film-rule my-6" />
 
             <div className="grid gap-5 sm:grid-cols-[1.1fr_0.9fr]">
-              <div className="rounded-[12px] border border-white/10 bg-[rgba(0,0,0,0.2)] p-4">
+              <div className="rounded-[4px] border border-white/10 bg-[rgba(0,0,0,0.2)] p-4">
                 <div className="flex items-center justify-between">
                   <span className="text-[14px] uppercase text-[color:var(--v-t3)]">Risk exposure</span>
                   <span className="font-mono text-xs text-[color:var(--v-teal-lit)] tabular-nums">68 / 100</span>
@@ -217,7 +217,7 @@ export default function ProductPage() {
             </h2>
           </div>
 
-          <div className="mt-12 grid gap-px overflow-hidden rounded-[12px] border border-white/10 bg-white/10 md:grid-cols-2">
+          <div className="mt-12 grid gap-px overflow-hidden rounded-[4px] border border-white/10 bg-white/10 md:grid-cols-2">
             {CAPABILITIES.map((item) => {
               const Icon = item.icon;
               return (
@@ -245,7 +245,7 @@ export default function ProductPage() {
                 无需学习复杂框架。系统把成熟的产品方法论放进对话与审计流程，
                 让你专注于判断本身。
               </p>
-              <div className="mt-8 flex items-center gap-3 rounded-[12px] border border-[rgba(84,217,234,0.15)] bg-[rgba(84,217,234,0.5)] p-4">
+              <div className="mt-8 flex items-center gap-3 rounded-[4px] border border-[rgba(84,217,234,0.15)] bg-[rgba(84,217,234,0.5)] p-4">
                 <ShieldIcon size={20} className="shrink-0 text-[color:var(--v-teal-lit)]" />
                 <p className="text-xs leading-5 text-[color:var(--v-t1)]">
                   审计覆盖问题有效性、方案有效性、技术风险、商业可行性、用户采用和执行风险。
@@ -255,7 +255,7 @@ export default function ProductPage() {
 
             <ol className="space-y-3">
               {STEPS.map(([title, body], index) => (
-                <li key={title} className="grid grid-cols-[3rem_1fr] gap-4 rounded-[12px] border border-white/10 bg-white/[0.02] p-5">
+                <li key={title} className="grid grid-cols-[3rem_1fr] gap-4 rounded-[4px] border border-white/10 bg-white/[0.02] p-5">
                   <span className="font-mono text-sm text-[color:var(--v-teal-lit)] tabular-nums">0{index + 1}</span>
                   <div>
                     <h3 className="text-sm font-semibold text-[color:var(--v-t1)]">{title}</h3>
@@ -270,7 +270,7 @@ export default function ProductPage() {
 
       <section className="border-t border-white/10 px-5 py-24 lg:px-8">
         <div className="mx-auto max-w-5xl text-center">
-          <div className="mx-auto flex size-12 items-center justify-center rounded-[12px] border border-[rgba(84,217,234,0.20)] bg-[rgba(78,143,168,0.1)] text-[color:var(--v-teal-lit)]">
+          <div className="mx-auto flex size-12 items-center justify-center rounded-[4px] border border-[rgba(84,217,234,0.20)] bg-[rgba(78,143,168,0.1)] text-[color:var(--v-teal-lit)]">
             <SignalIcon size={21} />
           </div>
           <h2 className="mt-7 text-balance text-4xl font-semibold text-[color:var(--v-t1)] md:text-5xl">

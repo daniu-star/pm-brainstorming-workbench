@@ -161,7 +161,7 @@ export function ChatPanel() {
       {displayError && (
         <div
           role="alert"
-          className="mx-3 mt-2 px-3 py-2 bg-[rgba(196,87,74,0.1)] border border-[rgba(196,87,74,0.3)] rounded-[12px] text-[color:var(--v-danger)] text-sm flex justify-between items-center gap-2"
+          className="mx-3 mt-2 px-3 py-2 bg-[rgba(196,87,74,0.1)] border border-[rgba(196,87,74,0.3)] rounded-[4px] text-[color:var(--v-danger)] text-sm flex justify-between items-center gap-2"
         >
           <span className="min-w-0 flex-1 break-words">{displayError}</span>
           <span className="flex shrink-0 items-center gap-1">
@@ -186,7 +186,7 @@ export function ChatPanel() {
       )}
 
       {lastFailedSend && !isStreaming && (
-        <div className="mx-3 mt-2 px-3 py-2 bg-[rgba(224,135,37,0.08)] border border-[rgba(136,82,22,0.40)] rounded-[12px] text-[color:var(--v-amber)] text-sm flex justify-between items-center gap-2">
+        <div className="mx-3 mt-2 px-3 py-2 bg-[rgba(224,135,37,0.08)] border border-[rgba(136,82,22,0.40)] rounded-[4px] text-[color:var(--v-amber)] text-sm flex justify-between items-center gap-2">
           <span className="truncate">
             发送失败{lastFailedSend.content ? `：${lastFailedSend.content.slice(0, 24)}${lastFailedSend.content.length > 24 ? "…" : ""}` : ""}
           </span>
@@ -211,14 +211,14 @@ export function ChatPanel() {
       {queuedHint && (
         <div
           role="status"
-          className="mx-3 mt-2 px-3 py-2 bg-[rgba(255,255,255,0.06)] border border-[color:var(--v-line)] rounded-[12px] text-[color:var(--v-t2)] text-sm break-words"
+          className="mx-3 mt-2 px-3 py-2 bg-[rgba(255,255,255,0.06)] border border-[color:var(--v-line)] rounded-[4px] text-[color:var(--v-t2)] text-sm break-words"
         >
           {queuedHint}
         </div>
       )}
 
       {showPartialBrainstorm && (
-        <div className="mx-3 mt-2 px-3 py-2 bg-[rgba(224,135,37,0.08)] border border-[rgba(136,82,22,0.40)] rounded-[12px] text-[color:var(--v-amber)] text-sm flex justify-between items-center gap-2">
+        <div className="mx-3 mt-2 px-3 py-2 bg-[rgba(224,135,37,0.08)] border border-[rgba(136,82,22,0.40)] rounded-[4px] text-[color:var(--v-amber)] text-sm flex justify-between items-center gap-2">
           <span className="min-w-0 flex-1 break-words">有专家本轮失败，可重试失败专家补齐</span>
           <span className="flex shrink-0 items-center gap-1">
             <button type="button"
@@ -240,7 +240,7 @@ export function ChatPanel() {
       )}
 
       {showStartDiscussion && (
-        <div className="mx-3 mt-2 flex flex-wrap items-center gap-2 rounded-[12px] border border-[rgba(78,143,168,0.30)] bg-[rgba(48,107,127,0.10)] px-3 py-2">
+        <div className="mx-3 mt-2 flex flex-wrap items-center gap-2 rounded-[4px] border border-[rgba(78,143,168,0.30)] bg-[rgba(48,107,127,0.10)] px-3 py-2">
           <span className="text-xs text-[color:var(--v-t2)]">简报已就绪，八位专家可以开始讨论了。</span>
           <button type="button"
             onClick={requestDiscussion}

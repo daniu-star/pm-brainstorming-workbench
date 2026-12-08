@@ -248,7 +248,7 @@ function WorkbenchContent() {
         {/* LEFT: canvas card — 桌面默认收成一条竖轨，点开才是工作面 */}
         {/* 窄屏：画布 tab 选中时必须能看，不受桌面收起偏好影响 */}
         <div
-          className={`flex-1 flex-col min-w-0 min-h-0 overflow-hidden rounded-[12px] border border-[color:var(--v-line)] bg-[var(--v-card)] shadow-[0_18px_48px_rgba(3,7,11,0.42)] ${
+          className={`flex-1 flex-col min-w-0 min-h-0 overflow-hidden bg-[rgba(255,255,255,0.018)] ${
             mobileTab === "canvas" ? "flex" : "hidden"
           } ${canvasOpen ? "md:flex" : "md:hidden"}`}
         >
@@ -260,7 +260,7 @@ function WorkbenchContent() {
             onClick={toggleCanvas}
             aria-label="展开实时画布"
             title="展开实时画布"
-            className="hidden min-h-[44px] shrink-0 flex-col items-center justify-center gap-3 rounded-[12px] border border-[color:var(--v-line)] bg-[var(--v-card)] py-5 text-[color:var(--v-t3)] transition-colors hover:border-[rgba(78,143,168,0.55)] hover:text-[color:var(--v-teal-lit)] md:flex md:w-[72px]"
+            className="hidden min-h-[44px] shrink-0 flex-col items-center justify-center gap-3 border-l border-[color:var(--v-line-soft)] py-5 text-[color:var(--v-t3)] transition-colors hover:text-[color:var(--v-teal-lit)] md:flex md:w-[64px]"
           >
             <ArrowRightIcon size={16} className="-rotate-90" />
             <span className="text-[12px] tracking-[0.14em]" style={{ writingMode: "vertical-rl" }}>
@@ -270,7 +270,7 @@ function WorkbenchContent() {
         ) : null}
         {/* RIGHT: conversation card — where decisions are made */}
         <div
-          className={`flex-1 flex-col min-w-0 min-h-0 overflow-hidden border-t border-[color:var(--v-line-soft)] md:rounded-[12px] md:border md:border-[color:var(--v-line)] md:bg-[var(--v-card)] md:shadow-[0_18px_48px_rgba(3,7,11,0.42)] md:border-t ${
+          className={`flex-1 flex-col min-w-0 min-h-0 overflow-hidden border-t border-[color:var(--v-line-soft)] md:border-t-0 md:border-l md:border-[color:var(--v-line-soft)] md:pl-6 ${
             canvasOpen ? "md:flex-none md:w-[440px]" : "md:flex-1"
           } ${mobileTab === "chat" ? "flex" : "hidden"} md:flex`}
         >

@@ -262,7 +262,7 @@ export function InterviewCamera({
 
   return (
     <aside
-      className={`absolute bottom-5 right-5 block overflow-hidden rounded-[12px] border border-white/10 bg-[#0b1118] shadow-2xl transition-[width] duration-200 ${
+      className={`absolute bottom-5 right-5 block overflow-hidden rounded-[4px] border border-white/10 bg-[#0b1118] shadow-2xl transition-[width] duration-200 ${
         enlarged ? "w-80" : "w-44 sm:w-64"
       }`}
     >

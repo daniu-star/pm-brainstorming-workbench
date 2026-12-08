@@ -176,7 +176,7 @@ export default function LandingPage() {
 
         {/* 推演入口：创建会话（能力不变，仅换形态） */}
         <div id="start" className="scroll-mt-24">
-          <div className="overflow-hidden rounded-[12px] border border-[color:var(--v-line)] bg-[var(--v-elev-2)] shadow-2xl">
+          <div className="overflow-hidden rounded-[4px] border border-[color:var(--v-line)] bg-[var(--v-elev-2)] shadow-2xl">
             <div className="relative h-[188px] overflow-hidden">
               <img src="/img/poster-decision.jpg" alt="" className="size-full object-cover opacity-[0.95] saturate-[0.88]" />
               <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(13,19,26,0.18)_0%,rgba(18,26,35,0.70)_62%,rgba(24,33,43,1)_100%)]" />
@@ -278,7 +278,7 @@ export default function LandingPage() {
               { src: "poster-loop.jpg", kicker: "LOOP", title: "三块石头", body: "每一轮都留下可落地的产物与判定。" },
               { src: "poster-library.jpg", kicker: "LIBRARY", title: "档案抽屉", body: "会话、版本、报告都在同一个索引里。" },
             ].map((poster) => (
-              <figure key={poster.src} className="group relative overflow-hidden rounded-[12px] border border-[color:var(--v-line-soft)] bg-[var(--v-elev-1)]">
+              <figure key={poster.src} className="group relative overflow-hidden rounded-[4px] border border-[color:var(--v-line-soft)] bg-[var(--v-elev-1)]">
                 <div className="relative h-[300px] overflow-hidden sm:h-[360px]">
                   <img
                     src={`/img/${poster.src}`}
@@ -333,7 +333,7 @@ export default function LandingPage() {
             ].map((item) => {
               const Icon = item.icon;
               return (
-                <article key={item.title} className="rounded-[12px] border border-[color:var(--v-line-soft)] bg-[var(--v-elev-1)] p-5">
+                <article key={item.title} className="rounded-[4px] border border-[color:var(--v-line-soft)] bg-[var(--v-elev-1)] p-5">
                   <Icon size={18} className="text-[color:var(--v-teal)]" />
                   <h3 className="mt-4 text-[15px] font-semibold text-[color:var(--v-t1)]">{item.title}</h3>
                   <p className="mt-2 text-[15px] leading-[1.7] text-[color:var(--v-t2)]">{item.body}</p>

@@ -63,11 +63,11 @@ export const TEXTAREA_CLASS =
 
 /** 失败提示卡片（红色） */
 export const CARD_ERROR =
-  "space-y-2 rounded-[12px] border border-[rgba(140,58,49,0.50)] bg-[rgba(196,87,74,0.1)] px-3 py-2 text-xs text-[#e0a49c]";
+  "space-y-2 rounded-[4px] border border-[rgba(140,58,49,0.50)] bg-[rgba(196,87,74,0.1)] px-3 py-2 text-xs text-[#e0a49c]";
 
 /** 提醒卡片（琥珀色） */
 export const CARD_AMBER =
-  "space-y-2 rounded-[12px] border border-[rgba(224,135,37,0.26)] bg-[rgba(224,135,37,0.08)] px-3 py-2 text-xs text-[color:var(--v-amber)]";
+  "space-y-2 rounded-[4px] border border-[rgba(224,135,37,0.26)] bg-[rgba(224,135,37,0.08)] px-3 py-2 text-xs text-[color:var(--v-amber)]";
 
 // --------------------------------------------------------------------------- //
 // 原子组件
@@ -100,7 +100,7 @@ export function Section({
     return (
       <details
         open={defaultOpen}
-        className="group rounded-[12px] border border-[color:var(--v-line)] bg-[var(--v-card-raised)] px-4 py-3 shadow-[0_12px_28px_rgba(3,7,11,0.30)]"
+        className="group border-t border-[color:var(--v-line-soft)] pt-4"
       >
         <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-semibold tracking-wide text-[color:var(--v-t2)] [&::-webkit-details-marker]:hidden">
           <span className="flex min-w-0 items-center gap-2">
@@ -116,7 +116,7 @@ export function Section({
     );
   }
   return (
-    <section className="rounded-[12px] border border-[color:var(--v-line)] bg-[var(--v-card-raised)] p-4 shadow-[0_12px_28px_rgba(3,7,11,0.30)]">
+    <section className="border-t border-[color:var(--v-line-soft)] pt-4">
       <h3 className="mb-2 text-xs font-semibold tracking-wide text-[color:var(--v-t2)]">{title}</h3>
       {children}
     </section>

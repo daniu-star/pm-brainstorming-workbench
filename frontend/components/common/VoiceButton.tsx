@@ -21,7 +21,7 @@ const SIZE_CLASSES: Record<VoiceButtonSize, string> = {
   // 审计作答：与提交按钮同高
   md: "min-h-[40px] rounded-lg border px-3 gap-1.5 text-[14px]",
   // 聊天框：48px 方形图标按钮，满足 44px 热区
-  icon: "h-12 w-12 min-h-[48px] min-w-[48px] rounded-[12px] justify-center",
+  icon: "h-12 w-12 min-h-[48px] min-w-[48px] rounded-[4px] justify-center",
 };
 
 const IDLE_CLASSES: Record<VoiceButtonSize, string> = {

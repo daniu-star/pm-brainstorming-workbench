@@ -86,7 +86,7 @@ export function Section({
   return (
     <section
       className={[
-        "rounded-[12px] border border-[color:var(--v-line)] bg-[var(--v-card-raised)] p-4 shadow-[0_12px_28px_rgba(3,7,11,0.30)]",
+        "border-t border-[color:var(--v-line-soft)] pt-4",
         sticky
           ? "sticky bottom-2 z-20 border-[color:var(--v-line-strong)] bg-[rgba(12,17,22,0.95)] shadow-[0_-10px_28px_-14px_rgba(0,0,0,0.9)] backdrop-blur"
           : "",

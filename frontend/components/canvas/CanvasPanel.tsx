@@ -216,7 +216,7 @@ function CanvasNodeCard({ node, root = false }: { node: CanvasNode; root?: boole
 
   return (
     <div
-      className={`rounded-[12px] border px-3 py-2.5 ${
+      className={`rounded-[4px] border px-3 py-2.5 ${
         root
           ? "border-[rgba(78,143,168,0.40)] bg-[rgba(78,143,168,0.10)]"
           : "border-[color:var(--v-line)] bg-[rgba(163,190,219,0.07)]"
@@ -285,7 +285,7 @@ function CanvasBranchColumn({ branch }: { branch: CanvasBranch }) {
           ))}
         </div>
       ) : (
-        <div className="rounded-[12px] border border-dashed border-[color:var(--v-line)] px-3 py-3 text-xs text-[color:var(--v-dim)]">
+        <div className="rounded-[4px] border border-dashed border-[color:var(--v-line)] px-3 py-3 text-xs text-[color:var(--v-dim)]">
           暂无节点
         </div>
       )}
@@ -452,7 +452,7 @@ function CanvasLegacy({ onCollapse }: { onCollapse?: () => void }) {
             ) : messages.length > 0 ? (
               <div>
                 <p className="text-sm text-[color:var(--v-t3)] mb-4">讨论进行中。</p>
-                <button type="button" onClick={() => void generateCanvas()} disabled={isGeneratingCanvas} className="min-h-[44px] px-5 text-sm font-medium rounded-[12px] border border-[rgba(78,143,168,0.40)] bg-[rgba(48,107,127,0.20)] text-[color:var(--v-teal-lit)] hover:bg-[rgba(48,107,127,0.30)] disabled:opacity-70 disabled:cursor-not-allowed inline-flex items-center gap-2">
+                <button type="button" onClick={() => void generateCanvas()} disabled={isGeneratingCanvas} className="min-h-[44px] px-5 text-sm font-medium rounded-[4px] border border-[rgba(78,143,168,0.40)] bg-[rgba(48,107,127,0.20)] text-[color:var(--v-teal-lit)] hover:bg-[rgba(48,107,127,0.30)] disabled:opacity-70 disabled:cursor-not-allowed inline-flex items-center gap-2">
                   {isGeneratingCanvas ? (
                     <>
                       <span className="w-3.5 h-3.5 rounded-full border-2 border-current border-t-transparent animate-spin" />

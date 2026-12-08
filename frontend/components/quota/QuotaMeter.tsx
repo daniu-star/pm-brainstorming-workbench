@@ -38,7 +38,7 @@ export function QuotaMeter() {
         : "bg-[rgba(143,201,219,0.80)]";
 
   return (
-    <section className="rounded-[12px] border border-[color:var(--v-line)] bg-[var(--v-card)] p-5">
+    <section className="rounded-[4px] bg-[rgba(255,255,255,0.028)] p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-sm font-semibold text-[color:var(--v-t2)]">模型额度与用量</h2>
         {summary ? (

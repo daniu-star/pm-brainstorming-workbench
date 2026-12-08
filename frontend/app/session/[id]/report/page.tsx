@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { PageAtmosphere } from "@/components/layout/PageAtmosphere";
 import { StageTrack } from "@/components/layout/StageTrack";
 import { ReportView } from "@/components/audit/AuditViews";
 import { Chip } from "@/components/audit/AuditUiKit";
@@ -70,7 +69,6 @@ export default function ReportPage() {
 
   return (
     <div className="min-h-screen bg-transparent">
-      <PageAtmosphere photo="bg-silk-drape.jpg" light="left" tone="amber" veil={0.58} />
       <div className="shrink-0 border-b border-[color:var(--v-line-soft)] bg-[rgba(14,20,25,0.72)] px-6 py-2.5">
         <StageTrack current={4} />
       </div>
@@ -101,13 +99,13 @@ export default function ReportPage() {
 
       <main className="mx-auto w-full max-w-[900px] px-4 py-6">
         {auditError ? (
-          <div className="rounded-[12px] border border-[rgba(196,87,74,0.3)] bg-[rgba(196,87,74,0.1)] px-4 py-3 text-sm text-[color:var(--v-danger)]">
+          <div className="rounded-[4px] border border-[rgba(196,87,74,0.3)] bg-[rgba(196,87,74,0.1)] px-4 py-3 text-sm text-[color:var(--v-danger)]">
             报告读取失败，请刷新重试：{auditError.message}
           </div>
         ) : null}
 
         {audit && finished ? (
-          <div className="mb-3 rounded-[12px] border border-[color:var(--v-line)] bg-[var(--v-card)] p-4">
+          <div className="mb-3 rounded-[4px] bg-[rgba(255,255,255,0.028)] p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <div className="text-sm font-medium text-[color:var(--v-t1)]">分享给没有账号的人</div>
@@ -155,7 +153,7 @@ export default function ReportPage() {
         ) : null}
 
         {audit && !finished ? (
-          <div className="rounded-[12px] border border-[color:var(--v-line)] bg-[var(--v-card)] p-6">
+          <div className="rounded-[4px] bg-[rgba(255,255,255,0.028)] p-6">
             <h2 className="text-lg font-semibold text-[color:var(--v-t1)]">报告尚未生成</h2>
             <p className="mt-2 text-sm leading-6 text-[color:var(--v-t3)]">
               当前审计状态为「{audit.statusLabel}」。完成审计后，结论、六维状态与待补清单会在这页独立呈现，
@@ -171,7 +169,7 @@ export default function ReportPage() {
         ) : null}
 
         {!audit && !auditError ? (
-          <div className="rounded-[12px] border border-[color:var(--v-line)] bg-[var(--v-card)] p-6 text-sm text-[color:var(--v-t3)]">
+          <div className="rounded-[4px] bg-[rgba(255,255,255,0.028)] p-6 text-sm text-[color:var(--v-t3)]">
             正在读取报告…
           </div>
         ) : null}

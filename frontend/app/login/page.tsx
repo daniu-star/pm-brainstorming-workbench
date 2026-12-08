@@ -57,7 +57,7 @@ function LoginShell() {
           </div>
         </div>
 
-        <section className="relative w-full max-w-[420px] overflow-hidden rounded-[12px] border border-[color:var(--v-line)] bg-[var(--v-card)]">
+        <section className="relative w-full max-w-[420px] overflow-hidden rounded-[4px] border border-[color:var(--v-line)] bg-[var(--v-card)]">
           <LoginForm next={next} />
         </section>
       </div>

@@ -53,7 +53,7 @@ export function InterviewInput({
             placeholder="回答审计官的问题…"
             rows={3}
             aria-label="回答审计官问题"
-            className="min-h-[74px] flex-1 resize-none rounded-[12px] border border-white/10 bg-[rgba(0,0,0,0.2)] px-3.5 py-2.5 text-xs leading-5 text-[color:var(--v-t2)] outline-none transition-colors duration-150 placeholder:text-[color:var(--v-dim)] focus:border-[rgba(84,217,234,0.34)] focus:ring-2 focus:ring-[rgba(84,217,234,0.10)]"
+            className="min-h-[74px] flex-1 resize-none rounded-[4px] border border-white/10 bg-[rgba(0,0,0,0.2)] px-3.5 py-2.5 text-xs leading-5 text-[color:var(--v-t2)] outline-none transition-colors duration-150 placeholder:text-[color:var(--v-dim)] focus:border-[rgba(84,217,234,0.34)] focus:ring-2 focus:ring-[rgba(84,217,234,0.10)]"
             onKeyDown={(event) => {
               if (event.key === "Enter" && !event.shiftKey) {
                 event.preventDefault();

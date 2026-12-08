@@ -169,7 +169,7 @@ export function ReportView({
     <div ref={reportRootRef} data-report-body className="space-y-3">
       {!cancelled && report ? (
         <section
-          className="rounded-[12px] border border-[color:var(--v-line)] bg-[var(--v-card-raised)] px-5 py-4 shadow-[0_12px_28px_rgba(3,7,11,0.30)]"
+          className="border-l-2 border-[color:var(--v-amber)] pl-5"
           aria-label="审计结论"
         >
           <div className="flex flex-wrap items-end justify-between gap-4">
@@ -522,31 +522,36 @@ export function CurrentQuestionCard({
   }
 
   return (
-    <Section title="当前问题">
-      <div className="mb-1.5 flex flex-wrap items-center gap-2">
-        <span className="text-[14px] font-medium text-[color:var(--v-teal-lit)]">{question.ordinalText}</span>
-        <Chip text={question.dimensionLabel} className="text-[color:var(--v-t2)] border-[rgba(110,125,139,0.50)]" />
-        <Chip
-          text={question.assessmentLabel}
-          className={ASSESSMENT_CLASSES[question.assessment]}
-        />
-      </div>
-      <div className="text-sm leading-relaxed text-[color:var(--v-t1)]">
-        {question.hasText ? question.questionText : "（问题文本未生成）"}
+    <section aria-label="当前问题" className="max-w-[720px] min-w-0">
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-2">
+        <span className="text-[13px] font-medium tracking-[0.02em] text-[color:var(--v-teal-lit)]">当前问题</span>
+        <span className="text-[13px] tabular-nums text-[color:var(--v-t3)]">{question.ordinalText}</span>
+        <span className="text-[13px] text-[color:var(--v-t2)]">{question.dimensionLabel}</span>
+        <Chip text={question.assessmentLabel} className={ASSESSMENT_CLASSES[question.assessment]} />
       </div>
 
-      <div className="mt-3">
+      <p className="mt-5 max-w-[62ch] text-[21px] leading-[1.6] text-[color:var(--v-t1)]">
+        {question.hasText ? question.questionText : "（问题文本未生成）"}
+      </p>
+
+      <div className="mt-7">
         <textarea
           value={text}
           onChange={(event) => setText(event.target.value)}
-          rows={4}
+          rows={6}
           maxLength={MAX_ANSWER_CHARS}
           disabled={submitting}
+          onKeyDown={(event) => {
+            if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+              event.preventDefault();
+              void handleSubmit();
+            }
+          }}
           placeholder="用你自己的话回答这个问题（1–8000 字）"
-          className="w-full resize-y rounded-lg border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.60)] px-3 py-2 text-sm leading-relaxed text-[color:var(--v-t1)] placeholder:text-[color:var(--v-dim)] focus:border-[rgba(78,143,168,0.60)] focus:outline-none disabled:opacity-60"
+          className="min-h-[176px] w-full resize-y border-b border-[color:var(--v-line-soft)] bg-transparent px-0 py-3 text-[15px] leading-[1.75] text-[color:var(--v-t1)] placeholder:text-[color:var(--v-dim)] focus:border-[color:var(--v-teal)] focus:outline-none"
         />
-        <div className="mt-1 flex items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-2">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
             <VoiceButton
               size="md"
               isRecording={isRecording}
@@ -561,30 +566,44 @@ export function CurrentQuestionCard({
               }}
               onStop={stopSpeech}
             />
-            <span className="truncate text-[14px] text-[color:var(--v-t3)]">
+            <span className="truncate text-[13px] tabular-nums text-[color:var(--v-t3)]">
               {speechError ? speechError : `${text.length} / ${MAX_ANSWER_CHARS}`}
             </span>
           </div>
-          <button type="button"
-            onClick={() => {
-              void handleSubmit();
-            }}
-            disabled={submitting}
-            className="min-h-[40px] rounded-lg border border-[rgba(78,143,168,0.40)] bg-[rgba(48,107,127,0.20)] px-4 text-xs font-medium text-[color:var(--v-teal-lit)] transition-colors hover:bg-[rgba(48,107,127,0.30)] disabled:cursor-not-allowed disabled:opacity-70"
-          >
-            {submitting ? "提交中…" : "提交回答"}
-          </button>
+          <div className="flex items-center gap-4">
+            <button
+              type="button"
+              onClick={onRetry}
+              disabled={submitting}
+              className="min-h-[36px] text-[13px] text-[color:var(--v-t3)] underline-offset-4 hover:text-[color:var(--v-t2)] hover:underline disabled:opacity-60"
+            >
+              没答完，先看结论
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                void handleSubmit();
+              }}
+              disabled={submitting}
+              className="min-h-[48px] rounded-[6px] bg-[rgba(78,143,168,0.22)] px-6 text-[15px] font-medium text-[color:var(--v-teal-lit)] transition-colors hover:bg-[rgba(78,143,168,0.32)] disabled:cursor-not-allowed disabled:opacity-70"
+            >
+              {submitting ? "提交中…" : "提交回答"}
+            </button>
+          </div>
         </div>
+        <p className="mt-3 text-[13px] leading-relaxed text-[color:var(--v-t3)]">
+          回答会作为审计证据写入报告；按下 Ctrl / ⌘ + Enter 也可以提交。
+        </p>
         {warning ? (
-          <div className="mt-1.5 text-[14px] text-[color:var(--v-amber)]">{warning}</div>
+          <div className="mt-2 text-[14px] text-[color:var(--v-amber)]">{warning}</div>
         ) : null}
         {error ? (
-          <div className="mt-1.5 rounded-lg border border-[rgba(196,87,74,0.3)] bg-[rgba(196,87,74,0.1)] px-2.5 py-1.5 text-[14px] text-[color:var(--v-danger)]">
+          <div className="mt-2 rounded-[4px] bg-[rgba(196,87,74,0.12)] px-3 py-2 text-[14px] text-[color:var(--v-danger)]">
             {error}
           </div>
         ) : null}
       </div>
-    </Section>
+    </section>
   );
 }
 // --------------------------------------------------------------------------- //
