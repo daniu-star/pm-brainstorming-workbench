@@ -475,3 +475,13 @@ html::before {
   .atmo-light-2 { animation: none; }
 }
 
+
+/* 「数字未验证」定位到原文时的高亮：只描边、不改颜色，2.4s 后自动消失 */
+.report-hit {
+  outline: 2px solid rgba(224, 135, 37, 0.9);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}

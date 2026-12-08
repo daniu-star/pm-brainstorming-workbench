@@ -6,7 +6,7 @@
  * 从 `app/session/[id]/audit/page.tsx` 抽出；页面只保留编排（状态、副作用、命令），
  * 这里只接收数据与回调，渲染结果与拆分前逐字一致。
  */
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSessionStore } from "@/store/sessionStore";
 import { EvidenceForm } from "@/components/evidence/EvidenceForm";
@@ -123,6 +123,8 @@ export function ReportView({
   const [exporting, setExporting] = useState<"md" | "json" | null>(null);
   const [evidenceOpen, setEvidenceOpen] = useState(false);
   const [evidenceBusy, setEvidenceBusy] = useState(false);
+  const reportRootRef = useRef<HTMLDivElement>(null);
+  const [numberHint, setNumberHint] = useState<string | null>(null);
   // 报告自带六维快照；老数据没有时退回审计对象上的六维，避免统计恒为 0
   const dimensionStates = report?.dimensionStates?.length
     ? report.dimensionStates
@@ -134,8 +136,37 @@ export function ReportView({
   const pendingCount = countAssessment(["awaiting_answer", "needs_clarification"]);
   const notDiscussedCount = dimensionStates.length - supportedCount - gapCount - pendingCount;
 
+  /** 点「数字未验证」里的数字 → 跳到报告正文里出现它的那句话并高亮。
+   *  只做前端定位，不改报告内容；找不到时明确说「只在来源消息里」。 */
+  const focusNumber = useCallback((num: string) => {
+    const root = reportRootRef.current;
+    if (!root) return;
+    const escaped = num.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    let pattern: RegExp;
+    try {
+      pattern = new RegExp(`(^|\\D)${escaped}(\\D|$)`);
+    } catch {
+      pattern = new RegExp(escaped);
+    }
+    const hit = Array.from(root.querySelectorAll<HTMLElement>("p, li, h3, dd, span, summary"))
+      .filter((el) => !el.closest("[data-unverified-bar]"))
+      .filter((el) => pattern.test(el.textContent ?? ""))
+      .sort((a, b) => (a.textContent?.length ?? 0) - (b.textContent?.length ?? 0))[0];
+    if (!hit) {
+      setNumberHint(`「${num}」只出现在来源消息里，报告正文没有引用`);
+      window.setTimeout(() => setNumberHint(null), 3200);
+      return;
+    }
+    root.querySelectorAll(".report-hit").forEach((el) => el.classList.remove("report-hit"));
+    hit.classList.add("report-hit");
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    hit.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+    setNumberHint(null);
+    window.setTimeout(() => hit.classList.remove("report-hit"), 2400);
+  }, []);
+
   return (
-    <div className="space-y-3">
+    <div ref={reportRootRef} data-report-body className="space-y-3">
       {!cancelled && report ? (
         <section
           className="rounded-[12px] border border-[color:var(--v-line)] bg-[var(--v-card-raised)] px-5 py-4 shadow-[0_12px_28px_rgba(3,7,11,0.30)]"
@@ -228,16 +259,31 @@ export function ReportView({
           </Section>
           {report.unverifiedNumbers.length > 0 ? (
             <div
-              className="flex flex-wrap items-center gap-2 rounded-lg border border-orange-500/40 bg-orange-500/10 px-2.5 py-1.5 text-[14px] text-orange-300"
+              data-unverified-bar
+              className="flex flex-wrap items-center gap-2 rounded-lg border border-[rgba(224,135,37,0.42)] bg-[rgba(224,135,37,0.10)] px-2.5 py-1.5 text-[13px] text-[color:var(--v-amber-lit)]"
               title={
                 report.verificationSuggestion ??
                 "报告里的这些数字在来源消息/证据中找不到，请补充出处与统计日期"
               }
             >
               <span className="font-medium">数字未验证</span>
-              <span>{report.unverifiedNumbers.join("、")}</span>
+              {report.unverifiedNumbers.map((num) => (
+                <button
+                  key={num}
+                  type="button"
+                  onClick={() => focusNumber(num)}
+                  className="min-h-[28px] rounded-[4px] border border-[rgba(224,135,37,0.5)] px-1.5 text-[13px] tabular-nums transition-colors hover:border-[rgba(224,135,37,0.85)] hover:bg-[rgba(224,135,37,0.16)]"
+                  aria-label={`定位数字 ${num} 在报告里的出处`}
+                  title="跳到报告里出现这个数字的那句话"
+                >
+                  {num}
+                </button>
+              ))}
+              {numberHint ? (
+                <span className="text-[12px] text-[color:var(--v-t3)]">{numberHint}</span>
+              ) : null}
               {readOnly ? null : (
-                <button type="button" className="ml-1 rounded border border-orange-500/50 px-2 py-0.5 text-[14px] text-orange-200 underline-offset-2 hover:underline" onClick={() => setEvidenceOpen((open) => !open)}>
+                <button type="button" className="ml-1 min-h-[28px] rounded border border-[rgba(224,135,37,0.5)] px-2 text-[13px] underline-offset-2 hover:underline" onClick={() => setEvidenceOpen((open) => !open)}>
                   {evidenceOpen ? "收起" : "补充来源"}
                 </button>
               )}
