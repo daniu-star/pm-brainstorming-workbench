@@ -169,12 +169,12 @@ export function ReportView({
     <div ref={reportRootRef} data-report-body className="space-y-3">
       {!cancelled && report ? (
         <section
-          className="border-l-2 border-[color:var(--v-amber)] pl-5"
+          className="border-l-[3px] border-[color:var(--v-amber)] pl-5"
           aria-label="审计结论"
         >
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="min-w-0">
-              <span className="label">六维审计结论</span>
+              <span className="label text-[color:var(--v-amber)]">六维审计结论</span>
               <p className="mt-1 text-[24px] font-semibold leading-[1.32] text-[color:var(--v-t1)]">
                 {gapCount > 0
                   ? `六维里 ${supportedCount} 维有证据支撑，${gapCount} 维存在缺口`
