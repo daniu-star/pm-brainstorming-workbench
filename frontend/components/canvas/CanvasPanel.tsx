@@ -297,7 +297,7 @@ function CanvasBranchColumn({ branch }: { branch: CanvasBranch }) {
 // v2：确定性画布（product_state.updated → GET /canvas）
 // --------------------------------------------------------------------------- //
 
-function CanvasV2() {
+function CanvasV2({ onCollapse }: { onCollapse?: () => void }) {
   const {
     canvas,
     canvasLoading,
@@ -330,6 +330,28 @@ function CanvasV2() {
         <BrainIcon size={14} className="text-[color:var(--v-teal-lit)]" />
         <span className="text-sm text-[color:var(--v-t3)] font-medium">实时画布</span>
         <AiGeneratedBadge title="画布内容由模型生成、经你确认后固化，仅供内部对齐；对外引用前请复核" />
+        {onCollapse ? (
+          <button
+            type="button"
+            onClick={onCollapse}
+            aria-label="收起实时画布，把宽度让给讨论"
+            title="收起画布"
+            className="ml-1 hidden min-h-[32px] min-w-[32px] items-center justify-center rounded-[6px] border border-[color:var(--v-line)] text-[color:var(--v-t3)] transition-colors hover:border-[rgba(78,143,168,0.55)] hover:text-[color:var(--v-teal-lit)] md:flex"
+          >
+            <ArrowRightIcon size={14} className="rotate-180" />
+          </button>
+        ) : null}
+        {onCollapse ? (
+          <button
+            type="button"
+            onClick={onCollapse}
+            aria-label="收起实时画布，把宽度让给讨论"
+            title="收起画布"
+            className="ml-1 hidden min-h-[32px] min-w-[32px] items-center justify-center rounded-[6px] border border-[color:var(--v-line)] text-[color:var(--v-t3)] transition-colors hover:border-[rgba(78,143,168,0.55)] hover:text-[color:var(--v-teal-lit)] md:flex"
+          >
+            <ArrowRightIcon size={14} className="rotate-180" />
+          </button>
+        ) : null}
         {version ? (
           <span className="text-[14px] text-[color:var(--v-t3)] px-1.5 py-0.5 rounded border border-[color:var(--v-line)]">
             v{version}
@@ -397,7 +419,7 @@ function CanvasV2() {
 // legacy（v2 端点不可用时的旧 incremental 画布，默认不走）
 // --------------------------------------------------------------------------- //
 
-function CanvasLegacy() {
+function CanvasLegacy({ onCollapse }: { onCollapse?: () => void }) {
   const { canvasTree, messages, isStreaming, isGeneratingCanvas, generateCanvas } = useSessionStore();
   const isEmpty = !canvasTree || !canvasTree.branches?.length;
 
@@ -462,7 +484,7 @@ function CanvasLegacy() {
   );
 }
 
-export function CanvasPanel() {
+export function CanvasPanel({ onCollapse }: { onCollapse?: () => void } = {}) {
   const legacyMode = useSessionStore((state) => state.legacyMode);
-  return legacyMode ? <CanvasLegacy /> : <CanvasV2 />;
+  return legacyMode ? <CanvasLegacy onCollapse={onCollapse} /> : <CanvasV2 onCollapse={onCollapse} />;
 }

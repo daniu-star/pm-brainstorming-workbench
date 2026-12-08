@@ -12,6 +12,7 @@ import { CanvasPanel } from "@/components/canvas/CanvasPanel";
 import { BriefCard } from "@/components/brief/BriefCard";
 import { HistoryDrawer } from "@/components/HistoryDrawer";
 import { ROLES } from "@/lib/types";
+import { ArrowRightIcon } from "@/components/icons";
 import { getRoleAvatarSrc } from "@/components/icons";
 import { BrainIcon } from "@/components/icons";
 import { shouldShowLoopEntry } from "@/lib/loopView";
@@ -39,7 +40,28 @@ function WorkbenchContent() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [mobileTab, setMobileTab] = useState<MobileTab>("chat");
   const [myEmail, setMyEmail] = useState<string | null>(null);
+  useEffect(() => {
+    try {
+      setCanvasOpen(window.localStorage.getItem("pm_canvas_open") === "1");
+    } catch {
+      /* 隐私模式下不可写，保持默认收起 */
+    }
+  }, []);
+
+  const toggleCanvas = () => {
+    setCanvasOpen((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem("pm_canvas_open", next ? "1" : "0");
+      } catch {
+        /* ignore */
+      }
+      return next;
+    });
+  };
   const [shareOpen, setShareOpen] = useState(false);
+  /** 画布默认收起：工作台的主角是「讨论」，画布需要时再展开（偏好记忆在 localStorage） */
+  const [canvasOpen, setCanvasOpen] = useState(false);
 
   useEffect(() => {
     const id = params?.id as string;
@@ -223,19 +245,34 @@ function WorkbenchContent() {
       </div>
 
       <div className="mx-auto flex w-full max-w-[1240px] flex-1 flex-col gap-5 overflow-hidden px-6 py-5 md:flex-row">
-        {/* LEFT: canvas card — the working surface */}
+        {/* LEFT: canvas card — 桌面默认收成一条竖轨，点开才是工作面 */}
+        {/* 窄屏：画布 tab 选中时必须能看，不受桌面收起偏好影响 */}
         <div
           className={`flex-1 flex-col min-w-0 min-h-0 overflow-hidden rounded-[12px] border border-[color:var(--v-line)] bg-[var(--v-card)] shadow-[0_18px_48px_rgba(3,7,11,0.42)] ${
             mobileTab === "canvas" ? "flex" : "hidden"
-          } md:flex`}
+          } ${canvasOpen ? "md:flex" : "md:hidden"}`}
         >
-          <CanvasPanel />
+          <CanvasPanel onCollapse={toggleCanvas} />
         </div>
+        {!canvasOpen ? (
+          <button
+            type="button"
+            onClick={toggleCanvas}
+            aria-label="展开实时画布"
+            title="展开实时画布"
+            className="hidden min-h-[44px] shrink-0 flex-col items-center justify-center gap-3 rounded-[12px] border border-[color:var(--v-line)] bg-[var(--v-card)] py-5 text-[color:var(--v-t3)] transition-colors hover:border-[rgba(78,143,168,0.55)] hover:text-[color:var(--v-teal-lit)] md:flex md:w-[72px]"
+          >
+            <ArrowRightIcon size={16} className="-rotate-90" />
+            <span className="text-[12px] tracking-[0.14em]" style={{ writingMode: "vertical-rl" }}>
+              实时画布
+            </span>
+          </button>
+        ) : null}
         {/* RIGHT: conversation card — where decisions are made */}
         <div
-          className={`flex-1 flex-col min-w-0 min-h-0 overflow-hidden border-t border-[color:var(--v-line-soft)] md:flex-none md:w-[440px] md:rounded-[12px] md:border md:border-[color:var(--v-line)] md:bg-[var(--v-card)] md:shadow-[0_18px_48px_rgba(3,7,11,0.42)] md:border-t ${
-            mobileTab === "chat" ? "flex" : "hidden"
-          } md:flex`}
+          className={`flex-1 flex-col min-w-0 min-h-0 overflow-hidden border-t border-[color:var(--v-line-soft)] md:rounded-[12px] md:border md:border-[color:var(--v-line)] md:bg-[var(--v-card)] md:shadow-[0_18px_48px_rgba(3,7,11,0.42)] md:border-t ${
+            canvasOpen ? "md:flex-none md:w-[440px]" : "md:flex-1"
+          } ${mobileTab === "chat" ? "flex" : "hidden"} md:flex`}
         >
           <BriefCard />
           <ChatPanel />
