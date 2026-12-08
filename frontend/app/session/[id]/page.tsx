@@ -111,7 +111,7 @@ function WorkbenchContent() {
             <BrainIcon size={48} className="text-[color:var(--v-teal-lit)] animate-pulse" />
           </div>
           <div className="text-[color:var(--v-t2)] text-lg font-medium mb-2">正在召集专家团队...</div>
-          <div className="text-[color:var(--v-t3)] text-sm mb-6">技术负责人 · 设计师 · 运营负责人 · 目标用户</div>
+          <div className="text-[color:var(--v-t3)] text-sm mb-6">产品经理 · 前端设计师 · 美术组 · 服务端开发 · 客户端开发 · 算法组 · 测试组 · 用户</div>
           <div className="flex justify-center gap-4">
             {ROLES.map((r, i) => (
               <div
