@@ -81,7 +81,7 @@ export default function AccessSettingsPage() {
     >
       <PageAtmosphere plate="plate-paper-stack.webp" light="right" tone="cool" veil={0.70} />
       <div className="relative -mx-6 -mt-10 mb-1 h-[190px] overflow-hidden">
-        <img src="/img/poster-library.jpg" alt="" className="size-full object-cover opacity-[0.92] saturate-[0.86]" />
+        <img src="/media/doc-reading-room.webp" alt="" className="size-full object-cover opacity-[0.92] saturate-[0.86]" />
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(13,19,26,0.04)_0%,rgba(13,19,26,0.62)_58%,rgba(13,19,26,0.96)_100%)]" />
         <div className="absolute inset-x-0 bottom-0 h-px bg-[linear-gradient(90deg,transparent,rgba(99,194,222,0.55),transparent)]" />
       </div>

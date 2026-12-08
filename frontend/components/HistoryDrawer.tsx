@@ -185,7 +185,7 @@ export function HistoryDrawer({ isOpen, onClose }: HistoryDrawerProps) {
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src={["/img/lib1-typewriter.jpg", "/img/lib2-index-cards.jpg", "/img/lib3-ink-on-paper.jpg", "/img/a2-evidence-wall.jpg"][rowIndex % 4]}
+                        src={["/media/plate-typewriter.webp", "/media/tex-paper-fiber.webp", "/media/tex-ink-wash.webp", "/media/doc-letterpress.webp"][rowIndex % 4]}
                         alt=""
                         className="mt-0.5 size-[56px] shrink-0 rounded-[8px] object-cover opacity-80 saturate-[0.5]"
                       />

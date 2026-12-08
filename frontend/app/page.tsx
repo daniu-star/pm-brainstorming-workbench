@@ -269,14 +269,14 @@ export default function LandingPage() {
         <div className="mx-auto max-w-[1320px]">
           <div className="grid gap-4 md:grid-cols-3">
             {[
-              { src: "poster-audit.jpg", kicker: "AUDIT", title: "证据墙", body: "六维逐题判定，缺口与待补分开记。" },
-              { src: "poster-loop.jpg", kicker: "LOOP", title: "三块石头", body: "每一轮都留下可落地的产物与判定。" },
-              { src: "poster-library.jpg", kicker: "LIBRARY", title: "档案抽屉", body: "会话、版本、报告都在同一个索引里。" },
+              { src: "/media/doc-letterpress.webp", kicker: "AUDIT", title: "证据墙", body: "六维逐题判定，缺口与待补分开记。" },
+              { src: "/media/plate-paper-stack.webp", kicker: "LOOP", title: "三块石头", body: "每一轮都留下可落地的产物与判定。" },
+              { src: "/media/doc-paper-scan.webp", kicker: "LIBRARY", title: "档案抽屉", body: "会话、版本、报告都在同一个索引里。" },
             ].map((poster) => (
               <figure key={poster.src} className="group relative overflow-hidden rounded-[4px] border border-[color:var(--v-line-soft)] bg-[var(--v-elev-1)]">
                 <div className="relative h-[300px] overflow-hidden sm:h-[360px]">
                   <img
-                    src={`/img/${poster.src}`}
+                    src={poster.src}
                     alt={`${poster.title} 海报`}
                     className="size-full object-cover opacity-[0.92] saturate-[0.86] transition-transform duration-[560ms] ease-[cubic-bezier(.22,.61,.36,1)] group-hover:scale-[1.04]"
                   />

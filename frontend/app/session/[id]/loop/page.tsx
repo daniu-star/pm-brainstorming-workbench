@@ -465,7 +465,7 @@ function LoopPageContent() {
         <figure className="relative overflow-hidden rounded-[4px] border border-[color:var(--v-line)]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/img/poster-loop.jpg"
+            src="/media/plate-night-window.webp"
             alt=""
             className="h-[168px] w-full object-cover opacity-85 saturate-[0.50]"
           />

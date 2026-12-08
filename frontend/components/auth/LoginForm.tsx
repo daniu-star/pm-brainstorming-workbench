@@ -250,10 +250,10 @@ export function LoginForm({ next, onSuccess, compact = false }: LoginFormProps) 
             <BrainIcon size={21} />
           </div>
           <p className="mt-6 text-[15px] font-semibold uppercase tracking-[0.06em] text-[color:var(--v-teal-lit)]">
-            PM Brainstorm · Secure Access
+            产品脑暴工作台 · 登录
           </p>
           <h1 className="mt-2 text-2xl font-semibold text-[color:var(--v-t1)]">
-            {mode === "password" ? "使用管理员密码登录" : "使用邮箱登录工作台"}
+            {mode === "password" ? "使用管理员密码登录" : "登录决策台"}
           </h1>
           <p className="mt-2 text-sm leading-6 text-[color:var(--v-t3)]">
             {mode === "password"

@@ -22,7 +22,7 @@ function LoginShell() {
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/img/poster-altitude.jpg"
+              src="/media/doc-reading-room.webp"
               alt=""
               className="h-full w-full object-cover opacity-[0.88] saturate-[0.78]"
             />
@@ -30,8 +30,8 @@ function LoginShell() {
             <div className="absolute inset-0 bg-[radial-gradient(720px_520px_at_8%_-10%,rgba(190,216,240,0.34),transparent_66%)]" />
           </div>
           <div className="relative z-10">
-            <p className="label">PM BRAINSTORM</p>
-            <h1 className="mt-5 text-[52px] font-bold leading-[1.16]">
+            <p className="label">PM BRAINSTORM · 夜间编辑部</p>
+            <h1 className="v-display mt-5 text-[52px] leading-[1.16]">
               先过审，
               <br />
               再上线。

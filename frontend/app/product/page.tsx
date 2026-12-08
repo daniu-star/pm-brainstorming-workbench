@@ -113,7 +113,7 @@ export default function ProductPage() {
             <figure className="relative overflow-hidden rounded-[4px] border border-[color:var(--v-line)]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/img/band-product.jpg"
+                src="/media/plate-typewriter.webp"
                 alt="八位专家在同一张台面上推演"
                 className="h-[190px] w-full object-cover saturate-[0.62]"
               />
