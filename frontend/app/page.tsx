@@ -115,7 +115,7 @@ export default function LandingPage() {
 
       <header className="fixed inset-x-0 top-0 z-30 border-b border-[color:var(--v-line-soft)] bg-[rgba(13,19,25,0.88)] px-5 backdrop-blur safe-top">
         <div className="mx-auto flex h-16 max-w-[1320px] items-center justify-between">
-          <Link href="/" className="flex items-center gap-3" aria-label="PM Brainstorm 首页">
+          <Link href="/" className="flex min-h-[44px] items-center gap-3" aria-label="PM Brainstorm 首页">
             <span className="flex size-8 items-center justify-center rounded-[6px] border border-[color:var(--v-line)] bg-[rgba(78,143,168,0.14)] text-[color:var(--v-teal-lit)]">
               <BrainIcon size={16} />
             </span>
@@ -125,7 +125,7 @@ export default function LandingPage() {
           <div className="flex items-center gap-2">
             <Link
               href="/product"
-              className="hidden h-10 items-center gap-2 rounded-[6px] border border-[color:var(--v-line)] px-4 text-[15px] text-[color:var(--v-t2)] transition-colors duration-150 hover:border-[color:var(--v-line-strong)] hover:text-[color:var(--v-t1)] sm:flex"
+              className="hidden h-11 min-h-[44px] items-center gap-2 rounded-[6px] border border-[color:var(--v-line)] px-4 text-[15px] text-[color:var(--v-t2)] transition-colors duration-150 hover:border-[color:var(--v-line-strong)] hover:text-[color:var(--v-t1)] sm:flex"
             >
               产品全景
             </Link>
@@ -201,11 +201,12 @@ export default function LandingPage() {
                     width={26}
                     height={26}
                     loading="lazy"
+                    decoding="async"
                     className="size-[26px] shrink-0 rounded-full object-cover"
                   />
                   <span className="min-w-0">
                     <span className="block text-[15px] leading-tight text-[color:var(--v-t2)]">{expert.name}</span>
-                    <span className="role-caption block text-[12px] leading-tight text-[color:var(--v-dim)]">{expert.caption}</span>
+                    <span className="role-caption block text-[13px] leading-tight text-[color:var(--v-dim)]">{expert.caption}</span>
                   </span>
                 </div>
               ))}
@@ -232,7 +233,7 @@ export default function LandingPage() {
 
               <div className="mt-3 flex flex-wrap gap-2">
                 {QUICK_STARTS.map((item) => (
-                  <button type="button" key={item} onClick={() => setProblem(item)} className="rounded-[6px] border border-[color:var(--v-line-soft)] px-2.5 py-1.5 text-left text-[15px] text-[color:var(--v-dim)] transition-colors duration-150 hover:border-[color:var(--v-line)] hover:text-[color:var(--v-t2)]">
+                  <button type="button" key={item} onClick={() => setProblem(item)} className="inline-flex min-h-[44px] items-center rounded-[6px] border border-[color:var(--v-line-soft)] px-2.5 py-2 text-left text-[15px] text-[color:var(--v-dim)] transition-colors duration-150 hover:border-[color:var(--v-line)] hover:text-[color:var(--v-t2)]">
                     {item}
                   </button>
                 ))}
@@ -276,6 +277,8 @@ export default function LandingPage() {
               <figure key={poster.src} className="group relative overflow-hidden rounded-[4px] border border-[color:var(--v-line-soft)] bg-[var(--v-elev-1)]">
                 <div className="relative h-[300px] overflow-hidden sm:h-[360px]">
                   <img
+                    loading="lazy"
+                    decoding="async"
                     src={poster.src}
                     alt={`${poster.title} 海报`}
                     className="size-full object-cover opacity-[0.92] saturate-[0.86] transition-transform duration-[560ms] ease-[cubic-bezier(.22,.61,.36,1)] group-hover:scale-[1.04]"
@@ -304,7 +307,7 @@ export default function LandingPage() {
                 每一步都留下可判定的产物：问题定义、角色提问、结构化画布、六维审计、闭环落地。
               </p>
             </div>
-            <Link href="/product" className="inline-flex items-center gap-2 text-[15px] text-[color:var(--v-teal-lit)] hover:text-[color:var(--v-teal-lit)]">
+            <Link href="/product" className="inline-flex min-h-[44px] items-center gap-2 text-[15px] text-[color:var(--v-teal-lit)] hover:text-[color:var(--v-teal-lit)]">
               查看完整产品介绍
               <ArrowRightIcon size={15} />
             </Link>

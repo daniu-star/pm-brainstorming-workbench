@@ -79,10 +79,11 @@ html {
   background: #111a22;
 }
 
-/* Self-hosted subsets (Noto Sans SC 400 / Noto Serif SC 600, ~1.2 MB total) */
+/* Self-hosted subsets（按本项目静态文案 + 真实会话语料裁剪：1.23 MB → 328 KB）
+   重新生成：python scripts/assets/subset_fonts.py（用 fonttools，会读 frontend/app、components 与 data/*.db） */
 @font-face {
   font-family: "V Sans";
-  src: url("/fonts/NotoSansSC-400.woff2") format("woff2");
+  src: url("/fonts/NotoSansSC-400.subset.woff2") format("woff2");
   font-weight: 400 500;
   font-style: normal;
   font-display: swap;
@@ -90,7 +91,7 @@ html {
 
 @font-face {
   font-family: "V Serif";
-  src: url("/fonts/NotoSerifSC-600.woff2") format("woff2");
+  src: url("/fonts/NotoSerifSC-600.subset.woff2") format("woff2");
   font-weight: 600 700;
   font-style: normal;
   font-display: swap;

@@ -21,7 +21,7 @@ export function InterviewBanner() {
             — 可回到工作台继续讨论，或重新发起一轮审计。
           </span>
           {canRestart ? (
-            <button type="button" onClick={startInterview} disabled={isStreaming} className="ml-auto min-h-[36px] rounded-lg border border-[rgba(104,147,116,0.50)] bg-[rgba(104,147,116,0.20)] px-2.5 text-xs font-medium text-[color:var(--v-sage)] hover:bg-[rgba(104,147,116,0.30)] disabled:cursor-not-allowed disabled:opacity-70 inline-flex items-center gap-1">
+            <button type="button" onClick={startInterview} disabled={isStreaming} className="ml-auto min-h-[44px] rounded-lg border border-[rgba(104,147,116,0.50)] bg-[rgba(104,147,116,0.20)] px-2.5 text-xs font-medium text-[color:var(--v-sage)] hover:bg-[rgba(104,147,116,0.30)] disabled:cursor-not-allowed disabled:opacity-70 inline-flex items-center gap-1">
               重新审计 <ArrowRightIcon size={12} />
             </button>
           ) : null}

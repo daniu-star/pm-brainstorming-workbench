@@ -133,7 +133,7 @@ export default function ReportPage() {
                   readOnly
                   value={publicUrl}
                   onFocus={(event) => event.currentTarget.select()}
-                  className="min-h-[40px] min-w-0 flex-1 rounded-lg border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.55)] px-3 text-[13px] text-[color:var(--v-t2)]"
+                  className="min-h-[44px] min-w-0 flex-1 rounded-lg border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.55)] px-3 text-[13px] text-[color:var(--v-t2)]"
                   aria-label="公开报告链接"
                 />
                 <button
@@ -141,7 +141,7 @@ export default function ReportPage() {
                   onClick={() => {
                     void navigator.clipboard?.writeText(publicUrl);
                   }}
-                  className="min-h-[40px] rounded-lg border border-[color:var(--v-line-strong)] px-3 text-[13px] font-medium text-[color:var(--v-t2)] hover:text-[color:var(--v-teal-lit)]"
+                  className="min-h-[44px] rounded-lg border border-[color:var(--v-line-strong)] px-3 text-[13px] font-medium text-[color:var(--v-t2)] hover:text-[color:var(--v-teal-lit)]"
                 >
                   复制
                 </button>

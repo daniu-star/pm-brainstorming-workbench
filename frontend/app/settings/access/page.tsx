@@ -105,12 +105,12 @@ export default function AccessSettingsPage() {
           {accessTotalsText(overview?.totals)}
         </p>
         <div className="flex flex-wrap items-center gap-2">
-          <button type="button" onClick={() => void reload()} disabled={loading} className="min-h-[36px] rounded-lg border border-[color:var(--v-line-strong)] px-3 text-xs text-[color:var(--v-t2)] hover:bg-[rgba(255,255,255,0.06)] disabled:opacity-70">
+          <button type="button" onClick={() => void reload()} disabled={loading} className="min-h-[44px] rounded-lg border border-[color:var(--v-line-strong)] px-3 text-xs text-[color:var(--v-t2)] hover:bg-[rgba(255,255,255,0.06)] disabled:opacity-70">
             {loading ? "刷新中…" : "刷新"}
           </button>
           <Link
             href="/settings/team"
-            className="min-h-[36px] inline-flex items-center gap-2 rounded-lg border border-[color:var(--v-line-strong)] px-3 text-xs text-[color:var(--v-t2)] hover:bg-[rgba(255,255,255,0.06)]"
+            className="min-h-[44px] inline-flex items-center gap-2 rounded-lg border border-[color:var(--v-line-strong)] px-3 text-xs text-[color:var(--v-t2)] hover:bg-[rgba(255,255,255,0.06)]"
           >
             <LayersIcon size={14} />
             管理成员组
@@ -175,11 +175,11 @@ export default function AccessSettingsPage() {
                 <div className="mt-3 flex flex-wrap items-center gap-2">
                   <Link
                     href={`/session/${item.session_id}`}
-                    className="inline-flex min-h-[32px] items-center rounded-lg border border-[color:var(--v-line-strong)] px-2.5 text-[15px] text-[color:var(--v-t2)] hover:bg-[rgba(255,255,255,0.06)]"
+                    className="inline-flex min-h-[44px] items-center rounded-lg border border-[color:var(--v-line-strong)] px-2.5 text-[15px] text-[color:var(--v-t2)] hover:bg-[rgba(255,255,255,0.06)]"
                   >
                     打开会话
                   </Link>
-                  <button type="button" onClick={() => void leave(item)} disabled={busyId === item.session_id} aria-label={`退出共享：${item.title}`} className="min-h-[32px] rounded-lg px-2 text-[15px] text-[color:var(--v-t3)] hover:text-[#e0a49c] disabled:opacity-70">
+                  <button type="button" onClick={() => void leave(item)} disabled={busyId === item.session_id} aria-label={`退出共享：${item.title}`} className="min-h-[44px] rounded-lg px-2 text-[15px] text-[color:var(--v-t3)] hover:text-[#e0a49c] disabled:opacity-70">
                     {busyId === item.session_id ? "处理中…" : "退出共享"}
                   </button>
                 </div>
@@ -260,7 +260,7 @@ function OwnedCard({ item }: { item: OwnedSession }) {
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <Link
           href={`/session/${item.session_id}`}
-          className="inline-flex min-h-[32px] items-center rounded-lg border border-[color:var(--v-line-strong)] px-2.5 text-[15px] text-[color:var(--v-t2)] hover:bg-[rgba(255,255,255,0.06)]"
+          className="inline-flex min-h-[44px] items-center rounded-lg border border-[color:var(--v-line-strong)] px-2.5 text-[15px] text-[color:var(--v-t2)] hover:bg-[rgba(255,255,255,0.06)]"
         >
           打开会话
         </Link>

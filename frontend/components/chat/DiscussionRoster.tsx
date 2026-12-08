@@ -41,7 +41,7 @@ export function DiscussionRoster({ activeRole, compact = false }: Props) {
               aria-current={active ? "true" : undefined}
             >
               <div
-                className={`relative h-9 w-9 overflow-hidden rounded-full transition-[box-shadow,opacity] duration-200 ${
+                className={`relative h-11 w-11 overflow-hidden rounded-full transition-[box-shadow,opacity] duration-200 ${
                   active ? "opacity-100" : "opacity-80"
                 }`}
                 style={{

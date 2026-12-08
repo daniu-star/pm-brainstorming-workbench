@@ -158,6 +158,8 @@ function WorkbenchContent() {
       <PageAtmosphere plate="plate-night-window.webp" light="right" tone="teal" veil={0.60} />
       <Header />
       <HistoryDrawer isOpen={isHistoryOpen} onClose={toggleHistory} />
+      <main id="main-content" className="flex min-h-0 flex-1 flex-col">
+        <h1 className="sr-only">产品决策工作台</h1>
 
       {/* 一条阶段轨 + 当前可用动作：原先三条提示条合并为一条，动作仍各自独立 */}
       <div className="shrink-0 border-b border-[color:var(--v-line-soft)] bg-[rgba(14,20,25,0.72)] px-6 py-3">
@@ -165,7 +167,7 @@ function WorkbenchContent() {
           <StageTrack current={stageFromPhase(sessionView?.phase, phase)} />
           <div className="ml-auto flex items-center gap-2">
             {sessionView && canManageShares(sessionView.owner_email, myEmail) ? (
-              <button type="button" onClick={() => setShareOpen((prev) => !prev)} aria-expanded={shareOpen} aria-label="共享这个会话" className="v-btn v-btn-quiet h-9 min-h-9 px-3 text-[15px]">
+              <button type="button" onClick={() => setShareOpen((prev) => !prev)} aria-expanded={shareOpen} aria-label="共享这个会话" className="v-btn v-btn-quiet h-11 min-h-11 px-3 text-[15px]">
                 {shareOpen ? "收起共享" : "共享会话"}
               </button>
             ) : null}
@@ -184,7 +186,7 @@ function WorkbenchContent() {
               return (
                 <Link
                   href={`/session/${targetId}/audit`}
-                  className="v-btn v-btn-ghost h-9 min-h-9 px-3 text-[15px] text-[color:var(--v-teal-lit)]"
+                  className="v-btn v-btn-ghost h-11 min-h-11 px-3 text-[15px] text-[color:var(--v-teal-lit)]"
                 >
                   {auditing ? "继续审计" : sessionView.phase === "audit_completed" ? "查看报告" : "进入审计"}
                 </Link>
@@ -196,7 +198,7 @@ function WorkbenchContent() {
               const targetId = (params?.id as string) ?? sessionId;
               if (!targetId) return null;
               return (
-                <Link href={`/session/${targetId}/loop`} className="v-btn v-btn-ghost h-9 min-h-9 px-3 text-[15px]">
+                <Link href={`/session/${targetId}/loop`} className="v-btn v-btn-ghost h-11 min-h-11 px-3 text-[15px]">
                   闭环工作室
                 </Link>
               );
@@ -279,6 +281,7 @@ function WorkbenchContent() {
           <ChatPanel />
         </div>
       </div>
+      </main>
     </div>
   );
 }

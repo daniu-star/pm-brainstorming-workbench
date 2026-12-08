@@ -175,7 +175,7 @@ function DecisionNodeAction({ node }: { node: CanvasNode }) {
             value={currentOption}
             onChange={(event) => setOptionId(event.target.value)}
             disabled={pending || !gate.enabled}
-            className="min-h-[32px] min-w-0 flex-1 rounded-md border border-[color:var(--v-line)] bg-[var(--v-bg)] px-2 py-1 text-[15px] text-[color:var(--v-t2)] focus:border-[rgba(78,143,168,0.60)] focus:outline-none disabled:opacity-60"
+            className="min-h-[44px] min-w-0 flex-1 rounded-md border border-[color:var(--v-line)] bg-[var(--v-bg)] px-2 py-1 text-[15px] text-[color:var(--v-t2)] focus:border-[rgba(78,143,168,0.60)] focus:outline-none disabled:opacity-60"
           >
             <option value="">不指定具体方案</option>
             {options.map((option) => (
@@ -187,7 +187,7 @@ function DecisionNodeAction({ node }: { node: CanvasNode }) {
         </label>
       ) : null}
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" onClick={() => void handleConfirm()} disabled={!gate.enabled || pending} title={gate.reason ?? undefined} className="min-h-[36px] px-3 text-[13px] font-medium rounded-[4px] border border-[rgba(224,135,37,0.40)] bg-[rgba(224,135,37,0.10)] text-[color:var(--v-amber)] hover:bg-[rgba(224,135,37,0.18)] disabled:opacity-70 disabled:cursor-not-allowed inline-flex items-center gap-1.5">
+        <button type="button" onClick={() => void handleConfirm()} disabled={!gate.enabled || pending} title={gate.reason ?? undefined} className="min-h-[44px] px-3 text-[13px] font-medium rounded-[4px] border border-[rgba(224,135,37,0.40)] bg-[rgba(224,135,37,0.10)] text-[color:var(--v-amber)] hover:bg-[rgba(224,135,37,0.18)] disabled:opacity-70 disabled:cursor-not-allowed inline-flex items-center gap-1.5">
           {pending ? (
             <span className="w-3 h-3 rounded-full border-2 border-current border-t-transparent animate-spin" />
           ) : null}
@@ -336,7 +336,7 @@ function CanvasV2({ onCollapse }: { onCollapse?: () => void }) {
             onClick={onCollapse}
             aria-label="收起实时画布，把宽度让给讨论"
             title="收起画布"
-            className="ml-1 hidden min-h-[32px] min-w-[32px] items-center justify-center rounded-[6px] border border-[color:var(--v-line)] text-[color:var(--v-t3)] transition-colors hover:border-[rgba(78,143,168,0.55)] hover:text-[color:var(--v-teal-lit)] md:flex"
+            className="ml-1 hidden min-h-[44px] min-w-[44px] items-center justify-center rounded-[6px] border border-[color:var(--v-line)] text-[color:var(--v-t3)] transition-colors hover:border-[rgba(78,143,168,0.55)] hover:text-[color:var(--v-teal-lit)] md:flex"
           >
             <ArrowRightIcon size={14} className="rotate-180" />
           </button>
@@ -347,7 +347,7 @@ function CanvasV2({ onCollapse }: { onCollapse?: () => void }) {
             onClick={onCollapse}
             aria-label="收起实时画布，把宽度让给讨论"
             title="收起画布"
-            className="ml-1 hidden min-h-[32px] min-w-[32px] items-center justify-center rounded-[6px] border border-[color:var(--v-line)] text-[color:var(--v-t3)] transition-colors hover:border-[rgba(78,143,168,0.55)] hover:text-[color:var(--v-teal-lit)] md:flex"
+            className="ml-1 hidden min-h-[44px] min-w-[44px] items-center justify-center rounded-[6px] border border-[color:var(--v-line)] text-[color:var(--v-t3)] transition-colors hover:border-[rgba(78,143,168,0.55)] hover:text-[color:var(--v-teal-lit)] md:flex"
           >
             <ArrowRightIcon size={14} className="rotate-180" />
           </button>
@@ -364,7 +364,7 @@ function CanvasV2({ onCollapse }: { onCollapse?: () => void }) {
           {statusLabel}
         </span>
         {canRetry ? (
-          <button type="button" onClick={() => void refreshCanvas(version ?? undefined)} className="ml-auto min-h-[40px] px-3 text-xs font-medium text-[color:var(--v-amber-lit)] border border-[rgba(224,135,37,0.34)] rounded-lg bg-[rgba(224,135,37,0.1)] hover:bg-[rgba(224,135,37,0.20)]">
+          <button type="button" onClick={() => void refreshCanvas(version ?? undefined)} className="ml-auto min-h-[44px] px-3 text-xs font-medium text-[color:var(--v-amber-lit)] border border-[rgba(224,135,37,0.34)] rounded-lg bg-[rgba(224,135,37,0.1)] hover:bg-[rgba(224,135,37,0.20)]">
             重试
           </button>
         ) : null}

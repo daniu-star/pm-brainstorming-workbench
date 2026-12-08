@@ -455,7 +455,7 @@ function LoopPageContent() {
             ) : null}
           </>
         ) : null}
-        <button type="button" onClick={() => void refresh()} disabled={refreshing} className="ml-auto inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[color:var(--v-line)] px-2.5 text-[15px] text-[color:var(--v-t3)] transition-colors hover:text-[color:var(--v-t2)] disabled:cursor-not-allowed disabled:opacity-70">
+        <button type="button" onClick={() => void refresh()} disabled={refreshing} className="ml-auto inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[color:var(--v-line)] px-2.5 text-[15px] text-[color:var(--v-t3)] transition-colors hover:text-[color:var(--v-t2)] disabled:cursor-not-allowed disabled:opacity-70">
           {refreshing ? <Spinner /> : null}
           刷新
         </button>
@@ -544,7 +544,7 @@ function LoopPageContent() {
                   value={currentLoop.loop_id}
                   disabled={historyBusy}
                   onChange={(event) => void handleSelectLoop(event.target.value)}
-                  className="min-h-[40px] w-full max-w-md rounded-lg border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.60)] px-2 text-[15px] text-[color:var(--v-t2)] disabled:opacity-60"
+                  className="min-h-[44px] w-full max-w-md rounded-lg border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.60)] px-2 text-[15px] text-[color:var(--v-t2)] disabled:opacity-60"
                 >
                   {loopChoices.map((item) => (
                     <option key={item.loop_id} value={item.loop_id}>

@@ -153,7 +153,7 @@ function OpsPageContent() {
             text={overall ? STATUS_LABELS[overall] ?? overall : "读取中…"}
             tone={statusTone(overall)}
           />
-          <button type="button" onClick={() => void load()} disabled={busy} className="ml-auto min-h-[36px] rounded-lg border border-[color:var(--v-line)] px-3 text-[15px] text-[color:var(--v-t2)] disabled:opacity-70">
+          <button type="button" onClick={() => void load()} disabled={busy} className="ml-auto min-h-[44px] rounded-lg border border-[color:var(--v-line)] px-3 text-[15px] text-[color:var(--v-t2)] disabled:opacity-70">
             {busy ? "刷新中…" : "刷新"}
           </button>
         </div>

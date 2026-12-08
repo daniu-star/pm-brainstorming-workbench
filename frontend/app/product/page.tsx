@@ -52,22 +52,22 @@ export default function ProductPage() {
       <PageAtmosphere plate="doc-reading-room.webp" light="right" tone="amber" veil={0.62} />
       <header className="fixed inset-x-0 top-0 z-30 border-b border-white/10 bg-[rgba(12,17,22,0.90)] px-5 safe-top">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between">
-          <Link href="/" className="flex items-center gap-3">
+          <Link href="/" className="flex min-h-[44px] items-center gap-3">
             <span className="flex size-9 items-center justify-center rounded-lg border border-[rgba(84,217,234,0.30)] bg-[rgba(78,143,168,0.1)] text-[color:var(--v-teal-lit)]">
               <BrainIcon size={18} />
             </span>
-            <span className="text-sm font-semibold text-[color:var(--v-t1)]">PM Brainstorm</span>
+            <span className="text-[15px] font-semibold text-[color:var(--v-t1)]">PM Brainstorm</span>
           </Link>
           <div className="flex items-center gap-2">
             <Link
               href="/login"
-              className="inline-flex h-10 items-center rounded-lg px-3 text-xs font-medium text-[color:var(--v-t2)] transition-colors duration-150 hover:text-[color:var(--v-t1)]"
+              className="inline-flex h-11 min-h-[44px] items-center rounded-lg px-3 text-[13px] font-medium text-[color:var(--v-t2)] transition-colors duration-150 hover:text-[color:var(--v-t1)]"
             >
               登录
             </Link>
             <Link
               href="/"
-              className="inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--v-teal)] px-4 text-xs font-semibold text-[#031014] transition-colors duration-150 hover:bg-[rgba(143,201,219,1)]"
+              className="inline-flex h-11 min-h-[44px] items-center gap-2 rounded-lg bg-[var(--v-teal)] px-4 text-[13px] font-semibold text-[#031014] transition-colors duration-150 hover:bg-[rgba(143,201,219,1)]"
             >
               开始使用
               <ArrowRightIcon size={14} />
@@ -83,25 +83,25 @@ export default function ProductPage() {
               <span className="h-px w-12 bg-[rgba(143,201,219,0.50)]" />
               Product Intelligence Film / 2026
             </div>
-            <h1 className="text-balance text-5xl font-semibold leading-[1.02] text-[color:var(--v-t1)] md:text-7xl">
+            <h1 className="text-balance text-[34px] font-semibold leading-[1.02] text-[color:var(--v-t1)] md:text-[52px]">
               决策先摊开，
               <span className="block text-[color:var(--v-teal-lit)]">结论后落地。</span>
             </h1>
-            <p className="mt-7 max-w-xl text-pretty text-base leading-8 text-[color:var(--v-t3)]">
+            <p className="mt-7 max-w-xl text-pretty text-[17px] leading-8 text-[color:var(--v-t3)]">
               PM Brainstorm 把产品决策摊到一张台面上：八位专家轮流出招，澄清问题、制造观点冲突、沉淀结构，
               最后用六维审计逐题判定你的方案。
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
               <Link
                 href="/"
-                className="inline-flex h-12 items-center gap-2 rounded-lg bg-[var(--v-teal)] px-6 text-sm font-semibold text-[#031014] hover:bg-[rgba(143,201,219,1)]"
+                className="inline-flex h-12 items-center gap-2 rounded-lg bg-[var(--v-teal)] px-6 text-[15px] font-semibold text-[#031014] hover:bg-[rgba(143,201,219,1)]"
               >
                 进入决策空间
                 <ArrowRightIcon size={15} />
               </Link>
               <a
                 href="#how-it-works"
-                className="inline-flex h-12 items-center gap-2 rounded-lg border border-white/15 px-6 text-sm font-medium text-[color:var(--v-t2)] hover:border-white/30 hover:text-[color:var(--v-t1)]"
+                className="inline-flex h-12 items-center gap-2 rounded-lg border border-white/15 px-6 text-[15px] font-medium text-[color:var(--v-t2)] hover:border-white/30 hover:text-[color:var(--v-t1)]"
               >
                 <PlayIcon size={15} />
                 观看工作方式
@@ -113,6 +113,8 @@ export default function ProductPage() {
             <figure className="relative overflow-hidden rounded-[4px] border border-[color:var(--v-line)]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
+            loading="lazy"
+            decoding="async"
                 src="/media/plate-typewriter.webp"
                 alt="八位专家在同一张台面上推演"
                 className="h-[190px] w-full object-cover saturate-[0.62]"
@@ -126,7 +128,7 @@ export default function ProductPage() {
             className="relative overflow-hidden border-l-2 border-[color:var(--v-amber)] py-2 pl-6"
             aria-label="审计报告摘录"
           >
-            <p className="text-[12px] uppercase tracking-[0.06em] text-[color:var(--v-t3)]">
+            <p className="text-[13px] uppercase tracking-[0.06em] text-[color:var(--v-t3)]">
               审计报告摘录 · 六维判定
             </p>
             <h2 className="mt-3 text-balance text-[24px] leading-[1.35] text-[color:var(--v-t1)]">
@@ -146,12 +148,12 @@ export default function ProductPage() {
               ].map(([name, state, note]) => (
                 <li key={name} className="grid grid-cols-[96px_64px_1fr] items-baseline gap-3 py-3">
                   <span className="text-[13px] text-[color:var(--v-t1)]">{name}</span>
-                  <span className="text-[12px] text-[color:var(--v-t3)]">{state}</span>
+                  <span className="text-[13px] text-[color:var(--v-t3)]">{state}</span>
                   <span className="text-[13px] leading-[1.6] text-[color:var(--v-t2)]">{note}</span>
                 </li>
               ))}
             </ol>
-            <p className="mt-5 text-[12px] text-[color:var(--v-t3)]">
+            <p className="mt-5 text-[13px] text-[color:var(--v-t3)]">
               摘自上表同源的一次真实审计报告，未做美化。
             </p>
           </div>
@@ -162,8 +164,8 @@ export default function ProductPage() {
       <section className="border-y border-white/10 bg-[#080d13] px-5 py-24 lg:px-8">
         <div className="mx-auto max-w-7xl">
           <div className="max-w-3xl">
-            <p className="text-xs font-semibold uppercase text-[color:var(--v-teal-lit)]">The system</p>
-            <h2 className="mt-4 text-balance text-4xl font-semibold text-[color:var(--v-t1)] md:text-5xl">
+            <p className="text-[13px] font-semibold uppercase text-[color:var(--v-teal-lit)]">The system</p>
+            <h2 className="mt-4 text-balance text-[34px] font-semibold text-[color:var(--v-t1)] md:text-[34px]">
               四个能力模块，组成一条完整决策链
             </h2>
           </div>
@@ -177,8 +179,8 @@ export default function ProductPage() {
                     <Icon size={22} className="text-[color:var(--v-teal-lit)]" />
                     <span className="font-mono text-[15px] text-[color:var(--v-t3)]">{item.code}</span>
                   </div>
-                  <h3 className="mt-10 text-xl font-semibold text-[color:var(--v-t1)]">{item.title}</h3>
-                  <p className="mt-3 max-w-lg text-pretty text-sm leading-7 text-[color:var(--v-t3)]">{item.description}</p>
+                  <h3 className="mt-10 text-[24px] font-semibold text-[color:var(--v-t1)]">{item.title}</h3>
+                  <p className="mt-3 max-w-lg text-pretty text-[15px] leading-7 text-[color:var(--v-t3)]">{item.description}</p>
                 </article>
               );
             })}
@@ -190,15 +192,15 @@ export default function ProductPage() {
         <div className="mx-auto max-w-7xl">
           <div className="grid gap-16 lg:grid-cols-[0.8fr_1.2fr]">
             <div>
-              <p className="text-xs font-semibold uppercase text-[color:var(--v-teal-lit)]">Field guide</p>
-              <h2 className="mt-4 text-balance text-4xl font-semibold text-[color:var(--v-t1)]">五步完成一次产品闭环</h2>
-              <p className="mt-5 text-pretty text-sm leading-7 text-[color:var(--v-t3)]">
+              <p className="text-[13px] font-semibold uppercase text-[color:var(--v-teal-lit)]">Field guide</p>
+              <h2 className="mt-4 text-balance text-[34px] font-semibold text-[color:var(--v-t1)]">五步完成一次产品闭环</h2>
+              <p className="mt-5 text-pretty text-[15px] leading-7 text-[color:var(--v-t3)]">
                 无需学习复杂框架，方法论已经嵌进对话、审计与闭环三段流程。
                 让你专注于判断本身。
               </p>
               <div className="mt-8 flex items-center gap-3 rounded-[4px] border border-[rgba(84,217,234,0.15)] bg-[rgba(84,217,234,0.5)] p-4">
                 <ShieldIcon size={20} className="shrink-0 text-[color:var(--v-teal-lit)]" />
-                <p className="text-xs leading-5 text-[color:var(--v-t1)]">
+                <p className="text-[13px] leading-5 text-[color:var(--v-t1)]">
                   审计覆盖六个维度：问题有效性、方案有效性、技术风险、商业可行性、用户采用、执行风险。
                 </p>
               </div>
@@ -207,10 +209,10 @@ export default function ProductPage() {
             <ol className="space-y-3">
               {STEPS.map(([title, body], index) => (
                 <li key={title} className="grid grid-cols-[3rem_1fr] gap-4 rounded-[4px] border border-white/10 bg-white/[0.02] p-5">
-                  <span className="font-mono text-sm text-[color:var(--v-teal-lit)] tabular-nums">0{index + 1}</span>
+                  <span className="font-mono text-[15px] text-[color:var(--v-teal-lit)] tabular-nums">0{index + 1}</span>
                   <div>
-                    <h3 className="text-sm font-semibold text-[color:var(--v-t1)]">{title}</h3>
-                    <p className="mt-2 text-pretty text-xs leading-6 text-[color:var(--v-t3)]">{body}</p>
+                    <h3 className="text-[15px] font-semibold text-[color:var(--v-t1)]">{title}</h3>
+                    <p className="mt-2 text-pretty text-[13px] leading-6 text-[color:var(--v-t3)]">{body}</p>
                   </div>
                 </li>
               ))}
@@ -224,15 +226,15 @@ export default function ProductPage() {
           <div className="mx-auto flex size-12 items-center justify-center rounded-[4px] border border-[rgba(84,217,234,0.20)] bg-[rgba(78,143,168,0.1)] text-[color:var(--v-teal-lit)]">
             <SignalIcon size={21} />
           </div>
-          <h2 className="mt-7 text-balance text-4xl font-semibold text-[color:var(--v-t1)] md:text-5xl">
+          <h2 className="mt-7 text-balance text-[34px] font-semibold text-[color:var(--v-t1)] md:text-[34px]">
             下一次重要评审之前，先让 AI 审计一遍。
           </h2>
-          <p className="mx-auto mt-5 max-w-2xl text-pretty text-sm leading-7 text-[color:var(--v-t3)]">
+          <p className="mx-auto mt-5 max-w-2xl text-pretty text-[15px] leading-7 text-[color:var(--v-t3)]">
             用更低的成本暴露错误假设，用更清晰的证据推动组织共识。
           </p>
           <Link
             href="/"
-            className="mt-9 inline-flex h-12 items-center gap-2 rounded-lg bg-[var(--v-teal)] px-7 text-sm font-semibold text-[#031014] hover:bg-[rgba(143,201,219,1)]"
+            className="mt-9 inline-flex h-12 items-center gap-2 rounded-lg bg-[var(--v-teal)] px-7 text-[15px] font-semibold text-[#031014] hover:bg-[rgba(143,201,219,1)]"
           >
             创建第一次产品推演
             <ArrowRightIcon size={15} />

@@ -169,7 +169,7 @@ export function ChatPanel() {
               <button type="button"
                 onClick={() => void retryBrainstorm()}
                 disabled={isStreaming}
-                className="min-h-[40px] px-2 text-xs font-medium text-[#e0a49c] underline underline-offset-2 hover:text-red-100 disabled:cursor-not-allowed disabled:opacity-70"
+                className="min-h-[44px] px-2 text-xs font-medium text-[#e0a49c] underline underline-offset-2 hover:text-red-100 disabled:cursor-not-allowed disabled:opacity-70"
               >
                 重试上一步
               </button>
@@ -193,14 +193,14 @@ export function ChatPanel() {
           <span className="flex items-center gap-1 shrink-0">
             <button type="button"
               onClick={retrySend}
-              className="min-h-[40px] px-3 text-xs font-medium text-[color:var(--v-amber-lit)] hover:text-[color:var(--v-amber-lit)] underline underline-offset-2"
+              className="min-h-[44px] px-3 text-xs font-medium text-[color:var(--v-amber-lit)] hover:text-[color:var(--v-amber-lit)] underline underline-offset-2"
             >
               重试
             </button>
             <button type="button"
               onClick={clearLastFailedSend}
               aria-label="放弃重试"
-              className="min-h-[40px] min-w-[40px] flex items-center justify-center text-[color:var(--v-amber-lit)] hover:text-[color:var(--v-amber-lit)]"
+              className="min-h-[44px] min-w-[40px] flex items-center justify-center text-[color:var(--v-amber-lit)] hover:text-[color:var(--v-amber-lit)]"
             >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
             </button>
@@ -224,14 +224,14 @@ export function ChatPanel() {
             <button type="button"
               onClick={() => void retryPartialBrainstorm()}
               disabled={isStreaming}
-              className="min-h-[40px] px-3 text-xs font-medium text-[color:var(--v-amber-lit)] hover:text-[color:var(--v-amber-lit)] underline underline-offset-2 disabled:cursor-not-allowed disabled:opacity-70"
+              className="min-h-[44px] px-3 text-xs font-medium text-[color:var(--v-amber-lit)] hover:text-[color:var(--v-amber-lit)] underline underline-offset-2 disabled:cursor-not-allowed disabled:opacity-70"
             >
               重试失败专家
             </button>
             <button type="button"
               onClick={() => setDismissedPartialRunId(partialBrainstormRunId)}
               aria-label="关闭部分失败提示"
-              className="min-h-[40px] min-w-[40px] flex items-center justify-center text-[color:var(--v-amber-lit)] hover:text-[color:var(--v-amber-lit)]"
+              className="min-h-[44px] min-w-[40px] flex items-center justify-center text-[color:var(--v-amber-lit)] hover:text-[color:var(--v-amber-lit)]"
             >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
             </button>
@@ -245,7 +245,7 @@ export function ChatPanel() {
           <button type="button"
             onClick={requestDiscussion}
             disabled={isStreaming || discussionRequested}
-            className="ml-auto inline-flex min-h-[40px] items-center justify-center rounded-lg border border-[rgba(78,143,168,0.40)] bg-[rgba(48,107,127,0.25)] px-3 text-xs font-medium text-[color:var(--v-teal-lit)] transition-colors hover:bg-[rgba(48,107,127,0.35)] disabled:cursor-not-allowed disabled:opacity-70"
+            className="ml-auto inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[rgba(78,143,168,0.40)] bg-[rgba(48,107,127,0.25)] px-3 text-xs font-medium text-[color:var(--v-teal-lit)] transition-colors hover:bg-[rgba(48,107,127,0.35)] disabled:cursor-not-allowed disabled:opacity-70"
           >
             {discussionRequested ? "提交中…" : "开始讨论"}
           </button>

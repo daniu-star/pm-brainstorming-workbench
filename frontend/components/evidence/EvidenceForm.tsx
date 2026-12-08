@@ -157,10 +157,10 @@ export function EvidenceForm({ numbers, suggestion, busy = false, onCancel, onSu
         </div>
       ) : null}
       <div className="mt-2 flex items-center gap-2">
-        <button type="button" className="min-h-[40px] rounded-[4px] bg-[rgba(224,135,37,0.22)] px-3 text-[13px] font-medium text-[color:var(--v-t1)] disabled:opacity-70" disabled={busy} onClick={submit}>
+        <button type="button" className="min-h-[44px] rounded-[4px] bg-[rgba(224,135,37,0.22)] px-3 text-[13px] font-medium text-[color:var(--v-t1)] disabled:opacity-70" disabled={busy} onClick={submit}>
           {busy ? "保存中…" : "保存证据"}
         </button>
-        <button type="button" className="min-h-[40px] rounded border border-[color:var(--v-line)] px-3 text-xs text-[color:var(--v-t2)]" onClick={onCancel}>
+        <button type="button" className="min-h-[44px] rounded border border-[color:var(--v-line)] px-3 text-xs text-[color:var(--v-t2)]" onClick={onCancel}>
           取消
         </button>
       </div>

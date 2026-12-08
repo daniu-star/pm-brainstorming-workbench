@@ -252,9 +252,9 @@ export function LoginForm({ next, onSuccess, compact = false }: LoginFormProps) 
           <p className="mt-6 text-[15px] font-semibold uppercase tracking-[0.06em] text-[color:var(--v-teal-lit)]">
             产品脑暴工作台 · 登录
           </p>
-          <h1 className="mt-2 text-2xl font-semibold text-[color:var(--v-t1)]">
+          <h2 className="mt-2 text-2xl font-semibold text-[color:var(--v-t1)]">
             {mode === "password" ? "使用管理员密码登录" : "登录决策台"}
-          </h1>
+          </h2>
           <p className="mt-2 text-sm leading-6 text-[color:var(--v-t3)]">
             {mode === "password"
               ? "这条登录路径完全不依赖邮件通道。"

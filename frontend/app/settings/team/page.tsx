@@ -30,7 +30,7 @@ import {
 } from "@/lib/teamGroups";
 
 const INPUT_CLASS =
-  "w-full min-h-[40px] rounded-lg border border-[color:var(--v-line-strong)] bg-[var(--v-bg)] px-3 text-sm text-[color:var(--v-t1)] placeholder:text-[color:var(--v-dim)] focus:border-[rgba(78,143,168,0.60)] focus:outline-none";
+  "w-full min-h-[44px] rounded-lg border border-[color:var(--v-line-strong)] bg-[var(--v-bg)] px-3 text-sm text-[color:var(--v-t1)] placeholder:text-[color:var(--v-dim)] focus:border-[rgba(78,143,168,0.60)] focus:outline-none";
 
 export default function TeamSettingsPage() {
   const [groups, setGroups] = useState<TeamGroup[] | null>(null);
@@ -184,7 +184,7 @@ export default function TeamSettingsPage() {
             onChange={(event) => setName(event.target.value)}
             disabled={busy}
           />
-          <button type="button" onClick={() => void create()} disabled={busy} className="min-h-[40px] shrink-0 rounded-lg border border-[rgba(78,143,168,0.40)] bg-[rgba(48,107,127,0.20)] px-3 text-xs font-medium text-[color:var(--v-teal-lit)] hover:bg-[rgba(48,107,127,0.30)] disabled:opacity-70">
+          <button type="button" onClick={() => void create()} disabled={busy} className="min-h-[44px] shrink-0 rounded-lg border border-[rgba(78,143,168,0.40)] bg-[rgba(48,107,127,0.20)] px-3 text-xs font-medium text-[color:var(--v-teal-lit)] hover:bg-[rgba(48,107,127,0.30)] disabled:opacity-70">
             {busy ? "处理中…" : "创建成员组"}
           </button>
         </div>
@@ -220,7 +220,7 @@ export default function TeamSettingsPage() {
                   <span className="rounded-full border border-[color:var(--v-line-strong)] px-2 text-[15px] text-[color:var(--v-t3)]">
                     {groupSummary(group)}
                   </span>
-                  <button type="button" onClick={() => void dropGroup(group)} disabled={busy} aria-label={`删除成员组：${group.name}`} className="ml-auto min-h-[32px] rounded-lg px-2 text-[15px] text-[color:var(--v-t3)] hover:text-[#e0a49c] disabled:opacity-70">
+                  <button type="button" onClick={() => void dropGroup(group)} disabled={busy} aria-label={`删除成员组：${group.name}`} className="ml-auto min-h-[44px] rounded-lg px-2 text-[15px] text-[color:var(--v-t3)] hover:text-[#e0a49c] disabled:opacity-70">
                     删除
                   </button>
                 </div>
@@ -238,7 +238,7 @@ export default function TeamSettingsPage() {
                         <span className="shrink-0 rounded-full border border-[color:var(--v-line-strong)] px-2 text-[15px] text-[color:var(--v-t3)]">
                           {SHARE_ROLE_LABELS[member.role] ?? member.role}
                         </span>
-                        <button type="button" onClick={() => void dropMember(group, member.email)} disabled={busy} aria-label={`从成员组移除：${member.email}`} className="ml-auto min-h-[32px] shrink-0 rounded-lg px-2 text-[15px] text-[color:var(--v-t3)] hover:text-[#e0a49c] disabled:opacity-70">
+                        <button type="button" onClick={() => void dropMember(group, member.email)} disabled={busy} aria-label={`从成员组移除：${member.email}`} className="ml-auto min-h-[44px] shrink-0 rounded-lg px-2 text-[15px] text-[color:var(--v-t3)] hover:text-[#e0a49c] disabled:opacity-70">
                           移除
                         </button>
                       </li>
@@ -272,7 +272,7 @@ export default function TeamSettingsPage() {
                     <option value="viewer">只读</option>
                     <option value="editor">可操作</option>
                   </select>
-                  <button type="button" onClick={() => void addMember(group)} disabled={busy} className="min-h-[40px] shrink-0 rounded-lg border border-[rgba(110,125,139,0.70)] bg-[rgba(255,255,255,0.04)] px-3 text-xs text-[color:var(--v-t2)] hover:bg-[rgba(255,255,255,0.07)] disabled:opacity-70">
+                  <button type="button" onClick={() => void addMember(group)} disabled={busy} className="min-h-[44px] shrink-0 rounded-lg border border-[rgba(110,125,139,0.70)] bg-[rgba(255,255,255,0.04)] px-3 text-xs text-[color:var(--v-t2)] hover:bg-[rgba(255,255,255,0.07)] disabled:opacity-70">
                     加入组
                   </button>
                 </div>

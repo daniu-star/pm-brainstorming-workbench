@@ -223,7 +223,7 @@ export function ReportView({
       {report && !cancelled ? (
         <div className="flex flex-wrap items-center gap-2">
           {(["md", "json"] as const).map((format) => (
-            <button type="button" key={format} disabled={exporting !== null} onClick={() => { setExporting(format); try { const name = downloadAuditReport(report, audit, format); toast.success(`已导出 ${name}`); } catch (err) { toast.error(err instanceof Error ? err.message : "导出失败"); } finally { setExporting(null); } }} className="min-h-[36px] rounded-lg border border-[color:var(--v-line-strong)] bg-[var(--v-card-raised)] px-3 text-xs font-medium text-[color:var(--v-t2)] transition-colors hover:border-[rgba(78,143,168,0.55)] hover:text-[color:var(--v-teal-lit)] disabled:cursor-not-allowed disabled:opacity-70">
+            <button type="button" key={format} disabled={exporting !== null} onClick={() => { setExporting(format); try { const name = downloadAuditReport(report, audit, format); toast.success(`已导出 ${name}`); } catch (err) { toast.error(err instanceof Error ? err.message : "导出失败"); } finally { setExporting(null); } }} className="min-h-[44px] rounded-lg border border-[color:var(--v-line-strong)] bg-[var(--v-card-raised)] px-3 text-[13px] font-medium text-[color:var(--v-t2)] transition-colors hover:border-[rgba(78,143,168,0.55)] hover:text-[color:var(--v-teal-lit)] disabled:cursor-not-allowed disabled:opacity-70">
               {exporting === format
                 ? "导出中…"
                 : format === "md"
@@ -239,7 +239,7 @@ export function ReportView({
 
       {onRestart && !readOnly ? (
         <div className="flex flex-wrap items-center gap-2">
-          <button type="button" onClick={onRestart} disabled={restarting} className="min-h-[36px] rounded-lg border border-[rgba(78,143,168,0.40)] bg-[rgba(48,107,127,0.20)] px-3 text-xs font-medium text-[color:var(--v-teal-lit)] transition-colors hover:bg-[rgba(48,107,127,0.30)] disabled:cursor-not-allowed disabled:opacity-70">
+          <button type="button" onClick={onRestart} disabled={restarting} className="min-h-[44px] rounded-lg border border-[rgba(78,143,168,0.40)] bg-[rgba(48,107,127,0.20)] px-3 text-xs font-medium text-[color:var(--v-teal-lit)] transition-colors hover:bg-[rgba(48,107,127,0.30)] disabled:cursor-not-allowed disabled:opacity-70">
             {restarting ? "启动中…" : "重新审计"}
           </button>
           <span className="text-[15px] text-[color:var(--v-t3)]">基于当前产品版本重新发起一轮审计</span>
@@ -436,10 +436,10 @@ export function ContinuationNotice({
         {CONTINUATION_NOTICE_TEXT}
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-2">
-        <button type="button" onClick={onRetry} disabled={busy} className="min-h-[40px] rounded-lg border border-[rgba(224,135,37,0.34)] bg-[rgba(224,135,37,0.15)] px-3 text-xs font-medium text-[color:var(--v-amber)] hover:bg-[rgba(224,135,37,0.25)] disabled:cursor-not-allowed disabled:opacity-70">
+        <button type="button" onClick={onRetry} disabled={busy} className="min-h-[44px] rounded-lg border border-[rgba(224,135,37,0.34)] bg-[rgba(224,135,37,0.15)] px-3 text-xs font-medium text-[color:var(--v-amber)] hover:bg-[rgba(224,135,37,0.25)] disabled:cursor-not-allowed disabled:opacity-70">
           重试继续
         </button>
-        <button type="button" onClick={onEnd} disabled={busy} className="min-h-[40px] rounded-lg border border-[color:var(--v-line-strong)] px-3 text-xs font-medium text-[color:var(--v-t2)] hover:bg-[rgba(255,255,255,0.04)] disabled:cursor-not-allowed disabled:opacity-70">
+        <button type="button" onClick={onEnd} disabled={busy} className="min-h-[44px] rounded-lg border border-[color:var(--v-line-strong)] px-3 text-xs font-medium text-[color:var(--v-t2)] hover:bg-[rgba(255,255,255,0.04)] disabled:cursor-not-allowed disabled:opacity-70">
           结束审计
         </button>
       </div>
@@ -577,7 +577,7 @@ export function CurrentQuestionCard({
               type="button"
               onClick={onRetry}
               disabled={submitting}
-              className="min-h-[36px] text-[13px] text-[color:var(--v-t3)] underline-offset-4 hover:text-[color:var(--v-t2)] hover:underline disabled:opacity-60"
+              className="min-h-[44px] text-[13px] text-[color:var(--v-t3)] underline-offset-4 hover:text-[color:var(--v-t2)] hover:underline disabled:opacity-60"
             >
               没答完，先看结论
             </button>
@@ -703,7 +703,7 @@ export function AuditEntrySection({
             {!hasSessionView ? (
               <div className="flex flex-wrap items-center gap-2 text-[15px] text-[color:var(--v-amber-lit)]">
                 <span>会话状态尚未加载，暂时无法启动审计。</span>
-                <button type="button" onClick={onReloadSession} className="min-h-[32px] rounded-md border border-[rgba(224,135,37,0.34)] px-2 text-[15px] font-medium text-[color:var(--v-amber-lit)] hover:bg-[rgba(224,135,37,0.1)]">
+                <button type="button" onClick={onReloadSession} className="min-h-[44px] rounded-md border border-[rgba(224,135,37,0.34)] px-2 text-[15px] font-medium text-[color:var(--v-amber-lit)] hover:bg-[rgba(224,135,37,0.1)]">
                   重新加载会话
                 </button>
               </div>

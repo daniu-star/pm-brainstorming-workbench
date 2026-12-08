@@ -63,8 +63,15 @@ function isStartAuditRecovery(receipt: CommandReceipt): receipt is StartAuditRec
   return !("run_id" in receipt) && !("control_id" in receipt);
 }
 
-/** 评审 P0（G-42）：至少回答 3 题才允许结束审计并生成报告，避免半份报告被当成结论。 */
+/** 评审 P0（G-42）：至少回答 3 题才允许结束审计并生成报告，避免半份报告被当成结论。
+ *  但审计可能只出 1–2 题（题目数量由模型按维度生成），此时门槛必须降到「全部题目」，
+ *  否则会出现「题答完了、按钮永远灰」的死局。 */
 const MIN_ANSWERS_TO_END = 3;
+
+function endGate(totalQuestions: number): number {
+  if (!Number.isFinite(totalQuestions) || totalQuestions <= 0) return MIN_ANSWERS_TO_END;
+  return Math.min(MIN_ANSWERS_TO_END, totalQuestions);
+}
 
 function AuditPageContent() {
   const params = useParams();
@@ -165,7 +172,8 @@ function AuditPageContent() {
   const finished = isAuditFinished(audit);
   // 结束审计门槛：答题数不足时按钮置灰并给出当前进度（G-42）。
   const answeredNow = audit ? answeredCount(audit) : 0;
-  const canEndNow = answeredNow >= MIN_ANSWERS_TO_END;
+  const minAnswers = endGate(audit?.questionCount ?? 0);
+  const canEndNow = answeredNow >= minAnswers;
   const dimensionCovered = (audit?.dimensionStates ?? []).filter(
     (state) => state.assessment === "supported" || state.assessment === "gap" || state.assessment === "not_applicable"
   ).length;
@@ -370,11 +378,10 @@ function AuditPageContent() {
 
   const handleEndAudit = useCallback(() => {
     const answered = audit ? answeredCount(audit) : 0;
-    if (answered < MIN_ANSWERS_TO_END) {
+    const required = endGate(audit?.questionCount ?? 0);
+    if (answered < required) {
       setConfirmEnd(false);
-      setActionNotice(
-        `至少回答 ${MIN_ANSWERS_TO_END} 题后才能生成报告（当前 ${answered}/${MIN_ANSWERS_TO_END}）`
-      );
+      setActionNotice(`至少回答 ${required} 题后才能生成报告（当前 ${answered}/${required}）`);
       return;
     }
     setConfirmEnd(false);
@@ -529,7 +536,7 @@ function AuditPageContent() {
       <header className="sticky top-0 z-10 flex min-h-[56px] items-center gap-3 border-b border-[color:var(--v-line-soft)] bg-[rgba(10,15,21,0.92)] px-6 backdrop-blur">
         <Link
           href={sessionIdParam ? `/session/${sessionIdParam}` : "/"}
-          className="text-xs text-[color:var(--v-t3)] underline-offset-2 hover:text-[color:var(--v-t2)] hover:underline"
+          className="inline-flex min-h-[44px] items-center text-[13px] text-[color:var(--v-t3)] underline-offset-2 hover:text-[color:var(--v-t2)] hover:underline"
         >
           ← 返回工作台
         </Link>
@@ -543,7 +550,7 @@ function AuditPageContent() {
         {v2Phase === "audit_completed" && sessionIdParam ? (
           <Link
             href={`/session/${sessionIdParam}/loop`}
-            className="min-h-[36px] rounded-lg border border-[rgba(78,143,168,0.40)] bg-[rgba(48,107,127,0.15)] px-2.5 text-[15px] font-medium text-[color:var(--v-teal-lit)] hover:bg-[rgba(48,107,127,0.25)]"
+            className="min-h-[44px] rounded-lg border border-[rgba(78,143,168,0.40)] bg-[rgba(48,107,127,0.15)] px-2.5 text-[15px] font-medium text-[color:var(--v-teal-lit)] hover:bg-[rgba(48,107,127,0.25)]"
           >
             进入闭环工作室 →
           </Link>
@@ -551,7 +558,7 @@ function AuditPageContent() {
         {finished && sessionIdParam ? (
           <Link
             href={`/session/${sessionIdParam}/report`}
-            className="min-h-[36px] rounded-lg border border-[rgba(224,135,37,0.45)] bg-[rgba(224,135,37,0.12)] px-2.5 text-[15px] font-medium text-[color:var(--v-amber-lit)] hover:bg-[rgba(224,135,37,0.22)]"
+            className="min-h-[44px] rounded-lg border border-[rgba(224,135,37,0.45)] bg-[rgba(224,135,37,0.12)] px-2.5 text-[15px] font-medium text-[color:var(--v-amber-lit)] hover:bg-[rgba(224,135,37,0.22)]"
           >
             在报告页打开 →
           </Link>
@@ -571,7 +578,7 @@ function AuditPageContent() {
               }}
               aria-label="刷新审计状态"
               title="刷新审计状态"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[color:var(--v-line)] text-[15px] leading-none text-[color:var(--v-t3)] hover:text-[color:var(--v-t2)]"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[color:var(--v-line)] text-[15px] leading-none text-[color:var(--v-t3)] hover:text-[color:var(--v-t2)]"
             >
               ↻
             </button>
@@ -611,7 +618,7 @@ function AuditPageContent() {
               ) : null}
               <Link
                 href={`/session/${sessionIdParam ?? ""}`}
-                className="inline-flex min-h-[36px] items-center rounded-lg border border-[color:var(--v-line-strong)] px-3 text-xs font-medium text-[color:var(--v-t2)] hover:bg-[rgba(255,255,255,0.04)]"
+                className="inline-flex min-h-[44px] items-center rounded-lg border border-[color:var(--v-line-strong)] px-3 text-[13px] font-medium text-[color:var(--v-t2)] hover:bg-[rgba(255,255,255,0.04)]"
               >
                 返回工作台
               </Link>

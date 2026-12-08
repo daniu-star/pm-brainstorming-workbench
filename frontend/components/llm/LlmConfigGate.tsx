@@ -123,7 +123,7 @@ export function LlmConfigGate({ children }: { children: React.ReactNode }) {
           <span>
             模型配置读取失败（网络不稳），功能可能不可用：{bypassNotice ?? "未知原因"}
           </span>
-          <button type="button" onClick={retry} className="min-h-[32px] rounded-md border border-[rgba(224,135,37,0.60)] px-2 py-1 font-medium text-[color:var(--v-amber-lit)] hover:bg-[rgba(224,135,37,0.20)]">
+          <button type="button" onClick={retry} className="min-h-[44px] rounded-md border border-[rgba(224,135,37,0.60)] px-2 py-1 font-medium text-[color:var(--v-amber-lit)] hover:bg-[rgba(224,135,37,0.20)]">
             {retrying ? "重试中…" : "重试读取"}
           </button>
         </div>

@@ -204,7 +204,7 @@ export function SandboxPanel({ loopId, readOnly = false }: { loopId: string; rea
             disabled={busy || Boolean(blockedHint) || readOnly}
             onChange={(event) => setCommand(event.target.value)}
             placeholder='例如 python -c "print(1+1)"'
-            className="mt-1 min-h-[40px] w-full rounded-lg border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.60)] px-2 font-mono text-[15px] text-[color:var(--v-t2)] disabled:opacity-60"
+            className="mt-1 min-h-[44px] w-full rounded-lg border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.60)] px-2 font-mono text-[15px] text-[color:var(--v-t2)] disabled:opacity-60"
           />
         </label>
         <label className="text-[15px] text-[color:var(--v-t3)] sm:w-28">
@@ -217,10 +217,10 @@ export function SandboxPanel({ loopId, readOnly = false }: { loopId: string; rea
             value={timeoutSeconds}
             disabled={busy || Boolean(blockedHint) || readOnly}
             onChange={(event) => setTimeoutSeconds(event.target.value)}
-            className="mt-1 min-h-[40px] w-full rounded-lg border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.60)] px-2 text-[15px] text-[color:var(--v-t2)] disabled:opacity-60"
+            className="mt-1 min-h-[44px] w-full rounded-lg border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.60)] px-2 text-[15px] text-[color:var(--v-t2)] disabled:opacity-60"
           />
         </label>
-        <button type="button" disabled={!canRun} onClick={() => void submit()} className="min-h-[40px] rounded-lg bg-[var(--v-teal)] px-3 text-[15px] font-semibold text-[var(--v-bg)] disabled:opacity-70">
+        <button type="button" disabled={!canRun} onClick={() => void submit()} className="min-h-[44px] rounded-lg bg-[var(--v-teal)] px-3 text-[15px] font-semibold text-[var(--v-bg)] disabled:opacity-70">
           {busy ? "执行中…" : "运行命令"}
         </button>
       </div>

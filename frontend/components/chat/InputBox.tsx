@@ -124,7 +124,7 @@ export function InputBox() {
       {/* Current @ target chip — click to clear back to "all" */}
       {phase === "brainstorm" && targetRole !== "all" && targetRoleInfo && (
         <div className="mb-2 flex items-center gap-2">
-          <button type="button" onClick={() => setTargetRole("all")} className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[rgba(84,217,234,0.34)] bg-[rgba(78,143,168,0.10)] px-3 py-1 text-xs font-medium text-[color:var(--v-teal-lit)] hover:bg-[rgba(78,143,168,0.20)] transition-colors" aria-label={`当前定向 ${targetRoleInfo.name}，点击恢复全员讨论`}>
+          <button type="button" onClick={() => setTargetRole("all")} className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[rgba(84,217,234,0.34)] bg-[rgba(78,143,168,0.10)] px-3 py-1 text-xs font-medium text-[color:var(--v-teal-lit)] hover:bg-[rgba(78,143,168,0.20)] transition-colors" aria-label={`当前定向 ${targetRoleInfo.name}，点击恢复全员讨论`}>
             @ {targetRoleInfo.name}
             <span aria-hidden="true" className="text-[color:var(--v-t3)]">
               ✕

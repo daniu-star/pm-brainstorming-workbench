@@ -49,11 +49,11 @@ export const TONE_BAR: Record<Tone, string> = {
 export const BTN_PRIMARY =
   "min-h-[44px] rounded-lg border border-[rgba(78,143,168,0.40)] bg-[rgba(48,107,127,0.20)] px-4 text-sm font-medium text-[color:var(--v-teal-lit)] transition-colors hover:bg-[rgba(48,107,127,0.30)] disabled:cursor-not-allowed disabled:opacity-70";
 export const BTN_SECONDARY =
-  "min-h-[40px] rounded-lg border border-[color:var(--v-line-strong)] px-3 text-xs font-medium text-[color:var(--v-t2)] transition-colors hover:bg-[rgba(255,255,255,0.04)] disabled:cursor-not-allowed disabled:opacity-70";
+  "min-h-[44px] rounded-lg border border-[color:var(--v-line-strong)] px-3 text-xs font-medium text-[color:var(--v-t2)] transition-colors hover:bg-[rgba(255,255,255,0.04)] disabled:cursor-not-allowed disabled:opacity-70";
 export const BTN_AMBER =
-  "min-h-[40px] rounded-lg border border-[rgba(224,135,37,0.50)] px-3 text-xs font-medium text-[color:var(--v-amber-lit)] transition-colors hover:bg-[rgba(136,82,22,0.30)] disabled:cursor-not-allowed disabled:opacity-70";
+  "min-h-[44px] rounded-lg border border-[rgba(224,135,37,0.50)] px-3 text-xs font-medium text-[color:var(--v-amber-lit)] transition-colors hover:bg-[rgba(136,82,22,0.30)] disabled:cursor-not-allowed disabled:opacity-70";
 export const BTN_DANGER =
-  "min-h-[40px] rounded-lg border border-[rgba(140,58,49,0.60)] bg-[rgba(196,87,74,0.1)] px-3 text-xs font-medium text-[#e0a49c] transition-colors hover:bg-[rgba(196,87,74,0.12)] disabled:cursor-not-allowed disabled:opacity-70";
+  "min-h-[44px] rounded-lg border border-[rgba(140,58,49,0.60)] bg-[rgba(196,87,74,0.1)] px-3 text-xs font-medium text-[#e0a49c] transition-colors hover:bg-[rgba(196,87,74,0.12)] disabled:cursor-not-allowed disabled:opacity-70";
 export const INPUT_CLASS =
   "w-full rounded-lg border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.60)] px-2.5 py-2 text-xs text-[color:var(--v-t2)] outline-none transition-colors focus:border-[rgba(78,143,168,0.60)]";
 

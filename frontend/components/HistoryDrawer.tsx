@@ -216,7 +216,7 @@ export function HistoryDrawer({ isOpen, onClose }: HistoryDrawerProps) {
                         onClick={() => void handleDelete(s.id)}
                         disabled={deletingId === s.id}
                         aria-label={`删除会话：${s.problem_statement || "未命名会话"}`}
-                        className="touch-reveal absolute top-2 right-2 min-h-[36px] min-w-[36px] rounded-lg text-[color:var(--v-dim)] hover:text-[color:var(--v-danger)] hover:bg-[rgba(196,87,74,0.1)] opacity-0 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:pointer-events-auto pointer-events-none group-hover:pointer-events-auto transition-all flex items-center justify-center disabled:opacity-70"
+                        className="touch-reveal absolute top-2 right-2 min-h-[44px] min-w-[36px] rounded-lg text-[color:var(--v-dim)] hover:text-[color:var(--v-danger)] hover:bg-[rgba(196,87,74,0.1)] opacity-0 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:pointer-events-auto pointer-events-none group-hover:pointer-events-auto transition-all flex items-center justify-center disabled:opacity-70"
                       >
                         {deletingId === s.id ? (
                           <span className="inline-block w-3 h-3 border-2 border-[rgba(154,166,178,1)] border-t-transparent rounded-full animate-spin" />

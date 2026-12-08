@@ -28,11 +28,11 @@ import {
 
 const CARD_CLASS = "rounded-[4px] bg-[rgba(255,255,255,0.028)] p-4";
 const INPUT_CLASS =
-  "w-full min-h-[40px] rounded-lg border border-[color:var(--v-line-strong)] bg-[var(--v-bg)] px-3 text-sm text-[color:var(--v-t1)] placeholder:text-[color:var(--v-dim)] focus:border-[rgba(78,143,168,0.60)] focus:outline-none";
+  "w-full min-h-[44px] rounded-lg border border-[color:var(--v-line-strong)] bg-[var(--v-bg)] px-3 text-sm text-[color:var(--v-t1)] placeholder:text-[color:var(--v-dim)] focus:border-[rgba(78,143,168,0.60)] focus:outline-none";
 const BUTTON_CLASS =
-  "inline-flex min-h-[36px] items-center justify-center rounded-[8px] border border-[color:var(--v-line-strong)] px-3 text-[15px] text-[color:var(--v-t2)] transition-colors hover:bg-[var(--v-elev-1)] hover:text-[color:var(--v-t1)] disabled:opacity-45";
+  "inline-flex min-h-[44px] items-center justify-center rounded-[8px] border border-[color:var(--v-line-strong)] px-3 text-[15px] text-[color:var(--v-t2)] transition-colors hover:bg-[var(--v-elev-1)] hover:text-[color:var(--v-t1)] disabled:opacity-45";
 const PRIMARY_CLASS =
-  "inline-flex min-h-[40px] items-center justify-center rounded-[8px] bg-[color:var(--v-teal)] px-4 text-[15px] font-medium text-[#07121a] transition-opacity hover:opacity-90 disabled:opacity-45";
+  "inline-flex min-h-[44px] items-center justify-center rounded-[8px] bg-[color:var(--v-teal)] px-4 text-[15px] font-medium text-[#07121a] transition-opacity hover:opacity-90 disabled:opacity-45";
 
 export default function AccountsSettingsPage() {
   const [accounts, setAccounts] = useState<LoginAccount[] | null>(null);
@@ -258,7 +258,7 @@ export default function AccountsSettingsPage() {
                 {members.map((account) => (
                   <li key={account.email} className="py-3">
                     <div className="flex flex-wrap items-center gap-3">
-                      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[rgba(78,143,168,0.18)] text-[15px] text-[color:var(--v-teal-lit)]">
+                      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[rgba(78,143,168,0.18)] text-[15px] text-[color:var(--v-teal-lit)]">
                         {accountInitial(account)}
                       </span>
                       <div className="min-w-0 flex-1">
