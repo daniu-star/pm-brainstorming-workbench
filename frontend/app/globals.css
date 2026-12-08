@@ -50,7 +50,7 @@ input {
 .bg-mesh {
   /* 底色透明：主光与照片由 app/theme.css 的 body::before 与 PageAtmosphere 提供 */
   background-color: transparent;
-  background-image: radial-gradient(ellipse at 20% 30%, rgb(34 211 238 / 5%) 0%, transparent 44%);
+  background-image: radial-gradient(ellipse at 20% 30%, rgb(99 194 222 / 5%) 0%, transparent 44%);
 }
 
 .bg-grid {
