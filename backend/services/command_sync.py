@@ -198,13 +198,10 @@ def _apply_confirm_brief(
             details={"expected_product_version": expected, "current_product_version": state.version},
         )
     brief: ProductBrief = state.brief.model_copy(deep=True)
-    missing = brief.required_missing()
-    if missing:
-        raise AppError(
-            ErrorCode.INVALID_REQUEST,
-            "仍有关键字段未确认，无法确认产品定义",
-            details={"missing_fields": missing},
-        )
+    # 注意：不能在这里对「尚未应用 overrides」的 brief 做必填校验。
+    # 本命令允许把编辑态里的字段值随 confirm 一起提交（fields），
+    # 若先校验旧值，用户刚填好但未保存时会被误判「仍有关键字段未确认」。
+    # 必填校验统一放在应用 overrides 之后的第 224 行处。
     overrides: dict[str, str] = parsed.payload.get("fields") or {}
     for name, value in overrides.items():
         if name not in C.BRIEF_FIELDS:  # pragma: no cover - pydantic 已限制 dict 键

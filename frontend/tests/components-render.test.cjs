@@ -251,7 +251,7 @@ test("BriefCard 澄清阶段渲染字段与「确认简报」入口", () => {
   const html = render(React.createElement(BriefCard));
   assert.match(html, /目标用户/, "字段标签必须渲染");
   assert.match(html, /中小企业财务团队/, "字段值必须渲染");
-  assert.match(html, />确认简报</, "clarifying 阶段必须出现确认入口");
+  assert.match(html, /确认简报/, "clarifying 阶段必须出现确认入口");
 });
 
 test("BriefCard 已进入脑暴阶段时不再出现确认入口，而是阶段说明", () => {
@@ -261,7 +261,7 @@ test("BriefCard 已进入脑暴阶段时不再出现确认入口，而是阶段�
     productBrief: brief({ status: "confirmed" }),
   });
   const html = render(React.createElement(BriefCard));
-  assert.doesNotMatch(html, />确认简报</, "非澄清阶段不得出现确认入口（点了必被状态机拒绝）");
+  assert.doesNotMatch(html, /确认简报，进入脑暴/, "非澄清阶段不得出现确认入口（点了必被状态机拒绝）");
   assert.doesNotMatch(html, />跳过澄清</, "非澄清阶段不得出现跳过入口");
   assert.match(html, /已进入脑暴阶段/, "必须给出阶段说明");
 });

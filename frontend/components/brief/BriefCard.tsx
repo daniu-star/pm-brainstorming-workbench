@@ -70,6 +70,8 @@ export function BriefCard() {
   const [edits, setEdits] = useState<Edits>({});
   const [pendingAction, setPendingAction] = useState<string | null>(null);
   const [errorText, setErrorText] = useState<string | null>(null);
+  /** 简报编辑器：七字段集中编辑，避免在主面板里铺满占位行 */
+  const [editorOpen, setEditorOpen] = useState(false);
   /** 服务端版本更新但本地仍有草稿：提示用户「覆盖 / 丢弃」 */
   const [staleNotice, setStaleNotice] = useState<string | null>(null);
 
@@ -121,21 +123,12 @@ export function BriefCard() {
   const driftFields = useMemo(() => briefFieldsAwaitingConfirm(brief), [brief]);
 
   if (legacyMode) return null;
-  if (!brief && !sessionLoading) {
-    // 非加载中也可能是产品状态尚未生成：给空态卡，避免整个简报区消失
-    return (
-      <div className="shrink-0 mx-3 mt-3 rounded-[4px] border border-dashed border-[color:var(--v-line)] bg-[var(--v-elev-2)] px-3 py-3">
-        <div className="text-xs text-[color:var(--v-t3)]">暂无澄清简报</div>
-        <div className="mt-1 text-[15px] leading-relaxed text-[color:var(--v-t3)]">
-          与产品教练对话后，七个字段会自动汇总到这里。
-        </div>
-      </div>
-    );
-  }
   if (!brief) {
     return (
-      <div className="shrink-0 mx-3 mt-3 px-3 py-2 rounded-[4px] border border-[color:var(--v-line)] bg-[var(--v-elev-2)]">
-        <span className="text-xs text-[color:var(--v-t3)]">正在读取澄清简报…</span>
+      <div className="shrink-0 px-3 pt-3">
+        <div className="rounded-[6px] bg-[rgba(255,255,255,0.024)] px-3 py-3 text-[15px] text-[color:var(--v-dim)]">
+          {sessionLoading ? "正在读取澄清简报…" : "与产品教练聊完，七个字段会自动汇总到这里。"}
+        </div>
       </div>
     );
   }
@@ -183,6 +176,8 @@ export function BriefCard() {
       else toast.success("修订已提交");
       setEdits({});
       setEditing(false);
+      // 命令成功即关闭编辑器：确认/修订都已落库，留着弹层会让人以为还没生效。
+      setEditorOpen(false);
     } catch (error) {
       if (isApiError(error) && error.code === "VERSION_CONFLICT") {
         // 版本冲突：提示并重新加载当前会话（服务端为准）
@@ -242,159 +237,227 @@ export function BriefCard() {
     });
   }
 
-  return (
-    <div className="shrink-0 mx-3 mt-3 rounded-[4px] border border-[color:var(--v-line)] bg-[var(--v-card)] overflow-hidden">
-      <div className="flex items-center gap-2 px-3 py-2 border-b border-[color:var(--v-line-soft)]">
-        <span className="text-sm font-medium text-[color:var(--v-t2)]">澄清简报</span>
-        <span className={`text-[15px] leading-none px-2 py-1 rounded-full border ${statusClass}`}>
-          {statusLabel}
-        </span>
-        {version >= 1 ? (
-          <span className="text-[15px] text-[color:var(--v-t3)] px-1.5 py-0.5 rounded border border-[color:var(--v-line)]">
-            v{version}
-          </span>
-        ) : null}
-        <button type="button" onClick={() => setEditing((value) => !value)} disabled={busy || isSkipped || !canRevise} className="ml-auto min-h-[44px] px-2 text-[15px] text-[color:var(--v-t3)] hover:text-[color:var(--v-t2)] disabled:opacity-70">
-          {editing ? "收起编辑" : "编辑"}
-        </button>
-      </div>
+  const filledFields = BRIEF_FIELDS.filter(
+    (field) => ((brief[field]?.value ?? "") as string).trim().length > 0
+  );
+  const requiredTotal = BRIEF_REQUIRED_FIELDS.length;
+  const requiredDone = requiredTotal - missingRequired.length;
 
-      {isSkipped ? (
-        <div className="px-3 py-3 text-xs text-[color:var(--v-t3)]">
-          已跳过澄清，直接进入脑暴。缺失字段将以假设参与后续讨论，不会回填简报。
+  return (
+    <div className="shrink-0 px-3 pt-3">
+      <section className="rounded-[6px] bg-[rgba(255,255,255,0.024)] px-3 py-2.5">
+        <div className="flex items-center gap-2">
+          <h3 className="text-[13px] font-medium tracking-[0.02em] text-[color:var(--v-t2)]">
+            澄清简报
+          </h3>
+          <span className={`rounded-full px-1.5 py-0.5 text-[13px] leading-none ${statusClass}`}>
+            {statusLabel}
+          </span>
+          {version >= 1 ? (
+            <span className="font-mono text-[13px] text-[color:var(--v-dim)]">v{version}</span>
+          ) : null}
+          <span
+            className="ml-auto font-mono text-[13px] tabular-nums text-[color:var(--v-t3)]"
+            aria-label={`必填完成 ${requiredDone}/${requiredTotal}`}
+          >
+            {requiredDone}/{requiredTotal}
+          </span>
         </div>
-      ) : (
-        <div className="px-3 py-2.5 space-y-1.5 max-h-64 overflow-y-auto">
-          {BRIEF_FIELDS.map((field) => {
-            const item: BriefField | undefined = brief[field];
-            const fieldStatus: BriefFieldStatus = item?.status ?? "unknown";
-            const required = BRIEF_REQUIRED_FIELDS.includes(field);
-            const value = item?.value ?? "";
-            return (
-              <div key={field} className="flex items-start gap-2">
-                <div className="w-[72px] shrink-0 pt-0.5">
-                  <span className="text-[15px] text-[color:var(--v-t3)]">
-                    {BRIEF_FIELD_LABELS[field] ?? field}
-                    {required ? <span className="text-[color:var(--v-danger)]">*</span> : null}
-                  </span>
-                </div>
-                <div className="flex-1 min-w-0">
-                  {editing ? (
+
+        {isSkipped ? (
+          <p className="mt-2 text-[13px] leading-relaxed text-[color:var(--v-t3)]">
+            已跳过澄清，缺失字段按假设参与讨论，不回填简报。
+          </p>
+        ) : filledFields.length === 0 ? (
+          <p className="mt-2 text-[15px] leading-relaxed text-[color:var(--v-t2)]">
+            七个字段还都是空的。填完必填项就能开始推演。
+          </p>
+        ) : (
+          <dl className="mt-2 space-y-1.5">
+            {filledFields.slice(0, 3).map((field) => (
+              <div key={field} className="flex items-baseline gap-2">
+                <dt className="w-[68px] shrink-0 text-[13px] text-[color:var(--v-dim)]">
+                  {BRIEF_FIELD_LABELS[field] ?? field}
+                </dt>
+                <dd className="line-clamp-2 min-w-0 flex-1 text-[15px] leading-[1.6] text-[color:var(--v-t2)]">
+                  {brief[field]?.value}
+                </dd>
+              </div>
+            ))}
+            {filledFields.length > 3 ? (
+              <p className="text-[13px] text-[color:var(--v-dim)]">
+                {`另有 ${filledFields.length - 3} 项已填`}
+              </p>
+            ) : null}
+          </dl>
+        )}
+
+        {missingRequired.length > 0 && !isSkipped ? (
+          <p className="mt-2 text-[13px] leading-relaxed text-[color:var(--v-amber)]">
+            {`还缺 ${missingRequired.length} 项必填：`}
+            {missingRequired.map((field) => BRIEF_FIELD_LABELS[field] ?? field).join("、")}
+          </p>
+        ) : null}
+
+        {phaseNotice ? (
+          <p className="mt-2 text-[13px] leading-relaxed text-[color:var(--v-t3)]">{phaseNotice}</p>
+        ) : null}
+
+        {errorText ? (
+          <p className="mt-2 text-[13px] leading-relaxed text-[#e0a49c]">{errorText}</p>
+        ) : null}
+
+        {driftFields.length > 0 ? (
+          <div className="mt-2 flex flex-wrap items-center gap-2 rounded-[6px] bg-[rgba(224,135,37,0.07)] px-2.5 py-1.5">
+            <p className="min-w-0 flex-1 text-[13px] leading-relaxed text-[color:var(--v-amber)]">
+              {`${BRIEF_FIELD_DRIFT_NOTICE}待并入：${driftFields
+                .map((field) => BRIEF_FIELD_LABELS[field] ?? field)
+                .join("、")}`}
+            </p>
+            <button
+              type="button"
+              onClick={handleConfirmDrift}
+              disabled={locked}
+              className="min-h-[44px] rounded-[6px] px-2 text-[13px] font-medium text-[color:var(--v-amber)] hover:bg-[rgba(224,135,37,0.12)] disabled:opacity-60"
+            >
+              {pendingAction === "确认字段修订" ? "确认中…" : "确认字段修订"}
+            </button>
+          </div>
+        ) : null}
+
+        <div className="mt-2.5 flex flex-wrap items-center gap-2">
+          {!isSkipped ? (
+            <button
+              type="button"
+              onClick={() => setEditorOpen(true)}
+              disabled={!canRevise}
+              title={canRevise ? "编辑七个字段" : "当前阶段不可改简报"}
+              className="inline-flex min-h-[44px] items-center rounded-[6px] bg-[rgba(78,143,168,0.22)] px-3 text-[13px] font-medium text-[color:var(--v-teal-lit)] transition-colors hover:bg-[rgba(78,143,168,0.30)] disabled:cursor-not-allowed disabled:bg-[rgba(255,255,255,0.04)] disabled:text-[color:var(--v-dim)]"
+            >
+              {filledFields.length === 0 ? "填写简报" : "编辑简报"}
+            </button>
+          ) : null}
+
+          {canConfirmOrSkip && missingRequired.length === 0 ? (
+            <button
+              type="button"
+              onClick={handleConfirm}
+              disabled={locked}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[6px] bg-[var(--v-teal)] px-3 text-[13px] font-semibold text-[#04121a] transition-colors hover:bg-[var(--v-teal-lit)] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {pendingAction === "confirm_brief" ? (
+                <span className="size-3 animate-spin rounded-full border-2 border-current border-t-transparent" />
+              ) : null}
+              确认简报，进入脑暴
+            </button>
+          ) : null}
+
+          {canConfirmOrSkip && missingRequired.length > 0 ? (
+            <button
+              type="button"
+              onClick={handleSkip}
+              disabled={locked}
+              className="inline-flex min-h-[44px] items-center rounded-[6px] px-3 text-[13px] font-medium text-[color:var(--v-amber)] transition-colors hover:bg-[rgba(224,135,37,0.12)] disabled:opacity-60"
+            >
+              {pendingAction === "skip_clarification" ? "跳过中…" : "带假设进入脑暴"}
+            </button>
+          ) : null}
+        </div>
+      </section>
+
+      {editorOpen && canRevise ? (
+        <div
+          className="fixed inset-0 z-[70] flex items-stretch justify-center bg-[rgba(4,8,12,0.66)] p-0 sm:items-center sm:p-6"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="brief-editor-title"
+          onKeyDown={(event) => {
+            if (event.key === "Escape") setEditorOpen(false);
+          }}
+        >
+          <div className="flex h-full w-full max-w-[620px] flex-col overflow-hidden bg-[var(--v-card-solid)] sm:h-auto sm:max-h-[86vh] sm:rounded-[12px] sm:border sm:border-[color:var(--v-line-soft)]">
+            <div className="flex items-center gap-3 border-b border-[color:var(--v-line-soft)] px-5 py-4">
+              <h2 id="brief-editor-title" className="text-[17px] font-semibold text-[color:var(--v-t1)]">
+                澄清简报
+              </h2>
+              <span className="text-[13px] text-[color:var(--v-dim)]">
+                {`必填 ${requiredDone}/${requiredTotal}`}
+              </span>
+              {staleNotice ? (
+                <span className="text-[13px] text-[color:var(--v-amber)]">服务端已更新</span>
+              ) : null}
+              <button
+                type="button"
+                onClick={() => setEditorOpen(false)}
+                className="ml-auto flex size-[44px] items-center justify-center rounded-[6px] text-[15px] text-[color:var(--v-t3)] hover:bg-[rgba(255,255,255,0.05)] hover:text-[color:var(--v-t1)]"
+                aria-label="关闭简报编辑器"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4">
+              {BRIEF_FIELDS.map((field) => {
+                const item: BriefField | undefined = brief[field];
+                const fieldStatus: BriefFieldStatus = item?.status ?? "unknown";
+                const required = BRIEF_REQUIRED_FIELDS.includes(field);
+                return (
+                  <label key={field} className="block">
+                    <span className="flex items-center gap-2">
+                      <span className="text-[13px] font-medium text-[color:var(--v-t2)]">
+                        {BRIEF_FIELD_LABELS[field] ?? field}
+                        {required ? <span className="text-[color:var(--v-danger)]"> *</span> : null}
+                      </span>
+                      <span
+                        className={`rounded-full px-1.5 py-0.5 text-[13px] leading-none ${
+                          FIELD_STATUS_CLASSES[fieldStatus] ?? FIELD_STATUS_CLASSES.unknown
+                        }`}
+                      >
+                        {FIELD_STATUS_LABELS[fieldStatus] ?? fieldStatus}
+                      </span>
+                    </span>
                     <textarea
-                      value={edits[field] ?? value}
+                      value={edits[field] ?? item?.value ?? ""}
                       onChange={(event) =>
                         setEdits((prev) => ({ ...prev, [field]: event.target.value }))
                       }
                       rows={2}
-                      placeholder={`补充${BRIEF_FIELD_LABELS[field] ?? field}`}
-                      className="w-full resize-y rounded-lg border border-[color:var(--v-line)] bg-[var(--v-bg)] px-2 py-1 text-xs text-[color:var(--v-t2)] placeholder:text-[color:var(--v-dim)] focus:outline-none focus:border-[rgba(78,143,168,0.60)]"
+                      placeholder={`填写${BRIEF_FIELD_LABELS[field] ?? field}，一句话即可`}
+                      className="mt-1.5 w-full resize-y rounded-[6px] border border-[color:var(--v-line-soft)] bg-transparent px-3 py-2 text-[15px] leading-[1.7] text-[color:var(--v-t1)] placeholder:text-[color:var(--v-dim)] focus:border-[rgba(78,143,168,0.6)] focus:outline-none"
                     />
-                  ) : (
-                    <p
-                      className={`text-xs leading-relaxed whitespace-pre-wrap ${
-                        value ? "text-[color:var(--v-t2)]" : "text-[color:var(--v-dim)]"
-                      }`}
-                    >
-                      {value || "还没有内容"}
-                    </p>
-                  )}
-                </div>
-                <span
-                  className={`shrink-0 text-[15px] leading-none px-1.5 py-1 rounded-full border ${
-                    FIELD_STATUS_CLASSES[fieldStatus] ?? FIELD_STATUS_CLASSES.unknown
-                  }`}
-                >
-                  {FIELD_STATUS_LABELS[fieldStatus] ?? fieldStatus}
-                </span>
-              </div>
-            );
-          })}
-        </div>
-      )}
+                  </label>
+                );
+              })}
+            </div>
 
-      {missingRequired.length > 0 ? (
-        <div className="mx-3 mb-2 px-2.5 py-1.5 rounded-lg border border-[rgba(224,135,37,0.3)] bg-[rgba(224,135,37,0.1)] text-[15px] text-[color:var(--v-amber)]">
-          {isSkipped ? "已按假设推进，缺失字段：" : "还缺必填字段："}
-          {missingRequired.map((field) => BRIEF_FIELD_LABELS[field] ?? field).join("、")}
-          {isSkipped ? "（不会回填简报）" : null}
-        </div>
-      ) : null}
-
-      {staleNotice ? (
-        <div className="mx-3 mb-2 flex flex-wrap items-center gap-2 rounded-lg border border-[rgba(224,135,37,0.3)] bg-[rgba(224,135,37,0.1)] px-2.5 py-1.5 text-[15px] text-[color:var(--v-amber)]">
-          <span className="min-w-0 flex-1">{staleNotice}</span>
-          <button type="button" onClick={() => setStaleNotice(null)} className="min-h-[44px] rounded-md border border-[rgba(224,135,37,0.34)] px-2 text-[15px] font-medium text-[color:var(--v-amber-lit)] hover:bg-[rgba(224,135,37,0.1)]">
-            保留草稿（覆盖）
-          </button>
-          <button type="button" onClick={() => { setEdits({}); setStaleNotice(null); setEditing(false); }} className="min-h-[44px] rounded-md px-2 text-[15px] text-[color:var(--v-amber-lit)] hover:text-[color:var(--v-amber-lit)]">
-            丢弃草稿
-          </button>
-        </div>
-      ) : null}
-
-      {errorText ? (
-        <div className="mx-3 mb-2 px-2.5 py-1.5 rounded-lg border border-[rgba(196,87,74,0.3)] bg-[rgba(196,87,74,0.1)] text-[15px] text-[#e0a49c]">
-          {errorText}
-        </div>
-      ) : null}
-
-      {driftFields.length > 0 ? (
-        <div className="mx-3 mb-2 space-y-1.5 rounded-lg border border-[rgba(224,135,37,0.34)] bg-[rgba(224,135,37,0.1)] px-2.5 py-1.5 text-[15px] leading-relaxed text-[color:var(--v-amber-lit)]">
-          <p>{BRIEF_FIELD_DRIFT_NOTICE}</p>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="min-w-0 flex-1 text-[color:var(--v-amber-lit)]">
-              {`待并入：${driftFields.map((field) => BRIEF_FIELD_LABELS[field] ?? field).join("、")}`}
-            </span>
-            <button type="button" onClick={handleConfirmDrift} disabled={locked} className="min-h-[44px] rounded-md border border-[rgba(224,135,37,0.34)] px-2 text-[15px] font-medium text-[color:var(--v-amber-lit)] hover:bg-[rgba(224,135,37,0.1)] disabled:cursor-not-allowed disabled:opacity-70">
-              {pendingAction === "确认字段修订" ? "确认中…" : "确认字段修订"}
-            </button>
-          </div>
-        </div>
-      ) : null}
-      {phaseNotice ? (
-        <div className="mx-3 mb-2 px-2.5 py-1.5 rounded-lg border border-[rgba(110,125,139,0.50)] bg-[rgba(12,17,22,0.60)] text-[15px] leading-relaxed text-[color:var(--v-t3)]">
-          {phaseNotice}
-        </div>
-      ) : null}
-
-      {!isSkipped && (canConfirmOrSkip || (editing && canRevise)) ? (
-        <div className="flex flex-wrap items-center gap-2 px-3 pb-3 pt-1">
-          {canConfirmOrSkip && isConfirmed ? (
-            <span className="text-[15px] font-medium text-[color:var(--v-sage)]">
-              {`已确认 v${version}（可编辑）`}
-            </span>
-          ) : canConfirmOrSkip && missingRequired.length > 0 ? (
-            <>
-              <button type="button" onClick={handleSkip} disabled={locked} className="min-h-[44px] px-3 text-xs font-medium rounded-lg border border-[rgba(224,135,37,0.34)] bg-[rgba(224,135,37,0.20)] text-[color:var(--v-amber)] hover:bg-[rgba(224,135,37,0.30)] disabled:opacity-70 disabled:cursor-not-allowed inline-flex items-center gap-1.5">
-                {pendingAction === "skip_clarification" ? (
-                  <span className="w-3 h-3 rounded-full border-2 border-current border-t-transparent animate-spin" />
-                ) : null}
-                带假设进入脑暴
+            <div className="flex flex-wrap items-center gap-2 border-t border-[color:var(--v-line-soft)] px-5 py-3">
+              {missingRequired.length > 0 ? (
+                <p className="min-w-0 flex-1 text-[13px] text-[color:var(--v-amber)]">
+                  {`还缺：${missingRequired.map((field) => BRIEF_FIELD_LABELS[field] ?? field).join("、")}`}
+                </p>
+              ) : (
+                <p className="min-w-0 flex-1 text-[13px] text-[color:var(--v-sage)]">必填已齐</p>
+              )}
+              <button
+                type="button"
+                onClick={handleRevise}
+                disabled={locked || Object.keys(changedFields).length === 0}
+                className="inline-flex min-h-[44px] items-center rounded-[6px] px-3 text-[13px] font-medium text-[color:var(--v-t2)] transition-colors hover:bg-[rgba(255,255,255,0.05)] disabled:opacity-50"
+              >
+                {pendingAction === "revise_brief" ? "保存中…" : "只保存修订"}
               </button>
-              <p className="w-full text-[15px] leading-relaxed text-[color:var(--v-t3)]">
-                {"将带入的缺失项/假设："}
-                {missingRequired.map((field) => BRIEF_FIELD_LABELS[field] ?? field).join("、")}
-                ，以假设参与后续讨论（不会回填简报）。
-              </p>
-            </>
-          ) : canConfirmOrSkip ? (
-            <button type="button" onClick={handleConfirm} disabled={locked} className="min-h-[44px] px-3 text-xs font-medium rounded-lg border border-[rgba(78,143,168,0.40)] bg-[rgba(48,107,127,0.20)] text-[color:var(--v-teal-lit)] hover:bg-[rgba(48,107,127,0.30)] disabled:opacity-70 disabled:cursor-not-allowed inline-flex items-center gap-1.5">
-              {pendingAction === "confirm_brief" ? (
-                <span className="w-3 h-3 rounded-full border-2 border-current border-t-transparent animate-spin" />
+              {canConfirmOrSkip ? (
+                <button
+                  type="button"
+                  onClick={handleConfirm}
+                  disabled={locked || missingRequired.length > 0}
+                  className="inline-flex min-h-[44px] items-center rounded-[6px] bg-[var(--v-teal)] px-4 text-[13px] font-semibold text-[#04121a] transition-colors hover:bg-[var(--v-teal-lit)] disabled:cursor-not-allowed disabled:bg-[rgba(255,255,255,0.06)] disabled:text-[color:var(--v-dim)]"
+                >
+                  {pendingAction === "confirm_brief" ? "确认中…" : "确认并进入脑暴"}
+                </button>
               ) : null}
-              确认简报
-            </button>
-          ) : null}
-          {editing && canRevise ? (
-            <button type="button" onClick={handleRevise} disabled={locked || Object.keys(changedFields).length === 0} className="min-h-[44px] px-3 text-xs font-medium rounded-lg border border-[color:var(--v-line-strong)] bg-[var(--v-card)] text-[color:var(--v-t2)] hover:bg-[rgba(255,255,255,0.06)] disabled:opacity-60 disabled:cursor-not-allowed">
-              {pendingAction === "revise_brief" ? "提交中…" : "保存修订"}
-            </button>
-          ) : null}
-          {canConfirmOrSkip && !isConfirmed && missingRequired.length === 0 ? (
-            <button type="button" onClick={handleSkip} disabled={locked} className="min-h-[44px] px-3 text-xs rounded-lg text-[color:var(--v-t3)] hover:text-[color:var(--v-t2)] hover:bg-[rgba(255,255,255,0.06)] disabled:opacity-70">
-              {pendingAction === "skip_clarification" ? "跳过中…" : "跳过澄清"}
-            </button>
-          ) : null}
+            </div>
+          </div>
         </div>
       ) : null}
     </div>
