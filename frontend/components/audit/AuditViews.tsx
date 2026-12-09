@@ -169,7 +169,7 @@ export function ReportView({
     <div ref={reportRootRef} data-report-body className="space-y-3">
       {!cancelled && report ? (
         <section
-          className="border-l-[3px] border-[color:var(--v-amber)] pl-5"
+          className="py-1"
           aria-label="审计结论"
         >
           <div className="flex flex-wrap items-end justify-between gap-4">
@@ -407,7 +407,7 @@ export function QuestionHistory({
               {question.hasText ? question.questionText : "（问题文本未生成）"}
             </div>
             {answer ? (
-              <div className="mt-1.5 border-l-2 border-[rgba(78,143,168,0.40)] pl-2 text-[15px] leading-relaxed text-[color:var(--v-t3)]">
+              <div className="mt-1.5 text-[15px] leading-relaxed text-[color:var(--v-t3)] opacity-90">
                 {answer}
               </div>
             ) : question.answerMessageId ? (

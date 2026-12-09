@@ -43,7 +43,14 @@ export function CursorSpotlight() {
       raf = settled ? 0 : requestAnimationFrame(tick);
     };
 
+    const interactive = (target: EventTarget | null): boolean => {
+      const el = target as HTMLElement | null;
+      if (!el || typeof el.closest !== "function") return false;
+      return Boolean(el.closest("a, button, [role='button'], summary, label, [tabindex]"));
+    };
+
     const onMove = (event: PointerEvent) => {
+      ringRef.current?.classList.toggle("cursor-hot", interactive(event.target));
       if (inField(event.target)) {
         visible = false;
         apply(glowRef.current, gx, gy, false);

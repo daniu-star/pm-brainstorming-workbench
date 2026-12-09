@@ -79,7 +79,7 @@ export function EvidenceForm({ numbers, suggestion, busy = false, onCancel, onSu
   };
 
   return (
-    <div className="rounded-[4px] border-l-2 border-[rgba(224,135,37,0.55)] bg-[rgba(224,135,37,0.05)] p-3 pl-3">
+    <div className="rounded-[6px] bg-[rgba(224,135,37,0.07)] p-3">
       <div className="text-[13px] font-medium text-[color:var(--v-amber)]">
         补充来源{numbersText ? `：${numbersText}` : ""}
       </div>

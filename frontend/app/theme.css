@@ -651,3 +651,58 @@ html::before {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+
+/* ---- 交互原语（v19）：聚光灯、悬停命名、菜单滑出、首屏入场 ---- */
+.spot-card { position: relative; }
+.spot-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(320px 260px at var(--mx, 50%) var(--my, 50%), rgba(245, 169, 82, 0.14), transparent 70%);
+  opacity: var(--spot-on, 0);
+  transition: opacity 180ms var(--ease-out);
+}
+.poster { position: relative; transition: opacity 220ms var(--ease-out), filter 220ms var(--ease-out); }
+.poster .cap-title,
+.poster .cap-body { opacity: 0; transform: translateY(10px); transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out); }
+.poster .cap-body { transition-delay: 40ms; }
+.poster:hover .cap-title,
+.poster:hover .cap-body,
+.poster:focus-within .cap-title,
+.poster:focus-within .cap-body { opacity: 1; transform: none; }
+.poster-grid:has(.poster:hover) .poster:not(:hover) { opacity: 0.5; filter: saturate(0.55); }
+.menu-panel { animation: menu-slide 160ms var(--ease-out) both; }
+@keyframes menu-slide {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+.hero-rise { animation: hero-rise 360ms var(--ease-out) both; }
+@keyframes hero-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-panel, .hero-rise { animation: none; }
+  .poster .cap-title, .poster .cap-body { transition: none; }
+}
+
+/* 光标进入可交互元素：细环放大成「可点」提示，仍不替换系统光标 */
+.cursor-ring {
+  transition: width 140ms var(--ease-out), height 140ms var(--ease-out),
+    border-color 140ms var(--ease-out), background-color 140ms var(--ease-out);
+}
+.cursor-ring.cursor-hot {
+  width: 22px;
+  height: 22px;
+  border-color: rgba(245, 169, 82, 0.85);
+  background: rgba(245, 169, 82, 0.10);
+}
+
+/* touch: captions always visible */
+@media (hover: none) {
+  .poster .cap-title,
+  .poster .cap-body { opacity: 1; transform: none; transition: none; }
+  .spot-card::after { display: none; }
+}

@@ -125,7 +125,7 @@ export default function ProductPage() {
               </figcaption>
             </figure>
           <div
-            className="relative overflow-hidden border-l-2 border-[color:var(--v-amber)] py-2 pl-6"
+            className="relative overflow-hidden py-2"
             aria-label="审计报告摘录"
           >
             <p className="text-[13px] uppercase tracking-[0.06em] text-[color:var(--v-t3)]">

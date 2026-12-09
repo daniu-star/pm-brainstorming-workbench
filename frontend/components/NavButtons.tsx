@@ -75,7 +75,7 @@ export function NavButtons({ currentPage, sessionId, onToggleHistory }: NavButto
               }),
             )
           }
-          className="flex min-h-[44px] items-center justify-center gap-1.5 whitespace-nowrap rounded-[8px] border border-[rgba(84,217,234,0.38)] px-3.5 py-1.5 text-[13px] font-medium text-[color:var(--v-teal-lit)] transition-colors hover:border-[rgba(84,217,234,0.62)] hover:bg-[rgba(84,217,234,0.08)]"
+          className="flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-[8px] bg-[var(--v-amber)] px-4 text-[15px] font-semibold text-[#1a1206] transition-colors duration-150 hover:bg-[#f2a852]"
         >
           <UserIcon size={16} />
           登录
@@ -154,7 +154,7 @@ export function NavButtons({ currentPage, sessionId, onToggleHistory }: NavButto
         {menu.open ? (
           <div
             role="menu"
-            className="overlay absolute right-0 top-[calc(100%+6px)] z-50 w-[176px] p-1.5"
+            className="overlay menu-panel absolute right-0 top-[calc(100%+6px)] z-50 w-[176px] p-1.5"
           >
             {[
               { href: "/settings/llm", label: "模型配置" },

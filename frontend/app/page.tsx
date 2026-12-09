@@ -17,7 +17,7 @@ import {
 } from "@/components/icons";
 import { NavButtons } from "@/components/NavButtons";
 import { Reveal } from "@/components/motion/Reveal";
-import { useMagnetic, useTilt } from "@/lib/interaction";
+import { useMagnetic, useSpotlight, useTilt } from "@/lib/interaction";
 import dynamic from "next/dynamic";
 
 // 历史抽屉只在点击后出现：延迟加载可减少首屏 JS（冷启动 FCP 的关键路径）。
@@ -53,11 +53,42 @@ const WORKFLOW = [
   { index: "05", title: "闭环打磨", body: "五阶段闭环推进到可验证产物，多轮评分迭代后再交付。" },
 ];
 
+
+type PosterSpec = { src: string; kicker: string; title: string; body: string };
+
+/** 海报卡：悬停才浮出名字，跟随光标一层暖光，卡片微倾 ≤3°。 */
+function PosterCard({ poster }: { poster: PosterSpec }) {
+  const spotRef = useSpotlight<HTMLDivElement>(0.1);
+  const tiltRef = useTilt<HTMLDivElement>(3);
+  return (
+    <div ref={spotRef} className="spot-card">
+      <figure ref={tiltRef} className="poster group relative overflow-hidden rounded-[4px] border border-[color:var(--v-line-soft)] bg-[var(--v-elev-1)]">
+        <div className="relative h-[300px] overflow-hidden sm:h-[360px]">
+          <img
+            loading="lazy"
+            decoding="async"
+            src={poster.src}
+            alt={`${poster.title} 海报`}
+            className="size-full object-cover opacity-[0.9] saturate-[0.86] transition-transform duration-[560ms] ease-[cubic-bezier(.22,.61,.36,1)] group-hover:scale-[1.04]"
+          />
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,12,17,0.10)_0%,rgba(8,12,17,0.62)_58%,rgba(8,12,17,0.96)_100%)]" />
+          <figcaption className="absolute inset-x-0 bottom-0 p-5">
+            <p className="font-mono text-[13px] tracking-[0.06em] text-[color:var(--v-teal-lit)]">{poster.kicker}</p>
+            <h3 className="cap-title mt-2 text-[24px] font-semibold leading-[1.2] text-[color:var(--v-t1)]">{poster.title}</h3>
+            <p className="cap-body mt-2 max-w-[24em] text-[15px] leading-[1.7] text-[color:var(--v-t3)]">{poster.body}</p>
+          </figcaption>
+        </div>
+      </figure>
+    </div>
+  );
+}
+
 export default function LandingPage() {
   const router = useRouter();
   // 交互原语：卡片微倾 ≤3°、CTA 磁吸 ≤8px；触屏与减少动效时 hook 自行停用。
   const tiltRef = useTilt<HTMLDivElement>(2.8);
   const magnetRef = useMagnetic<HTMLAnchorElement>(7, 58);
+  const submitRef = useMagnetic<HTMLButtonElement>(9, 72);
   const [problem, setProblem] = useState("");
   const [isCreating, setIsCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -75,6 +106,35 @@ export default function LandingPage() {
     window.addEventListener("pm:auth-resolved", onResolved);
     return () => window.removeEventListener("pm:auth-resolved", onResolved);
   });
+
+  // 匿名首次进入时主动给出登录入口：只弹一次（sessionStorage 记忆），
+  // 若用户已经在输入就不再打扰。
+  useEffect(() => {
+    if (authStatus !== "anonymous") return;
+    try {
+      if (window.sessionStorage.getItem("pm_login_nudge_v1")) return;
+    } catch {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      const active = document.activeElement;
+      const typing =
+        active instanceof HTMLElement &&
+        (active.tagName === "TEXTAREA" || active.tagName === "INPUT" || active.isContentEditable);
+      if (typing || document.querySelector('[role="dialog"]')) return;
+      try {
+        window.sessionStorage.setItem("pm_login_nudge_v1", "1");
+      } catch {
+        /* 隐私模式忽略 */
+      }
+      window.dispatchEvent(
+        new CustomEvent("pm:auth-required", {
+          detail: { reason: "登录后会保存你的会话、审计报告与闭环记录。" },
+        }),
+      );
+    }, 1400);
+    return () => window.clearTimeout(timer);
+  }, [authStatus]);
 
   const handleCreate = async () => {
     if (!problem.trim() || isCreating) return;
@@ -137,7 +197,7 @@ export default function LandingPage() {
       <HistoryDrawer isOpen={isHistoryOpen} onClose={toggleHistory} />
 
       {/* hero: 左侧主张，右侧推演入口 */}
-      <section className="relative z-10 mx-auto grid min-h-dvh max-w-[1320px] items-center gap-12 px-8 pb-16 pt-24 lg:grid-cols-[minmax(0,1fr)_470px]">
+      <section className="hero-rise relative z-10 mx-auto grid min-h-dvh max-w-[1320px] items-center gap-12 px-8 pb-16 pt-24 lg:grid-cols-[minmax(0,1fr)_470px]">
         <div className="hero-reveal">
           <p className="text-[15px] font-medium tracking-[0.06em] text-[color:var(--v-teal-lit)]">
             产品决策工作台 · 五阶段
@@ -245,7 +305,7 @@ export default function LandingPage() {
                 </p>
               )}
 
-              <button type="button" onClick={handleCreate} disabled={!problem.trim() || isCreating} className="mt-5 flex h-[46px] w-full items-center justify-center gap-2 rounded-[8px] bg-[var(--v-teal)] text-[15px] font-medium text-[#04121a] transition-colors duration-150 hover:bg-[var(--v-teal-lit)] disabled:cursor-not-allowed disabled:bg-[var(--v-elev-3)] disabled:text-[color:var(--v-dim)]">
+              <button ref={submitRef} type="button" onClick={handleCreate} disabled={!problem.trim() || isCreating} className="mt-5 flex h-[46px] w-full items-center justify-center gap-2 rounded-[8px] bg-[var(--v-teal)] text-[15px] font-medium text-[#04121a] transition-colors duration-150 hover:bg-[var(--v-teal-lit)] disabled:cursor-not-allowed disabled:bg-[var(--v-elev-3)] disabled:text-[color:var(--v-dim)]">
                 {isCreating ? (
                   <>
                     <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
@@ -268,29 +328,13 @@ export default function LandingPage() {
       {/* 海报墙：把六维审计、闭环、会话库做成三张可读的招贴 */}
       <Reveal as="section" className="relative z-10 px-8 pb-6">
         <div className="mx-auto max-w-[1320px]">
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="poster-grid grid gap-4 md:grid-cols-3">
             {[
               { src: "/media/doc-letterpress.webp", kicker: "AUDIT", title: "证据墙", body: "六维逐题判定，缺口与待补分开记。" },
               { src: "/media/plate-paper-stack.webp", kicker: "LOOP", title: "三块石头", body: "每一轮都留下可落地的产物与判定。" },
               { src: "/media/doc-paper-scan.webp", kicker: "LIBRARY", title: "档案抽屉", body: "会话、版本、报告都在同一个索引里。" },
             ].map((poster) => (
-              <figure key={poster.src} className="group relative overflow-hidden rounded-[4px] border border-[color:var(--v-line-soft)] bg-[var(--v-elev-1)]">
-                <div className="relative h-[300px] overflow-hidden sm:h-[360px]">
-                  <img
-                    loading="lazy"
-                    decoding="async"
-                    src={poster.src}
-                    alt={`${poster.title} 海报`}
-                    className="size-full object-cover opacity-[0.92] saturate-[0.86] transition-transform duration-[560ms] ease-[cubic-bezier(.22,.61,.36,1)] group-hover:scale-[1.04]"
-                  />
-                  <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,12,17,0.10)_0%,rgba(8,12,17,0.62)_58%,rgba(8,12,17,0.96)_100%)]" />
-                  <figcaption className="absolute inset-x-0 bottom-0 p-5">
-                    <p className="font-mono text-[13px] tracking-[0.06em] text-[color:var(--v-teal-lit)]">{poster.kicker}</p>
-                    <h3 className="mt-2 text-[24px] font-semibold leading-[1.2] text-[color:var(--v-t1)]">{poster.title}</h3>
-                    <p className="mt-2 text-[15px] leading-[1.7] text-[color:var(--v-t3)]">{poster.body}</p>
-                  </figcaption>
-                </div>
-              </figure>
+              <PosterCard key={poster.src} poster={poster} />
             ))}
           </div>
         </div>
