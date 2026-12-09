@@ -73,7 +73,7 @@ export default function PublicReportPage() {
           审
         </span>
         <span className="text-[13px] font-semibold text-[color:var(--v-t1)]">产品脑暴工作台</span>
-        <span className="rounded-full border border-[color:var(--v-line)] px-2 py-0.5 text-[12px] text-[color:var(--v-t3)]">
+        <span className="rounded-full border border-[color:var(--v-line)] px-2 py-0.5 text-[13px] text-[color:var(--v-t3)]">
           公开报告 · 只读
         </span>
         <Link

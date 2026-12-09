@@ -48,7 +48,7 @@ export function DiscussionRound({
         aria-expanded={open}
         className="flex w-full items-start gap-3 rounded-[4px] px-3 py-2.5 text-left"
       >
-        <span className="mt-0.5 shrink-0 rounded-full border border-[color:var(--v-line)] px-2 py-0.5 text-[12px] tabular-nums text-[color:var(--v-t3)]">
+        <span className="mt-0.5 shrink-0 rounded-full border border-[color:var(--v-line)] px-2 py-0.5 text-[13px] tabular-nums text-[color:var(--v-t3)]">
           {`第 ${roundNumber} 轮`}
         </span>
         <span className="min-w-0 flex-1">
@@ -63,11 +63,11 @@ export function DiscussionRound({
                 title={speakerLabel(code)}
               />
             ))}
-            <span className="ml-1 text-[12px] tabular-nums text-[color:var(--v-t4)]">
+            <span className="ml-1 text-[13px] tabular-nums text-[color:var(--v-t4)]">
               {`${items.length} 条发言`}
             </span>
             {live ? (
-              <span className="ml-1 rounded-full border border-[rgba(78,143,168,0.4)] bg-[rgba(48,107,127,0.16)] px-1.5 text-[12px] leading-[1.4] text-[color:var(--v-teal-lit)]">
+              <span className="ml-1 rounded-full border border-[rgba(78,143,168,0.4)] bg-[rgba(48,107,127,0.16)] px-1.5 text-[13px] leading-[1.4] text-[color:var(--v-teal-lit)]">
                 进行中
               </span>
             ) : null}
@@ -78,7 +78,7 @@ export function DiscussionRound({
             </span>
           ) : null}
         </span>
-        <span className="mt-0.5 shrink-0 text-[12px] text-[color:var(--v-t3)]">
+        <span className="mt-0.5 shrink-0 text-[13px] text-[color:var(--v-t3)]">
           {open ? "收起" : "展开"}
         </span>
       </button>

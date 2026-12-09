@@ -105,7 +105,7 @@ export function Section({
         <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-semibold tracking-wide text-[color:var(--v-t2)] [&::-webkit-details-marker]:hidden">
           <span className="flex min-w-0 items-center gap-2">
             <span className="truncate">{title}</span>
-            {hint ? <span className="shrink-0 text-[12px] font-normal text-[color:var(--v-t3)]">{hint}</span> : null}
+            {hint ? <span className="shrink-0 text-[13px] font-normal text-[color:var(--v-t3)]">{hint}</span> : null}
           </span>
           <span className="text-[color:var(--v-t4)] transition-transform group-open:rotate-180" aria-hidden>
             ⌄

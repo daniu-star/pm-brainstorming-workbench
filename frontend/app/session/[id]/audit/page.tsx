@@ -569,7 +569,7 @@ function AuditPageContent() {
             <span className="hidden text-[13px] tabular-nums text-[color:var(--v-t3)] lg:inline">
               {`已回答 ${answeredNow} · 六维 ${dimensionCovered}/6`}
             </span>
-            <span className="text-[12px] tabular-nums text-[color:var(--v-t4)]" title={`审计版本 v${audit.productVersion}`}>
+            <span className="text-[13px] tabular-nums text-[color:var(--v-t4)]" title={`审计版本 v${audit.productVersion}`}>
               {`v${audit.productVersion}`}
             </span>
             <button type="button"
@@ -808,7 +808,7 @@ function AuditPageContent() {
                   )}」。
                 </div>
               </Section>
-              <p className="mt-4 text-[12px] leading-relaxed text-[color:var(--v-dim)]">
+              <p className="mt-4 text-[13px] leading-relaxed text-[color:var(--v-dim)]">
                 {`审计 ${audit.id.slice(0, 8)} · 产品版本 v${audit.productVersion} · 审计版本 ${audit.auditVersion} · 已答 ${answeredNow}/${audit.questions.length} 题`}
               </p>
               </div>

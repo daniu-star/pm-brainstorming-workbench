@@ -93,7 +93,7 @@ function FailureText({ text }: { text: string | null | undefined }) {
     <>
       <p className="leading-relaxed">{`失败原因：${friendly}`}</p>
       {tech ? (
-        <details className="text-[12px] leading-relaxed text-[color:var(--v-t3)]">
+        <details className="text-[13px] leading-relaxed text-[color:var(--v-t3)]">
           <summary className="cursor-pointer select-none">技术详情（给开发看）</summary>
           <pre className="mt-1 max-h-[120px] overflow-auto whitespace-pre-wrap break-words rounded bg-[rgba(0,0,0,0.25)] p-2 text-[color:var(--v-t2)]">
             {tech}
@@ -282,7 +282,7 @@ export function ReportView({
                 </button>
               ))}
               {numberHint ? (
-                <span className="text-[12px] text-[color:var(--v-t3)]">{numberHint}</span>
+                <span className="text-[13px] text-[color:var(--v-t3)]">{numberHint}</span>
               ) : null}
               {readOnly ? null : (
                 <button type="button" className="ml-1 min-h-[28px] rounded border border-[rgba(224,135,37,0.5)] px-2 text-[13px] underline-offset-2 hover:underline" onClick={() => setEvidenceOpen((open) => !open)}>

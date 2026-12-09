@@ -64,19 +64,19 @@ export function DimensionRail({
               className="py-3"
             >
               <div className="flex items-center gap-2">
-                <span className="text-[12px] tabular-nums text-[color:var(--v-t4)]">
+                <span className="text-[13px] tabular-nums text-[color:var(--v-t4)]">
                   {String(index + 1).padStart(2, "0")}
                 </span>
                 <span className="text-[15px] font-medium text-[color:var(--v-t1)]">
                   {dimensionLabel(key)}
                 </span>
                 <span
-                  className={`ml-auto inline-flex items-center rounded-full border px-1.5 py-0.5 text-[12px] ${assessmentClass(assessment)}`}
+                  className={`ml-auto inline-flex items-center rounded-full border px-1.5 py-0.5 text-[13px] ${assessmentClass(assessment)}`}
                 >
                   {assessmentLabel(assessment)}
                 </span>
               </div>
-              <div className="mt-1.5 flex items-center gap-2 text-[12px] text-[color:var(--v-t3)]">
+              <div className="mt-1.5 flex items-center gap-2 text-[13px] text-[color:var(--v-t3)]">
                 <span className="tabular-nums">
                   {state ? `问 ${state.askedCount} · 答 ${state.answeredCount}` : "未开始"}
                 </span>

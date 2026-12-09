@@ -266,7 +266,7 @@ function WorkbenchContent() {
             className="hidden min-h-[44px] shrink-0 flex-col items-center justify-center gap-3 border-l border-[color:var(--v-line-soft)] py-5 text-[color:var(--v-t3)] transition-colors hover:text-[color:var(--v-teal-lit)] md:flex md:w-[64px]"
           >
             <ArrowRightIcon size={16} className="-rotate-90" />
-            <span className="text-[12px] tracking-[0.06em]" style={{ writingMode: "vertical-rl" }}>
+            <span className="text-[13px] tracking-[0.06em]" style={{ writingMode: "vertical-rl" }}>
               实时画布
             </span>
           </button>
