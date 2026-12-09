@@ -3,7 +3,7 @@
 import type { Message } from "@/lib/types";
 import { ROLE_MAP } from "@/lib/types";
 import ReactMarkdown from "react-markdown";
-import { getRoleAvatar, getRoleAvatarSrc } from "@/components/icons";
+import { getRoleAvatarSrc } from "@/components/icons";
 import { AiGeneratedBadge } from "@/components/common/AiGeneratedBadge";
 
 interface Props {

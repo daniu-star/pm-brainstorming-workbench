@@ -173,7 +173,7 @@ export function InterviewView({
                 <div className="audit-avatar-ring absolute inset-0 rounded-full border border-[rgba(84,217,234,0.25)]" />
                 <div className="absolute inset-4 rounded-full border border-[rgba(84,217,234,0.10)]" />
                 <div className="flex size-28 items-center justify-center overflow-hidden rounded-full border border-white/10 bg-[#0b141d] shadow-2xl md:size-36">
-                  <img src="/avatars/interviewer.svg" alt="AI 产品审计官" className="size-full object-cover" />
+                  <img src="/avatars/interviewer.jpg" alt="AI 产品审计官" className="size-full object-cover" />
                 </div>
                 <span className="absolute bottom-3 right-3 flex size-8 items-center justify-center rounded-full border-4 border-[#071019] bg-[var(--v-sage)] text-[#071019] md:bottom-5 md:right-5">
                   <MicIcon size={13} />

@@ -159,6 +159,7 @@ const ROLE_AVATAR_ID: Record<string, string> = {
   qa: "qa",
   user: "user",
   coach: "coach",
+  moderator: "moderator",
   interviewer: "interviewer",
   "产品经理": "ops",
   "运营负责人": "ops",
@@ -173,6 +174,8 @@ const ROLE_AVATAR_ID: Record<string, string> = {
   "用户": "user",
   "目标用户": "user",
   "产品教练": "coach",
+  "主持": "moderator",
+  "主持人": "moderator",
   "AI 面试官": "interviewer",
   "AI面试官": "interviewer",
 };
@@ -182,20 +185,12 @@ export function roleAvatarId(role?: string | null): string {
   return ROLE_AVATAR_ID[role] ?? ROLE_AVATAR_ID[role.toLowerCase()] ?? "coach";
 }
 
-const ROLE_NAME_TO_FILENAME: Record<string, string> = {
-  "产品教练": "coach",
-  "AI面试官": "interviewer",
-};
-
-export function getRoleAvatar(roleName?: string): string {
-  if (!roleName) return "/avatars/coach.svg";
-  const filename = ROLE_NAME_TO_FILENAME[roleName] || roleName;
-  return `/avatars/${filename}.svg`;
+/** 全部 11 个角色（八席位 + 产品教练 / 主持 / 面试官）都用实拍头像，统一 jpg。 */
+export function getRoleAvatarSrc(role?: string | null): string {
+  return `/avatars/${roleAvatarId(role)}.jpg`;
 }
 
-/** 8 位产品角色用实拍头像（jpg）；教练/面试官仍用线性 SVG 图形。 */
-export function getRoleAvatarSrc(role?: string | null): string {
-  const id = roleAvatarId(role);
-  if (id === "coach" || id === "interviewer") return `/avatars/${id}.svg`;
-  return `/avatars/${id}.jpg`;
+/** 兼容旧调用点：传角色 code 或中文名，返回同一张实拍头像。 */
+export function getRoleAvatar(roleName?: string): string {
+  return getRoleAvatarSrc(roleName);
 }
