@@ -142,7 +142,11 @@ export function NavButtons({ currentPage, sessionId, onToggleHistory }: NavButto
       >
         <button
           type="button"
-          onClick={menu.toggle}
+          onClick={() => {
+            // 精确指针已经靠 hover 打开菜单，点击不应把它关掉；触屏才用点击开合。
+            const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+            if (!fine) menu.toggle();
+          }}
           aria-haspopup="menu"
           aria-expanded={menu.open}
           aria-label="更多：模型、团队、权限与账号"
