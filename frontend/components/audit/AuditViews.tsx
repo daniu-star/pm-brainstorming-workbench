@@ -524,23 +524,39 @@ export function CurrentQuestionCard({
   }
 
   return (
-    <section aria-label="当前问题" className="max-w-[720px] min-w-0">
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-2">
-        <span className="text-[13px] font-medium tracking-[0.02em] text-[color:var(--v-teal-lit)]">当前问题</span>
-        <span className="text-[13px] tabular-nums text-[color:var(--v-t3)]">{question.ordinalText}</span>
-        <span className="text-[13px] text-[color:var(--v-t2)]">{question.dimensionLabel}</span>
-        <Chip text={question.assessmentLabel} className={ASSESSMENT_CLASSES[question.assessment]} />
+    <section aria-label="当前问题" className="min-w-0 max-w-[880px]">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <span className="mono text-[12px] tracking-[0.14em] text-[var(--v-amber)]">
+          {question.ordinalText}
+        </span>
+        <span className="flex items-center gap-2 text-[13px] text-[var(--v-t4)]">
+          写入
+          <span className="text-[var(--v-t2)]">{question.dimensionLabel}</span>
+          {question.assessmentLabel ? (
+            <span className="text-[var(--v-amber)]">· {question.assessmentLabel}</span>
+          ) : null}
+        </span>
       </div>
 
-      <p className="mt-5 max-w-[62ch] text-[21px] leading-[1.6] text-[color:var(--v-t1)]">
+      <h2 className="serif mt-6 max-w-[24em] text-[26px] leading-[1.34] text-[var(--v-t1)] sm:text-[34px]">
         {question.hasText ? question.questionText : "（问题文本未生成）"}
+      </h2>
+      <p className="mt-3 text-[13px] leading-[1.7] text-[var(--v-t4)]">
+        这一问决定报告里「{question.dimensionLabel}」这一维的结论。缺什么，报告就写缺什么。
       </p>
 
-      <div className="mt-7">
+      <div className="mt-8">
+        <label
+          htmlFor="audit-answer"
+          className="mono block text-[12px] tracking-[0.12em] text-[var(--v-t4)]"
+        >
+          补充依据 · 选填
+        </label>
         <textarea
+          id="audit-answer"
           value={text}
           onChange={(event) => setText(event.target.value)}
-          rows={6}
+          rows={4}
           maxLength={MAX_ANSWER_CHARS}
           disabled={submitting}
           onKeyDown={(event) => {
@@ -549,11 +565,12 @@ export function CurrentQuestionCard({
               void handleSubmit();
             }
           }}
-          placeholder="用你自己的话回答这个问题（1–8000 字）"
-          className="min-h-[176px] w-full resize-y border-b border-[color:var(--v-line-soft)] bg-transparent px-0 py-3 text-[15px] leading-[1.75] text-[color:var(--v-t1)] placeholder:text-[color:var(--v-dim)] focus:border-[color:var(--v-teal)] focus:outline-none"
+          placeholder="例如：现有 12 张表里有 3 张还在用字符串拼接 SQL"
+          className="mt-3 min-h-[120px] w-full resize-y border-0 border-b border-b-[rgba(255,255,255,0.16)] bg-transparent px-0 py-3 text-[17px] leading-[1.7] text-[var(--v-t1)] placeholder:text-[rgba(246,242,234,0.36)] focus:border-b-[var(--v-amber)] focus:outline-none"
         />
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-3">
+
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex min-w-0 items-center gap-4">
             <VoiceButton
               size="md"
               isRecording={isRecording}
@@ -568,16 +585,16 @@ export function CurrentQuestionCard({
               }}
               onStop={stopSpeech}
             />
-            <span className="truncate text-[13px] tabular-nums text-[color:var(--v-t3)]">
+            <span className="truncate mono text-[12px] text-[var(--v-t4)]">
               {speechError ? speechError : `${text.length} / ${MAX_ANSWER_CHARS}`}
             </span>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={onRetry}
               disabled={submitting}
-              className="min-h-[44px] text-[13px] text-[color:var(--v-t3)] underline-offset-4 hover:text-[color:var(--v-t2)] hover:underline disabled:opacity-60"
+              className="min-h-[44px] px-2 text-[13px] text-[var(--v-t4)] transition-colors duration-150 hover:text-[var(--v-t2)] disabled:opacity-60"
             >
               没答完，先看结论
             </button>
@@ -587,27 +604,28 @@ export function CurrentQuestionCard({
                 void handleSubmit();
               }}
               disabled={submitting}
-              className="min-h-[48px] rounded-[6px] bg-[var(--v-teal)] px-6 text-[15px] font-medium text-[#04121a] shadow-[0_6px_20px_rgba(78,143,168,0.28)] transition-colors hover:bg-[var(--v-teal-lit)] disabled:cursor-not-allowed disabled:bg-[var(--v-elev-3)] disabled:text-[color:var(--v-dim)] disabled:shadow-none"
+              className="v-btn v-btn-solid min-w-[148px]"
             >
               {submitting ? "提交中…" : "提交回答"}
+              <span aria-hidden="true" className="mono text-[12px] opacity-70">⌘↵</span>
             </button>
           </div>
         </div>
-        <p className="mt-3 text-[13px] leading-relaxed text-[color:var(--v-t3)]">
-          回答会作为审计证据写入报告；按下 Ctrl / ⌘ + Enter 也可以提交。
+
+        <p className="mt-4 text-[12px] leading-[1.7] text-[rgba(246,242,234,0.42)]">
+          回答会作为审计证据写进报告，按下 Ctrl / ⌘ + Enter 也可以提交。
         </p>
         {warning ? (
-          <div className="mt-2 text-[15px] text-[color:var(--v-amber)]">{warning}</div>
+          <div className="mt-2 text-[13px] text-[var(--v-amber)]">{warning}</div>
         ) : null}
         {error ? (
-          <div className="mt-2 rounded-[4px] bg-[rgba(196,87,74,0.12)] px-3 py-2 text-[15px] text-[color:var(--v-danger)]">
-            {error}
-          </div>
+          <div className="mt-2 text-[13px] text-[var(--v-danger)]">{error}</div>
         ) : null}
       </div>
     </section>
   );
 }
+
 // --------------------------------------------------------------------------- //
 // 审计入口 / 失败 / 收尾恢复卡片（从页面编排里抽出，保持渲染结果不变）
 // --------------------------------------------------------------------------- //

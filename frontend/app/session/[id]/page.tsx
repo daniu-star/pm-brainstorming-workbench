@@ -1,25 +1,84 @@
 "use client";
 
-import { useEffect, useState, Suspense } from "react";
+import { useEffect, useMemo, useState, Suspense } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useSessionStore } from "@/store/sessionStore";
-import { Header } from "@/components/Header";
-import { PageAtmosphere } from "@/components/layout/PageAtmosphere";
-import { StageTrack, stageFromPhase } from "@/components/layout/StageTrack";
+import { Chrome } from "@/components/layout/Chrome";
 import { ChatPanel } from "@/components/chat/ChatPanel";
 import { CanvasPanel } from "@/components/canvas/CanvasPanel";
 import { BriefCard } from "@/components/brief/BriefCard";
-import { HistoryDrawer } from "@/components/HistoryDrawer";
-import { ROLES } from "@/lib/types";
-import { ArrowRightIcon } from "@/components/icons";
-import { getRoleAvatarSrc } from "@/components/icons";
-import { BrainIcon } from "@/components/icons";
-import { shouldShowLoopEntry } from "@/lib/loopView";
 import { SharePanel } from "@/components/share/SharePanel";
+import { ROLES } from "@/lib/types";
+import { getRoleAvatarSrc } from "@/components/icons";
+import { shouldShowLoopEntry } from "@/lib/loopView";
 import { canManageShares, getCurrentEmail } from "@/lib/shares";
 
 type MobileTab = "canvas" | "chat";
+
+/** 左轨八席：谁在讲就把谁放大到 54px，其余停在 42px。 */
+function SeatRail({
+  speakingRole,
+  messages,
+}: {
+  speakingRole: string | null;
+  messages: { role_name?: string }[];
+}) {
+  const spoke = useMemo(() => {
+    const set = new Set<string>();
+    for (const m of messages) if (m.role_name) set.add(m.role_name);
+    return set;
+  }, [messages]);
+
+  return (
+    <aside className="hidden w-[170px] shrink-0 xl:block" aria-label="八席">
+      <p className="mono text-[11px] tracking-[0.14em] text-[var(--v-t4)]">SEATS · 8</p>
+      <ul className="mt-5 grid grid-cols-2 gap-x-3 gap-y-5">
+        {ROLES.map((role) => {
+          const active = speakingRole === role.name || speakingRole === role.id;
+          const spoken = spoke.has(role.name);
+          return (
+            <li key={role.id} data-hover-item className="group/seat">
+              <span
+                className="relative block overflow-hidden rounded-full transition-all duration-200"
+                style={{
+                  width: active ? 54 : 42,
+                  height: active ? 54 : 42,
+                  boxShadow: active
+                    ? "0 0 0 2px var(--v-amber-2), 0 0 22px rgba(224,135,37,0.34)"
+                    : spoken
+                      ? "0 0 0 1px rgba(255,255,255,0.22)"
+                      : "0 0 0 1px rgba(255,255,255,0.10)",
+                  opacity: active || spoke.size === 0 ? 1 : spoken ? 1 : 0.55,
+                }}
+              >
+                <img
+                  src={getRoleAvatarSrc(role.id)}
+                  alt=""
+                  width={54}
+                  height={54}
+                  loading="lazy"
+                  className="size-full object-cover"
+                />
+              </span>
+              <span
+                data-hover-caption
+                className="mt-2 block text-[11px] leading-tight text-[var(--v-t4)]"
+              >
+                {role.name}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="mt-8 text-[11px] leading-[1.7] text-[rgba(246,242,234,0.40)]">
+        每轮八席交叉质询，
+        <br />
+        结论落到右侧简报。
+      </p>
+    </aside>
+  );
+}
 
 function WorkbenchContent() {
   const params = useParams();
@@ -28,51 +87,29 @@ function WorkbenchContent() {
     loadSession,
     abortStream,
     unsubscribe,
-    isHistoryOpen,
-    toggleHistory,
     sessionView,
     sessionLoading,
     error,
     legacyMode,
     phase,
+    messages,
+    streamingRole,
   } = useSessionStore();
+
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [mobileTab, setMobileTab] = useState<MobileTab>("chat");
   const [myEmail, setMyEmail] = useState<string | null>(null);
-  useEffect(() => {
-    try {
-      setCanvasOpen(window.localStorage.getItem("pm_canvas_open") === "1");
-    } catch {
-      /* 隐私模式下不可写，保持默认收起 */
-    }
-  }, []);
-
-  const toggleCanvas = () => {
-    setCanvasOpen((prev) => {
-      const next = !prev;
-      try {
-        window.localStorage.setItem("pm_canvas_open", next ? "1" : "0");
-      } catch {
-        /* ignore */
-      }
-      return next;
-    });
-  };
   const [shareOpen, setShareOpen] = useState(false);
-  /** 画布默认收起：工作台的主角是「讨论」，画布需要时再展开（偏好记忆在 localStorage） */
   const [canvasOpen, setCanvasOpen] = useState(false);
 
   useEffect(() => {
     const id = params?.id as string;
     if (!id) return;
     let cancelled = false;
-    // 初始问题已由后端 create_session_core 写入并启动首个 clarify Run
-    // （backend/api/v2/common.py:397-429）：这里只加载会话，绝不再发一次 clarify。
     loadSession(id)
       .then(() => {
-        if (cancelled) return;
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       })
       .catch((err) => {
         if (cancelled) return;
@@ -94,8 +131,6 @@ function WorkbenchContent() {
     };
   }, []);
 
-  // Cleanup SSE / run subscription on unmount. Switching sessions only
-  // cancels the local subscription — it never cancels the server-side run.
   useEffect(() => {
     return () => {
       abortStream();
@@ -103,196 +138,213 @@ function WorkbenchContent() {
     };
   }, [abortStream, unsubscribe]);
 
+  const targetId = (params?.id as string) ?? sessionId;
+  const showAudit = Boolean(
+    sessionView &&
+      !legacyMode &&
+      (sessionView.phase === "brainstorming" ||
+        sessionView.phase === "auditing" ||
+        sessionView.phase === "audit_completed"),
+  );
+  const showLoop = Boolean(
+    sessionView && shouldShowLoopEntry({ v2Phase: sessionView.phase, legacyMode }),
+  );
+  const canShare = Boolean(sessionView && canManageShares(sessionView.owner_email, myEmail));
+
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[var(--v-bg)] bg-mesh bg-grid">
+      <div className="flex min-h-dvh items-center justify-center bg-[#070a0e]">
         <div className="text-center">
-          <div className="mb-6 flex justify-center">
-            <BrainIcon size={48} className="text-[color:var(--v-teal-lit)] animate-pulse" />
-          </div>
-          <div className="text-[color:var(--v-t2)] text-lg font-medium mb-2">正在召集专家团队...</div>
-          <div className="text-[color:var(--v-t3)] text-sm mb-6">产品经理 · 前端设计师 · 美术组 · 服务端开发 · 客户端开发 · 算法组 · 测试组 · 用户</div>
-          <div className="flex justify-center gap-4">
-            {ROLES.map((r, i) => (
-              <div
-                key={r.id}
-                className="w-10 h-10 rounded-full overflow-hidden animate-bounce"
-                style={{
-                  border: `1.5px solid ${r.color}30`,
-                  animationDelay: `${i * 0.15}s`,
-                }}
+          <p className="mono text-[12px] tracking-[0.16em] text-[var(--v-amber)]">OPENING</p>
+          <p className="serif mt-4 text-[24px] text-[var(--v-t1)]">正在召集八席</p>
+          <div className="mt-6 flex justify-center gap-2">
+            {ROLES.map((role, index) => (
+              <span
+                key={role.id}
+                className="block size-9 overflow-hidden rounded-full opacity-70"
+                style={{ animationDelay: `${index * 90}ms` }}
               >
-                <img src={getRoleAvatarSrc(r.id)} alt={r.name} loading="lazy" className="w-full h-full object-cover" />
-              </div>
+                <img src={getRoleAvatarSrc(role.id)} alt="" className="size-full object-cover" />
+              </span>
             ))}
           </div>
-          <div className="mt-4 w-48 h-1 bg-[rgba(255,255,255,0.06)] rounded-full mx-auto overflow-hidden">
-            <div className="h-full bg-[rgba(78,143,168,0.50)] rounded-full animate-pulse" style={{ width: "60%" }} />
-          </div>
         </div>
       </div>
     );
   }
 
-  if (!sessionView && !loading && !sessionLoading && (loadError || error)) {
+  if (!sessionView && !sessionLoading && (loadError || error)) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[var(--v-bg)] bg-mesh bg-grid">
-        <div className="text-center max-w-md">
-          <div className="text-[color:var(--v-danger)] text-lg font-semibold mb-2">加载失败</div>
-          <div className="text-[color:var(--v-t3)] text-sm mb-4">{loadError ?? error}</div>
-          <div className="flex items-center justify-center gap-4">
-            <button type="button" onClick={() => { const id = params?.id as string; if (!id) return; setLoading(true); setLoadError(null); void loadSession(id).finally(() => setLoading(false)); }} className="text-[color:var(--v-teal-lit)] hover:text-[color:var(--v-teal-lit)] text-sm underline">
-              重试
-            </button>
-            <a href="/" className="text-[color:var(--v-t3)] hover:text-[color:var(--v-t2)] text-sm underline">
-              返回首页
-            </a>
-          </div>
+      <div className="flex min-h-dvh items-center justify-center bg-[#070a0e] px-6">
+        <div className="max-w-[420px] text-center">
+          <p className="mono text-[12px] tracking-[0.16em] text-[var(--v-danger)]">LOAD FAILED</p>
+          <p className="serif mt-4 text-[24px] text-[var(--v-t1)]">这次会话没打开</p>
+          <p className="mt-3 text-[13px] leading-[1.7] text-[var(--v-t4)]">
+            {loadError ?? error}
+          </p>
+          <Link href="/" className="v-btn v-btn-line mt-6">
+            回到首页
+          </Link>
         </div>
       </div>
     );
   }
+
+  const sessionMessages = messages ?? [];
 
   return (
-    <div className="h-screen flex flex-col bg-[var(--v-bg)] bg-mesh">
-      <PageAtmosphere plate="plate-night-window.webp" light="right" tone="teal" veil={0.60} />
-      <Header />
-      <HistoryDrawer isOpen={isHistoryOpen} onClose={toggleHistory} />
-      <main id="main-content" className="flex min-h-0 flex-1 flex-col">
-        <h1 className="sr-only">产品决策工作台</h1>
+    <div className="relative flex h-dvh flex-col overflow-hidden text-[var(--v-t1)]">
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10">
+        <div className="plate" style={{ backgroundImage: "url('/media/v22/plate-workbench.webp')" }} />
+        <div className="bokeh" style={{ opacity: 0.55 }}>
+          <i className="lg cool" style={{ width: 240, height: 240, right: "4%", top: "6%" }} />
+          <i style={{ width: 11, height: 11, right: "18%", top: "22%" }} />
+          <i className="warm" style={{ width: 16, height: 16, left: "12%", top: "62%" }} />
+        </div>
+      </div>
 
-      {/* 一条阶段轨 + 当前可用动作：原先三条提示条合并为一条，动作仍各自独立 */}
-      <div className="shrink-0 border-b border-[color:var(--v-line-soft)] bg-[rgba(14,20,25,0.72)] px-6 py-3">
-        <div className="flex flex-wrap items-end gap-x-8 gap-y-2">
-          <StageTrack current={stageFromPhase(sessionView?.phase, phase)} />
-          <div className="ml-auto flex items-center gap-2">
-            {sessionView && canManageShares(sessionView.owner_email, myEmail) ? (
-              <button type="button" onClick={() => setShareOpen((prev) => !prev)} aria-expanded={shareOpen} aria-label="共享这个会话" className="v-btn v-btn-quiet h-11 min-h-11 px-3 text-[15px]">
-                {shareOpen ? "收起共享" : "共享会话"}
+      <Chrome
+        current="03"
+        sessionId={targetId}
+        right={
+          <div className="flex items-center gap-2">
+            {canShare ? (
+              <button
+                type="button"
+                onClick={() => setShareOpen((prev) => !prev)}
+                aria-expanded={shareOpen}
+                className="hidden min-h-[40px] items-center rounded-[4px] px-3 text-[13px] text-[var(--v-t3)] transition-colors duration-150 hover:text-[var(--v-t1)] sm:inline-flex"
+              >
+                {shareOpen ? "收起共享" : "共享"}
               </button>
             ) : null}
-            {(() => {
-              if (legacyMode || !sessionView) return null;
-              if (
-                sessionView.phase !== "brainstorming" &&
-                sessionView.phase !== "auditing" &&
-                sessionView.phase !== "audit_completed"
-              ) {
-                return null;
-              }
-              const targetId = (params?.id as string) ?? sessionId;
-              if (!targetId) return null;
-              const auditing = sessionView.phase === "auditing";
-              return (
-                <Link
-                  href={`/session/${targetId}/audit`}
-                  className="v-btn v-btn-ghost h-11 min-h-11 px-3 text-[15px] text-[color:var(--v-teal-lit)]"
-                >
-                  {auditing ? "继续审计" : sessionView.phase === "audit_completed" ? "查看报告" : "进入审计"}
-                </Link>
-              );
-            })()}
-            {(() => {
-              if (!sessionView) return null;
-              if (!shouldShowLoopEntry({ v2Phase: sessionView.phase, legacyMode })) return null;
-              const targetId = (params?.id as string) ?? sessionId;
-              if (!targetId) return null;
-              return (
-                <Link href={`/session/${targetId}/loop`} className="v-btn v-btn-ghost h-11 min-h-11 px-3 text-[15px]">
-                  闭环工作室
-                </Link>
-              );
-            })()}
+            <button
+              type="button"
+              onClick={() => setCanvasOpen(true)}
+              className="hidden min-h-[40px] items-center rounded-[4px] px-3 text-[13px] text-[var(--v-t3)] transition-colors duration-150 hover:text-[var(--v-t1)] md:inline-flex"
+            >
+              画布
+            </button>
+            {showLoop && targetId ? (
+              <Link
+                href={`/session/${targetId}/loop`}
+                className="hidden min-h-[40px] items-center rounded-[4px] px-3 text-[13px] text-[var(--v-t3)] transition-colors duration-150 hover:text-[var(--v-t1)] lg:inline-flex"
+              >
+                闭环
+              </Link>
+            ) : null}
+            {showAudit && targetId ? (
+              <Link href={`/session/${targetId}/audit`} className="v-btn v-btn-solid h-[40px] px-4 text-[13px]">
+                {sessionView?.phase === "auditing"
+                  ? "继续审计"
+                  : sessionView?.phase === "audit_completed"
+                    ? "看报告"
+                    : "进入审计"}
+              </Link>
+            ) : null}
+          </div>
+        }
+      />
+
+      <main id="main-content" className="mx-auto flex min-h-0 w-full max-w-[1440px] flex-1 flex-col overflow-hidden px-6 pb-8 pt-6 lg:px-10">
+        <h1 className="serif max-w-[820px] text-[24px] leading-[1.34] text-[var(--v-t1)] sm:text-[34px]">
+          {sessionView?.problem_statement ?? "未命名会话"}
+        </h1>
+        <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-1 text-[13px] text-[var(--v-t4)]">
+          <span className="mono">
+            {sessionView?.phase === "clarifying"
+              ? "澄清中"
+              : sessionView?.phase === "brainstorming"
+                ? "八席讨论"
+                : sessionView?.phase === "auditing"
+                  ? "审计中"
+                  : sessionView?.phase === "audit_completed"
+                    ? "审计完成"
+                    : "会话"}
+          </span>
+          <span className="mono">本轮 {sessionMessages.length} 条发言</span>
+          {streamingRole ? <span className="text-[var(--v-amber)]">正在发言 · {streamingRole}</span> : null}
+        </div>
+
+        {shareOpen && targetId ? (
+          <div className="mt-5">
+            <SharePanel sessionId={targetId} myEmail={myEmail} onClose={() => setShareOpen(false)} />
+          </div>
+        ) : null}
+
+        {/* 移动端视图切换 */}
+        <div className="mt-6 flex gap-1 border-b border-[rgba(255,255,255,0.10)] md:hidden" role="tablist" aria-label="视图切换">
+          {(["chat", "canvas"] as MobileTab[]).map((tab) => (
+            <button
+              key={tab}
+              type="button"
+              role="tab"
+              aria-selected={mobileTab === tab}
+              onClick={() => setMobileTab(tab)}
+              className="min-h-[44px] px-4 text-[13px] transition-colors duration-150"
+              style={{ color: mobileTab === tab ? "var(--v-t1)" : "var(--v-t4)" }}
+            >
+              {tab === "chat" ? "讨论" : "画布"}
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-6 flex min-h-0 flex-1 gap-8 overflow-hidden">
+          <SeatRail speakingRole={streamingRole} messages={sessionMessages} />
+
+          <div
+            className={`flex min-h-0 min-w-0 flex-1 flex-col md:max-w-[622px] ${
+              mobileTab === "chat" ? "flex" : "hidden md:flex"
+            }`}
+          >
+            <ChatPanel />
+          </div>
+
+          <div
+            className={`hidden min-h-0 w-[392px] shrink-0 flex-col xl:flex ${
+              mobileTab === "canvas" ? "" : ""
+            }`}
+          >
+            <BriefCard />
+          </div>
+
+          {mobileTab === "canvas" ? (
+            <div className="flex min-h-0 flex-1 flex-col md:hidden">
+              <CanvasPanel onCollapse={() => setMobileTab("chat")} />
+            </div>
+          ) : null}
+        </div>
+      </main>
+
+      {/* 画布：桌面用浮层面板，不再挤压讨论列 */}
+      {canvasOpen ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(4,6,9,0.72)] p-6 backdrop-blur-sm">
+          <div className="solid relative flex h-[82vh] w-full max-w-[1100px] flex-col overflow-hidden">
+            <div className="flex items-center justify-between border-b border-[rgba(255,255,255,0.10)] px-6 py-4">
+              <span className="text-[13px] text-[var(--v-t2)]">实时画布</span>
+              <button
+                type="button"
+                onClick={() => setCanvasOpen(false)}
+                className="v-btn v-btn-line h-[40px] px-4 text-[13px]"
+              >
+                收起
+              </button>
+            </div>
+            <div className="min-h-0 flex-1 overflow-auto">
+              <CanvasPanel onCollapse={() => setCanvasOpen(false)} />
+            </div>
           </div>
         </div>
-      </div>
-
-      {shareOpen ? (
-        <SharePanel
-          sessionId={(params?.id as string) ?? sessionId ?? ""}
-          myEmail={myEmail}
-          onClose={() => setShareOpen(false)}
-        />
       ) : null}
-
-      {/* Mobile view switcher (< md) */}
-      <div
-        className="flex shrink-0 border-b border-[color:var(--v-line-soft)] bg-[rgba(12,17,22,0.60)] md:hidden"
-        role="tablist"
-        aria-label="工作台视图切换"
-      >
-        <button type="button"
-          role="tab"
-          aria-selected={mobileTab === "canvas"}
-          onClick={() => setMobileTab("canvas")}
-          className={`flex-1 min-h-[44px] text-xs font-medium transition-colors ${
-            mobileTab === "canvas"
-              ? "text-[color:var(--v-teal-lit)] border-b-2 border-[var(--v-teal)] bg-[rgba(78,143,168,0.5)]"
-              : "text-[color:var(--v-t3)] hover:text-[color:var(--v-t2)]"
-          }`}
-        >
-          画布
-        </button>
-        <button type="button"
-          role="tab"
-          aria-selected={mobileTab === "chat"}
-          onClick={() => setMobileTab("chat")}
-          className={`flex-1 min-h-[44px] text-xs font-medium transition-colors ${
-            mobileTab === "chat"
-              ? "text-[color:var(--v-teal-lit)] border-b-2 border-[var(--v-teal)] bg-[rgba(78,143,168,0.5)]"
-              : "text-[color:var(--v-t3)] hover:text-[color:var(--v-t2)]"
-          }`}
-        >
-          聊天
-        </button>
-      </div>
-
-      <div className="mx-auto flex w-full max-w-[1240px] flex-1 flex-col gap-5 overflow-hidden px-6 py-5 md:flex-row">
-        {/* LEFT: canvas card — 桌面默认收成一条竖轨，点开才是工作面 */}
-        {/* 窄屏：画布 tab 选中时必须能看，不受桌面收起偏好影响 */}
-        <div
-          className={`flex-1 flex-col min-w-0 min-h-0 overflow-hidden bg-[rgba(255,255,255,0.018)] ${
-            mobileTab === "canvas" ? "flex" : "hidden"
-          } ${canvasOpen ? "md:flex" : "md:hidden"}`}
-        >
-          <CanvasPanel onCollapse={toggleCanvas} />
-        </div>
-        {!canvasOpen ? (
-          <button
-            type="button"
-            onClick={toggleCanvas}
-            aria-label="展开实时画布"
-            title="展开实时画布"
-            className="hidden min-h-[44px] shrink-0 flex-col items-center justify-center gap-3 border-l border-[color:var(--v-line-soft)] py-5 text-[color:var(--v-t3)] transition-colors hover:text-[color:var(--v-teal-lit)] md:flex md:w-[64px]"
-          >
-            <ArrowRightIcon size={16} className="-rotate-90" />
-            <span className="text-[13px] tracking-[0.06em]" style={{ writingMode: "vertical-rl" }}>
-              实时画布
-            </span>
-          </button>
-        ) : null}
-        {/* RIGHT: conversation card — where decisions are made */}
-        <div
-          className={`flex-1 flex-col min-w-0 min-h-0 overflow-hidden border-t border-[color:var(--v-line-soft)] md:border-t-0 md:border-l md:border-[color:var(--v-line-soft)] md:pl-6 ${
-            canvasOpen ? "md:flex-none md:w-[440px]" : "md:flex-1"
-          } ${mobileTab === "chat" ? "flex" : "hidden"} md:flex`}
-        >
-          <BriefCard />
-          <ChatPanel />
-        </div>
-      </div>
-      </main>
     </div>
   );
 }
 
 export default function WorkbenchPage() {
   return (
-    <Suspense fallback={
-      <div className="min-h-screen flex items-center justify-center bg-[var(--v-bg)] bg-mesh bg-grid">
-        <div className="w-10 h-10 border-2 border-[rgba(78,143,168,0.30)] border-t-brand-500 rounded-full animate-spin" />
-      </div>
-    }>
+    <Suspense
+      fallback={<div className="flex min-h-dvh items-center justify-center bg-[#070a0e]" />}
+    >
       <WorkbenchContent />
     </Suspense>
   );

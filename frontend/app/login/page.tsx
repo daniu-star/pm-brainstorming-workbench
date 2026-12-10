@@ -2,71 +2,83 @@
 
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import { PageAtmosphere } from "@/components/layout/PageAtmosphere";
+import Link from "next/link";
 import { LoginForm } from "@/components/auth/LoginForm";
+
+const POINTS = [
+  ["01", "八个席位不会客气", "产品、设计、美术、服务端、客户端、算法、测试与用户各说各的立场。"],
+  ["02", "审计官逐题要证据", "六维里每一维都要落到一句可核对的话，缺什么就写缺什么。"],
+  ["03", "报告可以带走", "结论、证据与下一步在同一页，公开链接 30 天内只读可见。"],
+];
 
 function LoginShell() {
   const searchParams = useSearchParams();
   const next = searchParams.get("next") ?? undefined;
 
   return (
-    <main className="relative flex min-h-dvh overflow-hidden bg-transparent text-[color:var(--v-t1)]">
-      <PageAtmosphere plate="plate-night-window.webp" light="left" tone="teal" veil={0.46} />
-      <div className="landing-grid" aria-hidden="true" />
-
-      <div className="relative z-10 mx-auto grid w-full max-w-[1180px] items-center gap-16 px-8 py-16 lg:grid-cols-[1.05fr_420px]">
-        <div className="relative hidden lg:block">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -inset-x-10 -inset-y-8 overflow-hidden rounded-[18px]"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/media/doc-reading-room.webp"
-              alt=""
-              className="h-full w-full object-cover opacity-[0.88] saturate-[0.78]"
-            />
-            <div className="absolute inset-0 bg-[linear-gradient(104deg,rgba(10,15,21,0.90)_0%,rgba(10,15,21,0.74)_38%,rgba(10,15,21,0.28)_70%,rgba(10,15,21,0.04)_100%)]" />
-            <div className="absolute inset-0 bg-[radial-gradient(720px_520px_at_8%_-10%,rgba(190,216,240,0.34),transparent_66%)]" />
-          </div>
-          <div className="relative z-10">
-            <p className="label">PM BRAINSTORM · 夜间编辑部</p>
-            <h1 className="v-display mt-5 text-[52px] leading-[1.16]">
-              先过审，
-              <br />
-              再上线。
-            </h1>
-            <p className="lead mt-6 max-w-[440px]">
-              八位专家同一张台面，六维审计逐题追问，结论可回溯到原话。
-            </p>
-            <dl className="mt-12 grid max-w-[420px] gap-5">
-              <div className="grid grid-cols-[92px_1fr] items-baseline gap-4">
-                <dt className="text-[24px] font-bold tabular-nums text-[color:var(--v-t1)]">08</dt>
-                <dd className="meta">常驻席位：产品经理、前端设计、美术、服务端、客户端、算法、测试、用户</dd>
-              </div>
-              <div className="grid grid-cols-[92px_1fr] items-baseline gap-4">
-                <dt className="text-[24px] font-bold tabular-nums text-[color:var(--v-t1)]">06</dt>
-                <dd className="meta">审计维度：证据、用户接受、落地成本逐项判定</dd>
-              </div>
-              <div className="grid grid-cols-[92px_1fr] items-baseline gap-4">
-                <dt className="text-[24px] font-bold tabular-nums text-[color:var(--v-t1)]">05</dt>
-                <dd className="meta">闭环阶段：从澄清到上线判定，每轮产物标注落地状态</dd>
-              </div>
-            </dl>
-          </div>
+    <div className="relative min-h-dvh overflow-hidden text-[var(--v-t1)]">
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10">
+        <div className="plate" style={{ backgroundImage: "url('/media/v22/plate-login.webp')" }} />
+        <div className="bokeh" style={{ opacity: 0.85 }}>
+          <i className="lg warm" style={{ width: 260, height: 260, left: "4%", top: "10%" }} />
+          <i style={{ width: 12, height: 12, left: "28%", top: "32%" }} />
+          <i className="warm" style={{ width: 18, height: 18, left: "18%", top: "68%" }} />
+          <i className="lg cool" style={{ width: 200, height: 200, right: "6%", bottom: "8%" }} />
+          <i className="cool" style={{ width: 11, height: 11, right: "24%", top: "26%" }} />
         </div>
-
-        <section className="relative w-full max-w-[420px] overflow-hidden rounded-[4px] border border-[color:var(--v-line)] bg-[var(--v-card)]">
-          <LoginForm next={next} />
-        </section>
       </div>
-    </main>
+
+      <header className="mx-auto flex h-16 max-w-[1440px] items-center px-6 lg:px-10">
+        <Link href="/" className="flex min-h-[44px] items-center gap-3" aria-label="返回首页">
+          <span aria-hidden="true" className="block size-5 rounded-[3px] bg-[var(--v-amber-2)]" />
+          <span className="text-[15px] font-semibold text-[var(--v-t1)]">产品脑暴工作台</span>
+        </Link>
+      </header>
+
+      <main id="main-content" className="mx-auto grid max-w-[1440px] items-center gap-12 px-6 pb-16 pt-6 lg:grid-cols-[664px_392px] lg:justify-between lg:gap-16 lg:px-10 lg:pb-24">
+        <section className="hidden max-w-[664px] lg:block">
+          <p className="mono text-[12px] tracking-[0.16em] text-[var(--v-amber)]">
+            PM BRAINSTORM · 决策台
+          </p>
+          <h1 className="serif mt-6 text-[52px] leading-[1.14] tracking-[-0.01em] text-[var(--v-t1)]">
+            八个人先吵一遍，
+            <br />
+            再由审计官逐条追问
+          </h1>
+          <p className="mt-6 max-w-[520px] text-[15px] leading-[1.78] text-[var(--v-t3)]">
+            把一句模糊的产品直觉放进流程，出来的是可以拿去开会的东西：问题定义、分歧点、两条证据、三条缺口。
+          </p>
+
+          <dl className="mt-12 max-w-[560px]">
+            {POINTS.map(([id, title, body]) => (
+              <div
+                key={id}
+                className="grid grid-cols-[48px_160px_1fr] items-baseline gap-4 border-t border-[rgba(255,255,255,0.10)] py-4"
+              >
+                <dt className="mono text-[12px] text-[var(--v-amber)]">{id}</dt>
+                <dt className="text-[15px] text-[var(--v-t1)]">{title}</dt>
+                <dd className="text-[13px] leading-[1.7] text-[var(--v-t4)]">{body}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        <section className="relative w-full max-w-[392px] justify-self-end">
+          <div className="glass overflow-hidden px-8 py-8">
+            <LoginForm next={next} />
+          </div>
+          <p className="mt-6 text-[12px] leading-[1.7] text-[var(--v-t4)]">
+            登录后会保存你的会话、审计报告与闭环记录。未登录也可以先把问题写下来。
+          </p>
+        </section>
+      </main>
+    </div>
   );
 }
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="min-h-dvh bg-[var(--v-bg)]" />}>
+    <Suspense fallback={<div className="min-h-dvh bg-[#070a0e]" />}>
       <LoginShell />
     </Suspense>
   );

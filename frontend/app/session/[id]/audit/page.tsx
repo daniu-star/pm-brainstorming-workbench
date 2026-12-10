@@ -1,6 +1,5 @@
 "use client";
 
-import { PageAtmosphere } from "@/components/layout/PageAtmosphere";
 import { StageTrack } from "@/components/layout/StageTrack";
 import { DimensionRail } from "@/components/audit/DimensionRail";
 
@@ -531,9 +530,25 @@ function AuditPageContent() {
   }, [actionError, actionErrorCode, reloadSession, hydrateAuditById, auditId]);
 
   return (
-    <div className="min-h-screen bg-transparent">
-      <PageAtmosphere plate="plate-night-window.webp" light="left" tone="teal" veil={0.64} />
-      <header className="sticky top-0 z-10 flex min-h-[56px] items-center gap-3 border-b border-[color:var(--v-line-soft)] bg-[rgba(10,15,21,0.92)] px-6 backdrop-blur">
+    <div className="relative min-h-dvh text-[var(--v-t1)]">
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 bg-[#080b0f]">
+        <div
+          className="absolute inset-0 opacity-[0.55]"
+          style={{
+            backgroundImage:
+              "linear-gradient(rgba(255,255,255,0.040) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.040) 1px, transparent 1px)",
+            backgroundSize: "80px 80px",
+          }}
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(820px 560px at 84% -8%, rgba(240,177,115,0.13), transparent 66%), radial-gradient(700px 520px at 6% 108%, rgba(127,179,201,0.10), transparent 68%), radial-gradient(120% 90% at 50% 50%, transparent 46%, rgba(0,0,0,0.55) 100%)",
+          }}
+        />
+      </div>
+      <header className="sticky top-0 z-20 flex min-h-[64px] flex-wrap items-center gap-3 border-b border-[rgba(255,255,255,0.10)] bg-[rgba(6,9,13,0.86)] px-6 backdrop-blur-xl lg:px-10">
         <Link
           href={sessionIdParam ? `/session/${sessionIdParam}` : "/"}
           className="inline-flex min-h-[44px] items-center text-[13px] text-[color:var(--v-t3)] underline-offset-2 hover:text-[color:var(--v-t2)] hover:underline"
@@ -595,7 +610,7 @@ function AuditPageContent() {
         </div>
       </details>
 
-      <main className="mx-auto flex w-full max-w-[1320px] items-start gap-10 px-6 py-6">
+      <main className="mx-auto flex w-full max-w-[1320px] items-start gap-10 px-6 py-10 lg:px-10">
         <div className="flex min-h-[calc(100vh-136px)] w-full min-w-0 flex-1 flex-col gap-6">
         {visibleActionNotice ? (
           <div className="rounded-[4px] border border-[rgba(84,122,95,0.40)] bg-[rgba(52,80,63,0.20)] px-3 py-2 text-xs text-[color:var(--v-sage)]">

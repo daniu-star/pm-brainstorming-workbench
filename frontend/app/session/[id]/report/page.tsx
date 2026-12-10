@@ -1,22 +1,13 @@
 "use client";
 
-import { PageAtmosphere } from "@/components/layout/PageAtmosphere";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { StageTrack } from "@/components/layout/StageTrack";
 import { ReportView } from "@/components/audit/AuditViews";
-import { Chip } from "@/components/audit/AuditUiKit";
-import { ShieldIcon } from "@/components/icons";
 import { useSessionStore } from "@/store/sessionStore";
 import { isAuditFinished, normalizeAudit } from "@/lib/auditView";
 import { api, errorMessage } from "@/lib/api";
 
-/**
- * 审计报告独立路由（评审 P0-10 / D7）：
- * 报告是产品唯一可带走的资产，必须能单独打开、单独分享、单独回看，
- * 不再只能从 /audit 的 finished 分支里看到。
- */
 export default function ReportPage() {
   const params = useParams();
   const sessionIdParam = params?.id as string | undefined;
@@ -63,107 +54,133 @@ export default function ReportPage() {
 
   const audit = useMemo(
     () => (auditId ? normalizeAudit(audits[auditId]) : null),
-    [auditId, audits]
+    [auditId, audits],
   );
   const auditError = auditId ? auditErrors[auditId] ?? null : null;
   const finished = isAuditFinished(audit);
 
   return (
-    <div className="min-h-screen bg-transparent">
-      <PageAtmosphere plate="plate-paper-stack.webp" light="left" tone="amber" veil={0.66} />
-      <div className="shrink-0 border-b border-[color:var(--v-line-soft)] bg-[rgba(14,20,25,0.72)] px-6 py-2.5">
-        <StageTrack current={3} />
-      </div>
-      <header className="sticky top-0 z-10 flex min-h-[52px] items-center gap-3 border-b border-[color:var(--v-line-soft)] bg-[var(--v-bg)] px-4 backdrop-blur">
-        <Link
-          href={sessionIdParam ? `/session/${sessionIdParam}` : "/"}
-          className="text-xs text-[color:var(--v-t3)] underline-offset-2 hover:text-[color:var(--v-t2)] hover:underline"
-        >
-          ← 返回工作台
-        </Link>
-        <Link
-          href={sessionIdParam ? `/session/${sessionIdParam}/audit` : "/"}
-          className="text-xs text-[color:var(--v-t3)] underline-offset-2 hover:text-[color:var(--v-t2)] hover:underline"
-        >
-          审计现场
-        </Link>
-        <div className="flex items-center gap-2">
-          <ShieldIcon className="h-4 w-4 text-[color:var(--v-teal-lit)]" />
-          <h1 className="text-sm font-semibold text-[color:var(--v-t1)]">审计报告</h1>
+    <div className="relative min-h-dvh text-[var(--v-t1)]">
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10">
+        <div className="plate" style={{ backgroundImage: "url('/media/v22/plate-report.webp')" }} />
+        <div className="bokeh" style={{ opacity: 0.5 }}>
+          <i className="lg warm" style={{ width: 220, height: 220, left: "4%", top: "12%" }} />
+          <i className="cool" style={{ width: 12, height: 12, right: "26%", top: "30%" }} />
         </div>
-        {audit ? (
-          <div className="ml-auto flex items-center gap-2">
-            <Chip text={audit.statusLabel} className={""} />
-            <span className="text-[15px] text-[color:var(--v-t3)]">{`v${audit.productVersion}`}</span>
+      </div>
+
+      <header className="sticky top-0 z-20 border-b border-[rgba(255,255,255,0.10)] bg-[rgba(6,9,13,0.86)] backdrop-blur-xl">
+        <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-4 px-6 lg:px-10">
+          <Link
+            href={sessionIdParam ? `/session/${sessionIdParam}` : "/"}
+            className="inline-flex min-h-[44px] items-center text-[13px] text-[var(--v-t4)] transition-colors duration-150 hover:text-[var(--v-t1)]"
+          >
+            ← 返回工作台
+          </Link>
+          <span className="mono text-[12px] tracking-[0.14em] text-[var(--v-amber)]">REPORT</span>
+          <span className="text-[13px] text-[var(--v-t3)]">
+            {sessionIdParam ? `会话 ${sessionIdParam.slice(0, 8)}` : ""}
+          </span>
+          <div className="ml-auto flex items-center gap-3">
+            {finished && sessionIdParam ? (
+              <Link
+                href={`/session/${sessionIdParam}/audit`}
+                className="hidden min-h-[40px] items-center px-3 text-[13px] text-[var(--v-t4)] transition-colors duration-150 hover:text-[var(--v-t1)] sm:inline-flex"
+              >
+                审计现场
+              </Link>
+            ) : null}
+            {audit ? (
+              <span className="mono text-[12px] text-[var(--v-t4)]">
+                {`v${audit.productVersion} · ${audit.statusLabel}`}
+              </span>
+            ) : null}
           </div>
-        ) : null}
+        </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[900px] px-4 py-6">
+      <main id="main-content" className="mx-auto w-full max-w-[1320px] px-6 pb-16 pt-10 lg:px-10">
         {auditError ? (
-          <div className="rounded-[4px] border border-[rgba(196,87,74,0.3)] bg-[rgba(196,87,74,0.1)] px-4 py-3 text-sm text-[color:var(--v-danger)]">
+          <p className="mb-6 text-[13px] text-[var(--v-danger)]">
             报告读取失败，请刷新重试：{auditError.message}
-          </div>
+          </p>
         ) : null}
 
         {audit && finished ? (
-          <div className="mb-3 rounded-[4px] bg-[rgba(255,255,255,0.028)] p-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <div className="text-sm font-medium text-[color:var(--v-t1)]">分享给没有账号的人</div>
-                <div className="mt-1 text-[13px] text-[color:var(--v-t3)]">
-                  链接 30 天有效，知道链接即可只读查看本报告（不含问答原文与内部字段）。
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => void createPublicLink()}
-                disabled={linkBusy}
-                className="inline-flex min-h-[44px] items-center rounded-lg bg-[rgba(143,201,219,0.90)] px-4 text-sm font-medium text-[var(--v-bg)] transition-colors hover:bg-[var(--v-teal)] disabled:cursor-not-allowed disabled:opacity-70"
-              >
-                {linkBusy ? "生成中…" : publicUrl ? "重新生成链接" : "生成公开链接"}
-              </button>
+          <div className="flex flex-col gap-10 lg:flex-row lg:items-start lg:gap-12">
+            <div className="min-w-0 flex-1 lg:max-w-[760px]">
+              <ReportView audit={audit} />
             </div>
-            {linkError ? (
-              <p className="mt-2 text-[13px] text-[color:var(--v-danger)]">{linkError}</p>
-            ) : null}
-            {publicUrl ? (
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                <input
-                  readOnly
-                  value={publicUrl}
-                  onFocus={(event) => event.currentTarget.select()}
-                  className="min-h-[44px] min-w-0 flex-1 rounded-lg border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.55)] px-3 text-[13px] text-[color:var(--v-t2)]"
-                  aria-label="公开报告链接"
-                />
+
+            <aside className="w-full shrink-0 lg:w-[440px]">
+              <div className="solid px-8 py-7">
+                <p className="mono text-[12px] tracking-[0.14em] text-[var(--v-amber)]">带走这份报告</p>
+                <p className="mt-4 text-[15px] leading-[1.78] text-[var(--v-t2)]">
+                  链接 30 天有效，知道链接即可只读查看。不含问答原文，也不含内部字段。
+                </p>
+
                 <button
                   type="button"
-                  onClick={() => {
-                    void navigator.clipboard?.writeText(publicUrl);
-                  }}
-                  className="min-h-[44px] rounded-lg border border-[color:var(--v-line-strong)] px-3 text-[13px] font-medium text-[color:var(--v-t2)] hover:text-[color:var(--v-teal-lit)]"
+                  onClick={() => void createPublicLink()}
+                  disabled={linkBusy}
+                  className="v-btn v-btn-solid mt-6 w-full"
                 >
-                  复制
+                  {linkBusy ? "生成中…" : publicUrl ? "重新生成链接" : "生成公开链接"}
                 </button>
-              </div>
-            ) : null}
-          </div>
-        ) : null}
 
-        {audit && finished ? (
-          <ReportView audit={audit} />
+                {linkError ? (
+                  <p className="mt-3 text-[13px] text-[var(--v-danger)]">{linkError}</p>
+                ) : null}
+
+                {publicUrl ? (
+                  <div className="mt-4">
+                    <input
+                      readOnly
+                      value={publicUrl}
+                      onFocus={(event) => event.currentTarget.select()}
+                      aria-label="公开报告链接"
+                      className="v-field text-[13px]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void navigator.clipboard?.writeText(publicUrl);
+                      }}
+                      className="v-btn v-btn-line mt-2 w-full"
+                    >
+                      复制链接
+                    </button>
+                  </div>
+                ) : null}
+
+                <p className="mt-6 border-t border-[rgba(255,255,255,0.10)] pt-4 text-[12px] leading-[1.7] text-[var(--v-t4)]">
+                  六维全部覆盖，才允许标记为已审计。缺口会跟着报告一起走。
+                </p>
+              </div>
+
+              {sessionIdParam ? (
+                <div className="mt-6 flex gap-3">
+                  <Link href={`/session/${sessionIdParam}/audit`} className="v-btn v-btn-line flex-1">
+                    回到审计
+                  </Link>
+                  <Link href={`/session/${sessionIdParam}/loop`} className="v-btn flex-1 text-[var(--v-t3)]">
+                    闭环工作台
+                  </Link>
+                </div>
+              ) : null}
+            </aside>
+          </div>
         ) : null}
 
         {audit && !finished ? (
-          <div className="rounded-[4px] bg-[rgba(255,255,255,0.028)] p-6">
-            <h2 className="text-lg font-semibold text-[color:var(--v-t1)]">报告尚未生成</h2>
-            <p className="mt-2 text-sm leading-6 text-[color:var(--v-t3)]">
-              当前审计状态为「{audit.statusLabel}」。完成审计后，结论、六维状态与待补清单会在这页独立呈现，
-              也可以直接分享给没有账号的人。
+          <div className="max-w-[640px]">
+            <h1 className="serif text-[34px] leading-[1.24] text-[var(--v-t1)]">报告还没有生成</h1>
+            <p className="mt-4 text-[15px] leading-[1.78] text-[var(--v-t3)]">
+              当前状态「{audit.statusLabel}」。答完至少 3 题并覆盖六维之后，结论、证据与待补清单会在这页独立呈现。
             </p>
             <Link
               href={sessionIdParam ? `/session/${sessionIdParam}/audit` : "/"}
-              className="mt-4 inline-flex min-h-[44px] items-center rounded-lg bg-[rgba(143,201,219,0.90)] px-4 text-sm font-medium text-[var(--v-bg)] hover:bg-[var(--v-teal)]"
+              className="v-btn v-btn-solid mt-6"
             >
               回到审计现场
             </Link>
@@ -171,9 +188,7 @@ export default function ReportPage() {
         ) : null}
 
         {!audit && !auditError ? (
-          <div className="rounded-[4px] bg-[rgba(255,255,255,0.028)] p-6 text-sm text-[color:var(--v-t3)]">
-            正在读取报告…
-          </div>
+          <p className="text-[13px] text-[var(--v-t4)]">正在读取报告…</p>
         ) : null}
       </main>
     </div>

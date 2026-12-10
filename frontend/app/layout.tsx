@@ -4,15 +4,15 @@ import { AuthGate } from "@/components/auth/AuthGate";
 import { AuthDialogHost } from "@/components/auth/AuthDialogHost";
 import { ConnectionBanner } from "@/components/system/ConnectionBanner";
 import { LlmConfigGate } from "@/components/llm/LlmConfigGate";
-import { CursorSpotlight } from "@/components/motion/CursorSpotlight";
+import { CursorAura } from "@/components/motion/CursorAura";
 import { ToastProvider } from "@/components/Toast";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
-  title: "PM Brainstorm｜产品决策智能工作台",
-  description: "为产品经理打造的 AI 多角色推演、可视化画布与六维审计系统。",
+  title: "产品脑暴工作台｜写下决定之前，先把这件事审清楚",
+  description: "八位专家同台推演，六维审计逐题追问，结论保留出处。",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -47,7 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <LlmConfigGate>{children}</LlmConfigGate>
           </AuthGate>
           <AuthDialogHost />
-          <CursorSpotlight />
+          <CursorAura />
         </ToastProvider>
       </body>
     </html>
