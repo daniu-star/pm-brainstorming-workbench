@@ -18,7 +18,7 @@ function LoginShell() {
   return (
     <div className="relative min-h-dvh overflow-hidden text-[var(--v-t1)]">
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10">
-        <div className="plate" style={{ backgroundImage: "url('/media/v22/plate-login.webp')" }} />
+        <div className="plate" style={{ backgroundImage: "url('/media/v24/plate-login.jpg')" }} />
         <div className="bokeh" style={{ opacity: 0.85 }}>
           <i className="lg warm" style={{ width: 260, height: 260, left: "4%", top: "10%" }} />
           <i style={{ width: 12, height: 12, left: "28%", top: "32%" }} />

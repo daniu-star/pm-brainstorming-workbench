@@ -738,7 +738,7 @@ html::before {
   inset: 0;
   background-size: cover;
   background-position: center;
-  filter: blur(3.5px) saturate(1.16) contrast(1.04) brightness(0.84);
+  filter: blur(2.5px) saturate(1.22) contrast(1.08) brightness(0.92);
   transform: scale(1.02);
 }
 .plate::after {

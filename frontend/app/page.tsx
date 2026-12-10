@@ -104,7 +104,7 @@ export default function LandingPage() {
   return (
     <div className="relative flex min-h-[900px] flex-col overflow-hidden text-[var(--v-t1)]">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-        <div className="plate" style={{ backgroundImage: "url('/media/v22/plate-landing.webp')" }} />
+        <div className="plate" style={{ backgroundImage: "url('/media/v24/plate-landing.jpg')" }} />
         <div className="bokeh" style={{ opacity: 0.92 }}>
           <i style={{ width: 44, height: 44, left: "62%", top: "31%", opacity: 0.72 }} />
           <i style={{ width: 28, height: 28, left: "74%", top: "27%", opacity: 1 }} />
@@ -121,7 +121,7 @@ export default function LandingPage() {
         </div>
       </div>
 
-      <Chrome current="01" />
+      <Chrome current="01" loginTone="line" />
 
       <main
         id="main-content"
@@ -129,21 +129,28 @@ export default function LandingPage() {
       >
         <section className="relative pt-[56px] lg:pt-[104px]">
           <div className="w-full max-w-[588px]">
-            <p className="mono text-[12px] leading-[1.4] tracking-[0.14em] text-[var(--v-amber)]">
-              DECISION DESK
-            </p>
-            <h1 className="serif mt-6 text-[40px] leading-[1.14] tracking-[-0.01em] text-[var(--v-t1)] lg:text-[52px]">
-              写代码之前，
-              <br />
-              先把这件事审清楚
+            <h1 className="serif text-[44px] leading-[1.12] tracking-[-0.01em] text-[var(--v-t1)] lg:text-[56px]">
+              先审清楚，再动手
             </h1>
-            <p className="mt-7 max-w-[480px] text-[17px] leading-[1.75] text-[var(--v-t3)]">
-              八位角色各持立场，AI 面试官逐题追问。
+            <p className="mt-6 max-w-[460px] text-[17px] leading-[1.75] text-[var(--v-t3)]">
+              八位角色各持立场，审计官逐题要证据。
             </p>
+            <dl className="mt-8 flex items-stretch gap-10 border-t border-[rgba(255,255,255,0.10)] pt-6">
+              {[
+                ["08", "常驻席位"],
+                ["06", "审计维度"],
+                ["01", "份可带走的报告"],
+              ].map(([value, label]) => (
+                <div key={label} className="min-w-0">
+                  <dt className="mono text-[24px] leading-[1.1] text-[var(--v-amber)]">{value}</dt>
+                  <dd className="mt-1.5 text-[13px] leading-[1.4] text-[var(--v-t4)]">{label}</dd>
+                </div>
+              ))}
+            </dl>
 
             <form
               id="start"
-              className="mt-10 scroll-mt-24 lg:absolute lg:inset-x-0 lg:top-[420px] lg:mt-0"
+              className="mt-9 scroll-mt-24 lg:absolute lg:inset-x-0 lg:top-[452px] lg:mt-0"
               onSubmit={(event) => {
                 event.preventDefault();
                 void handleCreate();
@@ -247,28 +254,11 @@ export default function LandingPage() {
         </section>
       </main>
 
-      <footer className="mx-auto flex w-full max-w-[1248px] shrink-0 flex-col gap-4 px-6 py-6 lg:h-[94px] lg:flex-row lg:items-center lg:gap-0 lg:px-0 lg:py-0">
-        <span className="mono w-[96px] shrink-0 text-[12px] leading-[1.4] text-[var(--v-t4)]">
-          流程
+      <footer className="mx-auto flex w-full max-w-[1248px] shrink-0 items-center justify-between px-6 pb-10 lg:h-[94px] lg:px-0 lg:pb-0">
+        <span className="text-[13px] leading-[1.4] text-[var(--v-t4)]">产品脑暴工作台</span>
+        <span className="text-[13px] leading-[1.4] text-[var(--v-t4)]">
+          六维全部覆盖，才允许结束审计
         </span>
-        <div className="flex flex-wrap items-center gap-x-12 gap-y-2">
-          {FLOW.map(([id, title], index) => (
-            <span key={id} className="inline-flex items-center gap-2.5">
-              <em
-                className="mono text-[12px] not-italic leading-[1.4]"
-                style={{ color: index === 0 ? "var(--v-amber)" : "var(--v-t4)" }}
-              >
-                {id}
-              </em>
-              <span
-                className="text-[15px] leading-[1.6]"
-                style={{ color: index === 0 ? "var(--v-t2)" : "var(--v-t4)" }}
-              >
-                {title}
-              </span>
-            </span>
-          ))}
-        </div>
       </footer>
     </div>
   );

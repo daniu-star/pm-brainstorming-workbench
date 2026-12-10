@@ -1,0 +1,175 @@
+{
+  "assets": [
+    {
+      "id": "city-bokeh",
+      "bytes": 189468,
+      "size": [
+        1600,
+        1067
+      ],
+      "sha256": "6b65f4e27fd10305",
+      "kind": "photo",
+      "origin": "wikimedia",
+      "title": "File:EOS RF 50 F12. bokeh distant lights (31351925867).jpg",
+      "author": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/people/34785245@N07\">i see world in lines</a>",
+      "license": "CC BY-SA 2.0",
+      "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/EOS_RF_50_F12._bokeh_distant_lights_%2831351925867%29.jpg/1920px-EOS_RF_50_F12._bokeh_distant_lights_%2831351925867%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    },
+    {
+      "id": "forest-light",
+      "bytes": 395402,
+      "size": [
+        1600,
+        1067
+      ],
+      "sha256": "6e103f3d7d07cd38",
+      "kind": "photo",
+      "origin": "wikimedia",
+      "title": "File:Dülmen, Umland -- 2014 -- 7056.jpg",
+      "author": "<bdi><a href=\"https://www.wikidata.org/wiki/Q34788025\" class=\"extiw\" title=\"d:Q34788025\"><span title=\"German photographe",
+      "license": "CC BY-SA 4.0",
+      "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/D%C3%BClmen%2C_Umland_--_2014_--_7056.jpg/1920px-D%C3%BClmen%2C_Umland_--_2014_--_7056.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    },
+    {
+      "id": "glass-facade",
+      "bytes": 253902,
+      "size": [
+        1600,
+        1200
+      ],
+      "sha256": "fe2cb3e136fbb33b",
+      "kind": "photo",
+      "origin": "wikimedia",
+      "title": "File:Curved modern apartment building with glass stairwell tower.jpg",
+      "author": "<a href=\"//commons.wikimedia.org/wiki/User:Wiki.cullin\" title=\"User:Wiki.cullin\">Wiki.cullin</a>",
+      "license": "CC0",
+      "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Curved_modern_apartment_building_with_glass_stairwell_tower.jpg/1920px-Curved_modern_apartment_building_with_glass_stairwell_tower.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    },
+    {
+      "id": "glow-amber",
+      "kind": "glow",
+      "origin": "procedural-pil",
+      "bytes": 157215,
+      "size": [
+        1600,
+        1000
+      ],
+      "sha256": "cf30f7610de9cdda"
+    },
+    {
+      "id": "glow-mint",
+      "kind": "glow",
+      "origin": "procedural-pil",
+      "bytes": 155412,
+      "size": [
+        1600,
+        1000
+      ],
+      "sha256": "c829f027622590c4"
+    },
+    {
+      "id": "glow-teal",
+      "kind": "glow",
+      "origin": "procedural-pil",
+      "bytes": 153809,
+      "size": [
+        1600,
+        1000
+      ],
+      "sha256": "02dd13e4e8cb056a"
+    },
+    {
+      "id": "glow-violet",
+      "kind": "glow",
+      "origin": "procedural-pil",
+      "bytes": 154396,
+      "size": [
+        1600,
+        1000
+      ],
+      "sha256": "bd3158712412a6e5"
+    },
+    {
+      "id": "poster-glass-tower",
+      "bytes": 131221,
+      "size": [
+        1600,
+        686
+      ],
+      "sha256": "caa55ff632bad401",
+      "kind": "poster",
+      "origin": "seedream-5.5",
+      "model": "",
+      "prompt": "Cinematic architectural photograph, a curved frosted glass tower at dusk, warm interior lights glowing through diffused glass, deep teal sky behind, thin film grain, shallow depth of field, 35mm, no text, no people, no logos"
+    },
+    {
+      "id": "poster-liquid",
+      "bytes": 157538,
+      "size": [
+        1600,
+        686
+      ],
+      "sha256": "810ebd3e60de0a67",
+      "kind": "poster",
+      "origin": "seedream-5.5",
+      "model": "",
+      "prompt": "Macro photograph of clear liquid ripples lit from one side, amber and cyan light refracting through water onto a dark surface, fine bubbles, 85mm macro, no text, no people"
+    },
+    {
+      "id": "poster-night-window",
+      "bytes": 109717,
+      "size": [
+        1600,
+        686
+      ],
+      "sha256": "4e5d4458aaa736dc",
+      "kind": "poster",
+      "origin": "seedream-5.5",
+      "model": "",
+      "prompt": "Rain droplets on a dark window at night, city bokeh beyond the glass, warm amber reflections, deep focus falloff, 50mm, no text, no people"
+    },
+    {
+      "id": "poster-veil",
+      "bytes": 140370,
+      "size": [
+        1600,
+        1067
+      ],
+      "sha256": "07a339480eb565a3",
+      "kind": "poster",
+      "origin": "seedream-5.5",
+      "model": "",
+      "prompt": "Abstract photograph of translucent silk curtains backlit by warm afternoon sun, soft light shafts, suspended dust particles, muted sand and slate palette, no text, no people"
+    },
+    {
+      "id": "silk-flow",
+      "bytes": 559208,
+      "size": [
+        1600,
+        1067
+      ],
+      "sha256": "7d3147f4581276d3",
+      "kind": "photo",
+      "origin": "wikimedia",
+      "title": "File:Kosode (garment with small wrist openings), view 4, Edo period, 19th century, stream, flowing plant, house and insect cage design on purple and light green tussah silk crepe ground - Tokyo National Museum - DSC06004.JPG",
+      "author": "<a href=\"//commons.wikimedia.org/wiki/User:Daderot\" title=\"User:Daderot\">Daderot</a>",
+      "license": "CC0",
+      "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Kosode_%28garment_with_small_wrist_openings%29%2C_view_4%2C_Edo_period%2C_19th_century%2C_stream%2C_flowing_plant%2C_house_and_insect_cage_design_on_purple_and_light_green_tussah_silk_crepe_ground_-_Tokyo_National_Museum_-_DSC06004.JPG/1920px-thumbnail.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    },
+    {
+      "id": "wet-asphalt",
+      "bytes": 309382,
+      "size": [
+        1600,
+        1067
+      ],
+      "sha256": "00a2e41479ef2385",
+      "kind": "photo",
+      "origin": "wikimedia",
+      "title": "File:Reflection of the Roanoke Star on wet asphalt (02).png",
+      "author": "SchuminWeb",
+      "license": "CC BY-SA 2.0",
+      "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Reflection_of_the_Roanoke_Star_on_wet_asphalt_%2802%29.png/1920px-Reflection_of_the_Roanoke_Star_on_wet_asphalt_%2802%29.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    }
+  ]
+}

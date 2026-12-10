@@ -62,7 +62,7 @@ export default function ReportPage() {
   return (
     <div className="relative min-h-dvh text-[var(--v-t1)]">
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10">
-        <div className="plate" style={{ backgroundImage: "url('/media/v22/plate-report.webp')" }} />
+        <div className="plate" style={{ backgroundImage: "url('/media/v24/plate-report.jpg')" }} />
         <div className="bokeh" style={{ opacity: 0.5 }}>
           <i className="lg warm" style={{ width: 220, height: 220, left: "4%", top: "12%" }} />
           <i className="cool" style={{ width: 12, height: 12, right: "26%", top: "30%" }} />

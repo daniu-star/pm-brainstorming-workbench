@@ -185,7 +185,7 @@ function WorkbenchContent() {
   return (
     <div className="relative flex h-dvh flex-col overflow-hidden text-[var(--v-t1)]">
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10">
-        <div className="plate" style={{ backgroundImage: "url('/media/v22/plate-workbench.webp')" }} />
+        <div className="plate" style={{ backgroundImage: "url('/media/v24/plate-workbench.jpg')" }} />
         <div className="bokeh" style={{ opacity: 0.55 }}>
           <i className="lg cool" style={{ width: 240, height: 240, right: "4%", top: "6%" }} />
           <i style={{ width: 11, height: 11, right: "18%", top: "22%" }} />
@@ -195,6 +195,7 @@ function WorkbenchContent() {
 
       <Chrome
         current="03"
+        loginTone="line"
         sessionId={targetId}
         right={
           <div className="flex items-center gap-2">

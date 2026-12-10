@@ -532,8 +532,9 @@ function AuditPageContent() {
   return (
     <div className="relative min-h-dvh text-[var(--v-t1)]">
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 bg-[#080b0f]">
+        <div className="plate" style={{ backgroundImage: "url('/media/v24/plate-audit.jpg')" }} />
         <div
-          className="absolute inset-0 opacity-[0.55]"
+          className="absolute inset-0 opacity-[0.26]"
           style={{
             backgroundImage:
               "linear-gradient(rgba(255,255,255,0.040) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.040) 1px, transparent 1px)",
@@ -541,10 +542,10 @@ function AuditPageContent() {
           }}
         />
         <div
-          className="absolute inset-0"
+          className="absolute inset-0 opacity-70"
           style={{
             background:
-              "radial-gradient(820px 560px at 84% -8%, rgba(240,177,115,0.13), transparent 66%), radial-gradient(700px 520px at 6% 108%, rgba(127,179,201,0.10), transparent 68%), radial-gradient(120% 90% at 50% 50%, transparent 46%, rgba(0,0,0,0.55) 100%)",
+              "radial-gradient(760px 520px at 84% -8%, rgba(240,177,115,0.10), transparent 66%), radial-gradient(680px 500px at 6% 108%, rgba(127,179,201,0.08), transparent 68%), radial-gradient(130% 95% at 50% 45%, transparent 52%, rgba(0,0,0,0.42) 100%)",
           }}
         />
       </div>
@@ -573,7 +574,7 @@ function AuditPageContent() {
         {finished && sessionIdParam ? (
           <Link
             href={`/session/${sessionIdParam}/report`}
-            className="min-h-[44px] rounded-lg border border-[rgba(224,135,37,0.45)] bg-[rgba(224,135,37,0.12)] px-2.5 text-[15px] font-medium text-[color:var(--v-amber-lit)] hover:bg-[rgba(224,135,37,0.22)]"
+            className="min-h-[44px] rounded-[4px] px-3 text-[15px] text-[color:var(--v-t3)] transition-colors hover:text-[color:var(--v-t1)]"
           >
             在报告页打开 →
           </Link>

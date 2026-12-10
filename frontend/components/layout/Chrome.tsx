@@ -23,10 +23,12 @@ export function Chrome({
   current = "01",
   sessionId,
   right,
+  loginTone = "solid",
 }: {
   current?: string;
   sessionId?: string | null;
   right?: React.ReactNode;
+  loginTone?: "solid" | "line";
 }) {
   const menu = useHoverIntent(500);
   const wrapRef = useRef<HTMLDivElement | null>(null);
@@ -128,7 +130,11 @@ export function Chrome({
           </div>
           <Link
             href="/login"
-            className="inline-flex min-h-[40px] items-center rounded-[4px] bg-[var(--v-amber-2)] px-4 text-[13px] font-semibold text-[#1a1206] transition-colors duration-150 hover:bg-[#f2a852]"
+            className={
+              loginTone === "solid"
+                ? "inline-flex min-h-[40px] items-center rounded-[4px] bg-[var(--v-amber-2)] px-4 text-[13px] font-semibold text-[#1a1206] transition-colors duration-150 hover:bg-[#f2a852]"
+                : "inline-flex min-h-[40px] items-center rounded-[4px] px-3 text-[13px] text-[var(--v-t3)] transition-colors duration-150 hover:text-[var(--v-t1)]"
+            }
           >
             登录
           </Link>
