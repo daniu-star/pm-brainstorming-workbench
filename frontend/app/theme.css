@@ -920,6 +920,28 @@ html::before {
 }
 
 .plate { animation: v23-plate-drift 52s ease-in-out infinite alternate; will-change: transform; }
+
+.paper-grain {
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.022) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.014) 0 1px, transparent 1px 4px),
+    radial-gradient(1200px 700px at 22% 12%, rgba(240, 177, 115, 0.10), transparent 70%),
+    radial-gradient(900px 600px at 88% 92%, rgba(127, 179, 201, 0.07), transparent 72%);
+  mix-blend-mode: soft-light;
+  opacity: 0.75;
+}
+
+.plate[data-plate="audit"] {
+  filter: blur(1.2px) saturate(1.22) contrast(1.26) brightness(1.04);
+}
+.plate[data-plate="audit"]::after {
+  background:
+    radial-gradient(820px 560px at 18% 6%, rgba(240, 177, 115, 0.105), transparent 62%),
+    radial-gradient(700px 520px at 88% 98%, rgba(127, 179, 201, 0.16), transparent 64%),
+    linear-gradient(90deg, rgba(4, 6, 9, 0.62) 0%, rgba(4, 6, 9, 0.40) 26%, rgba(4, 6, 9, 0.16) 52%, transparent 74%),
+    linear-gradient(180deg, rgba(4, 6, 9, 0.58) 0%, transparent 28%),
+    linear-gradient(0deg, rgba(4, 6, 9, 0.52) 0%, transparent 34%);
+}
 .plate::after { animation: v23-glow-breathe 17s ease-in-out infinite; }
 
 .bokeh i {

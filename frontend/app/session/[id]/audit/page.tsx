@@ -530,9 +530,14 @@ function AuditPageContent() {
   }, [actionError, actionErrorCode, reloadSession, hydrateAuditById, auditId]);
 
   return (
-    <div className="relative min-h-dvh text-[var(--v-t1)]">
+    <div className="relative isolate min-h-dvh text-[var(--v-t1)]">
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 bg-[#080b0f]">
-        <div className="plate" style={{ backgroundImage: "url('/media/v24/plate-audit.jpg')" }} />
+        <div className="paper-grain pointer-events-none absolute inset-0" />
+        <div
+          className="plate"
+          data-plate="audit"
+          style={{ backgroundImage: "url('/media/v24/plate-audit.jpg')" }}
+        />
         <div
           className="absolute inset-0 opacity-[0.26]"
           style={{
@@ -582,9 +587,6 @@ function AuditPageContent() {
         {audit ? (
           <div className="ml-auto flex shrink-0 items-center gap-2">
             <Chip text={audit.statusLabel} className={AUDIT_STATUS_CLASSES[audit.status]} />
-            <span className="hidden text-[13px] tabular-nums text-[color:var(--v-t3)] lg:inline">
-              {`已回答 ${answeredNow} · 六维 ${dimensionCovered}/6`}
-            </span>
             <span className="text-[13px] tabular-nums text-[color:var(--v-t4)]" title={`审计版本 v${audit.productVersion}`}>
               {`v${audit.productVersion}`}
             </span>
@@ -885,11 +887,6 @@ function AuditPageContent() {
           <DimensionRail audit={audit} />
           {audit ? (
             <>
-              <div className="mt-6">
-                <Section title={`问题记录（${audit.questions.length}）`} collapsible>
-                  <QuestionHistory audit={audit} messages={currentMessageViews} />
-                </Section>
-              </div>
               <div className="mt-4">
                 <Section title="审计信息" collapsible>
                   <div className="space-y-1 text-[13px] text-[color:var(--v-t3)]">

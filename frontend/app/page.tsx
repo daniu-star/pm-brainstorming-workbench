@@ -254,7 +254,33 @@ export default function LandingPage() {
         </section>
       </main>
 
-      <footer className="mx-auto flex w-full max-w-[1248px] shrink-0 items-center justify-between px-6 pb-10 lg:h-[94px] lg:px-0 lg:pb-0">
+      <section className="mx-auto w-full max-w-[1248px] px-6 lg:px-0">
+        <div className="flex flex-col gap-4 pt-9 lg:flex-row lg:items-baseline lg:gap-14">
+          <p className="mono shrink-0 text-[12px] leading-[1.4] tracking-[0.12em] text-[var(--v-amber)]">
+            报告给出的下一步
+          </p>
+          <dl className="grid flex-1 gap-4 sm:grid-cols-2 lg:gap-10">
+            <div>
+              <dt className="text-[15px] leading-[1.6] text-[var(--v-t2)]">
+                补数据库级租户约束
+              </dt>
+              <dd className="mt-1 text-[13px] leading-[1.4] text-[var(--v-t4)]">
+                技术风险 · 引自 9631078A 的结论段
+              </dd>
+            </div>
+            <div>
+              <dt className="text-[15px] leading-[1.6] text-[var(--v-t2)]">
+                写清对账时长的验收线，再重跑第一题
+              </dt>
+              <dd className="mt-1 text-[13px] leading-[1.4] text-[var(--v-t4)]">
+                问题有效性 · 同上
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <footer className="mx-auto flex w-full max-w-[1248px] shrink-0 items-center justify-between border-t border-[rgba(255,255,255,0.10)] px-6 pb-10 pt-6 lg:h-[94px] lg:px-0 lg:pb-0">
         <span className="text-[13px] leading-[1.4] text-[var(--v-t4)]">产品脑暴工作台</span>
         <span className="text-[13px] leading-[1.4] text-[var(--v-t4)]">
           六维全部覆盖，才允许结束审计
