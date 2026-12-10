@@ -246,7 +246,7 @@ function WorkbenchContent() {
         }
       />
 
-      <main id="main-content" className="mx-auto flex min-h-0 w-full max-w-[1440px] flex-1 flex-col overflow-hidden px-6 pb-8 pt-6 lg:px-10">
+      <main id="main-content" className="mx-auto flex min-h-0 w-full max-w-[1248px] flex-1 flex-col overflow-hidden px-6 pb-6 pt-[24px] lg:px-0">
         <h1 className="serif max-w-[820px] text-[24px] leading-[1.34] text-[var(--v-t1)] sm:text-[34px]">
           {sessionView?.problem_statement ?? "未命名会话"}
         </h1>

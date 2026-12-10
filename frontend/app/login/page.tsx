@@ -28,14 +28,14 @@ function LoginShell() {
         </div>
       </div>
 
-      <header className="mx-auto flex h-16 max-w-[1440px] items-center px-6 lg:px-10">
+      <header className="mx-auto flex h-[72px] w-full max-w-[1248px] items-center px-6 lg:px-0">
         <Link href="/" className="flex min-h-[44px] items-center gap-3" aria-label="返回首页">
           <span aria-hidden="true" className="block size-5 rounded-[3px] bg-[var(--v-amber-2)]" />
           <span className="text-[15px] font-semibold text-[var(--v-t1)]">产品脑暴工作台</span>
         </Link>
       </header>
 
-      <main id="main-content" className="mx-auto grid max-w-[1440px] items-center gap-12 px-6 pb-16 pt-6 lg:grid-cols-[664px_392px] lg:justify-between lg:gap-16 lg:px-10 lg:pb-24">
+      <main id="main-content" className="mx-auto grid w-full max-w-[1248px] items-center gap-12 px-6 pb-16 pt-[92px] lg:grid-cols-[600px_392px] lg:justify-start lg:gap-[144px] lg:px-0 lg:pb-0">
         <section className="hidden max-w-[664px] lg:block">
           <p className="mono text-[12px] tracking-[0.16em] text-[var(--v-amber)]">
             PM BRAINSTORM · 决策台

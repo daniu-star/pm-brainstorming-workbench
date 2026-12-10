@@ -49,7 +49,7 @@ export function Chrome({
 
   return (
     <header className="sticky top-0 z-40 border-b border-[rgba(255,255,255,0.10)] bg-[rgba(6,9,13,0.82)] backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-8 px-6 lg:px-10">
+      <div className="mx-auto flex h-[72px] w-full max-w-[1248px] items-center gap-8 px-6 lg:px-0">
         <Link
           href="/"
           className="flex min-h-[44px] items-center gap-3"

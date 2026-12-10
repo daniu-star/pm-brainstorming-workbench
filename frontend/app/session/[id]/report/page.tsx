@@ -70,7 +70,7 @@ export default function ReportPage() {
       </div>
 
       <header className="sticky top-0 z-20 border-b border-[rgba(255,255,255,0.10)] bg-[rgba(6,9,13,0.86)] backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-4 px-6 lg:px-10">
+        <div className="mx-auto flex h-[72px] w-full max-w-[1248px] items-center gap-4 px-6 lg:px-0">
           <Link
             href={sessionIdParam ? `/session/${sessionIdParam}` : "/"}
             className="inline-flex min-h-[44px] items-center text-[13px] text-[var(--v-t4)] transition-colors duration-150 hover:text-[var(--v-t1)]"
@@ -99,7 +99,7 @@ export default function ReportPage() {
         </div>
       </header>
 
-      <main id="main-content" className="mx-auto w-full max-w-[1320px] px-6 pb-16 pt-10 lg:px-10">
+      <main id="main-content" className="mx-auto w-full max-w-[1248px] px-6 pb-10 pt-[40px] lg:px-0">
         {auditError ? (
           <p className="mb-6 text-[13px] text-[var(--v-danger)]">
             报告读取失败，请刷新重试：{auditError.message}

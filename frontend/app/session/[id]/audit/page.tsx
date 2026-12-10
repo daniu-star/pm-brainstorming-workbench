@@ -548,7 +548,7 @@ function AuditPageContent() {
           }}
         />
       </div>
-      <header className="sticky top-0 z-20 flex min-h-[64px] flex-wrap items-center gap-3 border-b border-[rgba(255,255,255,0.10)] bg-[rgba(6,9,13,0.86)] px-6 backdrop-blur-xl lg:px-10">
+      <header className="sticky top-0 z-20 flex min-h-[72px] flex-wrap items-center gap-3 border-b border-[rgba(255,255,255,0.10)] bg-[rgba(6,9,13,0.86)] px-6 backdrop-blur-xl lg:px-0">
         <Link
           href={sessionIdParam ? `/session/${sessionIdParam}` : "/"}
           className="inline-flex min-h-[44px] items-center text-[13px] text-[color:var(--v-t3)] underline-offset-2 hover:text-[color:var(--v-t2)] hover:underline"
@@ -601,7 +601,7 @@ function AuditPageContent() {
         ) : null}
       </header>
 
-      <details className="mx-auto w-full max-w-[1320px] px-6 pt-4 lg:hidden">
+      <details className="mx-auto w-full max-w-[1248px] px-6 pt-4 lg:hidden">
         <summary className="cursor-pointer list-none text-[13px] text-[color:var(--v-t3)]">
           六维状态 · 窄屏展开
         </summary>
@@ -610,7 +610,7 @@ function AuditPageContent() {
         </div>
       </details>
 
-      <main className="mx-auto flex w-full max-w-[1320px] items-start gap-10 px-6 py-10 lg:px-10">
+      <main className="mx-auto flex w-full max-w-[1248px] items-start gap-10 px-6 py-[32px] lg:px-0">
         <div className="flex min-h-[calc(100vh-136px)] w-full min-w-0 flex-1 flex-col gap-6">
         {visibleActionNotice ? (
           <div className="rounded-[4px] border border-[rgba(84,122,95,0.40)] bg-[rgba(52,80,63,0.20)] px-3 py-2 text-xs text-[color:var(--v-sage)]">
