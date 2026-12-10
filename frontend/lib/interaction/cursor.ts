@@ -78,7 +78,7 @@ export function useCursorAura(enabled = true) {
       if (settled) last = 0;
     };
 
-    const onMove = (event: PointerEvent) => {
+    const onMove = (event: MouseEvent) => {
       if (isTextField(event.target)) {
         if (visible) {
           visible = false;
@@ -147,7 +147,7 @@ export function useSpotlight<T extends HTMLElement = HTMLDivElement>(damping = 0
     let raf = 0;
     let tx = 0, ty = 0, cx = 0, cy = 0, active = false;
 
-    const onMove = (event: PointerEvent) => {
+    const onMove = (event: MouseEvent) => {
       const rect = el.getBoundingClientRect();
       tx = event.clientX - rect.left;
       ty = event.clientY - rect.top;
@@ -171,11 +171,11 @@ export function useSpotlight<T extends HTMLElement = HTMLDivElement>(damping = 0
       el.style.setProperty("--spot-on", "0");
     };
 
-    el.addEventListener("pointermove", onMove, { passive: true });
-    el.addEventListener("pointerleave", onLeave);
+    el.addEventListener("mousemove", onMove, { passive: true });
+    el.addEventListener("mouseleave", onLeave);
     return () => {
-      el.removeEventListener("pointermove", onMove);
-      el.removeEventListener("pointerleave", onLeave);
+      el.removeEventListener("mousemove", onMove);
+      el.removeEventListener("mouseleave", onLeave);
       if (raf) cancelAnimationFrame(raf);
     };
   }, [damping]);
@@ -194,7 +194,7 @@ export function useTilt<T extends HTMLElement = HTMLDivElement>(maxDeg = 3) {
     let raf = 0;
     let rx = 0, ry = 0, trx = 0, try_ = 0;
 
-    const onMove = (event: PointerEvent) => {
+    const onMove = (event: MouseEvent) => {
       const rect = el.getBoundingClientRect();
       const px = (event.clientX - rect.left) / rect.width - 0.5;
       const py = (event.clientY - rect.top) / rect.height - 0.5;
@@ -218,11 +218,11 @@ export function useTilt<T extends HTMLElement = HTMLDivElement>(maxDeg = 3) {
       }, 340);
     };
 
-    el.addEventListener("pointermove", onMove, { passive: true });
-    el.addEventListener("pointerleave", onLeave);
+    el.addEventListener("mousemove", onMove, { passive: true });
+    el.addEventListener("mouseleave", onLeave);
     return () => {
-      el.removeEventListener("pointermove", onMove);
-      el.removeEventListener("pointerleave", onLeave);
+      el.removeEventListener("mousemove", onMove);
+      el.removeEventListener("mouseleave", onLeave);
       if (raf) cancelAnimationFrame(raf);
     };
   }, [maxDeg]);
@@ -241,7 +241,7 @@ export function useMagnetic<T extends HTMLElement = HTMLElement>(strength = 6, r
     let raf = 0;
     let dx = 0, dy = 0, cdx = 0, cdy = 0;
 
-    const onMove = (event: PointerEvent) => {
+    const onMove = (event: MouseEvent) => {
       const rect = el.getBoundingClientRect();
       const ox = event.clientX - (rect.left + rect.width / 2);
       const oy = event.clientY - (rect.top + rect.height / 2);

@@ -561,6 +561,24 @@ html::before {
   will-change: transform, opacity;
 }
 /* 校样环：18px / 1.5px 描边，零阻尼直跟；热态走 scale 不走 width */
+.cursor-ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1.5px rgba(240, 177, 115, 0.42);
+  transform: translate3d(var(--cx, -999px), var(--cy, -999px), 0) scale(var(--ring-s, 1));
+  opacity: var(--ring-o, 0);
+  transition: opacity var(--m-2) var(--ease-out), box-shadow var(--m-2) var(--ease-out);
+}
+/* 热态：可点对象上环放大到 26px 并提高不透明度（走 scale，不触发重排） */
+.cursor-ring.cursor-hot {
+  box-shadow: inset 0 0 0 1.5px rgba(240, 177, 115, 0.72);
+  transform: translate3d(var(--cx, -999px), var(--cy, -999px), 0) scale(1.4444);
+}
 
 @media (hover: none), (prefers-reduced-motion: reduce) {
   .cursor-atmos { display: none; }
