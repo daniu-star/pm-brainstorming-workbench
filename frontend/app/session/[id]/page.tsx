@@ -183,7 +183,7 @@ function WorkbenchContent() {
   const sessionMessages = messages ?? [];
 
   return (
-    <div className="relative flex h-dvh flex-col overflow-hidden text-[var(--v-t1)]">
+    <div className="relative isolate flex h-dvh flex-col overflow-hidden text-[var(--v-t1)]">
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10">
         <div className="plate" style={{ backgroundImage: "url('/media/v24/plate-workbench.jpg')" }} />
         <div className="bokeh" style={{ opacity: 0.55 }}>
@@ -225,7 +225,7 @@ function WorkbenchContent() {
               </Link>
             ) : null}
             {showAudit && targetId ? (
-              <Link href={`/session/${targetId}/audit`} className="v-btn v-btn-solid h-[40px] px-4 text-[13px]">
+              <Link href={`/session/${targetId}/audit`} className="v-btn v-btn-line h-[40px] px-4 text-[13px]">
                 {sessionView?.phase === "auditing"
                   ? "继续审计"
                   : sessionView?.phase === "audit_completed"

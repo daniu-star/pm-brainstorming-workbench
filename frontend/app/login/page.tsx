@@ -16,7 +16,7 @@ function LoginShell() {
   const next = searchParams.get("next") ?? undefined;
 
   return (
-    <div className="relative min-h-dvh overflow-hidden text-[var(--v-t1)]">
+    <div className="relative isolate min-h-dvh overflow-hidden text-[var(--v-t1)]">
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10">
         <div className="plate" style={{ backgroundImage: "url('/media/v24/plate-login.jpg')" }} />
         <div className="bokeh" style={{ opacity: 0.85 }}>

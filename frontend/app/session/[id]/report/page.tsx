@@ -60,9 +60,9 @@ export default function ReportPage() {
   const finished = isAuditFinished(audit);
 
   return (
-    <div className="relative min-h-dvh text-[var(--v-t1)]">
+    <div className="relative isolate min-h-dvh text-[var(--v-t1)]">
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10">
-        <div className="plate" style={{ backgroundImage: "url('/media/v24/plate-report.jpg')" }} />
+        <div className="plate" data-plate="report" style={{ backgroundImage: "url('/media/v24/plate-workbench.jpg')" }} />
         <div className="bokeh" style={{ opacity: 0.5 }}>
           <i className="lg warm" style={{ width: 220, height: 220, left: "4%", top: "12%" }} />
           <i className="cool" style={{ width: 12, height: 12, right: "26%", top: "30%" }} />
@@ -123,7 +123,7 @@ export default function ReportPage() {
                   type="button"
                   onClick={() => void createPublicLink()}
                   disabled={linkBusy}
-                  className="v-btn v-btn-solid mt-6 w-full"
+                  className="v-btn v-btn-line mt-6 w-full"
                 >
                   {linkBusy ? "生成中…" : publicUrl ? "重新生成链接" : "生成公开链接"}
                 </button>

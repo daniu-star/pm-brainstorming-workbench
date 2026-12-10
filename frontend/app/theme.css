@@ -738,19 +738,25 @@ html::before {
   inset: 0;
   background-size: cover;
   background-position: center;
-  filter: blur(2.5px) saturate(1.22) contrast(1.08) brightness(0.92);
+  filter: blur(1.4px) saturate(1.18) contrast(1.16) brightness(1.52);
   transform: scale(1.02);
 }
+/* one oblique key light, then only the areas that carry type get darkened.
+   no symmetric corner glows: those read as a template, not a room. */
 .plate::after {
   content: "";
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(900px 620px at 14% 8%, rgba(240, 177, 115, 0.16), transparent 64%),
-    radial-gradient(760px 540px at 92% 96%, rgba(127, 179, 201, 0.13), transparent 66%),
-    linear-gradient(90deg, rgba(4, 6, 9, 0.72) 0%, rgba(4, 6, 9, 0.50) 24%, rgba(4, 6, 9, 0.22) 44%, rgba(4, 6, 9, 0.04) 58%, transparent 72%),
-    linear-gradient(180deg, rgba(4, 6, 9, 0.74) 0%, transparent 34%),
-    linear-gradient(0deg, rgba(4, 6, 9, 0.72) 0%, transparent 40%);
+    radial-gradient(1180px 760px at 88% -12%, rgba(255, 226, 186, 0.20), transparent 58%),
+    linear-gradient(
+      180deg,
+      rgba(4, 6, 9, 0) 0%,
+      rgba(4, 6, 9, 0.06) 34%,
+      rgba(4, 6, 9, 0.34) 64%,
+      rgba(4, 6, 9, 0.62) 100%
+    ),
+    linear-gradient(90deg, rgba(4, 6, 9, 0.46) 0%, rgba(4, 6, 9, 0.16) 32%, transparent 60%);
 }
 
 /* the light: small hard cores read as specular, big soft ones read as fog */
@@ -766,6 +772,16 @@ html::before {
 .bokeh i.cool { background: radial-gradient(circle, #f2fbff 0%, rgba(196, 228, 240, 0.72) 28%, rgba(127, 179, 201, 0.32) 56%, transparent 78%); }
 .bokeh i.lg { filter: blur(14px); opacity: 0.55; }
 .bokeh i.xl { filter: blur(30px); opacity: 0.40; }
+
+/* 中栏读作「同一盏灯下的一块面」：暖暗底 + 一次内收，不用冷灰块 */
+.warm-pane {
+  border-radius: var(--r-lg);
+  background: linear-gradient(176deg, rgba(26, 21, 18, 0.42), rgba(14, 14, 16, 0.30) 58%, rgba(10, 12, 15, 0.22));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 214, 0.10),
+    inset 0 0 0 1px rgba(255, 232, 206, 0.06),
+    0 22px 60px -30px rgba(0, 0, 0, 0.55);
+}
 
 /* the one pane: a real pane has an edge, an inner falloff, and a cast shadow */
 .glass {
@@ -830,7 +846,9 @@ html::before {
 .v-btn-solid:active { transform: translateY(1px); }
 .v-btn-line { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.20); }
 .v-btn-line:hover { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.36); background: rgba(255, 255, 255, 0.04); }
-.v-btn:disabled, .v-btn[aria-disabled="true"] { opacity: 0.38; cursor: not-allowed; }
+/* 不可用时保留形状：整块变淡会让人以为按钮没画出来 */
+.v-btn:disabled, .v-btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+.v-btn-solid:disabled, .v-btn-solid[aria-disabled="true"] { background: rgba(224, 135, 37, 0.30); color: rgba(26, 18, 6, 0.62); }
 .v-btn:focus-visible { outline: 2px solid var(--v-teal-lit); outline-offset: 2px; }
 
 .v-field {
@@ -929,6 +947,14 @@ html::before {
     radial-gradient(900px 600px at 88% 92%, rgba(127, 179, 201, 0.07), transparent 72%);
   mix-blend-mode: soft-light;
   opacity: 0.75;
+}
+
+/* 报告页下半区不压成死黑：同一条光源，收得慢一点 */
+.plate[data-plate="report"]::after {
+  background:
+    radial-gradient(1180px 760px at 88% -12%, rgba(255, 226, 186, 0.18), transparent 58%),
+    linear-gradient(180deg, rgba(4, 6, 9, 0) 0%, rgba(4, 6, 9, 0.05) 46%, rgba(4, 6, 9, 0.12) 78%, rgba(4, 6, 9, 0.18) 100%),
+    linear-gradient(90deg, rgba(4, 6, 9, 0.30) 0%, rgba(4, 6, 9, 0.10) 34%, transparent 62%);
 }
 
 .plate[data-plate="audit"] {

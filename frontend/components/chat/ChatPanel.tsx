@@ -145,9 +145,9 @@ export function ChatPanel() {
   const displayError = displayChatError(error, runs, currentSessionId);
 
   return (
-    <div className="flex flex-col h-full min-h-0">
+    <div className="warm-pane flex flex-col h-full min-h-0">
       {/* Chat header — group name */}
-      <div className="h-11 bg-[var(--v-card)] border-b border-[color:var(--v-line-soft)] flex items-center px-4 shrink-0">
+      <div className="h-11 border-b border-[color:rgba(255,228,196,0.10)] flex items-center px-5 shrink-0">
         <span className="text-sm font-medium text-[color:var(--v-t2)]">
           {chatTitle}
         </span>
@@ -161,7 +161,7 @@ export function ChatPanel() {
       {displayError && (
         <div
           role="alert"
-          className="mx-3 mt-2 px-3 py-2 bg-[rgba(196,87,74,0.1)] border border-[rgba(196,87,74,0.3)] rounded-[4px] text-[color:var(--v-danger)] text-sm flex justify-between items-center gap-2"
+          className="mx-4 mt-2 px-4 py-2.5 bg-[rgba(196,87,74,0.07)] border-b border-[rgba(255,214,180,0.14)] rounded-[6px] text-[color:var(--v-danger)] text-[15px] flex justify-between items-center gap-2"
         >
           <span className="min-w-0 flex-1 break-words">{displayError}</span>
           <span className="flex shrink-0 items-center gap-1">

@@ -80,7 +80,11 @@ export default function LandingPage() {
   }, [authStatus]);
 
   const handleCreate = async () => {
-    if (!problem.trim() || isCreating) return;
+    if (!problem.trim()) {
+      setError("先写下要在动工之前审清楚的那件事。");
+      return;
+    }
+    if (isCreating) return;
     if (authStatus !== "authed") {
       pendingCreate.current = true;
       window.dispatchEvent(
@@ -102,22 +106,14 @@ export default function LandingPage() {
   };
 
   return (
-    <div className="relative flex min-h-[900px] flex-col overflow-hidden text-[var(--v-t1)]">
+    <div className="relative isolate flex min-h-[900px] flex-col overflow-hidden text-[var(--v-t1)]">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
         <div className="plate" style={{ backgroundImage: "url('/media/v24/plate-landing.jpg')" }} />
-        <div className="bokeh" style={{ opacity: 0.92 }}>
-          <i style={{ width: 44, height: 44, left: "62%", top: "31%", opacity: 0.72 }} />
-          <i style={{ width: 28, height: 28, left: "74%", top: "27%", opacity: 1 }} />
-          <i className="warm" style={{ width: 54, height: 54, left: "82%", top: "44%", opacity: 0.58 }} />
-          <i style={{ width: 34, height: 34, left: "69%", top: "59%", opacity: 0.62 }} />
-          <i className="warm" style={{ width: 40, height: 40, left: "90%", top: "79%", opacity: 0.6 }} />
-          <i className="warm" style={{ width: 70, height: 70, left: "24%", top: "84%", opacity: 0.62 }} />
-          <i className="cool" style={{ width: 88, height: 88, left: "96%", top: "17%", opacity: 0.7 }} />
-          <i style={{ width: 22, height: 22, left: "47%", top: "13%", opacity: 0.8 }} />
-          <i style={{ width: 20, height: 20, left: "68%", top: "12%", opacity: 1 }} />
-          <i style={{ width: 14, height: 14, left: "75%", top: "10%", opacity: 1 }} />
-          <i className="warm" style={{ width: 18, height: 18, left: "86%", top: "15%", opacity: 1 }} />
-          <i style={{ width: 16, height: 16, left: "35%", top: "90%", opacity: 1 }} />
+        {/* 光点只留在版心之外：压字的散景就是把照片读成模板的原因 */}
+        <div className="bokeh" style={{ opacity: 0.55 }}>
+          <i className="cool" style={{ width: 96, height: 96, left: "97%", top: "6%", opacity: 0.5 }} />
+          <i className="warm" style={{ width: 84, height: 84, left: "99%", top: "86%", opacity: 0.46 }} />
+          <i className="warm" style={{ width: 60, height: 60, left: "-2%", top: "94%", opacity: 0.4 }} />
         </div>
       </div>
 
@@ -150,7 +146,7 @@ export default function LandingPage() {
 
             <form
               id="start"
-              className="mt-9 scroll-mt-24 lg:absolute lg:inset-x-0 lg:top-[452px] lg:mt-0"
+              className="mt-9 scroll-mt-24 lg:absolute lg:left-0 lg:top-[452px] lg:mt-0 lg:w-[588px]"
               onSubmit={(event) => {
                 event.preventDefault();
                 void handleCreate();
@@ -177,7 +173,8 @@ export default function LandingPage() {
                 <button
                   ref={magnetRef}
                   type="submit"
-                  disabled={!problem.trim() || isCreating}
+                  disabled={isCreating}
+
                   className="v-btn v-btn-solid px-6"
                 >
                   {isCreating ? "正在建立决策空间" : "提交问题，进入澄清"}
