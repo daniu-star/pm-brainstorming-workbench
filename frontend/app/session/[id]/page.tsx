@@ -33,7 +33,7 @@ function SeatRail({
   return (
     <aside className="hidden w-[170px] shrink-0 xl:block" aria-label="八席">
       <p className="mono text-[11px] tracking-[0.14em] text-[var(--v-t4)]">SEATS · 8</p>
-      <ul className="mt-5 grid grid-cols-2 gap-x-3 gap-y-5">
+      <ul className="mt-6 grid grid-cols-2 gap-x-3 gap-y-7">
         {ROLES.map((role) => {
           const active = speakingRole === role.name || speakingRole === role.id;
           const spoken = spoke.has(role.name);
@@ -61,21 +61,11 @@ function SeatRail({
                   className="size-full object-cover"
                 />
               </span>
-              <span
-                data-hover-caption
-                className="mt-2 block text-[11px] leading-tight text-[var(--v-t4)]"
-              >
-                {role.name}
-              </span>
+              <span className="sr-only">{role.name}</span>
             </li>
           );
         })}
       </ul>
-      <p className="mt-8 text-[11px] leading-[1.7] text-[rgba(246,242,234,0.40)]">
-        每轮八席交叉质询，
-        <br />
-        结论落到右侧简报。
-      </p>
     </aside>
   );
 }

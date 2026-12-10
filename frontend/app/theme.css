@@ -895,3 +895,42 @@ html::before {
 @supports not (backdrop-filter: blur(20px)) {
   .glass--text { background: rgba(7, 10, 14, 0.92); }
 }
+
+/* ============================================================
+   V23 — BREATH: 背景不再死寂
+   光点漂移 / 底片缓移 / 光晕起伏。全部只动 transform 与 opacity，
+   并在 prefers-reduced-motion 下彻底静止。
+   ============================================================ */
+
+@keyframes v23-float-a {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50%      { transform: translate3d(9px, -13px, 0) scale(1.07); }
+}
+@keyframes v23-float-b {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1.02); }
+  50%      { transform: translate3d(-12px, 8px, 0) scale(0.94); }
+}
+@keyframes v23-plate-drift {
+  from { transform: scale(1.02) translate3d(0, 0, 0); }
+  to   { transform: scale(1.09) translate3d(-1.2%, -0.9%, 0); }
+}
+@keyframes v23-glow-breathe {
+  0%, 100% { opacity: 0.72; }
+  50%      { opacity: 1; }
+}
+
+.plate { animation: v23-plate-drift 52s ease-in-out infinite alternate; will-change: transform; }
+.plate::after { animation: v23-glow-breathe 17s ease-in-out infinite; }
+
+.bokeh i {
+  animation: v23-float-a 15s ease-in-out infinite;
+  animation-delay: calc(var(--bi, 0) * -1.7s);
+  will-change: transform;
+}
+.bokeh i:nth-child(2n) { animation-name: v23-float-b; animation-duration: 19s; }
+.bokeh i:nth-child(3n) { animation-duration: 23s; }
+.bokeh i.lg, .bokeh i.xl { animation-duration: 26s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .plate, .plate::after, .bokeh i { animation: none !important; }
+}

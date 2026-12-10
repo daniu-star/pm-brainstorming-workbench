@@ -543,7 +543,7 @@ export function CurrentQuestionCard({
         {question.hasText ? question.questionText : "（问题文本未生成）"}
       </h2>
       <p className="mt-3 text-[13px] leading-[1.7] text-[var(--v-t4)]">
-        这一问决定报告里「{question.dimensionLabel}」这一维的结论。缺什么，报告就写缺什么。
+        写进「{question.dimensionLabel}」这一维。
       </p>
 
       <div className="mt-8">

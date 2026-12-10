@@ -56,10 +56,10 @@ export function MessageBubble({ message, isStreaming }: Props) {
 
   // Agent role message - group chat style
   return (
-    <div className="msg-enter flex gap-3 mb-4">
+    <div className="msg-enter mb-8 flex gap-4">
       {/* Avatar：8 位角色用实拍头像，外圈用角色色做细环，不再用描边卡片 */}
       <div
-        className="mt-0.5 h-10 w-10 shrink-0 overflow-hidden rounded-full"
+        className="mt-1 h-10 w-10 shrink-0 overflow-hidden rounded-full"
         style={{ boxShadow: "0 0 0 1px rgba(206,224,242,0.26)" }}
       >
         {roleName ? (
@@ -79,7 +79,7 @@ export function MessageBubble({ message, isStreaming }: Props) {
       {/* Message body */}
       <div className="min-w-0 flex-1">
         {/* 角色名 + 来源标记，一行解决，避免每条消息多出一行 */}
-        <div className="mb-1 flex items-center gap-2">
+        <div className="mb-2 flex items-center gap-2">
           <span
             className="text-[13px] font-semibold leading-none"
             style={{ color: "var(--v-t2)" }}
@@ -89,12 +89,9 @@ export function MessageBubble({ message, isStreaming }: Props) {
           <AiGeneratedBadge />
         </div>
 
-        {/* 气泡：改用更宽的引线式容器（左侧 2px 色条），而不是又一圈描边卡 */}
-        <div
-          className={`rounded-[10px] bg-[var(--v-card)] py-2.5 pl-3 pr-4 ${isStreaming ? "streaming-cursor" : ""}`}
-          style={{ borderLeft: "2px solid rgba(206,224,242,0.18)" }}
-        >
-          <div className="msg-body max-w-none text-[15px] leading-[1.78] text-[color:var(--v-t2)]">
+        {/* V22：不留气泡底，正文直接落在暗场上，靠行距与头像分条 */}
+        <div className={`pr-2 ${isStreaming ? "streaming-cursor" : ""}`}>
+          <div className="msg-body max-w-none text-[17px] leading-[1.82] text-[color:var(--v-t2)]">
             <ReactMarkdown>{message.content}</ReactMarkdown>
           </div>
         </div>

@@ -244,10 +244,17 @@ export function BriefCard() {
   const requiredDone = requiredTotal - missingRequired.length;
 
   return (
-    <div className="shrink-0 px-3 pt-3">
-      <section className="rounded-[6px] bg-[rgba(255,255,255,0.024)] px-3 py-2.5">
+    <div className="shrink-0 px-4 pt-4">
+      <section
+        className="rounded-[12px] px-6 py-6"
+        style={{
+          background:
+            "linear-gradient(168deg, rgba(9,13,18,0.66), rgba(9,13,18,0.34) 62%, rgba(9,13,18,0.22))",
+          boxShadow: "inset 0 1px 0 rgba(255,255,255,0.10)",
+        }}
+      >
         <div className="flex items-center gap-2">
-          <h3 className="text-[13px] font-medium tracking-[0.02em] text-[color:var(--v-t2)]">
+          <h3 className="text-[15px] font-medium tracking-[0.02em] text-[color:var(--v-t2)]">
             澄清简报
           </h3>
           <span className={`rounded-full px-1.5 py-0.5 text-[13px] leading-none ${statusClass}`}>
@@ -273,20 +280,20 @@ export function BriefCard() {
             七个字段还都是空的。填完必填项就能开始推演。
           </p>
         ) : (
-          <dl className="mt-2 space-y-1.5">
-            {filledFields.slice(0, 3).map((field) => (
+          <dl className="mt-5 space-y-4">
+            {filledFields.slice(0, 2).map((field) => (
               <div key={field} className="flex items-baseline gap-2">
-                <dt className="w-[68px] shrink-0 text-[13px] text-[color:var(--v-dim)]">
+                <dt className="w-[76px] shrink-0 text-[13px] text-[color:var(--v-t4)]">
                   {BRIEF_FIELD_LABELS[field] ?? field}
                 </dt>
-                <dd className="line-clamp-2 min-w-0 flex-1 text-[15px] leading-[1.6] text-[color:var(--v-t2)]">
+                <dd className="line-clamp-2 min-w-0 flex-1 text-[17px] leading-[1.65] text-[color:var(--v-t2)]">
                   {brief[field]?.value}
                 </dd>
               </div>
             ))}
-            {filledFields.length > 3 ? (
+            {filledFields.length > 2 ? (
               <p className="text-[13px] text-[color:var(--v-dim)]">
-                {`另有 ${filledFields.length - 3} 项已填`}
+                {`另有 ${filledFields.length - 2} 项`}
               </p>
             ) : null}
           </dl>
@@ -325,14 +332,14 @@ export function BriefCard() {
           </div>
         ) : null}
 
-        <div className="mt-2.5 flex flex-wrap items-center gap-2">
+        <div className="mt-6 flex flex-wrap items-center gap-3">
           {!isSkipped ? (
             <button
               type="button"
               onClick={() => setEditorOpen(true)}
               disabled={!canRevise}
               title={canRevise ? "编辑七个字段" : "当前阶段不可改简报"}
-              className="inline-flex min-h-[44px] items-center rounded-[6px] bg-[rgba(78,143,168,0.22)] px-3 text-[13px] font-medium text-[color:var(--v-teal-lit)] transition-colors hover:bg-[rgba(78,143,168,0.30)] disabled:cursor-not-allowed disabled:bg-[rgba(255,255,255,0.04)] disabled:text-[color:var(--v-dim)]"
+              className="v-btn v-btn-line px-5 text-[15px] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {filledFields.length === 0 ? "填写简报" : "编辑简报"}
             </button>
@@ -343,7 +350,7 @@ export function BriefCard() {
               type="button"
               onClick={handleConfirm}
               disabled={locked}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[6px] bg-[var(--v-teal)] px-3 text-[13px] font-semibold text-[#04121a] transition-colors hover:bg-[var(--v-teal-lit)] disabled:cursor-not-allowed disabled:opacity-60"
+              className="v-btn v-btn-solid gap-2 px-5 text-[15px] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {pendingAction === "confirm_brief" ? (
                 <span className="size-3 animate-spin rounded-full border-2 border-current border-t-transparent" />
