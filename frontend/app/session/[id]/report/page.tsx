@@ -112,7 +112,7 @@ export default function ReportPage() {
               <ReportView audit={audit} />
             </div>
 
-            <aside className="w-full shrink-0 lg:w-[440px]">
+            <aside className="w-full shrink-0 lg:mt-[155px] lg:w-[440px]">
               <div className="solid px-8 py-7">
                 <p className="mono text-[12px] tracking-[0.14em] text-[var(--v-amber)]">带走这份报告</p>
                 <p className="mt-4 text-[15px] leading-[1.78] text-[var(--v-t2)]">

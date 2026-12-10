@@ -252,7 +252,7 @@ export function ReportView({
         </Section>
       ) : (
         <>
-          <Section title="报告摘要" collapsible defaultOpen>
+          <Section title="报告摘要" collapsible>
             {report.summary.trim().length > 0 ? (
               <div className="text-sm leading-relaxed text-[color:var(--v-t2)]">{report.summary}</div>
             ) : (
@@ -322,11 +322,12 @@ export function ReportView({
             {report.dimensionStates.length === 0 ? (
               <div className="text-sm text-[color:var(--v-t3)]">{NOT_GENERATED}</div>
             ) : (
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2" data-hover-group>
                 {report.dimensionStates.map((dimension) => (
                   <div
                     key={dimension.key}
-                    className="rounded-lg border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.40)] px-2.5 py-2"
+                    data-hover-item
+                    className="rounded-lg border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.40)] px-2.5 py-2 transition-opacity duration-100"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-medium text-[color:var(--v-t2)]">{dimension.label}</span>
@@ -352,7 +353,7 @@ export function ReportView({
           <Section title="支持论据" collapsible hint={`${report.supportedPoints.length} 条`}>
             <StringList items={report.supportedPoints} />
           </Section>
-          <Section title="未解决缺口" collapsible defaultOpen={gapCount > 0} hint={`${report.unresolvedGaps.length} 条`}>
+          <Section title="未解决缺口" collapsible hint={`${report.unresolvedGaps.length} 条`}>
             <StringList items={report.unresolvedGaps} />
           </Section>
           <Section title="建议实验" collapsible hint={`${report.recommendedExperiments.length} 条`}>

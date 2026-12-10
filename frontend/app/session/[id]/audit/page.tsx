@@ -675,11 +675,46 @@ function AuditPageContent() {
                   onRetry={handleRetryFailedAudit}
                   disabled={isStreaming}
                 />
-                <ReportView
-                  audit={audit}
-                  onRestart={canRestart ? handleStartAudit : undefined}
-                  restarting={starting}
-                />
+                <details className="solid relative max-w-[880px] px-8 py-6">
+                  <summary className="flex cursor-pointer list-none items-baseline justify-between gap-4 [&::-webkit-details-marker]:hidden">
+                    <span className="mono text-[12px] tracking-[0.14em] text-[var(--v-amber)]">
+                      AUDIT COMPLETE
+                    </span>
+                    <span className="text-[13px] text-[var(--v-t4)]">展开完整报告</span>
+                  </summary>
+                  <h2 className="serif mt-4 text-[24px] leading-[1.3] text-[var(--v-t1)]">
+                    六维结果已生成。
+                  </h2>
+                  <p className="mt-3 max-w-[560px] text-[15px] leading-[1.7] text-[var(--v-t3)]">
+                    判据、缺口与出处都在下面，可以导出，也可以生成 30 天有效的公开链接。
+                  </p>
+                  <div className="mt-6 flex flex-wrap items-center gap-3">
+                    <Link
+                      href={`/session/${sessionIdParam ?? ""}/report`}
+                      className="v-btn v-btn-solid"
+                    >
+                      在报告页打开
+                      <span aria-hidden="true">→</span>
+                    </Link>
+                    {canRestart ? (
+                      <button
+                        type="button"
+                        onClick={() => void handleStartAudit()}
+                        disabled={starting || isStreaming}
+                        className="v-btn v-btn-line"
+                      >
+                        {starting ? "重新审计中…" : "重新审计"}
+                      </button>
+                    ) : null}
+                  </div>
+                  <div className="mt-8 border-t border-[rgba(255,255,255,0.10)] pt-8">
+                    <ReportView
+                      audit={audit}
+                      onRestart={canRestart ? handleStartAudit : undefined}
+                      restarting={starting}
+                    />
+                  </div>
+                </details>
               </>
             ) : null}
 
