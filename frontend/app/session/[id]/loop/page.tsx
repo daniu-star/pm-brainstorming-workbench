@@ -1,7 +1,5 @@
 "use client";
 
-import { StageTrack } from "@/components/layout/StageTrack";
-import { PageAtmosphere } from "@/components/layout/PageAtmosphere";
 
 
 
@@ -19,7 +17,6 @@ import { PageAtmosphere } from "@/components/layout/PageAtmosphere";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { LayersIcon } from "@/components/icons";
 import { toast } from "@/components/Toast";
 import { isApiError, getLoopArtifact, listLoops } from "@/lib/api";
 import { SandboxPanel } from "@/components/loop/SandboxPanel";
@@ -424,20 +421,19 @@ function LoopPageContent() {
   }, [currentLoop, retryFailedRun, hydrateLoopById]);
 
   return (
-    <div className="min-h-screen bg-transparent">
-      <PageAtmosphere plate="plate-paper-stack.webp" light="left" tone="amber" veil={0.62} />
-      <div className="shrink-0 border-b border-[color:var(--v-line-soft)] bg-[rgba(14,20,25,0.72)] px-6 py-2.5">
-        <StageTrack current={4} />
+    <div className="relative isolate min-h-dvh text-[var(--v-t1)]">
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10">
+        <div className="plate" style={{ backgroundImage: "url('/media/v24/plate-report.jpg')" }} />
+        <div className="plate-scrim" />
       </div>
-      <header className="sticky top-0 z-10 flex min-h-[52px] items-center gap-3 border-b border-[color:var(--v-line-soft)] bg-[var(--v-bg)] px-4 backdrop-blur">
+      <header className="sticky top-0 z-20 flex min-h-[72px] items-center gap-4 border-b border-[rgba(255,255,255,0.10)] bg-[rgba(6,9,13,0.86)] backdrop-blur-xl">
         <Link
           href={sessionId ? `/session/${sessionId}` : "/"}
-          className="text-xs text-[color:var(--v-t3)] underline-offset-2 hover:text-[color:var(--v-t2)] hover:underline"
+          className="inline-flex min-h-11 items-center text-[13px] text-[color:var(--v-t4)] transition-colors duration-150 hover:text-[color:var(--v-t1)]"
         >
           ← 返回工作台
         </Link>
-        <LayersIcon size={16} className="text-[color:var(--v-teal-lit)]" />
-        <h1 className="text-sm font-semibold text-[color:var(--v-t1)]">闭环工作室</h1>
+        <h1 className="serif text-[24px] leading-[1.2] text-[color:var(--v-t1)]">闭环工作台</h1>
         {currentLoop ? (
           <>
             <Badge text={loopStatusText(currentLoop)} tone={loopStatusTone(currentLoop.status)} />
@@ -461,25 +457,14 @@ function LoopPageContent() {
         </button>
       </header>
 
-      <main className="mx-auto w-full max-w-[1080px] space-y-3 px-4 py-4">
-        <figure className="relative overflow-hidden rounded-[4px] border border-[color:var(--v-line)]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/media/plate-night-window.webp"
-            alt=""
-            className="h-[168px] w-full object-cover opacity-85 saturate-[0.50]"
-          />
-          <div className="absolute inset-0 bg-[linear-gradient(94deg,rgba(12,17,22,0.97)_0%,rgba(12,17,22,0.76)_48%,rgba(12,17,22,0.22)_100%)]" />
-          <figcaption className="absolute inset-0 flex flex-col justify-center px-6">
-            <span className="label">CLOSED LOOP · 闭环工作室</span>
-            <span className="mt-2 block text-[24px] font-semibold leading-[1.2] text-[color:var(--v-t1)]">
-              五阶段推进，产物逐轮落地
-            </span>
-            <span className="mt-2 block max-w-[620px] text-[15px] leading-relaxed text-[color:var(--v-t3)]">
-              每轮产物标注是否需要人工落地；分数与上线判定由六维审计结论驱动。
-            </span>
-          </figcaption>
-        </figure>
+      <main id="main-content" className="mx-auto w-full max-w-[1248px] space-y-8 px-6 py-10 lg:px-0">
+        <div className="max-w-[760px] border-t border-[rgba(255,255,255,0.12)] pt-6">
+          <span className="mono text-[13px] tracking-[0.14em] text-[var(--v-amber)]">CLOSED LOOP · 05</span>
+          <h2 className="serif mt-3 text-[34px] leading-[1.24]">五阶段推进，产物逐轮落地</h2>
+          <p className="mt-3 text-[15px] leading-[1.78] text-[var(--v-t3)]">
+            每轮产物标注是否需要人工落地；分数与上线判定由六维审计结论驱动。
+          </p>
+        </div>
         {notice ? (
           <div className="rounded-[4px] border border-[rgba(84,122,95,0.40)] bg-[rgba(52,80,63,0.20)] px-3 py-2 text-xs text-[color:var(--v-sage)]">
             {notice}

@@ -54,7 +54,7 @@ export function StartLoopBar({
   return (
     <Section
       title="启动闭环工作室"
-      extra={<Badge text="五阶段 × 多轮" tone="brand" />}
+      extra={<Badge text="五阶段 × 多轮" />}
     >
       <p className="mb-3 text-[15px] leading-relaxed text-[color:var(--v-t3)]">
         闭环会按「创意发散 → 假设验证 → 方案开发 → 测试验证 → 评分复盘」推进，每轮产出可用规格、
@@ -65,7 +65,7 @@ export function StartLoopBar({
           {error}
         </p>
       ) : null}
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-x-10 gap-y-6 sm:grid-cols-2">
         <label className="block">
           <span className="mb-1 block text-[15px] text-[color:var(--v-t3)]">闭环范围</span>
           <select
@@ -101,9 +101,9 @@ export function StartLoopBar({
             onChange={(event) => setTargetScore(event.target.value)}
           />
         </label>
-        <div className="rounded-lg border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.40)] px-2.5 py-2">
-          <p className="text-[15px] text-[color:var(--v-t3)]">生效参数</p>
-          <p className="mt-0.5 text-[15px] text-[color:var(--v-t2)]">
+        <div>
+          <p className="mb-1 block text-[15px] text-[color:var(--v-t3)]">生效参数</p>
+          <p className="text-[15px] leading-[1.7] text-[color:var(--v-t2)]">
             {SCOPE_LABELS[form.scope]} · 最多 {form.max_rounds} 轮 · 目标 {form.target_score} 分
           </p>
         </div>

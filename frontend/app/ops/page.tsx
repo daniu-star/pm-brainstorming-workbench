@@ -8,7 +8,6 @@
  * 例如「发消息一直没反应」先看 Worker 是否 stalled，「执行按钮是灰的」看沙箱块。
  */
 import Link from "next/link";
-import { PageAtmosphere } from "@/components/layout/PageAtmosphere";
 import { useCallback, useEffect, useState } from "react";
 
 import { ArrowRightIcon, SignalIcon } from "@/components/icons";
@@ -131,14 +130,13 @@ function OpsPageContent() {
   const anonymousNote = visibilityNote(detail);
 
   return (
-    <main id="main-content" className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col gap-5 bg-transparent px-4 py-10">
-      <PageAtmosphere plate="plate-night-window.webp" light="right" tone="cool" veil={0.66} />
-      <div className="relative -mx-4 -mt-10 mb-1 h-[176px] overflow-hidden">
-        <img src="/media/doc-paper-scan.webp" alt="" className="size-full object-cover opacity-[0.50] saturate-[0.62]" />
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(13,19,26,0.20)_0%,rgba(13,19,26,0.62)_58%,rgba(13,19,26,0.96)_100%)]" />
-        <div className="absolute inset-x-0 bottom-0 h-px bg-[linear-gradient(90deg,transparent,rgba(99,194,222,0.55),transparent)]" />
+    <div className="relative isolate min-h-dvh text-[var(--v-t1)]">
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10">
+        <div className="plate" style={{ backgroundImage: "url('/media/v24/plate-audit.jpg')" }} />
+        <div className="plate-scrim" />
       </div>
-      <header className="flex flex-col gap-2">
+      <main id="main-content" className="mx-auto flex min-h-dvh w-full max-w-[1248px] flex-col gap-6 px-6 py-10 lg:px-0">
+      <header className="flex flex-col gap-3 border-b border-[rgba(255,255,255,0.12)] pb-6">
         <Link
           href="/"
           className="inline-flex w-fit items-center gap-1 text-xs text-[color:var(--v-t3)] transition-colors hover:text-[color:var(--v-t2)]"
@@ -148,16 +146,16 @@ function OpsPageContent() {
         </Link>
         <div className="flex flex-wrap items-center gap-2">
           <SignalIcon size={22} className="text-[color:var(--v-teal-lit)]" />
-          <h1 className="text-xl font-semibold text-[color:var(--v-t1)]">运维健康</h1>
+          <h1 className="serif text-[34px] leading-[1.24] text-[color:var(--v-t1)]">运维健康</h1>
           <Badge
             text={overall ? STATUS_LABELS[overall] ?? overall : "读取中…"}
             tone={statusTone(overall)}
           />
-          <button type="button" onClick={() => void load()} disabled={busy} className="ml-auto min-h-[44px] rounded-lg border border-[color:var(--v-line)] px-3 text-[15px] text-[color:var(--v-t2)] disabled:opacity-70">
+          <button type="button" onClick={() => void load()} disabled={busy} className="ml-auto min-h-11 rounded-[2px] px-4 text-[13px] text-[color:var(--v-t3)] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.20)] hover:text-[color:var(--v-t1)] disabled:opacity-60">
             {busy ? "刷新中…" : "刷新"}
           </button>
         </div>
-        <p className="text-sm leading-6 text-[color:var(--v-t3)]">
+        <p className="max-w-[760px] text-[15px] leading-[1.78] text-[color:var(--v-t3)]">
           只读聚合 <code className="rounded bg-[rgba(0,0,0,0.36)] px-1 text-[15px]">GET /health/detail</code>
           ：Worker 存活、队列深度、存储用量、持久化与写触发、模型配置、报告质量与沙箱开关。
           未登录时只返回监控必需的脱敏子集。
@@ -260,7 +258,8 @@ function OpsPageContent() {
           <li>「报告里全是没来源的数字」→ 看报告质量 verdict 是否 frequent，必要时补证据。</li>
         </ol>
       </section>
-    </main>
+      </main>
+    </div>
   );
 }
 

@@ -47,15 +47,15 @@ export const TONE_BAR: Record<Tone, string> = {
 };
 
 export const BTN_PRIMARY =
-  "min-h-[44px] rounded-lg border border-[rgba(78,143,168,0.40)] bg-[rgba(48,107,127,0.20)] px-4 text-sm font-medium text-[color:var(--v-teal-lit)] transition-colors hover:bg-[rgba(48,107,127,0.30)] disabled:cursor-not-allowed disabled:opacity-70";
+  "min-h-11 rounded-[2px] bg-[#E08725] px-6 text-[15px] font-semibold text-[#1A1206] transition-colors duration-150 hover:bg-[#F2A852] disabled:cursor-not-allowed disabled:opacity-55";
 export const BTN_SECONDARY =
-  "min-h-[44px] rounded-lg border border-[color:var(--v-line-strong)] px-3 text-xs font-medium text-[color:var(--v-t2)] transition-colors hover:bg-[rgba(255,255,255,0.04)] disabled:cursor-not-allowed disabled:opacity-70";
+  "min-h-11 rounded-[2px] px-4 text-[13px] font-medium text-[color:var(--v-t3)] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.20)] transition-colors duration-150 hover:text-[color:var(--v-t1)] disabled:cursor-not-allowed disabled:opacity-60";
 export const BTN_AMBER =
-  "min-h-[44px] rounded-lg border border-[rgba(224,135,37,0.50)] px-3 text-xs font-medium text-[color:var(--v-amber-lit)] transition-colors hover:bg-[rgba(136,82,22,0.30)] disabled:cursor-not-allowed disabled:opacity-70";
+  "min-h-11 rounded-[2px] px-4 text-[13px] font-medium text-[color:var(--v-amber-lit)] shadow-[inset_0_0_0_1px_rgba(224,135,37,0.45)] transition-colors duration-150 hover:bg-[rgba(224,135,37,0.10)] disabled:cursor-not-allowed disabled:opacity-60";
 export const BTN_DANGER =
-  "min-h-[44px] rounded-lg border border-[rgba(140,58,49,0.60)] bg-[rgba(196,87,74,0.1)] px-3 text-xs font-medium text-[#e0a49c] transition-colors hover:bg-[rgba(196,87,74,0.12)] disabled:cursor-not-allowed disabled:opacity-70";
+  "min-h-11 rounded-[2px] px-4 text-[13px] font-medium text-[color:var(--v-danger)] shadow-[inset_0_0_0_1px_rgba(196,87,74,0.40)] transition-colors duration-150 hover:bg-[rgba(196,87,74,0.10)] disabled:cursor-not-allowed disabled:opacity-60";
 export const INPUT_CLASS =
-  "w-full rounded-lg border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.60)] px-2.5 py-2 text-xs text-[color:var(--v-t2)] outline-none transition-colors focus:border-[rgba(78,143,168,0.60)]";
+  "w-full min-h-11 rounded-none border-0 border-b border-[rgba(255,255,255,0.16)] bg-transparent px-0 py-2 text-[15px] text-[color:var(--v-t2)] outline-none transition-colors duration-150 hover:border-[rgba(255,255,255,0.28)] focus:border-[var(--v-amber-2)]";
 
 // --------------------------------------------------------------------------- //
 // 通用小组件
@@ -64,7 +64,7 @@ export const INPUT_CLASS =
 export function Badge({ text, tone = "zinc" }: { text: string; tone?: Tone }) {
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[15px] font-medium ${TONE_CHIP[tone]}`}
+      className={`inline-flex items-center rounded-[2px] border px-2 py-0.5 text-[13px] font-medium ${TONE_CHIP[tone]}`}
     >
       {text}
     </span>
@@ -86,7 +86,7 @@ export function Section({
   return (
     <section
       className={[
-        "border-t border-[color:var(--v-line-soft)] pt-4",
+        "border-t border-[rgba(255,255,255,0.12)] pt-6",
         sticky
           ? "sticky bottom-2 z-20 border-[color:var(--v-line-strong)] bg-[rgba(12,17,22,0.95)] shadow-[0_-10px_28px_-14px_rgba(0,0,0,0.9)] backdrop-blur"
           : "",
@@ -95,7 +95,7 @@ export function Section({
         .join(" ")}
     >
       <div className="mb-2 flex items-center gap-2">
-        <h3 className="text-xs font-semibold tracking-wide text-[color:var(--v-t3)]">{title}</h3>
+        <h3 className="mono text-[13px] tracking-[0.10em] text-[color:var(--v-t4)]">{title}</h3>
         {extra ? <div className="ml-auto flex items-center gap-2">{extra}</div> : null}
       </div>
       {children}

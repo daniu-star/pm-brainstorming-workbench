@@ -1,6 +1,5 @@
 "use client";
 
-import { PageAtmosphere } from "@/components/layout/PageAtmosphere";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
@@ -63,14 +62,17 @@ export default function PublicReportPage() {
   const finished = isAuditFinished(audit);
 
   return (
-    <div className="min-h-dvh bg-[var(--v-bg)]">
-      <PageAtmosphere plate="plate-paper-stack.webp" light="right" tone="amber" veil={0.68} />
-      <header className="sticky top-0 z-10 flex min-h-[56px] items-center gap-3 border-b border-[color:var(--v-line-soft)] bg-[rgba(12,17,22,0.92)] px-4 backdrop-blur">
+    <div className="relative isolate min-h-dvh text-[var(--v-t1)]">
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10">
+        <div className="plate" style={{ backgroundImage: "url('/media/v24/plate-report.jpg')" }} />
+        <div className="plate-scrim" />
+      </div>
+      <header className="sticky top-0 z-20 flex min-h-[72px] items-center gap-3 border-b border-[rgba(255,255,255,0.10)] bg-[rgba(6,9,13,0.86)] px-4 backdrop-blur-xl lg:px-10">
         <span className="flex h-[26px] w-[26px] items-center justify-center" aria-hidden>
           <BrandMark size={22} ink="amber" />
         </span>
         <span className="text-[13px] font-semibold text-[color:var(--v-t1)]">产品脑暴工作台</span>
-        <span className="rounded-full border border-[color:var(--v-line)] px-2 py-0.5 text-[13px] text-[color:var(--v-t3)]">
+        <span className="rounded-[2px] border border-[rgba(224,135,37,0.40)] px-2 py-0.5 text-[13px] text-[color:var(--v-amber-lit)]">
           公开报告 · 只读
         </span>
         <Link
@@ -81,7 +83,7 @@ export default function PublicReportPage() {
         </Link>
       </header>
 
-      <main className="mx-auto w-full max-w-[900px] px-4 py-6">
+      <main className="mx-auto w-full max-w-[880px] px-6 py-10 lg:px-0">
         {loading ? (
           <div className="rounded-[4px] bg-[rgba(255,255,255,0.028)] p-6 text-sm text-[color:var(--v-t3)]">
             正在读取报告…
@@ -97,7 +99,7 @@ export default function PublicReportPage() {
             </p>
             <Link
               href="/"
-              className="mt-4 inline-flex min-h-[44px] items-center rounded-lg bg-[rgba(143,201,219,0.90)] px-4 text-sm font-medium text-[var(--v-bg)] hover:bg-[var(--v-teal)]"
+              className="v-btn v-btn-solid mt-6"
             >
               去产品首页
             </Link>
