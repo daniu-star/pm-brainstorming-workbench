@@ -110,10 +110,11 @@ export default function LandingPage() {
     <div className="relative isolate flex min-h-[900px] flex-col overflow-hidden text-[var(--v-t1)]">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
         <div className="plate" style={{ backgroundImage: "url('/media/v24/plate-landing.jpg')" }} />
+        <div className="absolute inset-x-0 top-0 h-[220px] bg-[linear-gradient(180deg,rgba(6,9,13,0.92),rgba(6,9,13,0.55)_58%,transparent)]" />
         {/* 光点只留在版心之外：压字的散景就是把照片读成模板的原因 */}
         <div className="bokeh" style={{ opacity: 0.55 }}>
-          <i className="cool" style={{ width: 96, height: 96, left: "97%", top: "6%", opacity: 0.5 }} />
-          <i className="warm" style={{ width: 84, height: 84, left: "99%", top: "86%", opacity: 0.46 }} />
+          <i className="cool" style={{ width: 72, height: 72, left: "96%", top: "4%", opacity: 0.28 }} />
+          <i className="warm" style={{ width: 64, height: 64, left: "97%", top: "88%", opacity: 0.26 }} />
           <i className="warm" style={{ width: 60, height: 60, left: "-2%", top: "94%", opacity: 0.4 }} />
         </div>
       </div>
@@ -132,7 +133,7 @@ export default function LandingPage() {
             <p className="mt-6 max-w-[460px] text-[17px] leading-[1.75] text-[var(--v-t3)]">
               八位角色各持立场，审计官逐题要证据。
             </p>
-            <dl className="mt-8 flex items-stretch gap-10 border-t border-[rgba(255,255,255,0.10)] pt-6">
+            <dl className="mt-10 flex items-stretch gap-10 border-t border-[rgba(255,255,255,0.10)] pt-7">
               {[
                 ["08", "常驻席位"],
                 ["06", "审计维度"],
@@ -147,7 +148,7 @@ export default function LandingPage() {
 
             <form
               id="start"
-              className="mt-9 scroll-mt-24 lg:absolute lg:left-0 lg:top-[452px] lg:mt-0 lg:w-[588px]"
+              className="mt-9 scroll-mt-24 lg:absolute lg:left-0 lg:top-[404px] lg:mt-0 lg:w-[588px]"
               onSubmit={(event) => {
                 event.preventDefault();
                 void handleCreate();
@@ -279,7 +280,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <footer data-reveal data-reveal-step={2} className="mx-auto flex w-full max-w-[1248px] shrink-0 items-center justify-between border-t border-[rgba(255,255,255,0.10)] px-6 pb-10 pt-6 lg:h-[94px] lg:px-0 lg:pb-0">
+      <footer data-reveal data-reveal-step={2} className="mx-auto flex w-full max-w-[1248px] shrink-0 items-center justify-between border-t border-[rgba(255,255,255,0.10)] px-6 pb-10 pt-6 lg:h-[94px] lg:px-1 lg:pb-0">
         <span className="text-[13px] leading-[1.4] text-[var(--v-t4)]">产品脑暴工作台</span>
         <span className="text-[13px] leading-[1.4] text-[var(--v-t4)]">
           六维全部覆盖，才允许结束审计

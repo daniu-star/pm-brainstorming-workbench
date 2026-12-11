@@ -52,7 +52,7 @@ export function StartLoopBar({
   const form = validateStartForm({ scope, maxRounds, targetScore, focus });
 
   return (
-    <div className="max-w-[640px]">
+    <div className="w-full">
     <Section
       title="启动闭环工作室"
       extra={<Badge text="五阶段 × 多轮" />}
@@ -78,7 +78,7 @@ export function StartLoopBar({
               <option value="mvp">{SCOPE_LABELS.mvp}</option>
               <option value="optimize">{SCOPE_LABELS.optimize}</option>
             </select>
-            <span aria-hidden className="pointer-events-none absolute bottom-2.5 right-0 text-[13px] text-[color:var(--v-t4)]">⌄</span>
+            <span aria-hidden className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 text-[13px] leading-none text-[color:var(--v-t4)]">⌄</span>
           </div>
         </label>
         <label className="block">
@@ -106,8 +106,8 @@ export function StartLoopBar({
           />
         </label>
         <div>
-          <p className="mb-1 block text-[15px] text-[color:var(--v-t3)]">生效参数</p>
-          <p className="text-[15px] leading-[1.7] text-[color:var(--v-t2)]">
+          <p className="block text-[15px] text-[color:var(--v-t3)]">生效参数</p>
+          <p className="mt-1 text-[15px] leading-[1.7] text-[color:var(--v-t2)]">
             {SCOPE_LABELS[form.scope]} · 最多 {form.max_rounds} 轮 · 目标 {form.target_score} 分
           </p>
         </div>

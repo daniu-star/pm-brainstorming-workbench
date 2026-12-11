@@ -22,8 +22,8 @@ export default function LlmSettingsPage() {
           <ArrowRightIcon size={14} className="rotate-180" />
           返回工作台
         </Link>
-        <div className="flex items-center gap-2">
-          <ShieldIcon size={22} className="text-[color:var(--v-teal-lit)]" />
+        <div className="flex items-start gap-3">
+          <ShieldIcon size={28} className="mt-1 shrink-0 text-[color:var(--v-teal-lit)]" />
           <h1 className="serif text-[34px] leading-[1.24] text-[color:var(--v-t1)]">模型 API 设置</h1>
         </div>
         <p className="text-sm leading-6 text-[color:var(--v-t3)]">
@@ -32,7 +32,7 @@ export default function LlmSettingsPage() {
         </p>
       </header>
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,760px)_minmax(0,400px)] lg:items-start lg:gap-x-14">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,720px)_minmax(0,380px)] lg:items-start lg:gap-x-20">
         <section className="border-t border-[rgba(255,255,255,0.14)] pt-8">
           <h2 className="text-[17px] leading-[1.5] text-[color:var(--v-t1)]">填写接口</h2>
           <p className="mt-1.5 text-[13px] leading-[1.7] text-[color:var(--v-t3)]">三项都要填全，保存后会自动跑一次极小请求验证连通。</p>
@@ -41,7 +41,7 @@ export default function LlmSettingsPage() {
           </div>
         </section>
 
-        <aside className="flex flex-col gap-6 lg:sticky lg:top-24 lg:pt-0">
+        <aside className="flex flex-col gap-6 lg:sticky lg:top-24 lg:pt-2">
           <QuotaMeter />
         </aside>
       </div>

@@ -317,18 +317,18 @@ h3 {
   width: 100%;
   min-height: 44px;
   padding: 10px 14px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid var(--v-line);
+  background: rgba(8, 11, 16, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: var(--r-md);
   color: var(--v-t1);
   font-size: var(--fs-body);
   transition: border-color var(--d-fast) var(--ease-out), background var(--d-fast) var(--ease-out);
 }
 .v-field::placeholder {
-  color: var(--v-t4);
+  color: rgba(246, 242, 234, 0.52);
 }
 .v-field:hover {
-  border-color: var(--v-line-strong);
+  border-color: rgba(255, 255, 255, 0.34);
 }
 .v-field:focus {
   outline: none;
@@ -854,18 +854,18 @@ html::before {
 .v-field {
   display: block;
   width: 100%;
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(8, 11, 16, 0.58);
   border: 0;
   border-radius: var(--r-md);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.10);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24);
   color: var(--v-t1);
   font-size: 15px;
   line-height: 1.6;
   padding: 14px 16px;
   transition: box-shadow var(--m-2) var(--ease-out), background var(--m-2) var(--ease-out);
 }
-.v-field::placeholder { color: rgba(246, 242, 234, 0.40); }
-.v-field:hover { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18); }
+.v-field::placeholder { color: rgba(246, 242, 234, 0.54); }
+.v-field:hover { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.36); }
 .v-field:focus { outline: 0; background: rgba(255, 255, 255, 0.05); box-shadow: inset 0 0 0 1px rgba(240, 177, 115, 0.62); }
 
 .v-rule { height: 1px; background: rgba(255, 255, 255, 0.10); border: 0; }

@@ -1,6 +1,5 @@
 "use client";
 
-import { StageTrack } from "@/components/layout/StageTrack";
 import { DimensionRail } from "@/components/audit/DimensionRail";
 
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
@@ -555,7 +554,7 @@ function AuditPageContent() {
         />
       </div>
       <header className="sticky top-0 z-20 border-b border-[rgba(255,255,255,0.10)] bg-[rgba(6,9,13,0.86)] backdrop-blur-xl">
-        <div className="mx-auto flex min-h-[72px] w-full max-w-[1248px] flex-wrap items-center gap-3 px-6 lg:px-0">
+        <div className="mx-auto flex min-h-[72px] w-full max-w-[1248px] items-center gap-5 px-6 lg:px-0">
         <Link
           href={sessionIdParam ? `/session/${sessionIdParam}` : "/"}
           className="inline-flex min-h-11 shrink-0 items-center text-[13px] text-[color:var(--v-t3)] underline-offset-2 hover:text-[color:var(--v-t2)] hover:underline"
@@ -565,9 +564,6 @@ function AuditPageContent() {
         <div className="flex items-center gap-2">
           <ShieldIcon className="h-4 w-4 text-[color:var(--v-teal-lit)]" />
           <h1 className="text-sm font-semibold text-[color:var(--v-t1)]">专家审计</h1>
-        </div>
-        <div className="hidden min-w-0 max-w-[430px] flex-1 md:block">
-          <StageTrack current={3} className="max-w-[430px]" />
         </div>
         {v2Phase === "audit_completed" && sessionIdParam ? (
           <Link
@@ -580,7 +576,7 @@ function AuditPageContent() {
         {finished && sessionIdParam ? (
           <Link
             href={`/session/${sessionIdParam}/report`}
-            className="inline-flex min-h-11 shrink-0 items-center rounded-[8px] bg-[var(--v-amber-2)] px-4 text-[15px] font-semibold text-[#1a1206] hover:bg-[#f2a852]"
+            className="v-btn v-btn-line min-h-11 shrink-0 px-4 text-[15px]"
           >
             在报告页打开 →
           </Link>
@@ -680,12 +676,12 @@ function AuditPageContent() {
                   onRetry={handleRetryFailedAudit}
                   disabled={isStreaming}
                 />
-                <details className="solid relative max-w-[880px] px-8 py-6">
+                <details open className="solid relative max-w-[880px] px-8 py-6">
                   <summary className="flex cursor-pointer list-none items-baseline justify-between gap-4 [&::-webkit-details-marker]:hidden">
                     <span className="mono text-[12px] tracking-[0.14em] text-[var(--v-amber)]">
                       AUDIT COMPLETE
                     </span>
-                    <span className="text-[13px] text-[var(--v-t4)]">展开完整报告</span>
+                    <span className="text-[13px] text-[var(--v-t4)]">收起完整报告</span>
                   </summary>
                   <h2 className="serif mt-4 text-[24px] leading-[1.3] text-[var(--v-t1)]">
                     六维结果已生成。
@@ -693,25 +689,6 @@ function AuditPageContent() {
                   <p className="mt-3 max-w-[560px] text-[15px] leading-[1.7] text-[var(--v-t3)]">
                     判据、缺口与出处都在下面，可以导出，也可以生成 30 天有效的公开链接。
                   </p>
-                  <div className="mt-6 flex flex-wrap items-center gap-3">
-                    <Link
-                      href={`/session/${sessionIdParam ?? ""}/report`}
-                      className="v-btn v-btn-solid"
-                    >
-                      在报告页打开
-                      <span aria-hidden="true">→</span>
-                    </Link>
-                    {canRestart ? (
-                      <button
-                        type="button"
-                        onClick={() => void handleStartAudit()}
-                        disabled={starting || isStreaming}
-                        className="v-btn v-btn-line"
-                      >
-                        {starting ? "重新审计中…" : "重新审计"}
-                      </button>
-                    ) : null}
-                  </div>
                   <div className="mt-8 border-t border-[rgba(255,255,255,0.10)] pt-8">
                     <ReportView
                       audit={audit}
@@ -885,7 +862,7 @@ function AuditPageContent() {
         )}
         </div>
 
-        <aside className="sticky top-[84px] hidden max-h-[calc(100vh-104px)] w-[300px] shrink-0 overflow-y-auto border-l border-[color:var(--v-line-soft)] pl-8 pb-8 lg:block">
+        <aside className="sticky top-[84px] hidden max-h-[calc(100vh-104px)] w-[300px] shrink-0 overflow-y-auto rounded-[12px] border-l border-[color:var(--v-line-soft)] bg-[rgba(6,9,13,0.74)] pb-8 pl-8 pr-5 pt-5 lg:block">
           <DimensionRail audit={audit} />
           {audit ? (
             <>

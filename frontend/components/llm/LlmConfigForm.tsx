@@ -215,19 +215,19 @@ export function LlmConfigForm({ onSaved }: LlmConfigFormProps) {
         <input
           aria-label="关闭推理模型的思考过程"
           type="checkbox"
-          className="h-4 w-4 shrink-0 cursor-pointer appearance-none rounded-[3px] border border-[rgba(255,255,255,0.28)] bg-transparent checked:border-[var(--v-amber-2)] checked:bg-[var(--v-amber-2)]"
+          className="h-4 w-4 shrink-0 cursor-pointer accent-[var(--v-amber-2)]"
           checked={disableReasoning}
           onChange={(event) => setDisableReasoning(event.target.checked)}
         />
         关闭推理型模型的思考过程（DeepSeek 等推理模型建议勾选，否则结构化输出可能被思考内容挤断）
       </label>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
         <button type="submit" disabled={busy || view === null} className="v-btn v-btn-paper min-h-11 rounded-[2px] px-6">
           {busy ? "处理中…" : "保存并测试"}
         </button>
         {configured && (
-          <button type="button" onClick={() => void clear()} disabled={busy} className="min-h-11 px-1 text-[13px] text-[color:var(--v-t4)] transition-colors hover:text-[#e0a49c] disabled:opacity-60">
+          <button type="button" onClick={() => void clear()} disabled={busy} className="min-h-11 px-1 text-[13px] text-[#e6b0a7] underline decoration-[rgba(230,176,167,0.45)] underline-offset-[6px] transition-colors hover:text-[#f5c9c2] disabled:opacity-60">
             清除配置
           </button>
         )}

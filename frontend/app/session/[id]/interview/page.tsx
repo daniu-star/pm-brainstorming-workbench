@@ -148,6 +148,7 @@ function InterviewContent() {
         <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10">
           <div className="plate" style={{ backgroundImage: "url('/media/v24/plate-audit.jpg')" }} />
           <div className="plate-scrim" />
+          <div className="absolute inset-0 bg-[radial-gradient(900px_620px_at_0%_0%,rgba(6,9,13,0.88),transparent_64%)]" />
         </div>
         <div className="max-w-[420px]">
           <p className="mono text-[13px] tracking-[0.14em] text-[var(--v-amber)]">INTERVIEW</p>
@@ -166,6 +167,7 @@ function InterviewContent() {
         <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10">
           <div className="plate" style={{ backgroundImage: "url('/media/v24/plate-audit.jpg')" }} />
           <div className="plate-scrim" />
+          <div className="absolute inset-0 bg-[radial-gradient(900px_620px_at_0%_0%,rgba(6,9,13,0.88),transparent_64%)]" />
         </div>
         <div className="mx-auto max-w-[620px]">
           <div className="glass glass--text rounded-[4px] p-8 sm:p-10">

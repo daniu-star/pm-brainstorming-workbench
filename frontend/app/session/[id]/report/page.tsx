@@ -63,11 +63,12 @@ export default function ReportPage() {
     <div className="relative isolate min-h-dvh text-[var(--v-t1)]">
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10">
         <div className="plate" data-plate="report" style={{ backgroundImage: "url('/media/v24/plate-workbench.jpg')" }} />
+        <div className="absolute inset-0 bg-[radial-gradient(720px_520px_at_82%_86%,rgba(6,9,13,0.88),transparent_68%)]" />
         <div
           className="absolute inset-0"
           style={{ background: "linear-gradient(180deg, rgba(10,12,16,0.82) 0%, rgba(10,12,16,0.80) 62%, rgba(8,10,13,0.88) 100%)" }}
         />
-        <div className="bokeh" style={{ opacity: 0.34 }}>
+        <div className="bokeh" style={{ opacity: 0.18 }}>
           <i className="lg warm" style={{ width: 200, height: 200, left: "2%", top: "8%" }} />
         </div>
       </div>

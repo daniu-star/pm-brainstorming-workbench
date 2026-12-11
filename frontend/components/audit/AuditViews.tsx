@@ -194,11 +194,23 @@ export function ReportView({
               </div>
               <div>
                 <dt className="mono text-[12px] tracking-[0.10em] text-[var(--v-t4)]">缺口</dt>
-                <dd className="num mt-2 text-[24px] leading-none text-[color:var(--v-amber-lit)]">{gapCount}</dd>
+                <dd
+                  className={`num mt-2 text-[24px] leading-none ${
+                    gapCount > 0 ? "text-[color:var(--v-danger)]" : "text-[color:var(--v-t3)]"
+                  }`}
+                >
+                  {gapCount}
+                </dd>
               </div>
               <div>
                 <dt className="mono text-[12px] tracking-[0.10em] text-[var(--v-t4)]">待补</dt>
-                <dd className="num mt-2 text-[24px] leading-none text-[color:var(--v-teal-lit)]">{pendingCount}</dd>
+                <dd
+                  className={`num mt-2 text-[24px] leading-none ${
+                    pendingCount > 0 ? "text-[color:var(--v-amber-lit)]" : "text-[color:var(--v-t3)]"
+                  }`}
+                >
+                  {pendingCount}
+                </dd>
               </div>
               <div>
                 <dt className="mono text-[12px] tracking-[0.10em] text-[var(--v-t4)]">未讨论</dt>
@@ -224,7 +236,7 @@ export function ReportView({
       {report && !cancelled ? (
         <div className="flex flex-wrap items-center gap-2">
           {(["md", "json"] as const).map((format) => (
-            <button type="button" key={format} disabled={exporting !== null} onClick={() => { setExporting(format); try { const name = downloadAuditReport(report, audit, format); toast.success(`已导出 ${name}`); } catch (err) { toast.error(err instanceof Error ? err.message : "导出失败"); } finally { setExporting(null); } }} className="inline-flex min-h-11 items-center px-1 text-[13px] text-[color:var(--v-t3)] underline decoration-[rgba(255,255,255,0.22)] underline-offset-[6px] transition-colors hover:text-[color:var(--v-t1)] disabled:cursor-not-allowed disabled:opacity-60">
+            <button type="button" key={format} disabled={exporting !== null} onClick={() => { setExporting(format); try { const name = downloadAuditReport(report, audit, format); toast.success(`已导出 ${name}`); } catch (err) { toast.error(err instanceof Error ? err.message : "导出失败"); } finally { setExporting(null); } }} className="v-btn v-btn-line min-h-11 px-4 text-[13px] disabled:cursor-not-allowed disabled:opacity-60">
               {exporting === format
                 ? "导出中…"
                 : format === "md"
@@ -239,11 +251,11 @@ export function ReportView({
       ) : null}
 
       {onRestart && !readOnly ? (
-        <div className="flex flex-wrap items-center gap-2">
-          <button type="button" onClick={onRestart} disabled={restarting} className="min-h-[44px] rounded-lg border border-[rgba(78,143,168,0.40)] bg-[rgba(48,107,127,0.20)] px-3 text-xs font-medium text-[color:var(--v-teal-lit)] transition-colors hover:bg-[rgba(48,107,127,0.30)] disabled:cursor-not-allowed disabled:opacity-70">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <button type="button" onClick={onRestart} disabled={restarting} className="v-btn v-btn-line min-h-11 px-5 text-[15px] disabled:cursor-not-allowed disabled:opacity-70">
             {restarting ? "启动中…" : "重新审计"}
           </button>
-          <span className="text-[15px] text-[color:var(--v-t3)]">基于当前产品版本重新发起一轮审计</span>
+          <span className="text-[13px] leading-[1.6] text-[color:var(--v-t4)]">基于当前产品版本重新发起一轮审计</span>
         </div>
       ) : null}
 
@@ -323,7 +335,7 @@ export function ReportView({
             {report.dimensionStates.length === 0 ? (
               <div className="text-sm text-[color:var(--v-t3)]">{NOT_GENERATED}</div>
             ) : (
-              <div className="grid grid-cols-1 gap-x-10 sm:grid-cols-2" data-hover-group>
+              <div className="grid grid-cols-1" data-hover-group>
                 {report.dimensionStates.map((dimension) => (
                   <div
                     key={dimension.key}

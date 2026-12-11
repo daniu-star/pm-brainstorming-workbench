@@ -26,11 +26,10 @@ function LoginShell() {
     <div className="relative isolate min-h-dvh overflow-hidden text-[var(--v-t1)]">
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10">
         <div className="plate" style={{ backgroundImage: "url('/media/v24/plate-login.jpg')" }} />
-        <div className="bokeh" style={{ opacity: 0.85 }}>
-          <i className="lg warm" style={{ width: 260, height: 260, left: "4%", top: "10%" }} />
-          <i style={{ width: 12, height: 12, left: "28%", top: "32%" }} />
+        <div className="bokeh" style={{ opacity: 0.62 }}>
+          <i className="lg warm" style={{ width: 260, height: 260, left: "4%", top: "52%" }} />
+          <i style={{ width: 12, height: 12, left: "30%", top: "22%" }} />
           <i className="warm" style={{ width: 18, height: 18, left: "18%", top: "68%" }} />
-          <i className="lg cool" style={{ width: 200, height: 200, right: "6%", bottom: "8%" }} />
           <i className="cool" style={{ width: 11, height: 11, right: "24%", top: "26%" }} />
         </div>
       </div>
@@ -47,7 +46,7 @@ function LoginShell() {
 
       <main id="main-content" className="mx-auto grid w-full max-w-[1248px] items-center gap-12 px-6 pb-16 pt-[92px] lg:grid-cols-[600px_392px] lg:justify-start lg:gap-[144px] lg:px-0 lg:pb-0">
         <section className="hidden max-w-[664px] lg:block">
-          <p className="mono text-[12px] tracking-[0.16em] text-[var(--v-amber)]">
+          <p className="mono w-fit rounded-[2px] bg-[rgba(6,9,13,0.72)] px-2 py-1 text-[12px] tracking-[0.16em] text-[var(--v-amber-lit)]">
             PM BRAINSTORM · 决策台
           </p>
           <h1 className="serif mt-6 text-[52px] leading-[1.14] tracking-[-0.01em] text-[var(--v-t1)]">

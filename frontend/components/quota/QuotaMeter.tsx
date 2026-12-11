@@ -64,8 +64,8 @@ export function QuotaMeter() {
 
       {view && summary ? (
         <>
-          <p className="mt-2 text-[13px] text-[color:var(--v-t3)]">
-            按最近 {view.window_hours} 小时滚动统计（token 与调用次数都算），到点自动恢复。
+          <p className="mt-2 text-[13px] leading-[1.7] text-balance text-[color:var(--v-t3)]">
+            按最近 {view.window_hours} 小时滚动统计，token 与调用次数都计入，到点自动恢复。
           </p>
 
           <div className="mt-4 space-y-3">

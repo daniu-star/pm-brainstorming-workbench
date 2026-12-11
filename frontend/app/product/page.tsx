@@ -77,6 +77,19 @@ export default function ProductPage() {
                 看它怎么跑一遍
               </a>
             </div>
+            <dl className="mt-10 grid grid-cols-3 gap-6 border-t border-[rgba(255,255,255,0.12)] pt-6">
+              {[
+                ["08", "常驻席位", "从产品到测试，每个席位带自己的立场与禁区"],
+                ["06", "审计维度", "逐题质询，答不上来的维度如实记为未覆盖"],
+                ["01", "份可带走报告", "结论保留出处，公开链接 30 天后失效"],
+              ].map(([num, label, note]) => (
+                <div key={label}>
+                  <dt className="mono text-[24px] leading-none text-[color:var(--v-amber)]">{num}</dt>
+                  <dd className="mt-2 text-[15px] text-[color:var(--v-t2)]">{label}</dd>
+                  <dd className="mt-1 text-[13px] leading-[1.65] text-[color:var(--v-t4)]">{note}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
 
           <div className="glass glass--text glass--warm px-8 py-7" data-reveal style={{ "--reveal-delay": "1" } as React.CSSProperties}>
@@ -98,7 +111,19 @@ export default function ProductPage() {
                     className="grid grid-cols-[92px_62px_1fr] items-baseline gap-3 py-3 transition-opacity duration-150"
                   >
                     <span className="text-[13px] text-[color:var(--v-t1)]">{name}</span>
-                    <span className="text-[13px] text-[color:var(--v-t3)]">{state}</span>
+                    <span
+                      className={
+                        state === "已完成"
+                          ? "text-[13px] text-[color:var(--v-teal)]"
+                          : state === "存在缺口"
+                            ? "text-[13px] text-[color:var(--v-danger)]"
+                            : state === "待补"
+                              ? "text-[13px] text-[color:var(--v-amber)]"
+                              : "text-[13px] text-[color:var(--v-t4)]"
+                      }
+                    >
+                      {state}
+                    </span>
                     <span className="text-[13px] leading-[1.6] text-[color:var(--v-t3)]">{note}</span>
                   </div>
                 </li>

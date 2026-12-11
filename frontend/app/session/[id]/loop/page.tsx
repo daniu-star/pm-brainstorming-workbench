@@ -426,7 +426,8 @@ function LoopPageContent() {
         <div className="plate" style={{ backgroundImage: "url('/media/v24/plate-report.jpg')" }} />
         <div className="plate-scrim" />
       </div>
-      <header className="sticky top-0 z-20 flex min-h-[72px] items-center gap-4 border-b border-[rgba(255,255,255,0.10)] bg-[rgba(6,9,13,0.86)] backdrop-blur-xl">
+      <header className="sticky top-0 z-20 border-b border-[rgba(255,255,255,0.10)] bg-[rgba(6,9,13,0.86)] backdrop-blur-xl">
+        <div className="mx-auto flex min-h-[72px] w-full max-w-[1248px] items-center gap-4 px-6 lg:px-0">
         <Link
           href={sessionId ? `/session/${sessionId}` : "/"}
           className="inline-flex min-h-11 items-center text-[13px] text-[color:var(--v-t4)] transition-colors duration-150 hover:text-[color:var(--v-t1)]"
@@ -455,10 +456,12 @@ function LoopPageContent() {
           {refreshing ? <Spinner /> : null}
           刷新
         </button>
+        </div>
       </header>
 
-      <main id="main-content" className="mx-auto w-full max-w-[1248px] space-y-8 px-6 py-10 lg:px-0">
-        <div className="max-w-[760px] border-t border-[rgba(255,255,255,0.12)] pt-6">
+      <main id="main-content" className="relative mx-auto w-full max-w-[928px] space-y-8 px-6 pb-16 pt-8">
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 -inset-y-6 -z-10 bg-[linear-gradient(180deg,rgba(6,9,13,0.88),rgba(6,9,13,0.72)_46%,rgba(6,9,13,0.86))]" />
+        <div>
           <span className="mono text-[13px] tracking-[0.14em] text-[var(--v-amber)]">CLOSED LOOP · 05</span>
           <h2 className="serif mt-3 text-[34px] leading-[1.24]">五阶段推进，产物逐轮落地</h2>
           <p className="mt-3 text-[15px] leading-[1.78] text-[var(--v-t3)]">
@@ -609,7 +612,7 @@ function LoopPageContent() {
           </>
         ) : null}
 
-        <p className="pt-1 text-center text-[15px] text-[color:var(--v-dim)]">
+        <p className="border-t border-[rgba(255,255,255,0.08)] pt-5 text-[13px] text-[color:var(--v-t4)]">
           闭环工作室 · 五阶段推进 · 每轮产物均标注是否需人工落地
         </p>
       </main>
