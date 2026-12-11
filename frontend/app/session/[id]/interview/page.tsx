@@ -1,12 +1,11 @@
 "use client";
 
-import { PageAtmosphere } from "@/components/layout/PageAtmosphere";
 import { useCallback, useEffect, useRef, useState, Suspense } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useSessionStore } from "@/store/sessionStore";
 import { InterviewView } from "@/components/interview/InterviewView";
 import { HistoryDrawer } from "@/components/HistoryDrawer";
-import { BrainIcon, ShieldIcon, VideoIcon } from "@/components/icons";
+import { ShieldIcon, VideoIcon } from "@/components/icons";
 import { downloadBlob } from "@/lib/proctor-gaze/exportGazeFile";
 import type { ProctorSession } from "@/lib/proctor-gaze/types";
 
@@ -134,15 +133,10 @@ function InterviewContent() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[var(--v-bg)] bg-mesh bg-grid">
-        <div className="text-center">
-          <div className="mb-6 flex justify-center">
-            <BrainIcon size={48} className="text-[rgba(196,87,74,1)] animate-pulse" />
-          </div>
-          <div className="text-[color:var(--v-t2)] text-lg font-medium mb-2">准备面试...</div>
-          <div className="mt-4 w-48 h-1 bg-[rgba(255,255,255,0.06)] rounded-full mx-auto overflow-hidden">
-            <div className="h-full bg-[rgba(196,87,74,0.50)] rounded-full animate-pulse" style={{ width: "60%" }} />
-          </div>
+      <div className="flex min-h-dvh items-center justify-center">
+        <div className="flex items-center gap-3 text-[15px] text-[var(--v-t3)]">
+          <div className="h-4 w-4 animate-spin rounded-full border-2 border-[rgba(255,255,255,0.16)] border-t-[var(--v-amber-2)]" />
+          正在准备面试…
         </div>
       </div>
     );
@@ -150,13 +144,16 @@ function InterviewContent() {
 
   if (loadError) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[var(--v-bg)] bg-mesh bg-grid">
-        <div className="text-center max-w-md">
-          <div className="text-[color:var(--v-danger)] text-lg font-semibold mb-2">加载失败</div>
-          <div className="text-[color:var(--v-t3)] text-sm mb-4">{loadError}</div>
-          <a href="/" className="text-[color:var(--v-teal-lit)] hover:text-[color:var(--v-teal-lit)] text-sm underline">
-            返回首页
-          </a>
+      <div className="relative isolate flex min-h-dvh items-center justify-center px-6">
+        <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10">
+          <div className="plate" style={{ backgroundImage: "url('/media/v24/plate-audit.jpg')" }} />
+          <div className="plate-scrim" />
+        </div>
+        <div className="max-w-[420px]">
+          <p className="mono text-[13px] tracking-[0.14em] text-[var(--v-amber)]">INTERVIEW</p>
+          <h1 className="serif mt-3 text-[34px] leading-[1.24]">面试页没有加载起来</h1>
+          <p className="mt-3 text-[15px] leading-[1.78] text-[var(--v-t3)]">{loadError}</p>
+          <a href="/" className="v-btn v-btn-line mt-6 inline-flex">返回首页</a>
         </div>
       </div>
     );
@@ -165,25 +162,28 @@ function InterviewContent() {
   // B007：未做出同意选择前，先渲染告知卡片（预览模式/无会话除外）
   if (!consent && !isPreview && consentChecked && sessionId) {
     return (
-      <div className="min-h-screen bg-[var(--v-bg)] bg-mesh bg-grid px-4 py-10">
-        <PageAtmosphere plate="plate-typewriter.webp" light="left" tone="amber" veil={0.66} />
-        <div className="mx-auto max-w-lg">
-          <div className="rounded-[4px] border border-white/10 bg-[#0b1118] p-6 shadow-2xl sm:p-8">
-            <div className="mb-5 flex items-center gap-3">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-[4px] border border-[rgba(84,217,234,0.20)] bg-[rgba(78,143,168,0.1)] text-[color:var(--v-teal-lit)]">
+      <div className="relative isolate min-h-dvh px-6 py-16">
+        <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10">
+          <div className="plate" style={{ backgroundImage: "url('/media/v24/plate-audit.jpg')" }} />
+          <div className="plate-scrim" />
+        </div>
+        <div className="mx-auto max-w-[620px]">
+          <div className="glass glass--text rounded-[4px] p-8 sm:p-10">
+            <div className="mb-6 flex items-center gap-4">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-[6px] bg-[rgba(224,135,37,0.14)] text-[color:var(--v-amber-lit)]">
                 <VideoIcon size={20} />
               </span>
               <div>
-                <h1 className="text-base font-semibold text-[color:var(--v-t1)]">面试监考告知与同意</h1>
-                <p className="mt-0.5 text-[15px] text-[color:var(--v-t3)]">开始前请阅读以下说明</p>
+                <h1 className="serif text-[24px] leading-[1.24] text-[color:var(--v-t1)]">面试监考告知与同意</h1>
+                <p className="mt-1 text-[13px] text-[color:var(--v-t3)]">开始前读完这三段</p>
               </div>
             </div>
 
-            <div className="space-y-3 text-xs leading-5 text-[color:var(--v-t2)]">
+            <div className="space-y-4 border-t border-[rgba(255,255,255,0.12)] pt-5 text-[15px] leading-[1.78] text-[color:var(--v-t2)]">
               <p>
                 为辅助产品方案审计，你可以选择开启摄像头面试。开启后，将在你的浏览器本地分析以下信息：
               </p>
-              <ul className="space-y-1.5 rounded-lg border border-white/10 bg-[rgba(0,0,0,0.2)] px-3.5 py-3 text-[color:var(--v-t3)]">
+              <ul className="space-y-1.5 border-t border-[rgba(255,255,255,0.08)] pt-3 text-[13px] leading-[1.8] text-[color:var(--v-t3)]">
                 <li>· 人脸关键点（478 点，用于检测是否有人脸、是否多人入镜）</li>
                 <li>· 头部姿态（俯仰 / 偏转角度）</li>
                 <li>· 视线方向（基于虹膜位置的视线偏离估计）</li>
@@ -197,11 +197,11 @@ function InterviewContent() {
               <p className="text-[color:var(--v-t3)]">不同意开启摄像头也可继续仅文字面试，不影响审计流程。</p>
             </div>
 
-            <div className="mt-6 flex flex-col gap-2.5">
-              <button type="button" onClick={() => chooseConsent("camera")} className="min-h-[44px] rounded-[4px] bg-[var(--v-teal)] px-4 py-2.5 text-sm font-semibold text-[#031014] transition-colors hover:bg-[rgba(143,201,219,1)]">
+            <div className="mt-8 flex flex-col gap-3">
+              <button type="button" onClick={() => chooseConsent("camera")} className="v-btn v-btn-paper w-full rounded-[2px]">
                 同意并开启摄像头面试
               </button>
-              <button type="button" onClick={() => chooseConsent("text")} className="min-h-[44px] rounded-[4px] border border-white/10 px-4 py-2.5 text-sm text-[color:var(--v-t2)] transition-colors hover:border-white/20 hover:text-[color:var(--v-t1)]">
+              <button type="button" onClick={() => chooseConsent("text")} className="v-btn v-btn-line w-full rounded-[2px]">
                 仅文字面试（不开摄像头）
               </button>
             </div>
@@ -228,8 +228,8 @@ export default function InterviewPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-[var(--v-bg)] bg-mesh bg-grid">
-          <div className="w-10 h-10 border-2 border-[rgba(196,87,74,0.3)] border-t-red-500 rounded-full animate-spin" />
+        <div className="flex min-h-dvh items-center justify-center">
+          <div className="h-9 w-9 animate-spin rounded-full border-2 border-[rgba(255,255,255,0.14)] border-t-[var(--v-amber-2)]" />
         </div>
       }
     >

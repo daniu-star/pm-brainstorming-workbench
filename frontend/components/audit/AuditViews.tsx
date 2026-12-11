@@ -175,8 +175,8 @@ export function ReportView({
         >
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="min-w-0">
-              <span className="label text-[color:var(--v-amber)]">六维审计结论</span>
-              <p className="mt-1 text-[24px] font-semibold leading-[1.32] text-[color:var(--v-t1)]">
+              <span className="mono text-[13px] tracking-[0.14em] text-[var(--v-amber)]">六维审计结论</span>
+              <p className="serif mt-3 text-[34px] leading-[1.24] text-[color:var(--v-t1)]">
                 {gapCount > 0
                   ? `六维里 ${supportedCount} 维有证据支撑，${gapCount} 维存在缺口`
                   : pendingCount + notDiscussedCount > 0
@@ -187,29 +187,29 @@ export function ReportView({
                 {`共 ${report.questionCount} 个问题 · ${report.endReasonLabel} · ${report.generatedBy === "fallback" ? "规则兜底生成" : "模型生成"}`}
               </p>
             </div>
-            <dl className="flex shrink-0 gap-5 tabular-nums">
+            <dl className="flex shrink-0 gap-7 tabular-nums">
               <div>
-                <dt className="label">已支撑维度</dt>
-                <dd className="num mt-1 text-[24px] leading-none text-[color:var(--v-t1)]">{supportedCount}</dd>
+                <dt className="mono text-[12px] tracking-[0.10em] text-[var(--v-t4)]">已支撑</dt>
+                <dd className="num mt-2 text-[24px] leading-none text-[color:var(--v-t1)]">{supportedCount}</dd>
               </div>
               <div>
-                <dt className="label">缺口维度</dt>
-                <dd className="num mt-1 text-[24px] leading-none text-[color:var(--v-amber-lit)]">{gapCount}</dd>
+                <dt className="mono text-[12px] tracking-[0.10em] text-[var(--v-t4)]">缺口</dt>
+                <dd className="num mt-2 text-[24px] leading-none text-[color:var(--v-amber-lit)]">{gapCount}</dd>
               </div>
               <div>
-                <dt className="label">待补维度</dt>
-                <dd className="num mt-1 text-[24px] leading-none text-[color:var(--v-teal-lit)]">{pendingCount}</dd>
+                <dt className="mono text-[12px] tracking-[0.10em] text-[var(--v-t4)]">待补</dt>
+                <dd className="num mt-2 text-[24px] leading-none text-[color:var(--v-teal-lit)]">{pendingCount}</dd>
               </div>
               <div>
-                <dt className="label">未讨论维度</dt>
-                <dd className="num mt-1 text-[24px] leading-none text-[color:var(--v-t3)]">{notDiscussedCount}</dd>
+                <dt className="mono text-[12px] tracking-[0.10em] text-[var(--v-t4)]">未讨论</dt>
+                <dd className="num mt-2 text-[24px] leading-none text-[color:var(--v-t3)]">{notDiscussedCount}</dd>
               </div>
             </dl>
           </div>
         </section>
       ) : null}
       {cancelled ? (
-        <div className="rounded-[12px] border border-[rgba(110,125,139,0.50)] bg-[rgba(183,205,229,0.20)] p-3 text-sm text-[color:var(--v-t2)]">
+        <div className="border-t border-[rgba(255,255,255,0.12)] pt-4 text-[15px] text-[color:var(--v-t2)]">
           已取消，未生成结论
         </div>
       ) : !report ? (
@@ -224,7 +224,7 @@ export function ReportView({
       {report && !cancelled ? (
         <div className="flex flex-wrap items-center gap-2">
           {(["md", "json"] as const).map((format) => (
-            <button type="button" key={format} disabled={exporting !== null} onClick={() => { setExporting(format); try { const name = downloadAuditReport(report, audit, format); toast.success(`已导出 ${name}`); } catch (err) { toast.error(err instanceof Error ? err.message : "导出失败"); } finally { setExporting(null); } }} className="min-h-[44px] rounded-lg border border-[color:var(--v-line-strong)] bg-[var(--v-card-raised)] px-3 text-[13px] font-medium text-[color:var(--v-t2)] transition-colors hover:border-[rgba(78,143,168,0.55)] hover:text-[color:var(--v-teal-lit)] disabled:cursor-not-allowed disabled:opacity-70">
+            <button type="button" key={format} disabled={exporting !== null} onClick={() => { setExporting(format); try { const name = downloadAuditReport(report, audit, format); toast.success(`已导出 ${name}`); } catch (err) { toast.error(err instanceof Error ? err.message : "导出失败"); } finally { setExporting(null); } }} className="inline-flex min-h-11 items-center px-1 text-[13px] text-[color:var(--v-t3)] underline decoration-[rgba(255,255,255,0.22)] underline-offset-[6px] transition-colors hover:text-[color:var(--v-t1)] disabled:cursor-not-allowed disabled:opacity-60">
               {exporting === format
                 ? "导出中…"
                 : format === "md"
@@ -323,15 +323,15 @@ export function ReportView({
             {report.dimensionStates.length === 0 ? (
               <div className="text-sm text-[color:var(--v-t3)]">{NOT_GENERATED}</div>
             ) : (
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2" data-hover-group>
+              <div className="grid grid-cols-1 gap-x-10 sm:grid-cols-2" data-hover-group>
                 {report.dimensionStates.map((dimension) => (
                   <div
                     key={dimension.key}
                     data-hover-item
-                    className="rounded-lg border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.40)] px-2.5 py-2 transition-opacity duration-100"
+                    className="border-t border-[rgba(255,255,255,0.10)] py-3 transition-opacity duration-100"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-medium text-[color:var(--v-t2)]">{dimension.label}</span>
+                      <span className="text-[15px] text-[color:var(--v-t1)]">{dimension.label}</span>
                       <Chip
                         text={dimension.assessmentLabel}
                         className={ASSESSMENT_CLASSES[dimension.assessment]}
