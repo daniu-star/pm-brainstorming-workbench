@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { ReportView } from "@/components/audit/AuditViews";
+import { BrandMark } from "@/components/brand/BrandMark";
 import { isAuditFinished, normalizeAudit, type NormalizedAudit } from "@/lib/auditView";
 import { apiUrl } from "@/lib/api";
 
@@ -65,12 +66,8 @@ export default function PublicReportPage() {
     <div className="min-h-dvh bg-[var(--v-bg)]">
       <PageAtmosphere plate="plate-paper-stack.webp" light="right" tone="amber" veil={0.68} />
       <header className="sticky top-0 z-10 flex min-h-[56px] items-center gap-3 border-b border-[color:var(--v-line-soft)] bg-[rgba(12,17,22,0.92)] px-4 backdrop-blur">
-        <span
-          className="flex h-[26px] w-[26px] items-center justify-center rounded-[7px] text-[13px] font-semibold"
-          style={{ background: "var(--v-teal)", color: "var(--v-bg)" }}
-          aria-hidden
-        >
-          审
+        <span className="flex h-[26px] w-[26px] items-center justify-center" aria-hidden>
+          <BrandMark size={22} ink="amber" />
         </span>
         <span className="text-[13px] font-semibold text-[color:var(--v-t1)]">产品脑暴工作台</span>
         <span className="rounded-full border border-[color:var(--v-line)] px-2 py-0.5 text-[13px] text-[color:var(--v-t3)]">

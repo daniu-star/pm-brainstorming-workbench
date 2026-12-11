@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { LoginForm } from "@/components/auth/LoginForm";
+import { BrandMark } from "@/components/brand/BrandMark";
 
 const POINTS = [
   ["01", "八个席位不会客气", "产品、设计、美术、服务端、客户端、算法、测试与用户各说各的立场。"],
@@ -28,11 +29,14 @@ function LoginShell() {
         </div>
       </div>
 
-      <header className="mx-auto flex h-[72px] w-full max-w-[1248px] items-center px-6 lg:px-0">
-        <Link href="/" className="flex min-h-[44px] items-center gap-3" aria-label="返回首页">
-          <span aria-hidden="true" className="block size-5 rounded-[3px] bg-[var(--v-amber-2)]" />
-          <span className="text-[15px] font-semibold text-[var(--v-t1)]">产品脑暴工作台</span>
-        </Link>
+      <header className="sticky top-0 z-30 border-b border-[rgba(255,255,255,0.10)] bg-[rgba(6,9,13,0.90)] backdrop-blur-xl">
+        <div className="mx-auto flex h-[72px] w-full max-w-[1248px] items-center px-6 lg:px-0">
+          <Link href="/" className="flex min-h-[44px] items-center gap-3" aria-label="返回首页">
+            <BrandMark size={20} ink="amber" />
+            <span className="text-[15px] font-semibold text-[var(--v-t1)]">产品脑暴工作台</span>
+          </Link>
+          <span className="ml-auto text-[13px] text-[var(--v-t3)]">登录后可保存会话与报告</span>
+        </div>
       </header>
 
       <main id="main-content" className="mx-auto grid w-full max-w-[1248px] items-center gap-12 px-6 pb-16 pt-[92px] lg:grid-cols-[600px_392px] lg:justify-start lg:gap-[144px] lg:px-0 lg:pb-0">

@@ -13,6 +13,10 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 export const metadata: Metadata = {
   title: "产品脑暴工作台｜写下决定之前，先把这件事审清楚",
   description: "八位专家同台推演，六维审计逐题追问，结论保留出处。",
+  icons: {
+    icon: [{ url: "/logo/mark.svg", type: "image/svg+xml" }],
+    apple: [{ url: "/logo/mark.svg" }],
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

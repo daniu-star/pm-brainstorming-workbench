@@ -8,6 +8,7 @@
  * 收起 140ms。用 useHoverIntent 的 closeDelay 参数，不要自己写 setTimeout。
  */
 import Link from "next/link";
+import { BrandMark } from "@/components/brand/BrandMark";
 import { useEffect, useRef } from "react";
 import { useHoverIntent } from "@/lib/interaction";
 
@@ -57,7 +58,7 @@ export function Chrome({
           className="flex min-h-[44px] items-center gap-3"
           aria-label="产品脑暴工作台 首页"
         >
-          <span aria-hidden="true" className="block size-5 rounded-[3px] bg-[var(--v-amber-2)]" />
+          <BrandMark size={20} ink="amber" />
           <span className="text-[15px] font-semibold tracking-[0.01em] text-[var(--v-t1)]">
             产品脑暴工作台
           </span>
