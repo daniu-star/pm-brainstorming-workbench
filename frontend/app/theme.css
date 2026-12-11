@@ -981,4 +981,77 @@ html::before {
 
 @media (prefers-reduced-motion: reduce) {
   .plate, .plate::after, .bokeh i { animation: none !important; }
+}/* 暖底上的玻璃：冷黑卡贴在暖亮纹理上会像「硬切进去的弹窗」，这层把色温拉回来。 */
+.glass--warm {
+  background: rgba(26, 20, 15, 0.38);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 214, 170, 0.16),
+    inset 0 1px 0 rgba(255, 236, 206, 0.34),
+    inset 0 -1px 0 rgba(60, 40, 24, 0.28),
+    0 0 0 1px rgba(40, 26, 16, 0.30),
+    0 28px 70px -28px rgba(0, 0, 0, 0.55);
 }
+
+/* 次级主操作：暖色描边而非实心，避免设置类页面出现「第二个主按钮」。 */
+.v-btn-amberline {
+  background: rgba(224, 135, 37, 0.10);
+  box-shadow: inset 0 0 0 1px rgba(224, 135, 37, 0.42);
+  color: var(--v-amber-lit);
+}
+.v-btn-amberline:hover {
+  background: rgba(224, 135, 37, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(224, 135, 37, 0.62);
+}
+
+/* 纸白主操作：暗调编辑稿里用「反白纸面」承担主操作，比高饱和实心色更稳。 */
+.v-btn-paper {
+  background: rgba(224, 135, 37, 0.20);
+  color: var(--v-amber-lit);
+  box-shadow: inset 0 0 0 1px rgba(224, 135, 37, 0.55);
+}
+.v-btn-paper:hover { background: rgba(224, 135, 37, 0.28); }
+.v-btn-paper:disabled { background: rgba(224, 135, 37, 0.10); color: rgba(255, 217, 174, 0.62); }
+
+/* 下划线式输入：设置这类「编辑稿」页面用书写面，不用封闭输入框。 */
+.v-field-line {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 0;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 0;
+  color: var(--v-t1);
+  font-size: var(--fs-body);
+  transition: border-color var(--d-fast) var(--ease-out);
+}
+.v-field-line::placeholder { color: rgba(246, 242, 234, 0.38); }
+.v-field-line:hover { border-bottom-color: rgba(255, 255, 255, 0.28); }
+.v-field-line:focus { outline: none; border-bottom-color: var(--v-amber-2); }
+
+/* 暖底表单控件：冷灰描边贴在暖纹理上会读成「后台模板」，改用暗底 + 琥珀静默描边。 */
+.v-field-warm {
+  background: rgba(8, 10, 13, 0.62);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: var(--v-t1);
+}
+.v-field-warm::placeholder { color: rgba(246, 242, 234, 0.44); }
+.v-field-warm:hover { border-color: rgba(255, 255, 255, 0.26); }
+.v-field-warm:focus {
+  border-color: rgba(224, 135, 37, 0.72);
+  background: rgba(8, 10, 13, 0.76);
+}
+
+/* 内页背景铺满视口：卡片容器只有 1248 宽，背景若跟着容器走会在两侧留硬切边。 */
+.plate--fixed { position: fixed; inset: 0; }
+.plate-scrim {
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(900px 620px at 78% -12%, rgba(224, 135, 37, 0.16), transparent 62%),
+    linear-gradient(180deg, rgba(6, 9, 13, 0.80) 0%, rgba(6, 9, 13, 0.88) 42%, rgba(6, 9, 13, 0.94) 100%);
+  z-index: -1;
+}
+.plate-layer { position: fixed; inset: 0; z-index: -2; overflow: hidden; }
+
+

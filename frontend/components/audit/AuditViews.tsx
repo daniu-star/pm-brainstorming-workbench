@@ -531,7 +531,7 @@ export function CurrentQuestionCard({
   return (
     <section ref={questionRef} aria-label="当前问题" className="spot-card min-w-0 max-w-[880px]">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <span className="mono text-[12px] tracking-[0.14em] text-[var(--v-amber)]">
+        <span className="mono text-[13px] tracking-[0.14em] text-[var(--v-amber)]">
           {question.ordinalText}
         </span>
         <span className="flex items-center gap-2 text-[13px] text-[var(--v-t4)]">
@@ -553,7 +553,7 @@ export function CurrentQuestionCard({
       <div className="mt-8">
         <label
           htmlFor="audit-answer"
-          className="mono block text-[12px] tracking-[0.12em] text-[var(--v-t4)]"
+          className="mono block text-[13px] tracking-[0.12em] text-[var(--v-t4)]"
         >
           补充依据 · 选填
         </label>
@@ -590,7 +590,7 @@ export function CurrentQuestionCard({
               }}
               onStop={stopSpeech}
             />
-            <span className="truncate mono text-[12px] text-[var(--v-t4)]">
+            <span className="truncate mono text-[13px] text-[var(--v-t4)]">
               {speechError ? speechError : `${text.length} / ${MAX_ANSWER_CHARS}`}
             </span>
           </div>
@@ -612,12 +612,12 @@ export function CurrentQuestionCard({
               className="v-btn v-btn-solid min-w-[148px]"
             >
               {submitting ? "提交中…" : "提交回答"}
-              <span aria-hidden="true" className="mono text-[12px] opacity-70">⌘↵</span>
+              <span aria-hidden="true" className="mono text-[13px] opacity-70">⌘↵</span>
             </button>
           </div>
         </div>
 
-        <p className="mt-4 text-[12px] leading-[1.7] text-[rgba(246,242,234,0.42)]">
+        <p className="mt-4 text-[13px] leading-[1.7] text-[rgba(246,242,234,0.42)]">
           回答会作为审计证据写进报告，按下 Ctrl / ⌘ + Enter 也可以提交。
         </p>
         {warning ? (

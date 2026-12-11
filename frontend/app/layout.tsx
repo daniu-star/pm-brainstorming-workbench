@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
 import { AuthGate } from "@/components/auth/AuthGate";
 import { AuthDialogHost } from "@/components/auth/AuthDialogHost";
 import { ConnectionBanner } from "@/components/system/ConnectionBanner";
@@ -7,8 +6,6 @@ import { LlmConfigGate } from "@/components/llm/LlmConfigGate";
 import { CursorAura } from "@/components/motion/CursorAura";
 import { ToastProvider } from "@/components/Toast";
 import "./globals.css";
-
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
   title: "产品脑暴工作台｜写下决定之前，先把这件事审清楚",
@@ -21,7 +18,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="zh-CN" className={inter.variable}>
+    <html lang="zh-CN">
       <head>
         <link
           rel="preload"

@@ -80,7 +80,7 @@ export default function ReportPage() {
           >
             ← 返回工作台
           </Link>
-          <span className="mono text-[12px] tracking-[0.14em] text-[var(--v-amber)]">REPORT</span>
+          <span className="mono text-[13px] tracking-[0.14em] text-[var(--v-amber)]">REPORT</span>
           <span className="text-[13px] text-[var(--v-t3)]">
             {sessionIdParam ? `会话 ${sessionIdParam.slice(0, 8)}` : ""}
           </span>
@@ -94,7 +94,7 @@ export default function ReportPage() {
               </Link>
             ) : null}
             {audit ? (
-              <span className="mono text-[12px] text-[var(--v-t4)]">
+              <span className="mono text-[13px] text-[var(--v-t4)]">
                 {`v${audit.productVersion} · ${audit.statusLabel}`}
               </span>
             ) : null}
@@ -116,8 +116,8 @@ export default function ReportPage() {
             </div>
 
             <aside className="w-full shrink-0 lg:mt-[155px] lg:w-[440px]">
-              <div className="solid px-8 py-7">
-                <p className="mono text-[12px] tracking-[0.14em] text-[var(--v-amber)]">带走这份报告</p>
+              <div className="glass glass--text px-8 py-7">
+                <p className="mono text-[13px] tracking-[0.14em] text-[var(--v-amber)]">带走这份报告</p>
                 <p className="mt-4 text-[15px] leading-[1.78] text-[var(--v-t2)]">
                   链接 30 天有效，知道链接即可只读查看。不含问答原文，也不含内部字段。
                 </p>
@@ -156,7 +156,7 @@ export default function ReportPage() {
                   </div>
                 ) : null}
 
-                <p className="mt-6 border-t border-[rgba(255,255,255,0.10)] pt-4 text-[12px] leading-[1.7] text-[var(--v-t4)]">
+                <p className="mt-6 border-t border-[rgba(255,255,255,0.10)] pt-4 text-[13px] leading-[1.7] text-[var(--v-t4)]">
                   六维全部覆盖，才允许标记为已审计。缺口会跟着报告一起走。
                 </p>
               </div>

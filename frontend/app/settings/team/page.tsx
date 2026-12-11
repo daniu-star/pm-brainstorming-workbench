@@ -8,7 +8,6 @@
  * 删除组不会回收已授予的访问，撤销访问必须在会话的共享列表里移除那个人。
  */
 import Link from "next/link";
-import { PageAtmosphere } from "@/components/layout/PageAtmosphere";
 import { useCallback, useEffect, useState } from "react";
 import { ArrowRightIcon, LayersIcon } from "@/components/icons";import { SettingsTabs } from "@/components/layout/SettingsTabs";
 
@@ -30,7 +29,7 @@ import {
 } from "@/lib/teamGroups";
 
 const INPUT_CLASS =
-  "w-full min-h-[44px] rounded-lg border border-[color:var(--v-line-strong)] bg-[var(--v-bg)] px-3 text-sm text-[color:var(--v-t1)] placeholder:text-[color:var(--v-dim)] focus:border-[rgba(78,143,168,0.60)] focus:outline-none";
+  "v-field-line w-full max-w-[340px] text-[15px]";
 
 export default function TeamSettingsPage() {
   const [groups, setGroups] = useState<TeamGroup[] | null>(null);
@@ -141,40 +140,35 @@ export default function TeamSettingsPage() {
   return (
     <main
       id="main-content"
-      className="mx-auto flex min-h-dvh w-full max-w-[1080px] flex-col gap-5 px-6 py-10"
+      className="relative isolate mx-auto flex min-h-dvh w-full max-w-[1248px] flex-col gap-6 px-6 py-8 lg:px-0"
     >
-      <PageAtmosphere plate="plate-typewriter.webp" light="left" tone="amber" veil={0.70} />
-      <div className="relative -mx-6 -mt-10 mb-1 h-[190px] overflow-hidden">
-        <img src="/media/doc-letterpress.webp" alt="" className="size-full object-cover opacity-[0.92] saturate-[0.86]" />
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(13,19,26,0.04)_0%,rgba(13,19,26,0.70)_58%,rgba(13,19,26,0.96)_100%)]" />
-        <div className="absolute inset-x-0 bottom-0 h-px bg-[linear-gradient(90deg,transparent,rgba(99,194,222,0.55),transparent)]" />
-      </div>
+      <div aria-hidden className="pointer-events-none plate-layer"><div className="plate plate--fixed" data-plate="settings" style={{ backgroundImage: "url('/media/v24/plate-workbench.jpg')" }} /><div className="bokeh" style={{ opacity: 0.3 }}><i className="lg warm" style={{ width: 200, height: 200, left: "2%", top: "8%" }} /></div></div><div aria-hidden className="pointer-events-none plate-scrim" />
+
+      <SettingsTabs current="team" />
+
       <header className="flex flex-col gap-2">
+        <p className="text-[13px] tracking-[0.06em] text-[color:var(--v-t4)]">设定 · 02 · 成员组决定谁能看到哪一次讨论</p>
         <Link
           href="/"
-          className="inline-flex w-fit items-center gap-1 text-xs text-[color:var(--v-t3)] transition-colors hover:text-[color:var(--v-t2)]"
+          className="inline-flex w-fit items-center gap-1 text-[13px] text-[color:var(--v-t3)] transition-colors hover:text-[color:var(--v-t2)]"
         >
           <ArrowRightIcon size={14} className="rotate-180" />
           返回工作台
         </Link>
         <div className="flex items-center gap-2">
           <LayersIcon size={22} className="text-[color:var(--v-teal-lit)]" />
-          <h1 className="text-xl font-semibold text-[color:var(--v-t1)]">团队工作区</h1>
+          <h1 className="serif text-[34px] leading-[1.24] text-[color:var(--v-t1)]">团队工作区</h1>
         </div>
-        <p className="text-sm leading-6 text-[color:var(--v-t3)]">
+        <p className="max-w-[560px] text-[15px] leading-[1.75] text-[color:var(--v-t3)]">
           把常一起评审的同事存成成员组，之后在会话的「共享」面板里一次加进去。
           成员组只保存名单，不授予任何权限：授权发生在会话级共享，删除成员组不会回收已经给出的访问权限。
         </p>
       </header>
 
-      <SettingsTabs current="team" />
-
-      <section
-        aria-label="创建成员组"
-        className="rounded-[4px] bg-[rgba(255,255,255,0.028)] p-5"
-      >
-        <h2 className="text-xs font-semibold text-[color:var(--v-t2)]">新建成员组</h2>
-        <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
+      <div className="grid gap-8 border-t border-[rgba(255,255,255,0.14)] pt-8 lg:grid-cols-[minmax(0,600px)_minmax(0,1fr)] lg:items-start">
+      <section aria-label="创建成员组">
+        <h2 className="text-[17px] text-[color:var(--v-t1)]">新建成员组</h2>
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
           <input
             aria-label="成员组名称"
             className={INPUT_CLASS}
@@ -184,19 +178,28 @@ export default function TeamSettingsPage() {
             onChange={(event) => setName(event.target.value)}
             disabled={busy}
           />
-          <button type="button" onClick={() => void create()} disabled={busy} className="min-h-[44px] shrink-0 rounded-lg border border-[rgba(78,143,168,0.40)] bg-[rgba(48,107,127,0.20)] px-3 text-xs font-medium text-[color:var(--v-teal-lit)] hover:bg-[rgba(48,107,127,0.30)] disabled:opacity-70">
+          <button type="button" onClick={() => void create()} disabled={busy} className="v-btn v-btn-paper min-h-11 shrink-0 rounded-[2px] px-6">
             {busy ? "处理中…" : "创建成员组"}
           </button>
         </div>
-        <p className="mt-2 text-[15px] text-[color:var(--v-t3)]">
+        <p className="mt-3 text-[13px] leading-[1.7] text-[color:var(--v-t3)]">
           名称在你自己名下唯一，最多 {MAX_MEMBERS_PER_GROUP} 人一组。
         </p>
         {formError ? (
-          <p role="alert" className="mt-2 text-[15px] text-[color:var(--v-danger)]">
+          <p role="alert" className="mt-2 text-[13px] text-[color:var(--v-danger)]">
             {formError}
           </p>
         ) : null}
       </section>
+
+      <section className="flex flex-col gap-2 text-[13px] leading-[1.75] text-[color:var(--v-t3)] lg:border-l lg:border-[rgba(255,255,255,0.10)] lg:pl-8">
+        <h2 className="text-[15px] text-[color:var(--v-t2)]">下一步</h2>
+        <p>
+          进入某个会话页，点右上「共享」，选成员组后应用到这个会话。组内成员按各自的只读 /
+          可操作角色加入共享列表，已在列表里的人会被跳过。
+        </p>
+      </section>
+      </div>
 
       <section aria-label="成员组列表" className="flex flex-col gap-3">
         {groups === null ? (
@@ -213,7 +216,7 @@ export default function TeamSettingsPage() {
             return (
               <article
                 key={group.id}
-                className="rounded-[4px] bg-[rgba(255,255,255,0.028)] p-4"
+                className="border-t border-[rgba(255,255,255,0.12)] pt-4 pb-2"
               >
                 <div className="flex flex-wrap items-center gap-2">
                   <h3 className="text-sm font-semibold text-[color:var(--v-t1)]">{group.name}</h3>
@@ -228,11 +231,11 @@ export default function TeamSettingsPage() {
                 {group.members.length === 0 ? (
                   <p className="mt-2 text-[15px] text-[color:var(--v-t3)]">还没有成员。</p>
                 ) : (
-                  <ul className="mt-2 flex flex-col gap-1">
+                  <ul className="mt-3 flex flex-col gap-0.5">
                     {group.members.map((member) => (
                       <li
                         key={member.email}
-                        className="flex items-center gap-2 rounded-lg border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.60)] px-3 py-1.5"
+                        className="flex items-center gap-3 py-1.5"
                       >
                         <span className="truncate text-xs text-[color:var(--v-t2)]">{member.email}</span>
                         <span className="shrink-0 rounded-full border border-[color:var(--v-line-strong)] px-2 text-[15px] text-[color:var(--v-t3)]">
@@ -287,13 +290,6 @@ export default function TeamSettingsPage() {
         )}
       </section>
 
-      <section className="rounded-[4px] border border-[rgba(183,205,229,0.80)] bg-[rgba(12,17,22,0.60)] p-4 text-xs leading-6 text-[color:var(--v-t3)]">
-        <p className="font-medium text-[color:var(--v-t3)]">下一步</p>
-        <p className="mt-1">
-          进入某个会话页，点右上「共享」→ 选成员组 → 「应用到这个会话」，组内成员会按各自的
-          只读 / 可操作角色加入共享列表；已在列表里的人会被跳过，重复应用是安全的。
-        </p>
-      </section>
     </main>
   );
 }

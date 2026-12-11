@@ -12,7 +12,6 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { SettingsTabs } from "@/components/layout/SettingsTabs";
-import { PageAtmosphere } from "@/components/layout/PageAtmosphere";
 import { errorMessage, isApiError } from "@/lib/api";
 import {
   accountInitial,
@@ -26,13 +25,12 @@ import {
   type LoginAccount,
 } from "@/lib/accounts";
 
-const CARD_CLASS = "rounded-[4px] bg-[rgba(255,255,255,0.028)] p-4";
-const INPUT_CLASS =
-  "w-full min-h-[44px] rounded-lg border border-[color:var(--v-line-strong)] bg-[var(--v-bg)] px-3 text-sm text-[color:var(--v-t1)] placeholder:text-[color:var(--v-dim)] focus:border-[rgba(78,143,168,0.60)] focus:outline-none";
+const CARD_CLASS = "border-t border-[rgba(255,255,255,0.12)] pt-5";
+const INPUT_CLASS = "v-field-line text-[15px]";
 const BUTTON_CLASS =
-  "inline-flex min-h-[44px] items-center justify-center rounded-[8px] border border-[color:var(--v-line-strong)] px-3 text-[15px] text-[color:var(--v-t2)] transition-colors hover:bg-[var(--v-elev-1)] hover:text-[color:var(--v-t1)] disabled:opacity-45";
+  "inline-flex min-h-11 items-center justify-center rounded-[2px] px-2 text-[13px] text-[color:var(--v-t3)] transition-colors hover:text-[color:var(--v-t1)] disabled:opacity-45";
 const PRIMARY_CLASS =
-  "inline-flex min-h-[44px] items-center justify-center rounded-[8px] bg-[color:var(--v-teal)] px-4 text-[15px] font-medium text-[#07121a] transition-opacity hover:opacity-90 disabled:opacity-45";
+  "inline-flex min-h-11 items-center justify-center rounded-[2px] bg-[#F1ECE1] px-4 text-[13px] font-medium text-[#14110c] transition-opacity hover:bg-[#FBF8F2] disabled:opacity-45";
 
 export default function AccountsSettingsPage() {
   const [accounts, setAccounts] = useState<LoginAccount[] | null>(null);
@@ -156,22 +154,18 @@ export default function AccountsSettingsPage() {
   const members = (accounts ?? []).filter((account) => !account.is_owner);
 
   return (
-    <main className="mx-auto w-full max-w-[1080px] px-6 py-10">
-      <PageAtmosphere plate="doc-letterpress.webp" light="left" tone="amber" veil={0.70} />
-      <div className="relative -mx-6 -mt-10 mb-1 h-[190px] overflow-hidden">
-        <img src="/media/plate-typewriter.webp" alt="" className="size-full object-cover opacity-[0.92] saturate-[0.86]" />
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(13,19,26,0.04)_0%,rgba(13,19,26,0.62)_58%,rgba(13,19,26,0.96)_100%)]" />
-        <div className="absolute inset-x-0 bottom-0 h-px bg-[linear-gradient(90deg,transparent,rgba(99,194,222,0.55),transparent)]" />
-      </div>
+    <main className="relative isolate mx-auto w-full max-w-[1248px] px-6 py-8 lg:px-0">
+      <div aria-hidden className="pointer-events-none plate-layer"><div className="plate plate--fixed" data-plate="settings" style={{ backgroundImage: "url('/media/v24/plate-workbench.jpg')" }} /><div className="bokeh" style={{ opacity: 0.3 }}><i className="lg warm" style={{ width: 200, height: 200, left: "2%", top: "8%" }} /></div></div><div aria-hidden className="pointer-events-none plate-scrim" />
+
+      <SettingsTabs current="accounts" />
+
       <header className="mb-5">
-        <p className="text-[15px] font-medium tracking-[0.06em] text-[color:var(--v-t3)]">ACCOUNTS</p>
-        <h1 className="mt-2 text-[24px] font-semibold text-[color:var(--v-t1)]">账号</h1>
-        <p className="mt-2 max-w-[640px] text-[15px] leading-7 text-[color:var(--v-t2)]">
+        <p className="text-[13px] tracking-[0.06em] text-[color:var(--v-t4)]">设定 · 04 · 账号与额度在同一个地方结算</p>
+        <h1 className="mt-2 serif text-[34px] leading-[1.24] text-[color:var(--v-t1)]">账号</h1>
+        <p className="mt-2 max-w-[640px] text-[17px] leading-[1.75] text-[color:var(--v-t2)]">
           给同事开通登录账号，每人一份密码。开通后对方用「邮箱 + 密码」登录，工作区、会话与共享都归到自己名下。
         </p>
       </header>
-
-      <SettingsTabs current="accounts" />
 
       {forbidden ? (
         <p className={`${CARD_CLASS} mt-5 text-[15px] text-[color:var(--v-t2)]`}>
@@ -179,14 +173,14 @@ export default function AccountsSettingsPage() {
         </p>
       ) : (
         <>
-          <section className={`${CARD_CLASS} mt-5`} aria-label="开通账号">
+          <section className="mt-6" aria-label="开通账号">
             <h2 className="text-[17px] font-medium text-[color:var(--v-t1)]">开通成员账号</h2>
-            <p className="mt-1 text-[15px] text-[color:var(--v-t3)]">
+            <p className="mt-1.5 text-[13px] leading-[1.7] text-[color:var(--v-t3)]">
               初始密码至少 8 位；对方首次登录后，你可以在这里把密码改成他熟悉的。
             </p>
             <div className="mt-4 grid gap-3 md:grid-cols-[1fr_1fr_1fr_auto]">
               <label className="block">
-                <span className="mb-1 block text-[15px] text-[color:var(--v-t3)]">登录邮箱</span>
+                <span className="mb-1.5 block text-[13px] text-[color:var(--v-t3)]">登录邮箱</span>
                 <input
                   className={INPUT_CLASS}
                   value={email}
@@ -196,7 +190,7 @@ export default function AccountsSettingsPage() {
                 />
               </label>
               <label className="block">
-                <span className="mb-1 block text-[15px] text-[color:var(--v-t3)]">显示名（可选）</span>
+                <span className="mb-1.5 block text-[13px] text-[color:var(--v-t3)]">显示名（可选）</span>
                 <input
                   className={INPUT_CLASS}
                   value={displayName}
@@ -206,7 +200,7 @@ export default function AccountsSettingsPage() {
                 />
               </label>
               <label className="block">
-                <span className="mb-1 block text-[15px] text-[color:var(--v-t3)]">初始密码</span>
+                <span className="mb-1.5 block text-[13px] text-[color:var(--v-t3)]">初始密码</span>
                 <input
                   className={INPUT_CLASS}
                   value={password}
@@ -228,7 +222,7 @@ export default function AccountsSettingsPage() {
             ) : null}
           </section>
 
-          <section className={`${CARD_CLASS} mt-4`} aria-label="账号列表">
+          <section className="mt-12 border-t border-[rgba(255,255,255,0.12)] pt-6" aria-label="账号列表">
             <div className="flex items-baseline justify-between">
               <h2 className="text-[17px] font-medium text-[color:var(--v-t1)]">已开通</h2>
               <span className="text-[15px] text-[color:var(--v-t3)]">

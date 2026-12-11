@@ -12,25 +12,29 @@ const TABS: ReadonlyArray<{ key: SettingsSection; href: string; label: string }>
 ];
 
 export function SettingsTabs({ current }: { current: SettingsSection }) {
+  const active = TABS.find((tab) => tab.key === current) ?? TABS[0];
   return (
-    <nav aria-label="设置分区" className="flex flex-wrap items-center gap-1 border-b border-[color:var(--v-line-soft)] pb-3">
-      {TABS.map((tab) => {
-        const active = tab.key === current;
-        return (
-          <Link
-            key={tab.key}
-            href={tab.href}
-            aria-current={active ? "page" : undefined}
-            className={`inline-flex h-9 items-center rounded-[6px] px-3 text-[15px] transition-colors ${
-              active
-                ? "bg-[rgba(78,143,168,0.16)] text-[color:var(--v-teal-lit)]"
-                : "text-[color:var(--v-t3)] hover:bg-[var(--v-elev-1)] hover:text-[color:var(--v-t2)]"
-            }`}
-          >
-            {tab.label}
-          </Link>
-        );
-      })}
+    <nav aria-label="设置分区" className="text-[13px]">
+      <ul className="flex flex-wrap items-center gap-x-6 gap-y-1" aria-label={`设置分区，当前 ${active.label}`}>
+        {TABS.map((tab) => {
+          const on = tab.key === current;
+          return (
+            <li key={tab.key}>
+              <Link
+                href={tab.href}
+                aria-current={on ? "page" : undefined}
+                className={`inline-flex min-h-11 items-center transition-colors ${
+                  on
+                    ? "text-[color:var(--v-amber)] underline decoration-[var(--v-amber)] decoration-1 underline-offset-[6px]"
+                    : "text-[color:var(--v-t3)] hover:text-[color:var(--v-t2)]"
+                }`}
+              >
+                {tab.label}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
     </nav>
   );
 }
