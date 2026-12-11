@@ -217,7 +217,7 @@ export function MessageList() {
     <div
       ref={containerRef}
       onScroll={handleScroll}
-      className="flex-1 overflow-y-auto px-2 py-3"
+      className="flex-1 overflow-y-auto px-2 pb-3 pt-5"
       aria-live="polite"
       aria-busy={isStreaming}
     >

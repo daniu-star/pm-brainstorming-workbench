@@ -63,8 +63,8 @@ export const AUDIT_STATUS_CLASSES: Record<AuditStatus, string> = {
 };
 
 export const ASSESSMENT_CLASSES: Record<Assessment, string> = {
-  not_discussed: "text-[color:var(--v-dim)] border-[color:var(--v-line)]",
-  awaiting_answer: "text-[color:var(--v-teal-lit)] border-[rgba(78,143,168,0.36)] bg-[rgba(48,107,127,0.12)]",
+  not_discussed: "text-[color:var(--v-t3)] border-[color:var(--v-line-soft)]",
+  awaiting_answer: "text-[color:var(--v-t3)] border-[color:var(--v-line-soft)] bg-transparent",
   needs_clarification: "text-[color:var(--v-amber-lit)] border-[rgba(224,135,37,0.40)] bg-[rgba(224,135,37,0.10)]",
   supported: "text-[color:var(--v-sage)] border-[rgba(127,169,140,0.42)] bg-[rgba(84,122,95,0.16)]",
   gap: "text-[#e0a49c] border-[rgba(196,87,74,0.44)] bg-[rgba(196,87,74,0.12)]",

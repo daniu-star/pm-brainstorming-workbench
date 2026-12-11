@@ -10,6 +10,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSessionStore } from "@/store/sessionStore";
 import { EvidenceForm } from "@/components/evidence/EvidenceForm";
+import { useSpotlight } from "@/lib/interaction";
 import { toast } from "@/components/Toast";
 import {
   ASSESSMENT_CLASSES,
@@ -461,6 +462,9 @@ export function CurrentQuestionCard({
   onRetry: () => void;
   onEnd: () => void;
 }) {
+  const questionRef = useRef<HTMLElement | null>(null);
+  useSpotlight<HTMLElement>(0.14, questionRef);
+
   const question: NormalizedQuestion | null = pickCurrentQuestion(audit);
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -525,7 +529,7 @@ export function CurrentQuestionCard({
   }
 
   return (
-    <section aria-label="当前问题" className="min-w-0 max-w-[880px]">
+    <section ref={questionRef} aria-label="当前问题" className="spot-card min-w-0 max-w-[880px]">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <span className="mono text-[12px] tracking-[0.14em] text-[var(--v-amber)]">
           {question.ordinalText}

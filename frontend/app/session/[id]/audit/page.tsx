@@ -554,10 +554,11 @@ function AuditPageContent() {
           }}
         />
       </div>
-      <header className="sticky top-0 z-20 flex min-h-[72px] flex-wrap items-center gap-3 border-b border-[rgba(255,255,255,0.10)] bg-[rgba(6,9,13,0.86)] px-6 backdrop-blur-xl lg:px-0">
+      <header className="sticky top-0 z-20 border-b border-[rgba(255,255,255,0.10)] bg-[rgba(6,9,13,0.86)] backdrop-blur-xl">
+        <div className="mx-auto flex min-h-[72px] w-full max-w-[1248px] flex-wrap items-center gap-3 px-6 lg:px-0">
         <Link
           href={sessionIdParam ? `/session/${sessionIdParam}` : "/"}
-          className="inline-flex min-h-[44px] items-center text-[13px] text-[color:var(--v-t3)] underline-offset-2 hover:text-[color:var(--v-t2)] hover:underline"
+          className="inline-flex min-h-11 shrink-0 items-center text-[13px] text-[color:var(--v-t3)] underline-offset-2 hover:text-[color:var(--v-t2)] hover:underline"
         >
           ← 返回工作台
         </Link>
@@ -571,7 +572,7 @@ function AuditPageContent() {
         {v2Phase === "audit_completed" && sessionIdParam ? (
           <Link
             href={`/session/${sessionIdParam}/loop`}
-            className="min-h-[44px] rounded-lg border border-[rgba(78,143,168,0.40)] bg-[rgba(48,107,127,0.15)] px-2.5 text-[15px] font-medium text-[color:var(--v-teal-lit)] hover:bg-[rgba(48,107,127,0.25)]"
+            className="inline-flex min-h-11 shrink-0 items-center rounded-[8px] px-4 text-[15px] text-[color:var(--v-t2)] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.20)] hover:bg-[rgba(255,255,255,0.04)]"
           >
             进入闭环工作室 →
           </Link>
@@ -579,7 +580,7 @@ function AuditPageContent() {
         {finished && sessionIdParam ? (
           <Link
             href={`/session/${sessionIdParam}/report`}
-            className="min-h-[44px] rounded-[4px] px-3 text-[15px] text-[color:var(--v-t3)] transition-colors hover:text-[color:var(--v-t1)]"
+            className="inline-flex min-h-11 shrink-0 items-center rounded-[8px] bg-[var(--v-amber-2)] px-4 text-[15px] font-semibold text-[#1a1206] hover:bg-[#f2a852]"
           >
             在报告页打开 →
           </Link>
@@ -602,6 +603,7 @@ function AuditPageContent() {
             </button>
           </div>
         ) : null}
+        </div>
       </header>
 
       <details className="mx-auto w-full max-w-[1248px] px-6 pt-4 lg:hidden">

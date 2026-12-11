@@ -397,7 +397,7 @@ export function LoginForm({ next, onSuccess, compact = false }: LoginFormProps) 
         <button
           type="submit"
           disabled={busy || (mode === "password" ? !password : !email.trim() || (step === "code" && code.length !== 6))}
-          className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-[4px] bg-[var(--v-teal)] text-sm font-semibold text-[#031014] transition-colors hover:bg-[rgba(143,201,219,1)] disabled:cursor-not-allowed disabled:bg-[rgba(255,255,255,0.06)] disabled:text-[color:var(--v-t3)]"
+          className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-[8px] bg-[var(--v-amber-2)] text-[15px] font-semibold text-[#1a1206] transition-colors hover:bg-[#f2a852] disabled:cursor-not-allowed disabled:bg-[rgba(224,135,37,0.30)] disabled:text-[rgba(26,18,6,0.62)]"
         >
           {busy ? (
             <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" />

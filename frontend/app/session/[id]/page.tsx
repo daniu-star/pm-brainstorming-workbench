@@ -11,6 +11,7 @@ import { BriefCard } from "@/components/brief/BriefCard";
 import { SharePanel } from "@/components/share/SharePanel";
 import { ROLES } from "@/lib/types";
 import { getRoleAvatarSrc } from "@/components/icons";
+import { useRevealOnScroll } from "@/lib/interaction";
 import { shouldShowLoopEntry } from "@/lib/loopView";
 import { canManageShares, getCurrentEmail } from "@/lib/shares";
 
@@ -33,12 +34,12 @@ function SeatRail({
   return (
     <aside className="hidden w-[170px] shrink-0 xl:block" aria-label="八席">
       <p className="mono text-[11px] tracking-[0.14em] text-[var(--v-t4)]">SEATS · 8</p>
-      <ul className="mt-6 grid grid-cols-2 gap-x-3 gap-y-7">
+      <ul className="mt-6 grid grid-cols-2 gap-x-3 gap-y-7" data-hover-group>
         {ROLES.map((role) => {
           const active = speakingRole === role.name || speakingRole === role.id;
           const spoken = spoke.has(role.name);
           return (
-            <li key={role.id} data-hover-item className="group/seat">
+            <li key={role.id} data-hover-item className="group/seat relative">
               <span
                 className="relative block overflow-hidden rounded-full transition-all duration-200"
                 style={{
@@ -62,6 +63,12 @@ function SeatRail({
                 />
               </span>
               <span className="sr-only">{role.name}</span>
+              <span
+                data-hover-caption
+                className="pointer-events-none absolute left-0 top-[48px] whitespace-nowrap text-[12px] leading-none text-[color:var(--v-t3)]"
+              >
+                {role.name}
+              </span>
             </li>
           );
         })}
@@ -71,6 +78,7 @@ function SeatRail({
 }
 
 function WorkbenchContent() {
+  useRevealOnScroll();
   const params = useParams();
   const {
     sessionId,
@@ -204,7 +212,7 @@ function WorkbenchContent() {
                 type="button"
                 onClick={() => setShareOpen((prev) => !prev)}
                 aria-expanded={shareOpen}
-                className="hidden min-h-[40px] items-center rounded-[4px] px-3 text-[13px] text-[var(--v-t3)] transition-colors duration-150 hover:text-[var(--v-t1)] sm:inline-flex"
+                className="hidden min-h-11 items-center rounded-[4px] px-3 text-[13px] text-[var(--v-t3)] transition-colors duration-150 hover:text-[var(--v-t1)] sm:inline-flex"
               >
                 {shareOpen ? "收起共享" : "共享"}
               </button>
@@ -212,20 +220,20 @@ function WorkbenchContent() {
             <button
               type="button"
               onClick={() => setCanvasOpen(true)}
-              className="hidden min-h-[40px] items-center rounded-[4px] px-3 text-[13px] text-[var(--v-t3)] transition-colors duration-150 hover:text-[var(--v-t1)] md:inline-flex"
+              className="hidden min-h-11 items-center rounded-[4px] px-3 text-[13px] text-[var(--v-t3)] transition-colors duration-150 hover:text-[var(--v-t1)] md:inline-flex"
             >
               画布
             </button>
             {showLoop && targetId ? (
               <Link
                 href={`/session/${targetId}/loop`}
-                className="hidden min-h-[40px] items-center rounded-[4px] px-3 text-[13px] text-[var(--v-t3)] transition-colors duration-150 hover:text-[var(--v-t1)] lg:inline-flex"
+                className="hidden min-h-11 items-center rounded-[4px] px-3 text-[13px] text-[var(--v-t3)] transition-colors duration-150 hover:text-[var(--v-t1)] lg:inline-flex"
               >
                 闭环
               </Link>
             ) : null}
             {showAudit && targetId ? (
-              <Link href={`/session/${targetId}/audit`} className="v-btn v-btn-line h-[40px] px-4 text-[13px]">
+              <Link href={`/session/${targetId}/audit`} className="v-btn v-btn-line h-11 px-4 text-[13px]">
                 {sessionView?.phase === "auditing"
                   ? "继续审计"
                   : sessionView?.phase === "audit_completed"
@@ -288,10 +296,12 @@ function WorkbenchContent() {
               mobileTab === "chat" ? "flex" : "hidden md:flex"
             }`}
           >
-            <ChatPanel />
+            <ChatPanel isWorkbenchSide />
           </div>
 
           <div
+            data-reveal
+            data-reveal-step={2}
             className={`hidden min-h-0 w-[392px] shrink-0 flex-col xl:flex ${
               mobileTab === "canvas" ? "" : ""
             }`}
@@ -316,7 +326,7 @@ function WorkbenchContent() {
               <button
                 type="button"
                 onClick={() => setCanvasOpen(false)}
-                className="v-btn v-btn-line h-[40px] px-4 text-[13px]"
+                className="v-btn v-btn-line h-11 px-4 text-[13px]"
               >
                 收起
               </button>

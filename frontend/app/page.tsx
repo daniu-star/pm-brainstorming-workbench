@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { createSession } from "@/lib/api";
 import { useAuth } from "@/lib/useAuth";
 import { Chrome } from "@/components/layout/Chrome";
-import { useMagnetic, useSpotlight, useTilt } from "@/lib/interaction";
+import { useMagnetic, useRevealOnScroll, useSpotlight, useTilt } from "@/lib/interaction";
 
 const QUICK_STARTS = [
   "为连锁门店做一套对账系统",
@@ -39,6 +39,7 @@ export default function LandingPage() {
   const cardRef = useSpotlight<HTMLDivElement>(0.16);
   const tiltRef = useTilt<HTMLDivElement>(3);
   const magnetRef = useMagnetic<HTMLButtonElement>(6, 64);
+  useRevealOnScroll();
 
   // 登录完成后自动继续被打断的「提交问题」。
   useEffect(() => {
@@ -195,7 +196,8 @@ export default function LandingPage() {
             <div ref={cardRef} className="spot-card relative">
               <div
                 ref={tiltRef}
-                className="glass relative h-[480px] w-[596px] p-10"
+                data-tilt
+                className="glass glass--text relative h-[480px] w-[596px] p-10"
                 style={{ ["--ink-deg" as string]: "196deg" }}
               >
                 <span className="mono text-[12px] leading-[1.4] tracking-[0.14em] text-[var(--v-amber)]">
@@ -251,7 +253,7 @@ export default function LandingPage() {
         </section>
       </main>
 
-      <section className="mx-auto w-full max-w-[1248px] px-6 lg:px-0">
+      <section data-reveal data-reveal-step={1} className="mx-auto w-full max-w-[1248px] px-6 lg:px-0">
         <div className="flex flex-col gap-4 pt-9 lg:flex-row lg:items-baseline lg:gap-14">
           <p className="mono shrink-0 text-[12px] leading-[1.4] tracking-[0.12em] text-[var(--v-amber)]">
             报告给出的下一步
@@ -277,7 +279,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <footer className="mx-auto flex w-full max-w-[1248px] shrink-0 items-center justify-between border-t border-[rgba(255,255,255,0.10)] px-6 pb-10 pt-6 lg:h-[94px] lg:px-0 lg:pb-0">
+      <footer data-reveal data-reveal-step={2} className="mx-auto flex w-full max-w-[1248px] shrink-0 items-center justify-between border-t border-[rgba(255,255,255,0.10)] px-6 pb-10 pt-6 lg:h-[94px] lg:px-0 lg:pb-0">
         <span className="text-[13px] leading-[1.4] text-[var(--v-t4)]">产品脑暴工作台</span>
         <span className="text-[13px] leading-[1.4] text-[var(--v-t4)]">
           六维全部覆盖，才允许结束审计

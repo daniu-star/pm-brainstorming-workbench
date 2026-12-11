@@ -98,7 +98,7 @@ export function Chrome({
               onPointerLeave={menu.hide}
               onFocus={menu.show}
               onClick={() => menu.setOpen((v) => !v)}
-              className="inline-flex min-h-[40px] items-center gap-2 rounded-[4px] px-3 text-[13px] text-[var(--v-t3)] transition-colors duration-150 hover:text-[var(--v-t1)]"
+              className="inline-flex min-h-11 items-center gap-2 rounded-[4px] px-3 text-[13px] text-[var(--v-t3)] transition-colors duration-150 hover:text-[var(--v-t1)]"
             >
               产品全景
               <svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true" fill="none">
@@ -133,8 +133,8 @@ export function Chrome({
             href="/login"
             className={
               loginTone === "solid"
-                ? "inline-flex min-h-[40px] items-center rounded-[4px] bg-[var(--v-amber-2)] px-4 text-[13px] font-semibold text-[#1a1206] transition-colors duration-150 hover:bg-[#f2a852]"
-                : "inline-flex min-h-[40px] items-center rounded-[4px] px-3 text-[13px] text-[var(--v-t3)] transition-colors duration-150 hover:text-[var(--v-t1)]"
+                ? "inline-flex min-h-11 items-center rounded-[4px] bg-[var(--v-amber-2)] px-4 text-[13px] font-semibold text-[#1a1206] transition-colors duration-150 hover:bg-[#f2a852]"
+                : "inline-flex min-h-11 items-center rounded-[4px] px-3 text-[13px] text-[var(--v-t3)] transition-colors duration-150 hover:text-[var(--v-t1)]"
             }
           >
             登录

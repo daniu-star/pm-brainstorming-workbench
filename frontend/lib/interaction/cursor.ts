@@ -10,7 +10,7 @@
  *
  * 在输入控件上全部隐藏：18px 环会压住 1px caret，光斑会抬高首字亮度。
  */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 
 const TAU_MS = 90;
 
@@ -136,8 +136,12 @@ export function useCursorLite(): boolean {
 }
 
 /** 指针落在元素内时把 --mx/--my 写回元素（聚光灯用）。 */
-export function useSpotlight<T extends HTMLElement = HTMLDivElement>(damping = 0.16) {
-  const ref = useRef<T | null>(null);
+export function useSpotlight<T extends HTMLElement = HTMLDivElement>(
+  damping = 0.16,
+  external?: RefObject<T | null>
+) {
+  const ownRef = useRef<T | null>(null);
+  const ref = external ?? ownRef;
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -183,8 +187,12 @@ export function useSpotlight<T extends HTMLElement = HTMLDivElement>(damping = 0
 }
 
 /** 3° 硬上限的微倾；回正 320ms，靠 CSS transition 完成。 */
-export function useTilt<T extends HTMLElement = HTMLDivElement>(maxDeg = 3) {
-  const ref = useRef<T | null>(null);
+export function useTilt<T extends HTMLElement = HTMLDivElement>(
+  maxDeg = 3,
+  external?: RefObject<T | null>
+) {
+  const ownRef = useRef<T | null>(null);
+  const ref = external ?? ownRef;
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -331,4 +339,52 @@ export function useHoverIntent(closeDelay = 500) {
   }, [clear]);
   useEffect(() => clear, [clear]);
   return { open, show, hide, toggle, setOpen };
+}
+
+/**
+ * 滚动渐显：给页面里所有 `[data-reveal]` 元素挂一次性的进入动画。
+ * 命中即 disconnect；`prefers-reduced-motion` 直接全显，不建观察器。
+ */
+export function useRevealOnScroll() {
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const showReduced = prefersReducedMotion() || !("IntersectionObserver" in window);
+    const seen = new WeakSet<HTMLElement>();
+
+    const observer = showReduced
+      ? null
+      : new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              const node = entry.target as HTMLElement;
+              node.style.setProperty(
+                "--reveal-delay",
+                `${Math.min(3, Number(node.dataset.revealStep ?? 0)) * 60}ms`
+              );
+              node.classList.add("is-in");
+              observer?.unobserve(node);
+            }
+          },
+          { threshold: 0.12, rootMargin: "0px 0px -12% 0px" }
+        );
+
+    // 页面首次渲染常常是加载态，内容晚到；每次都重新扫一遍未观察过的节点。
+    const scan = () => {
+      for (const node of Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]"))) {
+        if (seen.has(node)) continue;
+        seen.add(node);
+        if (showReduced) node.classList.add("is-in");
+        else observer?.observe(node);
+      }
+    };
+    scan();
+    const timer = window.setInterval(scan, 400);
+    const stop = window.setTimeout(() => window.clearInterval(timer), 6000);
+    return () => {
+      window.clearInterval(timer);
+      window.clearTimeout(stop);
+      observer?.disconnect();
+    };
+  }, []);
 }

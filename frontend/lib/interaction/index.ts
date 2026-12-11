@@ -16,4 +16,5 @@ export {
   useMagnetic,
   useInViewOnce,
   useHoverIntent,
+  useRevealOnScroll,
 } from "./cursor";

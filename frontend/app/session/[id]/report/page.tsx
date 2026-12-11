@@ -63,9 +63,12 @@ export default function ReportPage() {
     <div className="relative isolate min-h-dvh text-[var(--v-t1)]">
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10">
         <div className="plate" data-plate="report" style={{ backgroundImage: "url('/media/v24/plate-workbench.jpg')" }} />
-        <div className="bokeh" style={{ opacity: 0.5 }}>
-          <i className="lg warm" style={{ width: 220, height: 220, left: "4%", top: "12%" }} />
-          <i className="cool" style={{ width: 12, height: 12, right: "26%", top: "30%" }} />
+        <div
+          className="absolute inset-0"
+          style={{ background: "linear-gradient(180deg, rgba(10,12,16,0.82) 0%, rgba(10,12,16,0.80) 62%, rgba(8,10,13,0.88) 100%)" }}
+        />
+        <div className="bokeh" style={{ opacity: 0.34 }}>
+          <i className="lg warm" style={{ width: 200, height: 200, left: "2%", top: "8%" }} />
         </div>
       </div>
 
@@ -163,7 +166,7 @@ export default function ReportPage() {
                   <Link href={`/session/${sessionIdParam}/audit`} className="v-btn v-btn-line flex-1">
                     回到审计
                   </Link>
-                  <Link href={`/session/${sessionIdParam}/loop`} className="v-btn flex-1 text-[var(--v-t3)]">
+                  <Link href={`/session/${sessionIdParam}/loop`} className="inline-flex min-h-11 flex-1 items-center justify-center text-[13px] text-[var(--v-t3)] underline-offset-4 hover:text-[var(--v-t2)] hover:underline">
                     闭环工作台
                   </Link>
                 </div>

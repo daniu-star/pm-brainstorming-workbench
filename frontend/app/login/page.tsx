@@ -5,6 +5,8 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { LoginForm } from "@/components/auth/LoginForm";
 import { BrandMark } from "@/components/brand/BrandMark";
+import { useRef } from "react";
+import { useRevealOnScroll, useSpotlight, useTilt } from "@/lib/interaction";
 
 const POINTS = [
   ["01", "八个席位不会客气", "产品、设计、美术、服务端、客户端、算法、测试与用户各说各的立场。"],
@@ -14,6 +16,10 @@ const POINTS = [
 
 function LoginShell() {
   const searchParams = useSearchParams();
+  const cardRef = useRef<HTMLDivElement | null>(null);
+  useRevealOnScroll();
+  useSpotlight<HTMLDivElement>(0.16, cardRef);
+  useTilt<HTMLDivElement>(2.2, cardRef);
   const next = searchParams.get("next") ?? undefined;
 
   return (
@@ -54,9 +60,11 @@ function LoginShell() {
           </p>
 
           <dl className="mt-12 max-w-[560px]">
-            {POINTS.map(([id, title, body]) => (
+            {POINTS.map(([id, title, body], index) => (
               <div
                 key={id}
+                data-reveal
+                data-reveal-step={index + 1}
                 className="grid grid-cols-[48px_160px_1fr] items-baseline gap-4 border-t border-[rgba(255,255,255,0.10)] py-4"
               >
                 <dt className="mono text-[12px] text-[var(--v-amber)]">{id}</dt>
@@ -67,8 +75,8 @@ function LoginShell() {
           </dl>
         </section>
 
-        <section className="relative w-full max-w-[392px] justify-self-end">
-          <div className="glass overflow-hidden px-8 py-8">
+        <section data-reveal data-reveal-step={2} className="relative w-full max-w-[392px] justify-self-end">
+          <div ref={cardRef} data-tilt className="glass glass--text spot-card overflow-hidden px-8 py-8">
             <LoginForm next={next} />
           </div>
           <p className="mt-6 text-[12px] leading-[1.7] text-[var(--v-t4)]">

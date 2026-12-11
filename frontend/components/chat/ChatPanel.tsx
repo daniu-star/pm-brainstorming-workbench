@@ -10,7 +10,7 @@ import { RoleSelector } from "./RoleSelector";
 import { InputBox } from "./InputBox";
 import { InterviewBanner } from "./InterviewBanner";
 
-export function ChatPanel() {
+export function ChatPanel({ isWorkbenchSide = false }: { isWorkbenchSide?: boolean } = {}) {
   const {
     phase,
     v2Phase,
@@ -35,6 +35,8 @@ export function ChatPanel() {
   const [dismissedPartialRunId, setDismissedPartialRunId] = useState<string | null>(null);
   // 排队计时：只在真的有 queued Run 时才启动定时器（5s tick），避免无意义重渲染
   const [queuedNowMs, setQueuedNowMs] = useState(() => Date.now());
+  // 提示条折叠：默认只露出最上面一条，其余收进「展开」，避免三块横幅吃掉对话视口
+  const [noticesOpen, setNoticesOpen] = useState(false);
 
   useEffect(() => {
     setDiscussionRequested(false);
@@ -144,6 +146,11 @@ export function ChatPanel() {
   // 同一条错误条渲染「上次任务失败原因」，否则用户只看到消息没有回复（CHAT-03）。
   const displayError = displayChatError(error, runs, currentSessionId);
 
+  const noticeItems: string[] = [];
+  if (displayError) noticeItems.push(displayError);
+  if (queuedHint) noticeItems.push(queuedHint);
+  const noticeTotal = noticeItems.length + (showStartDiscussion ? 1 : 0) + (showPartialBrainstorm ? 1 : 0);
+
   return (
     <div className="warm-pane flex flex-col h-full min-h-0">
       {/* Chat header — group name */}
@@ -156,12 +163,28 @@ export function ChatPanel() {
         </span>
       </div>
 
-      {!auditing ? <DiscussionRoster activeRole={isStreaming ? streamingRole : null} /> : null}
+      {/* 工作台左轨已有八席名册；这里只在审计/画布等独立场景显示紧凑名册，避免同屏两套头像 */}
+      {!auditing && !isWorkbenchSide ? <DiscussionRoster activeRole={isStreaming ? streamingRole : null} compact /> : null}
 
+      {noticeTotal > 1 ? (
+        <div className="mx-4 mt-2 flex items-center gap-2 text-[13px] text-[var(--v-t3)]">
+          <span className="tabular-nums">{`${noticeTotal} 条状态提示`}</span>
+          <button
+            type="button"
+            onClick={() => setNoticesOpen((v) => !v)}
+            aria-expanded={noticesOpen}
+            className="js-notice-toggle min-h-11 px-2 text-[13px] text-[var(--v-t3)] underline-offset-2 hover:text-[var(--v-t2)] hover:underline"
+          >
+            {noticesOpen ? "收起" : "展开"}
+          </button>
+        </div>
+      ) : null}
+
+      <div className={noticeTotal > 1 && !noticesOpen ? "hidden" : "contents"}>
       {displayError && (
         <div
           role="alert"
-          className="mx-4 mt-2 px-4 py-2.5 bg-[rgba(196,87,74,0.07)] border-b border-[rgba(255,214,180,0.14)] rounded-[6px] text-[color:var(--v-danger)] text-[15px] flex justify-between items-center gap-2"
+          className="mx-4 mt-2 flex items-center gap-2 rounded-[6px] border border-[rgba(196,87,74,0.22)] bg-[rgba(196,87,74,0.07)] px-3 py-1.5 text-[13px] leading-[1.5] text-[color:var(--v-danger)]"
         >
           <span className="min-w-0 flex-1 break-words">{displayError}</span>
           <span className="flex shrink-0 items-center gap-1">
@@ -186,7 +209,7 @@ export function ChatPanel() {
       )}
 
       {lastFailedSend && !isStreaming && (
-        <div className="mx-3 mt-2 px-3 py-2 bg-[rgba(224,135,37,0.08)] border border-[rgba(136,82,22,0.40)] rounded-[4px] text-[color:var(--v-amber)] text-sm flex justify-between items-center gap-2">
+        <div className="mx-4 mt-2 flex items-center gap-2 rounded-[6px] border border-[rgba(224,135,37,0.22)] bg-[rgba(224,135,37,0.07)] px-3 py-1.5 text-[13px] leading-[1.5] text-[color:var(--v-amber)]">
           <span className="truncate">
             发送失败{lastFailedSend.content ? `：${lastFailedSend.content.slice(0, 24)}${lastFailedSend.content.length > 24 ? "…" : ""}` : ""}
           </span>
@@ -211,14 +234,14 @@ export function ChatPanel() {
       {queuedHint && (
         <div
           role="status"
-          className="mx-3 mt-2 px-3 py-2 bg-[rgba(255,255,255,0.06)] border border-[color:var(--v-line)] rounded-[4px] text-[color:var(--v-t2)] text-sm break-words"
+          className="mx-4 mt-2 rounded-[6px] border border-[color:var(--v-line-soft)] bg-[rgba(255,255,255,0.04)] px-3 py-1.5 text-[13px] leading-[1.5] text-[color:var(--v-t3)] break-words"
         >
           {queuedHint}
         </div>
       )}
 
       {showPartialBrainstorm && (
-        <div className="mx-3 mt-2 px-3 py-2 bg-[rgba(224,135,37,0.08)] border border-[rgba(136,82,22,0.40)] rounded-[4px] text-[color:var(--v-amber)] text-sm flex justify-between items-center gap-2">
+        <div className="mx-4 mt-2 flex items-center gap-2 rounded-[6px] border border-[rgba(224,135,37,0.22)] bg-[rgba(224,135,37,0.07)] px-3 py-1.5 text-[13px] leading-[1.5] text-[color:var(--v-amber)]">
           <span className="min-w-0 flex-1 break-words">有专家本轮失败，可重试失败专家补齐</span>
           <span className="flex shrink-0 items-center gap-1">
             <button type="button"
@@ -240,7 +263,7 @@ export function ChatPanel() {
       )}
 
       {showStartDiscussion && (
-        <div className="mx-3 mt-2 flex flex-wrap items-center gap-2 rounded-[4px] border border-[rgba(78,143,168,0.30)] bg-[rgba(48,107,127,0.10)] px-3 py-2">
+        <div className="mx-4 mt-2 flex flex-wrap items-center gap-2 rounded-[6px] border border-[color:var(--v-line-soft)] bg-transparent px-3 py-1.5">
           <span className="text-xs text-[color:var(--v-t2)]">简报已就绪，八位专家可以开始讨论了。</span>
           <button type="button"
             onClick={requestDiscussion}
@@ -255,6 +278,8 @@ export function ChatPanel() {
       {auditing || v2Phase === "audit_completed" || (!v2Phase && phase === "interview") ? (
         <InterviewBanner />
       ) : null}
+
+      </div>
 
       <MessageList />
 

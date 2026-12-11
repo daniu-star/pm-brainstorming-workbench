@@ -21,7 +21,7 @@ export function MessageBubble({ message, isStreaming }: Props) {
     return (
       <div className="msg-enter flex justify-end mb-4">
         <div className="max-w-[75%]">
-          <div className="bg-[rgba(48,107,127,0.25)] border border-[rgba(78,143,168,0.20)] rounded-[4px] rounded-br-md px-4 py-2.5">
+          <div className="rounded-[6px] bg-[rgba(255,255,255,0.055)] px-4 py-2.5">
             <p className="text-[15px] leading-[1.75] text-[color:var(--v-t2)] whitespace-pre-wrap">
               {message.content}
             </p>
@@ -44,7 +44,7 @@ export function MessageBubble({ message, isStreaming }: Props) {
             <span className="text-[15px] text-[color:var(--v-t3)]">压力测试中</span>
             <AiGeneratedBadge title="面试官提问由模型生成，回答前请自行判断" />
           </div>
-          <div className={`bg-[rgba(196,87,74,0.5)] border border-[rgba(196,87,74,0.15)] rounded-[4px] rounded-tl-sm px-4 py-2.5 ${isStreaming ? "streaming-cursor" : ""}`}>
+          <div className={`rounded-[6px] border border-[rgba(196,87,74,0.22)] bg-[rgba(196,87,74,0.08)] px-4 py-2.5 ${isStreaming ? "streaming-cursor" : ""}`}>
             <div className="msg-body max-w-none text-[color:var(--v-t2)]">
               <ReactMarkdown>{message.content}</ReactMarkdown>
             </div>
