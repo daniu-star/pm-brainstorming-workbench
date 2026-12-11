@@ -52,6 +52,7 @@ export function StartLoopBar({
   const form = validateStartForm({ scope, maxRounds, targetScore, focus });
 
   return (
+    <div className="max-w-[640px]">
     <Section
       title="启动闭环工作室"
       extra={<Badge text="五阶段 × 多轮" />}
@@ -68,14 +69,17 @@ export function StartLoopBar({
       <div className="grid gap-x-10 gap-y-6 sm:grid-cols-2">
         <label className="block">
           <span className="mb-1 block text-[15px] text-[color:var(--v-t3)]">闭环范围</span>
-          <select
-            className={INPUT_CLASS}
-            value={scope}
-            onChange={(event) => setScope(event.target.value === "optimize" ? "optimize" : "mvp")}
-          >
-            <option value="mvp">{SCOPE_LABELS.mvp}</option>
-            <option value="optimize">{SCOPE_LABELS.optimize}</option>
-          </select>
+          <div className="relative">
+            <select
+              className={`${INPUT_CLASS} appearance-none pr-6`}
+              value={scope}
+              onChange={(event) => setScope(event.target.value === "optimize" ? "optimize" : "mvp")}
+            >
+              <option value="mvp">{SCOPE_LABELS.mvp}</option>
+              <option value="optimize">{SCOPE_LABELS.optimize}</option>
+            </select>
+            <span aria-hidden className="pointer-events-none absolute bottom-2.5 right-0 text-[13px] text-[color:var(--v-t4)]">⌄</span>
+          </div>
         </label>
         <label className="block">
           <span className="mb-1 block text-[15px] text-[color:var(--v-t3)]">最大轮次（1-5）</span>
@@ -108,19 +112,19 @@ export function StartLoopBar({
           </p>
         </div>
       </div>
-      <label className="mt-3 block">
+      <label className="mt-6 block">
         <span className="mb-1 block text-[15px] text-[color:var(--v-t3)]">聚焦说明（可选）</span>
         <textarea
-          className={`${INPUT_CLASS} min-h-[72px] resize-y`}
+          className={`${INPUT_CLASS} min-h-[72px] resize-none`}
           maxLength={2000}
           value={focus}
           placeholder="这一轮想重点解决什么？例如：只做最小可验证的单人协作流程"
           onChange={(event) => setFocus(event.target.value)}
         />
-        <span className="mt-1 block text-right text-[15px] text-[color:var(--v-dim)]">{focus.length}/2000</span>
+        <span className="mono mt-1 block text-right text-[12px] tabular-nums text-[color:var(--v-t4)]">{focus.length} / 2000</span>
       </label>
       {form.error ? <p className="mt-1 text-[15px] text-[color:var(--v-danger)]">{form.error}</p> : null}
-      <button type="button" className={`mt-3 ${BTN_PRIMARY}`} disabled={busy || !form.ok} onClick={() => onSubmit({ scope: form.scope, maxRounds: form.max_rounds, targetScore: form.target_score, focus: form.focus, }) }>
+      <button type="button" className={`mt-6 ${BTN_PRIMARY}`} disabled={busy || !form.ok} onClick={() => onSubmit({ scope: form.scope, maxRounds: form.max_rounds, targetScore: form.target_score, focus: form.focus, }) }>
         {busy ? (
           <span className="inline-flex items-center gap-2">
             <Spinner /> 正在启动
@@ -130,6 +134,7 @@ export function StartLoopBar({
         )}
       </button>
     </Section>
+    </div>
   );
 }
 
@@ -190,7 +195,7 @@ export function DecisionBar({
           <label className="mb-3 block">
             <span className="mb-1 block text-[15px] text-[color:var(--v-t3)]">决策备注（可选）</span>
             <textarea
-              className={`${INPUT_CLASS} min-h-[60px] resize-y`}
+              className={`${INPUT_CLASS} min-h-[60px] resize-none`}
               maxLength={2000}
               value={note}
               placeholder="例如：补齐登录态用例后再交付"

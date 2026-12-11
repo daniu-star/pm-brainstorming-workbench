@@ -436,7 +436,7 @@ export function BriefCard() {
                       }
                       rows={2}
                       placeholder={`填写${BRIEF_FIELD_LABELS[field] ?? field}，一句话即可`}
-                      className="mt-1.5 w-full resize-y rounded-[6px] border border-[color:var(--v-line-soft)] bg-transparent px-3 py-2 text-[15px] leading-[1.7] text-[color:var(--v-t1)] placeholder:text-[color:var(--v-dim)] focus:border-[rgba(78,143,168,0.6)] focus:outline-none"
+                      className="mt-1.5 w-full resize-none rounded-none border-0 border-b border-[rgba(255,255,255,0.14)] bg-transparent px-0 py-2 text-[15px] leading-[1.7] text-[color:var(--v-t1)] placeholder:text-[rgba(246,242,234,0.40)] focus:border-[var(--v-amber-2)] focus:outline-none"
                     />
                   </label>
                 );

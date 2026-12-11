@@ -59,7 +59,7 @@ export const LINK_BTN_LG =
 
 /** 回答输入框 */
 export const TEXTAREA_CLASS =
-  "w-full resize-y rounded-lg border border-[color:var(--v-line)] bg-[rgba(12,17,22,0.60)] px-3 py-2 text-sm leading-relaxed text-[color:var(--v-t1)] placeholder:text-[color:var(--v-dim)] focus:border-[rgba(78,143,168,0.60)] focus:outline-none disabled:opacity-60";
+  "w-full resize-none rounded-none border-0 border-b border-[rgba(255,255,255,0.16)] bg-transparent px-0 py-2 text-[15px] leading-[1.7] text-[color:var(--v-t1)] placeholder:text-[rgba(246,242,234,0.44)] focus:border-[var(--v-amber-2)] focus:outline-none disabled:opacity-60";
 
 /** 失败提示卡片（红色） */
 export const CARD_ERROR =

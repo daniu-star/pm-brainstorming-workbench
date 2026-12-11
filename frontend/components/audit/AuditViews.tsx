@@ -571,7 +571,7 @@ export function CurrentQuestionCard({
             }
           }}
           placeholder="例如：现有 12 张表里有 3 张还在用字符串拼接 SQL"
-          className="mt-3 min-h-[120px] w-full resize-y border-0 border-b border-b-[rgba(255,255,255,0.16)] bg-transparent px-0 py-3 text-[17px] leading-[1.7] text-[var(--v-t1)] placeholder:text-[rgba(246,242,234,0.36)] focus:border-b-[var(--v-amber)] focus:outline-none"
+          className="mt-3 min-h-[120px] w-full resize-none border-0 border-b border-b-[rgba(255,255,255,0.16)] bg-transparent px-0 py-3 text-[17px] leading-[1.7] text-[var(--v-t1)] placeholder:text-[rgba(246,242,234,0.36)] focus:border-b-[var(--v-amber)] focus:outline-none"
         />
 
         <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
