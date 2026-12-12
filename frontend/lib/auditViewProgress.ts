@@ -31,10 +31,26 @@ export function pickCurrentQuestion(audit: NormalizedAudit | null): NormalizedQu
   return audit.questions.find((item) => item.answerMessageId === null) ?? null;
 }
 
-/** 已回答数量（用于 `已回答 3 / 18`） */
+/**
+ * 已回答数量（用于 `已回答 3 / 18`）。
+ *
+ * 逐题回执（answer_message_id）在报告生成后可能已从快照里清掉，
+ * 这时用报告里的逐维回答计数兜底，避免右栏写「0 问已回答」而左侧列出 4 道已答。
+ */
 export function answeredCount(audit: NormalizedAudit | null): number {
   if (!audit) return 0;
-  return audit.questions.filter((item) => item.answerMessageId !== null).length;
+  const fromQuestions = audit.questions.filter((item) => item.answerMessageId !== null).length;
+  if (fromQuestions > 0) return fromQuestions;
+  const report = audit.report;
+  if (report) {
+    const fromDimensions = report.dimensionStates.reduce(
+      (total, state) => total + state.answeredCount,
+      0
+    );
+    if (fromDimensions > 0) return Math.min(fromDimensions, report.questionCount || fromDimensions);
+    if (report.questionCount > 0) return report.questionCount;
+  }
+  return 0;
 }
 
 /**

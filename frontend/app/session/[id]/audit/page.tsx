@@ -676,7 +676,7 @@ function AuditPageContent() {
                   onRetry={handleRetryFailedAudit}
                   disabled={isStreaming}
                 />
-                <details open className="solid relative max-w-[880px] px-8 py-6">
+                <details open className="solid relative w-full px-8 py-8">
                   <summary className="flex cursor-pointer list-none items-baseline justify-between gap-4 [&::-webkit-details-marker]:hidden">
                     <span className="mono text-[13px] tracking-[0.14em] text-[var(--v-amber)]">
                       AUDIT COMPLETE
@@ -744,14 +744,14 @@ function AuditPageContent() {
               </>
             ) : null}
 
-            <div className="max-w-[720px]">
+            <div className="w-full">
               <Section title={`问题记录（${audit.questions.length}）`} collapsible>
                 <QuestionHistory audit={audit} messages={currentMessageViews} />
               </Section>
             </div>
 
             {canControlAudit(audit) ? (
-              <div className="mt-auto max-w-[720px] border-t border-[color:var(--v-line-soft)] pt-4">
+              <div className="mt-auto w-full border-t border-[color:var(--v-line-soft)] pt-4">
               <Section
               title="审计控制"
               collapsible
@@ -862,7 +862,7 @@ function AuditPageContent() {
         )}
         </div>
 
-        <aside className="sticky top-[84px] hidden max-h-[calc(100vh-104px)] w-[300px] shrink-0 overflow-y-auto rounded-[12px] border-l border-[color:var(--v-line-soft)] bg-[rgba(6,9,13,0.74)] pb-8 pl-8 pr-5 pt-5 lg:block">
+        <aside className="sticky top-[84px] hidden max-h-[calc(100vh-104px)] w-[300px] shrink-0 overflow-y-auto rounded-[12px] bg-[rgba(6,9,13,0.86)] px-6 py-6 lg:block">
           <DimensionRail audit={audit} />
           {audit ? (
             <>

@@ -83,35 +83,33 @@ export default function PublicReportPage() {
         </Link>
       </header>
 
-      <main className="mx-auto w-full max-w-[880px] px-6 py-10 lg:px-0">
+      <main id="main-content" className="mx-auto w-full max-w-[880px] px-6 pb-24 pt-12 lg:px-0">
         {loading ? (
-          <div className="rounded-[4px] bg-[rgba(255,255,255,0.028)] p-6 text-sm text-[color:var(--v-t3)]">
+          <div className="flex items-center gap-3 text-[15px] text-[color:var(--v-t3)]">
+            <span className="h-5 w-5 animate-spin rounded-full border border-[rgba(255,255,255,0.16)] border-t-[var(--v-amber-2)]" />
             正在读取报告…
           </div>
         ) : null}
 
         {error ? (
-          <div className="rounded-[4px] border border-[rgba(196,87,74,0.32)] bg-[rgba(196,87,74,0.10)] p-6">
-            <h1 className="text-base font-semibold text-[color:var(--v-t1)]">这份报告打不开</h1>
-            <p className="mt-2 text-sm leading-6 text-[color:var(--v-t2)]">{error}</p>
-            <p className="mt-2 text-[13px] text-[color:var(--v-t3)]">
+          <div className="border-t border-[rgba(255,255,255,0.14)] pt-8">
+            <p className="mono text-[13px] tracking-[0.14em] text-[color:var(--v-amber)]">PUBLIC REPORT</p>
+            <h1 className="serif mt-4 text-[34px] leading-[1.24]">这份报告打不开</h1>
+            <p className="mt-4 max-w-[640px] text-[15px] leading-[1.78] text-[color:var(--v-t2)]">{error}</p>
+            <p className="mt-2 max-w-[640px] text-[13px] leading-[1.7] text-[color:var(--v-t4)]">
               链接 30 天有效；过期或权限变更后，需要会话所有者重新生成。
             </p>
-            <Link
-              href="/"
-              className="v-btn v-btn-solid mt-6"
-            >
-              去产品首页
-            </Link>
+            <Link href="/" className="v-btn v-btn-solid mt-8">去产品首页</Link>
           </div>
         ) : null}
 
         {audit && finished ? <ReportView audit={audit} readOnly /> : null}
 
         {audit && !finished ? (
-          <div className="rounded-[4px] bg-[rgba(255,255,255,0.028)] p-6">
-            <h1 className="text-lg font-semibold text-[color:var(--v-t1)]">这份审计还没结束</h1>
-            <p className="mt-2 text-sm leading-6 text-[color:var(--v-t3)]">
+          <div className="border-t border-[rgba(255,255,255,0.14)] pt-8">
+            <p className="mono text-[13px] tracking-[0.14em] text-[color:var(--v-amber)]">PUBLIC REPORT</p>
+            <h1 className="serif mt-4 text-[34px] leading-[1.24]">这份审计还没结束</h1>
+            <p className="mt-4 max-w-[640px] text-[15px] leading-[1.78] text-[color:var(--v-t3)]">
               当前状态为「{audit.statusLabel}」，结论尚未生成。等所有者结束后再打开这个链接。
             </p>
           </div>

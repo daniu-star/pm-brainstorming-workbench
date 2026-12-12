@@ -239,9 +239,16 @@ export function normalizeAudit(raw: unknown): NormalizedAudit | null {
         .filter((item): item is NormalizedQuestion => item !== null)
         .sort((a, b) => a.ordinal - b.ordinal)
     : [];
-  const dimensionStates = Array.isArray(raw.dimension_states)
+  const report = normalizeReport(raw.report);
+  // 报告一旦生成，六维结论只落在报告里；快照上的 dimension_states 可能是空数组。
+  // 空数组时回退到报告，避免右栏显示「0/6 未讨论」与左侧结论冲突。
+  const snapshotDimensionStates = Array.isArray(raw.dimension_states)
     ? raw.dimension_states.map(normalizeDimensionState)
     : [];
+  const dimensionStates =
+    snapshotDimensionStates.length > 0
+      ? snapshotDimensionStates
+      : report?.dimensionStates ?? [];
 
   const rawEndReason = asNullableString(raw.end_reason);
 
@@ -260,7 +267,7 @@ export function normalizeAudit(raw: unknown): NormalizedAudit | null {
     pendingContinuation: asBoolean(raw.pending_continuation),
     dimensionStates,
     questions,
-    report: normalizeReport(raw.report),
+    report,
     createdAt: asString(raw.created_at),
     updatedAt: asString(raw.updated_at),
   };

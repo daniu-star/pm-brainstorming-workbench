@@ -48,7 +48,7 @@ const TONE_CHIP: Record<OpsTone, string> = {
 
 function Badge({ text, tone = "zinc" }: { text: string; tone?: OpsTone }) {
   return (
-    <span className={`rounded-full border px-2 py-0.5 text-[15px] leading-relaxed ${TONE_CHIP[tone]}`}>
+    <span className={`inline-flex items-center rounded-[2px] border px-2 py-0.5 text-[13px] leading-relaxed ${TONE_CHIP[tone]}`}>
       {text}
     </span>
   );
@@ -66,9 +66,9 @@ function Card({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-[4px] bg-[rgba(255,255,255,0.028)] p-4">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold text-[color:var(--v-t1)]">{title}</h2>
+    <section className="border-t border-[rgba(255,255,255,0.12)] pt-6">
+      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="text-[17px] leading-[1.5] text-[color:var(--v-t1)]">{title}</h2>
         {badge ? <Badge text={badge} tone={tone} /> : null}
       </div>
       {children}
@@ -83,9 +83,9 @@ function RowTable({ rows, emptyText = "暂无数据" }: { rows: OpsRow[]; emptyT
   return (
     <dl className="grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2">
       {rows.map((row) => (
-        <div key={row.key} className="flex items-baseline justify-between gap-3 border-b border-[color:var(--v-line-soft)] py-1">
-          <dt className="text-[15px] text-[color:var(--v-t3)]">{row.label}</dt>
-          <dd className="font-mono text-[15px] text-[color:var(--v-t2)]">{row.value}</dd>
+        <div key={row.key} className="flex items-baseline justify-between gap-3 border-b border-[color:var(--v-line-soft)] py-2">
+          <dt className="text-[13px] text-[color:var(--v-t3)]">{row.label}</dt>
+          <dd className="mono text-[13px] tabular-nums text-[color:var(--v-t2)]">{row.value}</dd>
         </div>
       ))}
     </dl>
@@ -135,8 +135,9 @@ function OpsPageContent() {
         <div className="plate" style={{ backgroundImage: "url('/media/v24/plate-audit.jpg')" }} />
         <div className="plate-scrim" />
       </div>
-      <main id="main-content" className="mx-auto flex min-h-dvh w-full max-w-[1248px] flex-col gap-6 px-6 py-10 lg:px-0">
-      <header className="flex flex-col gap-3 border-b border-[rgba(255,255,255,0.12)] pb-6">
+      <main id="main-content" className="mx-auto flex min-h-dvh w-full max-w-[880px] flex-col gap-6 px-6 py-12 lg:px-0">
+      <header className="flex flex-col gap-3 border-b border-[rgba(255,255,255,0.12)] pb-8">
+        <p className="mono text-[13px] tracking-[0.14em] text-[color:var(--v-amber)]">OPS · 只读聚合</p>
         <Link
           href="/"
           className="inline-flex w-fit items-center gap-1 text-xs text-[color:var(--v-t3)] transition-colors hover:text-[color:var(--v-t2)]"
@@ -151,7 +152,7 @@ function OpsPageContent() {
             text={overall ? STATUS_LABELS[overall] ?? overall : "读取中…"}
             tone={statusTone(overall)}
           />
-          <button type="button" onClick={() => void load()} disabled={busy} className="ml-auto min-h-11 rounded-[2px] px-4 text-[13px] text-[color:var(--v-t3)] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.20)] hover:text-[color:var(--v-t1)] disabled:opacity-60">
+          <button type="button" onClick={() => void load()} disabled={busy} className="ml-auto inline-flex min-h-11 items-center px-1 text-[13px] text-[color:var(--v-t3)] underline decoration-[rgba(255,255,255,0.22)] underline-offset-[6px] hover:text-[color:var(--v-t1)] disabled:opacity-60">
             {busy ? "刷新中…" : "刷新"}
           </button>
         </div>
@@ -164,7 +165,7 @@ function OpsPageContent() {
       </header>
 
       {loadError ? (
-        <p role="alert" className="rounded-[4px] border border-[rgba(140,58,49,0.40)] bg-[rgba(196,87,74,0.1)] px-4 py-3 text-[15px] leading-relaxed text-[#e0a49c]">
+        <p role="alert" className="border-t border-[rgba(196,87,74,0.42)] pt-3 text-[15px] leading-relaxed text-[#e0a49c]">
           {loadError}
           {loadError.includes("请先登录") || loadError.includes("登录") ? "（请先登录再访问 /ops）" : ""}
         </p>
@@ -173,13 +174,13 @@ function OpsPageContent() {
       {anonymousNote ? (
         <p
           role="status"
-          className="rounded-[4px] border border-[rgba(224,135,37,0.3)] bg-[rgba(224,135,37,0.10)] px-4 py-3 text-[15px] leading-relaxed text-[color:var(--v-amber-lit)]"
+          className="border-t border-[rgba(224,135,37,0.38)] pt-3 text-[15px] leading-relaxed text-[color:var(--v-amber-lit)]"
         >
           {anonymousNote}
         </p>
       ) : null}
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div className="flex flex-col gap-8">
         <Card
           title="Worker"
           badge={ready ? (worker.tone === "red" ? "需要处理" : "正常") : pendingText ?? "—"}
@@ -187,7 +188,7 @@ function OpsPageContent() {
         >
           <p className={`text-[15px] leading-relaxed ${TONE_TEXT[worker.tone]}`}>{worker.text}</p>
           {detail?.worker?.hint ? (
-            <p className="mt-2 rounded-lg border border-[color:var(--v-line)] bg-[rgba(0,0,0,0.28)] px-2 py-1 text-[15px] leading-relaxed text-[color:var(--v-t3)]">
+            <p className="mt-2 border-b border-[color:var(--v-line-soft)] pb-2 text-[13px] leading-[1.7] text-[color:var(--v-t3)]">
               {detail.worker.hint}
             </p>
           ) : null}
@@ -249,13 +250,13 @@ function OpsPageContent() {
         </Card>
       </div>
 
-      <section className="rounded-[4px] border border-[rgba(183,205,229,0.80)] bg-[rgba(12,17,22,0.60)] p-4 text-[15px] leading-6 text-[color:var(--v-t3)]">
-        <p className="font-medium text-[color:var(--v-t3)]">常见问题的排查顺序</p>
-        <ol className="mt-1 list-decimal space-y-1 pl-5">
-          <li>「发消息一直没反应」→ 看 Worker 是否 stalled；stalled 时按提示重启 Worker。</li>
-          <li>「更新很慢」→ 看队列排队数与最久排队时长，确认 Worker 数量是否够。</li>
-          <li>「执行按钮是灰的」→ 看沙箱块：未开启或白名单为空都会让按钮禁用。</li>
-          <li>「报告里全是没来源的数字」→ 看报告质量 verdict 是否 frequent，必要时补证据。</li>
+      <section className="border-t border-[rgba(255,255,255,0.12)] pt-6 text-[15px] leading-[1.78] text-[color:var(--v-t3)]">
+        <p className="text-[17px] text-[color:var(--v-t1)]">常见问题的排查顺序</p>
+        <ol className="mt-3 space-y-2">
+          <li className="border-b border-[color:var(--v-line-soft)] pb-2"><span className="mono mr-2 text-[13px] text-[color:var(--v-amber)]">01</span>「发消息一直没反应」→ 看 Worker 是否 stalled；stalled 时按提示重启 Worker。</li>
+          <li className="border-b border-[color:var(--v-line-soft)] pb-2"><span className="mono mr-2 text-[13px] text-[color:var(--v-amber)]">02</span>「更新很慢」→ 看队列排队数与最久排队时长，确认 Worker 数量是否够。</li>
+          <li className="border-b border-[color:var(--v-line-soft)] pb-2"><span className="mono mr-2 text-[13px] text-[color:var(--v-amber)]">03</span>「执行按钮是灰的」→ 看沙箱块：未开启或白名单为空都会让按钮禁用。</li>
+          <li className="border-b border-[color:var(--v-line-soft)] pb-2"><span className="mono mr-2 text-[13px] text-[color:var(--v-amber)]">04</span>「报告里全是没来源的数字」→ 看报告质量 verdict 是否 frequent，必要时补证据。</li>
         </ol>
       </section>
       </main>
