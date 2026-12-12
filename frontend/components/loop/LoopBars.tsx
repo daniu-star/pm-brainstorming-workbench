@@ -105,9 +105,9 @@ export function StartLoopBar({
             onChange={(event) => setTargetScore(event.target.value)}
           />
         </label>
-        <div className="rounded-[4px] bg-[rgba(240,177,115,0.07)] px-4 py-3">
-          <p className="mono text-[13px] tracking-[0.10em] text-[color:var(--v-t4)]">只读预览 · 启动时生效</p>
-          <p className="mt-1.5 text-[15px] leading-[1.7] text-[color:var(--v-t2)]">
+        <div className="block">
+          <span className="mb-1 block text-[15px] text-[color:var(--v-t3)]">生效参数（只读）</span>
+          <p className="flex min-h-11 items-center rounded-[4px] bg-[rgba(240,177,115,0.07)] px-3.5 py-2 text-[13px] leading-[1.6] text-[color:var(--v-t2)] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.10)]">
             {SCOPE_LABELS[form.scope]} · 最多 {form.max_rounds} 轮 · 目标 {form.target_score} 分
           </p>
         </div>

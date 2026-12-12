@@ -259,11 +259,11 @@ export default function LandingPage() {
       </main>
 
       <section data-reveal data-reveal-step={1} className="mx-auto w-full max-w-[1248px] px-6 lg:px-0">
-        <div className="flex flex-col gap-4 pt-9 lg:flex-row lg:items-baseline lg:gap-14">
+        <div className="grid gap-4 pt-9 lg:grid-cols-[653px_minmax(0,1fr)] lg:items-start lg:gap-0">
           <p className="mono shrink-0 text-[13px] leading-[1.4] tracking-[0.12em] text-[var(--v-amber)]">
             报告给出的下一步
           </p>
-          <dl className="grid flex-1 gap-4 sm:grid-cols-2 lg:gap-10">
+          <dl className="grid gap-4">
             <div>
               <dt className="text-[15px] leading-[1.6] text-[var(--v-t2)]">
                 补数据库级租户约束
