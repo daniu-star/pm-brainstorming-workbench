@@ -123,7 +123,7 @@ export function Chrome({
                     className="block rounded-[3px] px-3 py-2.5 transition-colors duration-150 hover:bg-[rgba(255,255,255,0.06)]"
                   >
                     <span className="block text-[13px] text-[var(--v-t1)]">{label}</span>
-                    <span className="mt-0.5 block text-[12px] text-[var(--v-t4)]">{note}</span>
+                    <span className="mt-0.5 block text-[13px] text-[var(--v-t4)]">{note}</span>
                   </Link>
                 ))}
               </div>

@@ -179,6 +179,13 @@ export default function ReportPage() {
                       >
                         闭环工作台
                       </Link>
+                      <Link
+                        href={`/session/${sessionIdParam}/interview`}
+                        className="inline-flex min-h-11 items-center text-[var(--v-t3)] underline decoration-[rgba(255,255,255,0.22)] underline-offset-[6px] hover:text-[var(--v-t1)]"
+                        title="让面试官按这份报告问一轮，可只选文字模式"
+                      >
+                        面试演练
+                      </Link>
                     </div>
                   ) : null}
                 </div>

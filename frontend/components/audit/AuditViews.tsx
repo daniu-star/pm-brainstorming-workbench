@@ -189,11 +189,11 @@ export function ReportView({
             </div>
             <dl className="flex shrink-0 gap-7 tabular-nums">
               <div>
-                <dt className="mono text-[12px] tracking-[0.10em] text-[var(--v-t4)]">已支撑</dt>
+                <dt className="mono text-[13px] tracking-[0.10em] text-[var(--v-t4)]">已支撑</dt>
                 <dd className="num mt-2 text-[24px] leading-none text-[color:var(--v-t1)]">{supportedCount}</dd>
               </div>
               <div>
-                <dt className="mono text-[12px] tracking-[0.10em] text-[var(--v-t4)]">缺口</dt>
+                <dt className="mono text-[13px] tracking-[0.10em] text-[var(--v-t4)]">缺口</dt>
                 <dd
                   className={`num mt-2 text-[24px] leading-none ${
                     gapCount > 0 ? "text-[color:var(--v-danger)]" : "text-[color:var(--v-t3)]"
@@ -203,7 +203,7 @@ export function ReportView({
                 </dd>
               </div>
               <div>
-                <dt className="mono text-[12px] tracking-[0.10em] text-[var(--v-t4)]">待补</dt>
+                <dt className="mono text-[13px] tracking-[0.10em] text-[var(--v-t4)]">待补</dt>
                 <dd
                   className={`num mt-2 text-[24px] leading-none ${
                     pendingCount > 0 ? "text-[color:var(--v-amber-lit)]" : "text-[color:var(--v-t3)]"
@@ -213,7 +213,7 @@ export function ReportView({
                 </dd>
               </div>
               <div>
-                <dt className="mono text-[12px] tracking-[0.10em] text-[var(--v-t4)]">未讨论</dt>
+                <dt className="mono text-[13px] tracking-[0.10em] text-[var(--v-t4)]">未讨论</dt>
                 <dd className="num mt-2 text-[24px] leading-none text-[color:var(--v-t3)]">{notDiscussedCount}</dd>
               </div>
             </dl>

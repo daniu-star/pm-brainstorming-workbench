@@ -53,7 +53,7 @@ export function DimensionRail({
           : "审计开始后，每一维的结论会在这里逐条落定。"}
       </p>
 
-      <ol className="divide-y divide-[color:var(--v-line-soft)]">
+      <ol data-hover-group className="divide-y divide-[color:var(--v-line-soft)]">
         {AUDIT_DIMENSIONS.map((key, index) => {
           const state = stateOf(states, key);
           const assessment = state?.assessment ?? "not_discussed";
@@ -61,6 +61,7 @@ export function DimensionRail({
           return (
             <li
               key={key}
+              data-hover-item
               className="py-3"
             >
               <div className="flex items-center gap-2">
@@ -83,6 +84,9 @@ export function DimensionRail({
                 {openIssues > 0 ? (
                   <span className="text-[color:var(--v-amber)]">{`${openIssues} 项待补`}</span>
                 ) : null}
+                <span data-hover-caption className="ml-auto text-[color:var(--v-t2)]">
+                  写进报告的这一维
+                </span>
               </div>
               {state && state.rationale ? (
                 <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-[color:var(--v-t4)]">

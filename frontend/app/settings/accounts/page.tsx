@@ -9,9 +9,10 @@
  * 只有站长看得到管理动作。停用/删除只影响登录，不回收已授予的会话共享——
  * 撤销访问仍要在对应会话的共享列表里做。
  */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { SettingsTabs } from "@/components/layout/SettingsTabs";
+import { useRevealOnScroll, useSpotlight } from "@/lib/interaction";
 import { errorMessage, isApiError } from "@/lib/api";
 import {
   accountInitial,
@@ -33,6 +34,9 @@ const PRIMARY_CLASS =
   "inline-flex min-h-11 items-center justify-center rounded-[2px] bg-[#F1ECE1] px-4 text-[13px] font-medium text-[#14110c] transition-opacity hover:bg-[#FBF8F2] disabled:opacity-45";
 
 export default function AccountsSettingsPage() {
+  const createRef = useRef<HTMLElement | null>(null);
+  useSpotlight<HTMLElement>(0.14, createRef);
+  useRevealOnScroll();
   const [accounts, setAccounts] = useState<LoginAccount[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [forbidden, setForbidden] = useState(false);
@@ -173,7 +177,7 @@ export default function AccountsSettingsPage() {
         </p>
       ) : (
         <>
-          <section className="mt-6" aria-label="开通账号">
+          <section ref={createRef} className="spot-card mt-6" aria-label="开通账号">
             <h2 className="text-[17px] font-medium text-[color:var(--v-t1)]">开通成员账号</h2>
             <p className="mt-1.5 text-[13px] leading-[1.7] text-[color:var(--v-t3)]">
               初始密码至少 8 位；对方首次登录后，你可以在这里把密码改成他熟悉的。

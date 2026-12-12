@@ -163,7 +163,7 @@ function InterviewContent() {
   // B007：未做出同意选择前，先渲染告知卡片（预览模式/无会话除外）
   if (!consent && !isPreview && consentChecked && sessionId) {
     return (
-      <div className="relative isolate min-h-dvh px-6 py-16">
+      <main id="main-content" className="relative isolate flex min-h-dvh items-center px-6 py-16">
         <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10">
           <div className="plate" style={{ backgroundImage: "url('/media/v24/plate-audit.jpg')" }} />
           <div className="plate-scrim" />
@@ -203,13 +203,13 @@ function InterviewContent() {
               <button type="button" onClick={() => chooseConsent("camera")} className="v-btn v-btn-paper w-full rounded-[2px]">
                 同意并开启摄像头面试
               </button>
-              <button type="button" onClick={() => chooseConsent("text")} className="v-btn v-btn-line w-full rounded-[2px]">
+              <button type="button" onClick={() => chooseConsent("text")} className="v-btn v-btn-line w-full rounded-[2px] text-[color:var(--v-t3)]">
                 仅文字面试（不开摄像头）
               </button>
             </div>
           </div>
         </div>
-      </div>
+      </main>
     );
   }
 

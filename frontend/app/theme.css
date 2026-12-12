@@ -1025,7 +1025,7 @@ html::before {
   font-size: var(--fs-body);
   transition: border-color var(--d-fast) var(--ease-out);
 }
-.v-field-line::placeholder { color: rgba(246, 242, 234, 0.38); }
+.v-field-line::placeholder { color: rgba(246, 242, 234, 0.52); }
 .v-field-line:hover { border-bottom-color: rgba(255, 255, 255, 0.28); }
 .v-field-line:focus { outline: none; border-bottom-color: var(--v-amber-2); }
 
@@ -1035,7 +1035,7 @@ html::before {
   border-color: rgba(255, 255, 255, 0.16);
   color: var(--v-t1);
 }
-.v-field-warm::placeholder { color: rgba(246, 242, 234, 0.44); }
+.v-field-warm::placeholder { color: rgba(246, 242, 234, 0.56); }
 .v-field-warm:hover { border-color: rgba(255, 255, 255, 0.26); }
 .v-field-warm:focus {
   border-color: rgba(224, 135, 37, 0.72);

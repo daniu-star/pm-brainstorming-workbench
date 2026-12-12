@@ -678,7 +678,7 @@ function AuditPageContent() {
                 />
                 <details open className="solid relative max-w-[880px] px-8 py-6">
                   <summary className="flex cursor-pointer list-none items-baseline justify-between gap-4 [&::-webkit-details-marker]:hidden">
-                    <span className="mono text-[12px] tracking-[0.14em] text-[var(--v-amber)]">
+                    <span className="mono text-[13px] tracking-[0.14em] text-[var(--v-amber)]">
                       AUDIT COMPLETE
                     </span>
                     <span className="text-[13px] text-[var(--v-t4)]">收起完整报告</span>

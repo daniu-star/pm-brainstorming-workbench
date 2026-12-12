@@ -121,7 +121,7 @@ export function StartLoopBar({
           placeholder="这一轮想重点解决什么？例如：只做最小可验证的单人协作流程"
           onChange={(event) => setFocus(event.target.value)}
         />
-        <span className="mono mt-1 block text-right text-[12px] tabular-nums text-[color:var(--v-t4)]">{focus.length} / 2000</span>
+        <span className="mono mt-1 block text-right text-[13px] tabular-nums text-[color:var(--v-t4)]">{focus.length} / 2000</span>
       </label>
       {form.error ? <p className="mt-1 text-[15px] text-[color:var(--v-danger)]">{form.error}</p> : null}
       <button type="button" className={`mt-6 ${BTN_PRIMARY}`} disabled={busy || !form.ok} onClick={() => onSubmit({ scope: form.scope, maxRounds: form.max_rounds, targetScore: form.target_score, focus: form.focus, }) }>

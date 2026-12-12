@@ -201,7 +201,7 @@ export default function LandingPage() {
                 className="glass glass--text relative h-[480px] w-[596px] p-10"
                 style={{ ["--ink-deg" as string]: "196deg" }}
               >
-                <span className="mono text-[12px] leading-[1.4] tracking-[0.14em] text-[var(--v-amber)]">
+                <span className="mono text-[13px] leading-[1.4] tracking-[0.14em] text-[var(--v-amber)]">
                   最近一次审计 · 9631078A
                 </span>
 
@@ -256,7 +256,7 @@ export default function LandingPage() {
 
       <section data-reveal data-reveal-step={1} className="mx-auto w-full max-w-[1248px] px-6 lg:px-0">
         <div className="flex flex-col gap-4 pt-9 lg:flex-row lg:items-baseline lg:gap-14">
-          <p className="mono shrink-0 text-[12px] leading-[1.4] tracking-[0.12em] text-[var(--v-amber)]">
+          <p className="mono shrink-0 text-[13px] leading-[1.4] tracking-[0.12em] text-[var(--v-amber)]">
             报告给出的下一步
           </p>
           <dl className="grid flex-1 gap-4 sm:grid-cols-2 lg:gap-10">

@@ -8,8 +8,10 @@
  * 删除组不会回收已授予的访问，撤销访问必须在会话的共享列表里移除那个人。
  */
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
-import { ArrowRightIcon, LayersIcon } from "@/components/icons";import { SettingsTabs } from "@/components/layout/SettingsTabs";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ArrowRightIcon, LayersIcon } from "@/components/icons";
+import { SettingsTabs } from "@/components/layout/SettingsTabs";
+import { useSpotlight } from "@/lib/interaction";
 
 import { errorMessage } from "@/lib/api";
 import { SHARE_ROLE_LABELS } from "@/lib/shares";
@@ -32,6 +34,8 @@ const INPUT_CLASS =
   "v-field-line w-full max-w-[340px] text-[15px]";
 
 export default function TeamSettingsPage() {
+  const createRef = useRef<HTMLElement | null>(null);
+  useSpotlight<HTMLElement>(0.14, createRef);
   const [groups, setGroups] = useState<TeamGroup[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [name, setName] = useState("");
@@ -166,7 +170,7 @@ export default function TeamSettingsPage() {
       </header>
 
       <div className="grid gap-8 border-t border-[rgba(255,255,255,0.14)] pt-8 lg:grid-cols-[minmax(0,600px)_minmax(0,1fr)] lg:items-start">
-      <section aria-label="创建成员组">
+      <section ref={createRef} aria-label="创建成员组" className="spot-card p-1">
         <h2 className="text-[17px] text-[color:var(--v-t1)]">新建成员组</h2>
         <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
           <input

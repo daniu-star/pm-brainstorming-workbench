@@ -46,7 +46,7 @@ function LoginShell() {
 
       <main id="main-content" className="mx-auto grid w-full max-w-[1248px] items-center gap-12 px-6 pb-16 pt-[92px] lg:grid-cols-[600px_392px] lg:justify-start lg:gap-[144px] lg:px-0 lg:pb-0">
         <section className="hidden max-w-[664px] lg:block">
-          <p className="mono w-fit rounded-[2px] bg-[rgba(6,9,13,0.72)] px-2 py-1 text-[12px] tracking-[0.16em] text-[var(--v-amber-lit)]">
+          <p className="mono w-fit rounded-[2px] bg-[rgba(6,9,13,0.72)] px-2 py-1 text-[13px] tracking-[0.16em] text-[var(--v-amber-lit)]">
             PM BRAINSTORM · 决策台
           </p>
           <h1 className="serif mt-6 text-[52px] leading-[1.14] tracking-[-0.01em] text-[var(--v-t1)]">
@@ -66,7 +66,7 @@ function LoginShell() {
                 data-reveal-step={index + 1}
                 className="grid grid-cols-[48px_160px_1fr] items-baseline gap-4 border-t border-[rgba(255,255,255,0.10)] py-4"
               >
-                <dt className="mono text-[12px] text-[var(--v-amber)]">{id}</dt>
+                <dt className="mono text-[13px] text-[var(--v-amber)]">{id}</dt>
                 <dt className="text-[15px] text-[var(--v-t1)]">{title}</dt>
                 <dd className="text-[13px] leading-[1.7] text-[var(--v-t4)]">{body}</dd>
               </div>
@@ -78,7 +78,7 @@ function LoginShell() {
           <div ref={cardRef} data-tilt className="glass glass--text spot-card overflow-hidden px-8 py-8">
             <LoginForm next={next} />
           </div>
-          <p className="mt-6 text-[12px] leading-[1.7] text-[var(--v-t4)]">
+          <p className="mt-6 text-[13px] leading-[1.7] text-[var(--v-t4)]">
             登录后会保存你的会话、审计报告与闭环记录。未登录也可以先把问题写下来。
           </p>
         </section>

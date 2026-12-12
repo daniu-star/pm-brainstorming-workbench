@@ -33,7 +33,7 @@ function SeatRail({
 
   return (
     <aside className="hidden w-[170px] shrink-0 xl:block" aria-label="八席">
-      <p className="mono text-[11px] tracking-[0.14em] text-[var(--v-t4)]">SEATS · 8</p>
+      <p className="mono text-[13px] tracking-[0.14em] text-[var(--v-t4)]">SEATS · 8</p>
       <ul className="mt-6 grid grid-cols-2 gap-x-3 gap-y-7" data-hover-group>
         {ROLES.map((role) => {
           const active = speakingRole === role.name || speakingRole === role.id;
@@ -65,7 +65,7 @@ function SeatRail({
               <span className="sr-only">{role.name}</span>
               <span
                 data-hover-caption
-                className="pointer-events-none absolute left-0 top-[48px] whitespace-nowrap text-[12px] leading-none text-[color:var(--v-t3)]"
+                className="pointer-events-none absolute left-0 top-[48px] whitespace-nowrap text-[13px] leading-none text-[color:var(--v-t3)]"
               >
                 {role.name}
               </span>
@@ -153,7 +153,7 @@ function WorkbenchContent() {
     return (
       <div className="flex min-h-dvh items-center justify-center bg-[#070a0e]">
         <div className="text-center">
-          <p className="mono text-[12px] tracking-[0.16em] text-[var(--v-amber)]">OPENING</p>
+          <p className="mono text-[13px] tracking-[0.16em] text-[var(--v-amber)]">OPENING</p>
           <p className="serif mt-4 text-[24px] text-[var(--v-t1)]">正在召集八席</p>
           <div className="mt-6 flex justify-center gap-2">
             {ROLES.map((role, index) => (
@@ -175,7 +175,7 @@ function WorkbenchContent() {
     return (
       <div className="flex min-h-dvh items-center justify-center bg-[#070a0e] px-6">
         <div className="max-w-[420px] text-center">
-          <p className="mono text-[12px] tracking-[0.16em] text-[var(--v-danger)]">LOAD FAILED</p>
+          <p className="mono text-[13px] tracking-[0.16em] text-[var(--v-danger)]">LOAD FAILED</p>
           <p className="serif mt-4 text-[24px] text-[var(--v-t1)]">这次会话没打开</p>
           <p className="mt-3 text-[13px] leading-[1.7] text-[var(--v-t4)]">
             {loadError ?? error}
