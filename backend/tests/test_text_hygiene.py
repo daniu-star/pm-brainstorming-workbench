@@ -30,5 +30,37 @@ class StripInternalIdsTests(unittest.TestCase):
         self.assertEqual(strip_internal_ids(None), None)
 
 
+class _FakeDb:
+    def __init__(self) -> None:
+        self.rows = []
+
+    def add(self, row) -> None:  # noqa: ANN001
+        self.rows.append(row)
+
+    def flush(self) -> None:
+        return None
+
+
+class _FakeSession:
+    id = "session-1"
+    next_message_seq = 1
+    updated_at = None
+
+
+class AddMessageSanitizesTests(unittest.TestCase):
+    def test_add_message_strips_ids(self) -> None:
+        from repositories import session_message
+
+        db = _FakeDb()
+        row = session_message.add_message(
+            db,
+            _FakeSession(),
+            sender_kind="assistant",
+            stage="brainstorm",
+            content="先做原型（8453cd9620b6438c9ce21df14d497926）再看数据",
+        )
+        self.assertEqual(row.content, "先做原型再看数据")
+
+
 if __name__ == "__main__":
     unittest.main()
