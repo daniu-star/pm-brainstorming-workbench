@@ -8,10 +8,11 @@
  * 例如「发消息一直没反应」先看 Worker 是否 stalled，「执行按钮是灰的」看沙箱块。
  */
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { ArrowRightIcon, SignalIcon } from "@/components/icons";
 import { errorMessage } from "@/lib/api";
+import { useRevealOnScroll, useSpotlight } from "@/lib/interaction";
 import {
   budgetSummary,
   getHealthDetail,
@@ -66,7 +67,7 @@ function Card({
   children: React.ReactNode;
 }) {
   return (
-    <section className="border-t border-[rgba(255,255,255,0.12)] pt-6">
+    <section data-reveal className="border-t border-[rgba(255,255,255,0.12)] pt-6">
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-[17px] leading-[1.5] text-[color:var(--v-t1)]">{title}</h2>
         {badge ? <Badge text={badge} tone={tone} /> : null}
@@ -81,9 +82,9 @@ function RowTable({ rows, emptyText = "暂无数据" }: { rows: OpsRow[]; emptyT
     return <p className="text-[15px] leading-relaxed text-[color:var(--v-t3)]">{emptyText}</p>;
   }
   return (
-    <dl className="grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2">
+    <dl data-hover-group className="grid grid-cols-1 gap-x-14 gap-y-1 sm:grid-cols-2">
       {rows.map((row) => (
-        <div key={row.key} className="flex items-baseline justify-between gap-3 border-b border-[color:var(--v-line-soft)] py-2">
+        <div key={row.key} data-hover-item className="flex items-baseline justify-between gap-4 border-b border-[color:var(--v-line-soft)] py-2 pr-2">
           <dt className="text-[13px] text-[color:var(--v-t3)]">{row.label}</dt>
           <dd className="mono text-[13px] tabular-nums text-[color:var(--v-t2)]">{row.value}</dd>
         </div>
@@ -129,18 +130,29 @@ function OpsPageContent() {
   const persistence = persistenceSummary(detail?.persistence);
   const anonymousNote = visibilityNote(detail);
 
+  // 六种交互：整块主体做光标聚光，各分区进入视口渐显。
+  const panelRef = useRef<HTMLElement | null>(null);
+  useSpotlight<HTMLElement>(0.12, panelRef);
+  useRevealOnScroll();
+
   return (
     <div className="relative isolate min-h-dvh text-[var(--v-t1)]">
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10">
         <div className="plate" style={{ backgroundImage: "url('/media/v24/plate-audit.jpg')" }} />
         <div className="plate-scrim" />
+        {/* 顶栏下方压暗：底板左上高光会把 mono 眉标与返回链冲到 2:1 以下 */}
+        <div className="absolute inset-x-0 top-0 h-[220px] bg-[linear-gradient(180deg,rgba(6,9,13,0.92),rgba(6,9,13,0.55)_58%,transparent)]" />
       </div>
-      <main id="main-content" className="mx-auto flex min-h-dvh w-full max-w-[880px] flex-col gap-6 px-6 py-12 lg:px-0">
-      <header className="flex flex-col gap-3 border-b border-[rgba(255,255,255,0.12)] pb-8">
+      <main
+        id="main-content"
+        ref={panelRef}
+        className="spot-card mx-auto flex min-h-dvh w-full max-w-[880px] flex-col gap-6 px-6 py-12 lg:px-0"
+      >
+      <header data-reveal className="flex flex-col gap-3 border-b border-[rgba(255,255,255,0.12)] pb-8">
         <p className="mono text-[13px] tracking-[0.14em] text-[color:var(--v-amber)]">OPS · 只读聚合</p>
         <Link
           href="/"
-          className="inline-flex w-fit items-center gap-1 text-xs text-[color:var(--v-t3)] transition-colors hover:text-[color:var(--v-t2)]"
+          className="inline-flex w-fit items-center gap-1 text-[13px] text-[color:var(--v-t2)] transition-colors hover:text-[color:var(--v-t1)]"
         >
           <ArrowRightIcon size={14} className="rotate-180" />
           返回工作台

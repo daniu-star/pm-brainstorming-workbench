@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, Suspense } from "react";
+import { useRevealOnScroll, useSpotlight, useTilt } from "@/lib/interaction";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useSessionStore } from "@/store/sessionStore";
 import { InterviewView } from "@/components/interview/InterviewView";
@@ -48,6 +49,11 @@ function InterviewContent() {
   // B007：同意状态（sessionStorage 持久，刷新不重复弹窗）
   const [consent, setConsent] = useState<ConsentMode | null>(null);
   const [consentChecked, setConsentChecked] = useState(false);
+  // 六种交互：告知卡做聚光 + 微倾，三段说明进入视口渐显。
+  const consentCardRef = useRef<HTMLDivElement | null>(null);
+  useSpotlight<HTMLDivElement>(0.14, consentCardRef);
+  useTilt<HTMLDivElement>(2.2, consentCardRef);
+  useRevealOnScroll();
   // B048：摄像头失败后可降级隐藏摄像头区域
   const [cameraEnabled, setCameraEnabled] = useState(false);
   const triggeredRef = useRef(false);
@@ -170,7 +176,7 @@ function InterviewContent() {
           <div className="absolute inset-0 bg-[radial-gradient(900px_620px_at_0%_0%,rgba(6,9,13,0.88),transparent_64%)]" />
         </div>
         <div className="mx-auto max-w-[620px]">
-          <div className="glass glass--text rounded-[4px] p-8 sm:p-10">
+          <div ref={consentCardRef} data-tilt className="glass glass--text spot-card rounded-[4px] p-8 sm:p-10">
             <div className="mb-6 flex items-center gap-4">
               <span className="flex size-11 shrink-0 items-center justify-center rounded-[6px] bg-[rgba(224,135,37,0.14)] text-[color:var(--v-amber-lit)]">
                 <VideoIcon size={20} />
@@ -181,11 +187,11 @@ function InterviewContent() {
               </div>
             </div>
 
-            <div className="space-y-4 border-t border-[rgba(255,255,255,0.12)] pt-5 text-[15px] leading-[1.78] text-[color:var(--v-t2)]">
+            <div data-reveal className="space-y-6 border-t border-[rgba(255,255,255,0.12)] pt-5 text-[15px] leading-[1.92] text-[color:var(--v-t2)]">
               <p>
                 为辅助产品方案审计，你可以选择开启摄像头面试。开启后，将在你的浏览器本地分析以下信息：
               </p>
-              <ul className="space-y-1.5 border-t border-[rgba(255,255,255,0.08)] pt-3 text-[13px] leading-[1.8] text-[color:var(--v-t3)]">
+              <ul className="space-y-2 pl-1 text-[13px] leading-[1.9] text-[color:var(--v-t3)]">
                 <li>· 人脸关键点（478 点，用于检测是否有人脸、是否多人入镜）</li>
                 <li>· 头部姿态（俯仰 / 偏转角度）</li>
                 <li>· 视线方向（基于虹膜位置的视线偏离估计）</li>
@@ -199,7 +205,7 @@ function InterviewContent() {
               <p className="text-[color:var(--v-t3)]">不同意开启摄像头也可继续仅文字面试，不影响审计流程。</p>
             </div>
 
-            <div className="mt-8 flex flex-col gap-3">
+            <div data-reveal style={{ ["--reveal-delay" as string]: "120ms" }} className="mt-8 flex flex-col gap-3">
               <button type="button" onClick={() => chooseConsent("camera")} className="v-btn v-btn-paper w-full rounded-[2px]">
                 同意并开启摄像头面试
               </button>

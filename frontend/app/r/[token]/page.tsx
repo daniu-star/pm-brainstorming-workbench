@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { ReportView } from "@/components/audit/AuditViews";
 import { BrandMark } from "@/components/brand/BrandMark";
 import { isAuditFinished, normalizeAudit, type NormalizedAudit } from "@/lib/auditView";
 import { apiUrl } from "@/lib/api";
+import { useRevealOnScroll, useSpotlight } from "@/lib/interaction";
 
 /**
  * 公开报告页（评审 P0-10 的对外分支）：
@@ -61,6 +62,12 @@ export default function PublicReportPage() {
 
   const finished = isAuditFinished(audit);
 
+
+  // 六种交互：正文做光标聚光，报告各段进入视口渐显。
+  const panelRef = useRef<HTMLElement | null>(null);
+  useSpotlight<HTMLElement>(0.12, panelRef);
+  useRevealOnScroll();
+
   return (
     <div className="relative isolate min-h-dvh text-[var(--v-t1)]">
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10">
@@ -83,7 +90,11 @@ export default function PublicReportPage() {
         </Link>
       </header>
 
-      <main id="main-content" className="mx-auto w-full max-w-[880px] px-6 pb-24 pt-12 lg:px-0">
+      <main
+        id="main-content"
+        ref={panelRef}
+        className="spot-card mx-auto w-full max-w-[880px] px-6 pb-24 pt-12 lg:px-0"
+      >
         {loading ? (
           <div className="flex items-center gap-3 text-[15px] text-[color:var(--v-t3)]">
             <span className="h-5 w-5 animate-spin rounded-full border border-[rgba(255,255,255,0.16)] border-t-[var(--v-amber-2)]" />
