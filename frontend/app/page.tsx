@@ -110,6 +110,10 @@ export default function LandingPage() {
     <div className="relative isolate flex min-h-[900px] flex-col overflow-hidden text-[var(--v-t1)]">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
         <div className="plate" style={{ backgroundImage: "url('/media/v24/plate-landing.jpg')" }} />
+        {/* 角部补一层暖：底板右下是冷天空，直接露出来会被读成「冷光外溢」 */}
+        <div
+          className="absolute inset-0 bg-[radial-gradient(760px_460px_at_97%_92%,rgba(240,177,115,0.20),transparent_68%),radial-gradient(620px_380px_at_4%_97%,rgba(240,177,115,0.12),transparent_70%)]"
+        />
         <div className="absolute inset-x-0 top-0 h-[220px] bg-[linear-gradient(180deg,rgba(6,9,13,0.92),rgba(6,9,13,0.55)_58%,transparent)]" />
         {/* 光点只留在版心之外：压字的散景就是把照片读成模板的原因 */}
         <div className="bokeh" style={{ opacity: 0.55 }}>

@@ -55,7 +55,7 @@ export const BTN_AMBER =
 export const BTN_DANGER =
   "min-h-11 rounded-[2px] px-4 text-[13px] font-medium text-[color:var(--v-danger)] shadow-[inset_0_0_0_1px_rgba(196,87,74,0.40)] transition-colors duration-150 hover:bg-[rgba(196,87,74,0.10)] disabled:cursor-not-allowed disabled:opacity-60";
 export const INPUT_CLASS =
-  "w-full min-h-11 rounded-none border-0 border-b border-[rgba(255,255,255,0.16)] bg-transparent px-0 py-2 text-[15px] text-[color:var(--v-t2)] outline-none transition-colors duration-150 hover:border-[rgba(255,255,255,0.28)] focus:border-[var(--v-amber-2)]";
+  "w-full min-h-11 rounded-[4px] border-0 bg-[rgba(8,11,16,0.74)] px-3.5 py-2.5 text-[15px] text-[color:var(--v-t1)] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.22)] outline-none transition-shadow duration-150 hover:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.34)] focus:shadow-[inset_0_0_0_1px_rgba(224,135,37,0.72)]";
 
 // --------------------------------------------------------------------------- //
 // 通用小组件

@@ -460,7 +460,10 @@ function LoopPageContent() {
       </header>
 
       <main id="main-content" className="relative mx-auto w-full max-w-[928px] space-y-8 px-6 pb-16 pt-8">
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 -inset-y-6 -z-10 bg-[linear-gradient(180deg,rgba(6,9,13,0.88),rgba(6,9,13,0.72)_46%,rgba(6,9,13,0.86))]" />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 -inset-y-10 -z-10 bg-[linear-gradient(180deg,rgba(6,9,13,0.86),rgba(6,9,13,0.70)_46%,rgba(6,9,13,0.84))] [mask-image:radial-gradient(130%_100%_at_50%_50%,#000_58%,transparent_100%)]"
+        />
         <div>
           <span className="mono text-[13px] tracking-[0.14em] text-[var(--v-amber)]">CLOSED LOOP · 05</span>
           <h2 className="serif mt-3 text-[34px] leading-[1.24]">五阶段推进，产物逐轮落地</h2>

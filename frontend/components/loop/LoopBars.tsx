@@ -71,20 +71,20 @@ export function StartLoopBar({
           <span className="mb-1 block text-[15px] text-[color:var(--v-t3)]">闭环范围</span>
           <div className="relative">
             <select
-              className={`${INPUT_CLASS} appearance-none pr-6`}
+              className={`${INPUT_CLASS} appearance-none pr-10`}
               value={scope}
               onChange={(event) => setScope(event.target.value === "optimize" ? "optimize" : "mvp")}
             >
               <option value="mvp">{SCOPE_LABELS.mvp}</option>
               <option value="optimize">{SCOPE_LABELS.optimize}</option>
             </select>
-            <span aria-hidden className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 text-[13px] leading-none text-[color:var(--v-t4)]">⌄</span>
+            <span aria-hidden className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[13px] leading-none text-[color:var(--v-t4)]">⌄</span>
           </div>
         </label>
         <label className="block">
           <span className="mb-1 block text-[15px] text-[color:var(--v-t3)]">最大轮次（1-5）</span>
           <input
-            className={INPUT_CLASS}
+            className={`${INPUT_CLASS} v-field-fill`}
             type="number"
             min={1}
             max={5}
@@ -96,7 +96,7 @@ export function StartLoopBar({
         <label className="block">
           <span className="mb-1 block text-[15px] text-[color:var(--v-t3)]">目标分（60-100）</span>
           <input
-            className={INPUT_CLASS}
+            className={`${INPUT_CLASS} v-field-fill`}
             type="number"
             min={60}
             max={100}
@@ -105,9 +105,9 @@ export function StartLoopBar({
             onChange={(event) => setTargetScore(event.target.value)}
           />
         </label>
-        <div>
-          <p className="block text-[15px] text-[color:var(--v-t3)]">生效参数</p>
-          <p className="mt-1 text-[15px] leading-[1.7] text-[color:var(--v-t2)]">
+        <div className="rounded-[4px] bg-[rgba(240,177,115,0.07)] px-4 py-3">
+          <p className="mono text-[13px] tracking-[0.10em] text-[color:var(--v-t4)]">只读预览 · 启动时生效</p>
+          <p className="mt-1.5 text-[15px] leading-[1.7] text-[color:var(--v-t2)]">
             {SCOPE_LABELS[form.scope]} · 最多 {form.max_rounds} 轮 · 目标 {form.target_score} 分
           </p>
         </div>
@@ -115,7 +115,7 @@ export function StartLoopBar({
       <label className="mt-6 block">
         <span className="mb-1 block text-[15px] text-[color:var(--v-t3)]">聚焦说明（可选）</span>
         <textarea
-          className={`${INPUT_CLASS} min-h-[72px] resize-none`}
+          className={`${INPUT_CLASS} v-field-fill min-h-[72px] resize-none`}
           maxLength={2000}
           value={focus}
           placeholder="这一轮想重点解决什么？例如：只做最小可验证的单人协作流程"
