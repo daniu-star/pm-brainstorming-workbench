@@ -287,7 +287,7 @@ export function ReportView({
                   key={num}
                   type="button"
                   onClick={() => focusNumber(num)}
-                  className="min-h-[28px] rounded-[4px] border border-[rgba(224,135,37,0.5)] px-1.5 text-[13px] tabular-nums transition-colors hover:border-[rgba(224,135,37,0.85)] hover:bg-[rgba(224,135,37,0.16)]"
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-[4px] border border-[rgba(224,135,37,0.5)] px-1.5 text-[13px] tabular-nums transition-colors hover:border-[rgba(224,135,37,0.85)] hover:bg-[rgba(224,135,37,0.16)]"
                   aria-label={`定位数字 ${num} 在报告里的出处`}
                   title="跳到报告里出现这个数字的那句话"
                 >
@@ -298,7 +298,7 @@ export function ReportView({
                 <span className="text-[13px] text-[color:var(--v-t3)]">{numberHint}</span>
               ) : null}
               {readOnly ? null : (
-                <button type="button" className="ml-1 min-h-[28px] rounded border border-[rgba(224,135,37,0.5)] px-2 text-[13px] underline-offset-2 hover:underline" onClick={() => setEvidenceOpen((open) => !open)}>
+                <button type="button" className="ml-1 inline-flex min-h-11 items-center rounded border border-[rgba(224,135,37,0.5)] px-3 text-[13px] underline-offset-2 hover:underline" onClick={() => setEvidenceOpen((open) => !open)}>
                   {evidenceOpen ? "收起" : "补充来源"}
                 </button>
               )}

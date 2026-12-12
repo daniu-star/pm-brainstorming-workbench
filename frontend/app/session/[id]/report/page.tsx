@@ -89,7 +89,7 @@ export default function ReportPage() {
             {finished && sessionIdParam ? (
               <Link
                 href={`/session/${sessionIdParam}/audit`}
-                className="hidden min-h-[40px] items-center px-3 text-[13px] text-[var(--v-t4)] transition-colors duration-150 hover:text-[var(--v-t1)] sm:inline-flex"
+                className="hidden min-h-11 items-center px-3 text-[13px] text-[var(--v-t4)] transition-colors duration-150 hover:text-[var(--v-t1)] sm:inline-flex"
               >
                 审计现场
               </Link>
@@ -114,6 +114,7 @@ export default function ReportPage() {
       </header>
 
       <main id="main-content" className="mx-auto w-full max-w-[1248px] px-6 pb-28 pt-[40px] lg:px-0">
+        <h1 className="sr-only">审计报告与六维结论</h1>
         {auditError ? (
           <p className="mb-6 text-[13px] text-[var(--v-danger)]">
             报告读取失败，请刷新重试：{auditError.message}

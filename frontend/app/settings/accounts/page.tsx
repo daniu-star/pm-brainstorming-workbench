@@ -29,7 +29,7 @@ import {
 const CARD_CLASS = "border-t border-[rgba(255,255,255,0.12)] pt-5";
 const INPUT_CLASS = "v-field-line text-[15px]";
 const BUTTON_CLASS =
-  "inline-flex min-h-11 items-center justify-center rounded-[2px] px-2 text-[13px] text-[color:var(--v-t3)] transition-colors hover:text-[color:var(--v-t1)] disabled:opacity-45";
+  "inline-flex min-h-11 min-w-11 items-center justify-center rounded-[2px] px-2 text-[13px] text-[color:var(--v-t3)] transition-colors hover:text-[color:var(--v-t1)] disabled:opacity-45";
 const PRIMARY_CLASS =
   "inline-flex min-h-11 items-center justify-center rounded-[2px] bg-[#F1ECE1] px-4 text-[13px] font-medium text-[#14110c] transition-opacity hover:bg-[#FBF8F2] disabled:opacity-45";
 

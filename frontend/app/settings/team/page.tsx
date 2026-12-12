@@ -154,7 +154,7 @@ export default function TeamSettingsPage() {
         <p className="text-[13px] tracking-[0.06em] text-[color:var(--v-t4)]">设定 · 02 · 成员组决定谁能看到哪一次讨论</p>
         <Link
           href="/"
-          className="inline-flex w-fit items-center gap-1 text-[13px] text-[color:var(--v-t3)] transition-colors hover:text-[color:var(--v-t2)]"
+          className="inline-flex min-h-11 w-fit items-center gap-1 text-[13px] text-[color:var(--v-t3)] transition-colors hover:text-[color:var(--v-t2)]"
         >
           <ArrowRightIcon size={14} className="rotate-180" />
           返回工作台

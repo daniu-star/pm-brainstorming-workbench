@@ -87,7 +87,7 @@ export default function AccessSettingsPage() {
         <p className="text-[13px] tracking-[0.06em] text-[color:var(--v-t4)]">设定 · 03 · 这份报告现在谁能看</p>
         <Link
           href="/"
-          className="inline-flex w-fit items-center gap-1 text-[13px] text-[color:var(--v-t3)] transition-colors hover:text-[color:var(--v-t2)]"
+          className="inline-flex min-h-11 w-fit items-center gap-1 text-[13px] text-[color:var(--v-t3)] transition-colors hover:text-[color:var(--v-t2)]"
         >
           <ArrowRightIcon size={14} className="rotate-180" />
           返回工作台
@@ -182,7 +182,7 @@ export default function AccessSettingsPage() {
         ) : overview.groups.length === 0 ? (
           <p className="text-[13px] text-[color:var(--v-t3)]">
             还没有成员组，去
-            <Link href="/settings/team" className="mx-1 text-[color:var(--v-teal-lit)] underline-offset-2 hover:underline">
+            <Link href="/settings/team" className="mx-1 inline-flex min-h-11 items-center text-[color:var(--v-teal-lit)] underline-offset-2 hover:underline">
               团队工作区
             </Link>
             建一个，就能在会话里一次性共享给多人。
