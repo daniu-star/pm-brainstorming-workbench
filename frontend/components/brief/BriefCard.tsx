@@ -248,7 +248,7 @@ export function BriefCard() {
   const requiredDone = requiredTotal - missingRequired.length;
 
   return (
-    <div className="shrink-0 px-4 pt-4">
+    <div className="shrink-0 px-4 pt-5">
       <section
         ref={surfaceRef}
         data-tilt

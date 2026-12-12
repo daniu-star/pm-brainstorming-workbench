@@ -241,6 +241,14 @@ function WorkbenchContent() {
                     : "进入审计"}
               </Link>
             ) : null}
+            {sessionView?.phase === "audit_completed" && targetId ? (
+              <Link
+                href={`/session/${targetId}/interview`}
+                className="hidden min-h-11 items-center rounded-[4px] px-3 text-[13px] text-[var(--v-t3)] transition-colors duration-150 hover:text-[var(--v-t1)] xl:inline-flex"
+              >
+                面试演练
+              </Link>
+            ) : null}
           </div>
         }
       />
@@ -292,7 +300,7 @@ function WorkbenchContent() {
           <SeatRail speakingRole={streamingRole} messages={sessionMessages} />
 
           <div
-            className={`flex min-h-0 min-w-0 flex-1 flex-col md:max-w-[622px] ${
+            className={`flex min-h-0 min-w-0 flex-1 flex-col pt-5 md:max-w-[622px] ${
               mobileTab === "chat" ? "flex" : "hidden md:flex"
             }`}
           >

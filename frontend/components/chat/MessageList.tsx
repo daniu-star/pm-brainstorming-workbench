@@ -214,13 +214,18 @@ export function MessageList() {
   }
 
   return (
-    <div
-      ref={containerRef}
-      onScroll={handleScroll}
-      className="flex-1 overflow-y-auto px-2 pb-3 pt-5"
-      aria-live="polite"
-      aria-busy={isStreaming}
-    >
+    <div className="relative flex min-h-0 flex-1 flex-col">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 z-20 h-[30px] bg-[linear-gradient(180deg,rgba(43,36,28,1)_0,rgba(43,36,28,1)_19px,rgba(43,36,28,0.55)_25px,rgba(43,36,28,0)_30px)]"
+      />
+      <div
+        ref={containerRef}
+        onScroll={handleScroll}
+        className="min-h-0 flex-1 overflow-y-auto px-2 pb-3 pt-5"
+        aria-live="polite"
+        aria-busy={isStreaming}
+      >
       <div className="space-y-1 px-1">
         {hasEarlier ? (
           <div className="flex justify-center mb-2">
@@ -300,6 +305,7 @@ export function MessageList() {
         ) : null}
 
         <div ref={bottomRef} />
+        </div>
       </div>
     </div>
   );
