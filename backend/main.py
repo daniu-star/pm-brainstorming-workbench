@@ -113,6 +113,11 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="产品脑暴工作台 API", version="0.1.0", lifespan=lifespan)
 
+# 部署指纹：每次重新构建 Space 时手动递增，`/health` 会带出来。
+# 用途是「运行中的容器到底跑的是哪一版代码」——尤其在 CI 不可观测时。
+BUILD_ID = "2026-12-12-hygiene"
+FEATURES = {"message_id_hygiene": True}
+
 install_error_handlers(app)
 
 app.add_middleware(
@@ -740,7 +745,7 @@ async def health():
 
     status = "ok" if all(_service_status().values()) else "degraded"
     warnings = _persistence_warnings()
-    payload: dict = {"status": status}
+    payload: dict = {"status": status, "build": BUILD_ID, "features": FEATURES}
     if warnings:
         payload["warnings"] = warnings
     return payload
