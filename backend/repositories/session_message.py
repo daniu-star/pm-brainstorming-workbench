@@ -26,6 +26,8 @@ from domain.errors import (
     ErrorCode,
 )
 
+from services.text_hygiene import strip_internal_ids
+
 from repositories.database import (
     EvidenceRow,
     MessageRow,
@@ -100,7 +102,7 @@ def add_message(
         sender_kind=_value(sender_kind),
         role_code=_value(role_code) if role_code is not None else None,
         stage=_value(stage),
-        content=content or "",
+        content=strip_internal_ids(content or ""),
         status=_value(status),
         run_id=run_id,
         audit_id=audit_id,

@@ -35,7 +35,7 @@ def _fake_smtp_class(calls: list[str], *, fail: bool = False):
     """造一个假 SMTP 类，把调用轨迹记进 ``calls``。"""
 
     class FakeSmtp:
-        def __init__(self, host, port, timeout=None, context=None):  # noqa: ANN001
+        def __init__(self, host, port, timeout=None, context=None, local_hostname=None):  # noqa: ANN001
             if fail:
                 raise AssertionError(f"不该直连 SMTP: {host}:{port}")
             calls.append(f"{host}:{port}")
