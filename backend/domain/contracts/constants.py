@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import uuid
 from datetime import datetime, timezone
@@ -23,8 +24,20 @@ MAX_RUN_INPUT_TOKENS = 60_000
 MAX_RUN_OUTPUT_TOKENS = 14_000
 # 8 位专家各一次 + 合成 + 修复重试余量；四角色时代是 10，扩到八角色后必须同步抬升。
 MAX_UPSTREAM_CALLS_PER_RUN = 14
-STEP_TIMEOUT_SECONDS = 90
-RUN_TIMEOUT_SECONDS = 300
+def _env_positive_int(name: str, default: int) -> int:
+    """允许用环境变量覆盖超时：慢供应商（网关/代理）单步可能超过 90 秒。"""
+    raw = os.environ.get(name, "").strip()
+    if not raw:
+        return default
+    try:
+        value = int(raw)
+    except ValueError:
+        return default
+    return value if value > 0 else default
+
+
+STEP_TIMEOUT_SECONDS = _env_positive_int("STEP_TIMEOUT_SECONDS", 90)
+RUN_TIMEOUT_SECONDS = _env_positive_int("RUN_TIMEOUT_SECONDS", 300)
 ROLE_PARALLELISM = 4
 MAX_RUNNING_RUNS = 2
 MAX_QUEUED_RUNS_PER_USER = 3
