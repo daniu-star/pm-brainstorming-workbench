@@ -220,14 +220,12 @@ export default function TeamSettingsPage() {
             return (
               <article
                 key={group.id}
-                className="border-t border-[rgba(255,255,255,0.12)] pt-4 pb-2"
+                className="pt-6 pb-2"
               >
-                <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="text-sm font-semibold text-[color:var(--v-t1)]">{group.name}</h3>
-                  <span className="rounded-full border border-[color:var(--v-line-strong)] px-2 text-[15px] text-[color:var(--v-t3)]">
-                    {groupSummary(group)}
-                  </span>
-                  <button type="button" onClick={() => void dropGroup(group)} disabled={busy} aria-label={`删除成员组：${group.name}`} className="ml-auto min-h-[44px] rounded-lg px-2 text-[15px] text-[color:var(--v-t3)] hover:text-[#e0a49c] disabled:opacity-70">
+                <div className="flex flex-wrap items-baseline gap-3">
+                  <h3 className="text-[17px] text-[color:var(--v-t1)]">{group.name}</h3>
+                  <span className="text-[13px] text-[color:var(--v-t4)]">{groupSummary(group)}</span>
+                  <button type="button" onClick={() => void dropGroup(group)} disabled={busy} aria-label={`删除成员组：${group.name}`} className="ml-auto inline-flex min-h-11 items-center px-1 text-[13px] text-[color:var(--v-t4)] transition-colors hover:text-[#e0a49c] disabled:opacity-70">
                     删除
                   </button>
                 </div>
@@ -235,17 +233,17 @@ export default function TeamSettingsPage() {
                 {group.members.length === 0 ? (
                   <p className="mt-2 text-[15px] text-[color:var(--v-t3)]">还没有成员。</p>
                 ) : (
-                  <ul className="mt-3 flex flex-col gap-0.5">
+                  <ul className="mt-3 flex flex-col divide-y divide-[rgba(255,255,255,0.08)]">
                     {group.members.map((member) => (
                       <li
                         key={member.email}
-                        className="flex items-center gap-3 py-1.5"
+                        className="flex items-center gap-3 py-2.5"
                       >
-                        <span className="truncate text-xs text-[color:var(--v-t2)]">{member.email}</span>
-                        <span className="shrink-0 rounded-full border border-[color:var(--v-line-strong)] px-2 text-[15px] text-[color:var(--v-t3)]">
+                        <span className="truncate text-[13px] text-[color:var(--v-t2)]">{member.email}</span>
+                        <span className="shrink-0 text-[13px] text-[color:var(--v-t4)]">
                           {SHARE_ROLE_LABELS[member.role] ?? member.role}
                         </span>
-                        <button type="button" onClick={() => void dropMember(group, member.email)} disabled={busy} aria-label={`从成员组移除：${member.email}`} className="ml-auto min-h-[44px] shrink-0 rounded-lg px-2 text-[15px] text-[color:var(--v-t3)] hover:text-[#e0a49c] disabled:opacity-70">
+                        <button type="button" onClick={() => void dropMember(group, member.email)} disabled={busy} aria-label={`从成员组移除：${member.email}`} className="ml-auto inline-flex min-h-11 shrink-0 items-center px-1 text-[13px] text-[color:var(--v-t4)] transition-colors hover:text-[#e0a49c] disabled:opacity-70">
                           移除
                         </button>
                       </li>
@@ -279,7 +277,7 @@ export default function TeamSettingsPage() {
                     <option value="viewer">只读</option>
                     <option value="editor">可操作</option>
                   </select>
-                  <button type="button" onClick={() => void addMember(group)} disabled={busy} className="min-h-[44px] shrink-0 rounded-lg border border-[rgba(110,125,139,0.70)] bg-[rgba(255,255,255,0.04)] px-3 text-xs text-[color:var(--v-t2)] hover:bg-[rgba(255,255,255,0.07)] disabled:opacity-70">
+                  <button type="button" onClick={() => void addMember(group)} disabled={busy} className="inline-flex min-h-11 shrink-0 items-center rounded-[2px] px-3.5 text-[13px] text-[color:var(--v-t2)] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.16)] transition-colors hover:bg-[rgba(255,255,255,0.05)] hover:text-[color:var(--v-t1)] disabled:opacity-70">
                     加入组
                   </button>
                 </div>
