@@ -275,19 +275,19 @@ export function ReportView({
           {report.unverifiedNumbers.length > 0 ? (
             <div
               data-unverified-bar
-              className="flex flex-wrap items-center gap-2 rounded-lg border border-[rgba(224,135,37,0.42)] bg-[rgba(224,135,37,0.10)] px-2.5 py-1.5 text-[13px] text-[color:var(--v-amber-lit)]"
+              className="inline-flex w-fit flex-wrap items-center gap-x-4 gap-y-2 rounded-[4px] border border-[rgba(224,135,37,0.30)] bg-[rgba(224,135,37,0.07)] px-3.5 py-2.5 text-[13px] text-[color:var(--v-amber-lit)]"
               title={
                 report.verificationSuggestion ??
                 "报告里的这些数字在来源消息/证据中找不到，请补充出处与统计日期"
               }
             >
-              <span className="font-medium">数字未验证</span>
+              <span className="text-[13px] text-[color:var(--v-t3)]">数字未验证</span>
               {report.unverifiedNumbers.map((num) => (
                 <button
                   key={num}
                   type="button"
                   onClick={() => focusNumber(num)}
-                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-[4px] border border-[rgba(224,135,37,0.5)] px-1.5 text-[13px] tabular-nums transition-colors hover:border-[rgba(224,135,37,0.85)] hover:bg-[rgba(224,135,37,0.16)]"
+                  className="inline-flex min-h-11 items-center justify-center px-1 text-[13px] tabular-nums text-[color:var(--v-amber-lit)] underline decoration-[rgba(224,135,37,0.45)] underline-offset-[5px] transition-colors hover:text-[#ffd9ae] hover:decoration-[rgba(224,135,37,0.9)]"
                   aria-label={`定位数字 ${num} 在报告里的出处`}
                   title="跳到报告里出现这个数字的那句话"
                 >
