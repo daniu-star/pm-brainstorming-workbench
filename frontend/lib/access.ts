@@ -82,6 +82,22 @@ const PHASE_LABELS: Record<string, string> = {
   brainstorm: "脑暴",
 };
 
+/** 阶段色点：状态靠色相区分，文字统一用 --v-t3 保证 4.5:1。 */
+const PHASE_TONES: Record<string, string> = {
+  clarifying: "var(--v-amber)",
+  brainstorming: "var(--v-teal)",
+  auditing: "var(--v-amber-lit)",
+  audit_completed: "var(--v-sage)",
+  define: "var(--v-t4)",
+  coach: "var(--v-t4)",
+  interview: "var(--v-teal-lit)",
+  brainstorm: "var(--v-teal)",
+};
+
+export function phaseTone(phase: string): string {
+  return PHASE_TONES[phase] ?? "var(--v-t4)";
+}
+
 /** 历史列表 / 权限页共用的相位文案。 */
 export function phaseLabel(phase: string): string {
   return PHASE_LABELS[phase] ?? phase;

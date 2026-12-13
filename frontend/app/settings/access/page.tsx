@@ -21,6 +21,7 @@ import {
   getAccessOverview,
   leaveSharedSession,
   phaseLabel,
+  phaseTone,
   sessionRoleBadge,
   sharesSummary,
   type AccessOverview,
@@ -77,7 +78,7 @@ export default function AccessSettingsPage() {
   return (
     <main
       id="main-content"
-      className="relative isolate mx-auto flex min-h-dvh w-full max-w-[1248px] flex-col gap-6 px-6 py-8 lg:px-0"
+      className="relative isolate mx-auto flex min-h-dvh w-full max-w-[920px] flex-col gap-6 px-6 py-8 lg:px-0"
     >
       <div aria-hidden className="pointer-events-none plate-layer"><div className="plate plate--fixed" data-plate="settings" style={{ backgroundImage: "url('/media/v24/plate-workbench.jpg')" }} /><div className="bokeh" style={{ opacity: 0.3 }}><i className="lg warm" style={{ width: 200, height: 200, left: "2%", top: "8%" }} /></div></div><div aria-hidden className="pointer-events-none plate-scrim" />
 
@@ -175,7 +176,7 @@ export default function AccessSettingsPage() {
                 </div>
                 <div className="mt-1.5 flex flex-wrap items-center gap-3">
                   <span className="text-[15px] text-[color:var(--v-t3)]">
-                    {item.owner_email} · {phaseLabel(item.phase)} · {formatUpdated(item.updated_at)}
+                    {item.owner_email} · <span className="inline-flex items-center gap-1.5"><span aria-hidden className="h-1.5 w-1.5 rounded-full align-middle" style={{ background: phaseTone(item.phase) }} />{phaseLabel(item.phase)}</span> · {formatUpdated(item.updated_at)}
                   </span>
                   <button type="button" onClick={() => void leave(item)} disabled={busyId === item.session_id} aria-label={`退出共享：${item.title}`} className="relative z-20 min-h-11 px-1 text-[13px] text-[color:var(--v-t4)] hover:text-[#e0a49c] disabled:opacity-70">
                     {busyId === item.session_id ? "处理中…" : "退出共享"}
@@ -241,7 +242,7 @@ function OwnedCard({ item }: { item: OwnedSession }) {
       />
       <div className="flex flex-wrap items-baseline gap-3">
         <h3 className="min-w-0 flex-1 truncate text-[17px] text-[color:var(--v-t1)]">{item.title}</h3>
-        <span className="shrink-0 text-[13px] text-[color:var(--v-t4)]">{phaseLabel(item.phase)}</span>
+        <span className="inline-flex shrink-0 items-center gap-1.5 text-[13px] text-[color:var(--v-t3)]"><span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ background: phaseTone(item.phase) }} />{phaseLabel(item.phase)}</span>
       </div>
       <p className="mt-1.5 text-[15px] text-[color:var(--v-t3)]">
         {sharesSummary(item.shares)} · {formatUpdated(item.updated_at)}
