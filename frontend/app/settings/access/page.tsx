@@ -28,7 +28,7 @@ import {
   type OwnedSession,
 } from "@/lib/access";
 
-const CARD_CLASS = "border-t border-[rgba(255,255,255,0.12)] pt-5";
+const CARD_CLASS = "border-t border-[rgba(255,255,255,0.12)] py-4";
 
 export default function AccessSettingsPage() {
   const [overview, setOverview] = useState<AccessOverview | null>(null);
@@ -103,11 +103,19 @@ export default function AccessSettingsPage() {
         <p role="status" className="text-[13px] text-[color:var(--v-t3)]">
           {accessTotalsText(overview?.totals)}
         </p>
-        <div className="flex flex-wrap items-center gap-5 text-[13px] text-[color:var(--v-t4)]">
-          <button type="button" onClick={() => void reload()} disabled={loading} className="min-h-11 px-0 text-[13px] text-[color:var(--v-t4)] underline decoration-[rgba(255,255,255,0.22)] underline-offset-[6px] hover:text-[color:var(--v-t2)] disabled:opacity-70">
+        <div className="flex flex-wrap items-center gap-3 text-[13px]">
+          <button
+            type="button"
+            onClick={() => void reload()}
+            disabled={loading}
+            className="inline-flex min-h-11 items-center rounded-[2px] px-3.5 text-[13px] text-[color:var(--v-t2)] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.16)] transition-colors hover:bg-[rgba(255,255,255,0.05)] hover:text-[color:var(--v-t1)] disabled:opacity-70"
+          >
             {loading ? "刷新中…" : "刷新"}
           </button>
-          <Link href="/settings/team" className="inline-flex min-h-11 items-center gap-1.5 text-[13px] text-[color:var(--v-t4)] underline decoration-[rgba(255,255,255,0.22)] underline-offset-[6px] hover:text-[color:var(--v-t2)]">
+          <Link
+            href="/settings/team"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-[2px] px-3.5 text-[13px] text-[color:var(--v-t2)] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.16)] transition-colors hover:bg-[rgba(255,255,255,0.05)] hover:text-[color:var(--v-t1)]"
+          >
             <LayersIcon size={13} />
             管理成员组
           </Link>
@@ -126,10 +134,13 @@ export default function AccessSettingsPage() {
         </p>
       ) : null}
 
-      <section aria-label="我创建的会话" className="mt-4 flex flex-col gap-1">
-        <h2 className="text-[13px] tracking-[0.04em] text-[color:var(--v-t4)]">
-          我创建的会话{overview ? `（${overview.owned.length}）` : ""}
+      <section aria-label="我创建的会话" className="mt-12 flex flex-col border-t border-[rgba(255,255,255,0.08)] pt-7">
+        <h2 className="flex items-baseline gap-3">
+          <span className="mono text-[13px] tabular-nums text-[color:var(--v-amber)]">01</span>
+          <span className="text-[17px] leading-[1.5] text-[color:var(--v-t1)]">我创建的会话</span>
+          <span className="text-[13px] text-[color:var(--v-t4)]">{overview ? `${overview.owned.length} 个` : ""}</span>
         </h2>
+
         {overview === null ? (
           <p className="text-[13px] text-[color:var(--v-t3)]">{placeholder}</p>
         ) : overview.owned.length === 0 ? (
@@ -139,10 +150,13 @@ export default function AccessSettingsPage() {
         )}
       </section>
 
-      <section aria-label="共享给我的会话" className="mt-10 flex flex-col gap-1">
-        <h2 className="text-[13px] tracking-[0.04em] text-[color:var(--v-t4)]">
-          共享给我的会话{overview ? `（${overview.incoming.length}）` : ""}
+      <section aria-label="共享给我的会话" className="mt-12 flex flex-col border-t border-[rgba(255,255,255,0.08)] pt-7">
+        <h2 className="flex items-baseline gap-3">
+          <span className="mono text-[13px] tabular-nums text-[color:var(--v-amber)]">02</span>
+          <span className="text-[17px] leading-[1.5] text-[color:var(--v-t1)]">共享给我的会话</span>
+          <span className="text-[13px] text-[color:var(--v-t4)]">{overview ? `${overview.incoming.length} 个` : ""}</span>
         </h2>
+
         {overview === null ? (
           <p className="text-[13px] text-[color:var(--v-t3)]">{placeholder}</p>
         ) : overview.incoming.length === 0 ? (
@@ -173,10 +187,13 @@ export default function AccessSettingsPage() {
         )}
       </section>
 
-      <section aria-label="我的成员组" className="mt-10 flex flex-col gap-1">
-        <h2 className="text-[13px] tracking-[0.04em] text-[color:var(--v-t4)]">
-          我的成员组{overview ? `（${overview.groups.length}）` : ""}
+      <section aria-label="我的成员组" className="mt-12 flex flex-col border-t border-[rgba(255,255,255,0.08)] pt-7">
+        <h2 className="flex items-baseline gap-3">
+          <span className="mono text-[13px] tabular-nums text-[color:var(--v-amber)]">03</span>
+          <span className="text-[17px] leading-[1.5] text-[color:var(--v-t1)]">我的成员组</span>
+          <span className="text-[13px] text-[color:var(--v-t4)]">{overview ? `${overview.groups.length} 个` : ""}</span>
         </h2>
+
         {overview === null ? (
           <p className="text-[13px] text-[color:var(--v-t3)]">{placeholder}</p>
         ) : overview.groups.length === 0 ? (

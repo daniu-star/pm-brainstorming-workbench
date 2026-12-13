@@ -178,7 +178,11 @@ export default function AccountsSettingsPage() {
       ) : (
         <>
           <section ref={createRef} className="spot-card mt-6" aria-label="开通账号">
-            <h2 className="text-[17px] font-medium text-[color:var(--v-t1)]">开通成员账号</h2>
+            <h2 className="flex items-baseline gap-3">
+              <span className="mono text-[13px] tabular-nums text-[color:var(--v-amber)]">01</span>
+              <span className="text-[17px] leading-[1.5] text-[color:var(--v-t1)]">开通成员账号</span>
+              <span className="text-[13px] text-[color:var(--v-t4)]">平台代发验证码登录</span>
+            </h2>
             <p className="mt-1.5 text-[13px] leading-[1.7] text-[color:var(--v-t3)]">
               初始密码至少 8 位；对方首次登录后，你可以在这里把密码改成他熟悉的。
             </p>
@@ -226,9 +230,13 @@ export default function AccountsSettingsPage() {
             ) : null}
           </section>
 
-          <section className="mt-12 border-t border-[rgba(255,255,255,0.12)] pt-6" aria-label="账号列表">
+          <section className="mt-14 border-t border-[rgba(255,255,255,0.08)] pt-7" aria-label="账号列表">
             <div className="flex items-baseline justify-between">
-              <h2 className="text-[17px] font-medium text-[color:var(--v-t1)]">已开通</h2>
+              <h2 className="flex items-baseline gap-3">
+                <span className="mono text-[13px] tabular-nums text-[color:var(--v-amber)]">02</span>
+                <span className="text-[17px] leading-[1.5] text-[color:var(--v-t1)]">已开通</span>
+                <span className="text-[13px] text-[color:var(--v-t4)]">可改密码、停用或删除</span>
+              </h2>
               <span className="text-[15px] text-[color:var(--v-t3)]">
                 {loadError
                   ? "读取失败"
@@ -271,15 +279,19 @@ export default function AccountsSettingsPage() {
                         </p>
                       </div>
                       <span
-                        className={`rounded-[6px] border px-2 py-[2px] text-[15px] ${
-                          account.disabled
-                            ? "border-[rgba(196,87,74,0.45)] text-[color:var(--v-danger)]"
-                            : "border-[rgba(127,169,140,0.45)] text-[color:var(--v-sage)]"
+                        className={`inline-flex items-center gap-1.5 text-[13px] ${
+                          account.disabled ? "text-[color:var(--v-danger)]" : "text-[color:var(--v-sage)]"
                         }`}
                       >
+                        <span
+                          aria-hidden
+                          className={`h-1.5 w-1.5 rounded-full ${
+                            account.disabled ? "bg-[var(--v-danger)]" : "bg-[var(--v-sage)]"
+                          }`}
+                        />
                         {accountStatusLabel(account)}
                       </span>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-3.5">
                         <button type="button" className={BUTTON_CLASS} onClick={() => { setResetting(resetting === account.email ? null : account.email); setNewPassword(""); }} disabled={busy}>
                           改密码
                         </button>
