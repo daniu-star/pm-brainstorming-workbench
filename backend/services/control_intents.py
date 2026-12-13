@@ -27,6 +27,7 @@ from sqlalchemy.exc import OperationalError
 from domain import contracts as C
 from domain import state_machine as SM
 from domain.contracts import (
+    AUDIT_MIN_ANSWERED_FOR_REPORT,
     Action,
     Assessment,
     AuditStatus,
@@ -234,7 +235,8 @@ def _submit_control(
         audit,
         now_iso=now_iso,
         status=AuditStatus.closing,
-        end_reason=EndReason.completed,
+        # 提前结束（已答不足 3 题）要如实记录，否则报告会谎称「正常结束」。
+        end_reason=end_reason_for_question_count(audit.question_count),
         close_requested=1,
         closing_control_id=control.id,
     )
@@ -270,6 +272,12 @@ def cancel_audit_event(audit: AuditRow) -> dict[str, Any]:
 
     return {"audit_id": audit.id, "status": "cancelled"}
 
+
+
+def end_reason_for_question_count(question_count: int | None) -> EndReason:
+    """结束原因按「已答题目数」判定：不足 3 题算用户主动结束，避免报告谎称正常结束。"""
+    count = int(question_count or 0)
+    return EndReason.completed if count >= AUDIT_MIN_ANSWERED_FOR_REPORT else EndReason.user_ended
 
 def _request_cancel(db, run: RunRow, *, now_iso: str, audit: dict[str, Any] | None = None) -> None:
     """请求取消 Run：queued/interrupted 立即终结，running 标 cancel_requested 由 Worker 收尾。
