@@ -38,7 +38,7 @@ export default function LlmSettingsPage() {
       </header>
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,720px)_minmax(0,380px)] lg:items-start lg:gap-x-20">
-        <section ref={formRef} className="spot-card border-t border-[rgba(255,255,255,0.14)] pt-8">
+        <section ref={formRef} className="spot-card pt-2">
           <h2 className="text-[17px] leading-[1.5] text-[color:var(--v-t1)]">填写接口</h2>
           <p className="mt-1.5 text-[13px] leading-[1.7] text-[color:var(--v-t3)]">三项都要填全，保存后会自动跑一次极小请求验证连通。</p>
           <div className="mt-6">
@@ -51,7 +51,7 @@ export default function LlmSettingsPage() {
         </aside>
       </div>
 
-      <section className="max-w-[760px] border-t border-[rgba(255,255,255,0.10)] pt-6 text-[13px] leading-[1.75] text-[color:var(--v-t3)]">
+      <section className="max-w-[760px] pt-10 text-[13px] leading-[1.75] text-[color:var(--v-t3)]">
         <p className="text-[color:var(--v-t2)]">怎么拿到 Key</p>
         <p className="mt-1.5">
           DeepSeek：登录 platform.deepseek.com 创建 API Key，接口地址填 https://api.deepseek.com/v1，模型填

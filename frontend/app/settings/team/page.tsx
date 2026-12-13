@@ -169,8 +169,8 @@ export default function TeamSettingsPage() {
         </p>
       </header>
 
-      <div className="grid gap-8 border-t border-[rgba(255,255,255,0.14)] pt-8 lg:grid-cols-[minmax(0,600px)_minmax(0,1fr)] lg:items-start">
-      <section ref={createRef} aria-label="创建成员组" className="spot-card p-1">
+      <div className="grid gap-x-14 gap-y-10 pt-4 lg:grid-cols-[minmax(0,600px)_minmax(0,1fr)] lg:items-start">
+      <section ref={createRef} aria-label="创建成员组" className="spot-card">
         <h2 className="text-[17px] text-[color:var(--v-t1)]">新建成员组</h2>
         <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
           <input
@@ -196,8 +196,8 @@ export default function TeamSettingsPage() {
         ) : null}
       </section>
 
-      <section className="flex flex-col gap-2 text-[13px] leading-[1.75] text-[color:var(--v-t3)] lg:border-l lg:border-[rgba(255,255,255,0.10)] lg:pl-8">
-        <h2 className="text-[15px] text-[color:var(--v-t2)]">下一步</h2>
+      <section className="flex flex-col gap-2 text-[13px] leading-[1.75] text-[color:var(--v-t3)]">
+        <h2 className="text-[17px] leading-[1.5] text-[color:var(--v-t1)]">下一步</h2>
         <p>
           进入某个会话页，点右上「共享」，选成员组后应用到这个会话。组内成员按各自的只读 /
           可操作角色加入共享列表，已在列表里的人会被跳过。
@@ -205,15 +205,15 @@ export default function TeamSettingsPage() {
       </section>
       </div>
 
-      <section aria-label="成员组列表" className="flex flex-col gap-3">
+      <section aria-label="成员组列表" className="mt-12 flex flex-col gap-3 border-t border-[rgba(255,255,255,0.08)] pt-8">
         {groups === null ? (
-          <p className="text-xs text-[color:var(--v-t3)]">正在读取成员组…</p>
+          <p className="text-[13px] text-[color:var(--v-t3)]">正在读取成员组…</p>
         ) : loadError ? (
-          <p role="alert" className="text-xs text-[color:var(--v-danger)]">
+          <p role="alert" className="text-[13px] text-[color:var(--v-danger)]">
             读取成员组失败：{loadError}
           </p>
         ) : groups.length === 0 ? (
-          <p className="text-xs text-[color:var(--v-t3)]">还没有成员组，先在上方创建一个。</p>
+          <p className="text-[13px] text-[color:var(--v-t3)]">还没有成员组，先在上方创建一个。</p>
         ) : (
           groups.map((group) => {
             const role = memberRole[group.id] ?? "viewer";

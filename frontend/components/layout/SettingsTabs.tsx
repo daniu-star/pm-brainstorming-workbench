@@ -15,20 +15,21 @@ export function SettingsTabs({ current }: { current: SettingsSection }) {
   const active = TABS.find((tab) => tab.key === current) ?? TABS[0];
   return (
     <nav aria-label="设置分区" className="text-[13px]">
-      <ul className="flex flex-wrap items-center gap-x-6 gap-y-1" aria-label={`设置分区，当前 ${active.label}`}>
-        {TABS.map((tab) => {
+      <ul className="flex flex-wrap items-center gap-x-8 gap-y-1" aria-label={`设置分区，当前 ${active.label}`}>
+        {TABS.map((tab, index) => {
           const on = tab.key === current;
           return (
             <li key={tab.key}>
               <Link
                 href={tab.href}
                 aria-current={on ? "page" : undefined}
-                className={`inline-flex min-h-11 items-center transition-colors ${
-                  on
-                    ? "text-[color:var(--v-amber)] underline decoration-[var(--v-amber)] decoration-1 underline-offset-[6px]"
-                    : "text-[color:var(--v-t3)] hover:text-[color:var(--v-t2)]"
+                className={`inline-flex min-h-11 items-center gap-2 transition-colors ${
+                  on ? "text-[color:var(--v-t1)]" : "text-[color:var(--v-t3)] hover:text-[color:var(--v-t2)]"
                 }`}
               >
+                <span className={`mono text-[13px] tabular-nums ${on ? "text-[color:var(--v-amber)]" : "text-[color:var(--v-t4)]"}`}>
+                  {String(index + 1).padStart(2, "0")}
+                </span>
                 {tab.label}
               </Link>
             </li>

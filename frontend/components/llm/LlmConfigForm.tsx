@@ -172,7 +172,7 @@ export function LlmConfigForm({ onSaved }: LlmConfigFormProps) {
     <form onSubmit={submit} className="flex flex-col gap-4">
       <div className="grid gap-5">
         <label className="flex flex-col gap-1.5 text-[13px] text-[color:var(--v-t3)]">
-          接口地址（base_url）
+          <span className="flex items-center gap-2"><span className="mono text-[13px] tabular-nums text-[color:var(--v-amber)]">01</span>接口地址（base_url）</span>
           <input
             aria-label="模型接口地址"
             className={INPUT_CLASS}
@@ -184,7 +184,7 @@ export function LlmConfigForm({ onSaved }: LlmConfigFormProps) {
           />
         </label>
         <label className="flex flex-col gap-1.5 text-[13px] text-[color:var(--v-t3)]">
-          模型名称（model）
+          <span className="flex items-center gap-2"><span className="mono text-[13px] tabular-nums text-[color:var(--v-amber)]">02</span>模型名称（model）</span>
           <input
             aria-label="模型名称"
             className={INPUT_CLASS}
@@ -198,7 +198,7 @@ export function LlmConfigForm({ onSaved }: LlmConfigFormProps) {
       </div>
 
       <label className="flex flex-col gap-1.5 text-[13px] text-[color:var(--v-t3)]">
-        API Key（只存密文，之后只显示末 4 位）
+        <span className="flex items-center gap-2"><span className="mono text-[13px] tabular-nums text-[color:var(--v-amber)]">03</span>API Key（只存密文，之后只显示末 4 位）</span>
         <input
           aria-label="模型 API Key"
           type="password"
@@ -222,7 +222,7 @@ export function LlmConfigForm({ onSaved }: LlmConfigFormProps) {
         关闭推理型模型的思考过程（DeepSeek 等推理模型建议勾选，否则结构化输出可能被思考内容挤断）
       </label>
 
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+      <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-[rgba(255,255,255,0.12)] pt-6">
         <button type="submit" disabled={busy || view === null} className="v-btn v-btn-paper min-h-11 rounded-[2px] px-6">
           {busy ? "处理中…" : "保存并测试"}
         </button>
