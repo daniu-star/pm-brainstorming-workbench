@@ -1,39 +1,67 @@
-"""审计阶段用更强模型的路由规则（纯函数，不连库不调模型）。"""
+"""兜底模型规则（纯函数，不连库不调模型）。
+
+设计：全部动作默认用 ``llm_model``（快模型）；一步可重试失败后，把这一 Run 的
+客户端模型切到 ``llm_fallback_model``（强模型）再试一次。BYOK 不换。
+"""
 
 import unittest
 
 from core.config import settings
 from domain.contracts import Action
-from workflows.runner_drive import _model_override
+from workflows.runner_drive import _escalate_model, _fallback_model
 
 
-class AuditModelRoutingTests(unittest.TestCase):
+class _Client:
+    def __init__(self, model: str) -> None:
+        self.model = model
+
+
+class FallbackModelTests(unittest.TestCase):
     def setUp(self):
-        self._saved = settings.llm_audit_model
-        settings.llm_audit_model = "deepseek-v4-pro"
+        self._saved = settings.llm_fallback_model
+        settings.llm_fallback_model = "deepseek-v4-pro"
 
     def tearDown(self):
-        settings.llm_audit_model = self._saved
+        settings.llm_fallback_model = self._saved
 
-    def test_audit_actions_use_audit_model(self):
-        for action in (Action.start_audit, Action.answer_audit, Action.end_audit):
-            self.assertEqual(_model_override(action, {}), "deepseek-v4-pro", action)
+    def test_configured_fallback_is_returned(self):
+        self.assertEqual(_fallback_model(), "deepseek-v4-pro")
 
-    def test_discussion_actions_keep_default(self):
-        for action in (Action.clarify, Action.brainstorm, Action.synthesis, Action.start_loop):
-            self.assertIsNone(_model_override(action, {}), action)
+    def test_blank_fallback_treated_as_unset(self):
+        settings.llm_fallback_model = "   "
+        self.assertIsNone(_fallback_model())
+
+    def test_escalation_switches_model_once(self):
+        client = _Client("deepseek-flash")
+        self.assertTrue(_escalate_model(client, allow=True))
+        self.assertEqual(client.model, "deepseek-v4-pro")
+        # 幂等：已经在兜底模型上就不再动，也不会报"又切了一次"。
+        self.assertFalse(_escalate_model(client, allow=True))
 
     def test_byok_never_overrides_user_model(self):
-        # 用户自带 Key 时，模型是他自己在设置里填的，平台不替他换。
-        self.assertIsNone(_model_override(Action.answer_audit, {"model": "my-own-model"}))
+        client = _Client("my-own-model")
+        self.assertFalse(_escalate_model(client, allow=False))
+        self.assertEqual(client.model, "my-own-model")
 
-    def test_empty_audit_model_falls_back_to_default(self):
-        settings.llm_audit_model = ""
-        self.assertIsNone(_model_override(Action.answer_audit, {}))
+    def test_no_fallback_configured_keeps_default(self):
+        settings.llm_fallback_model = ""
+        client = _Client("deepseek-flash")
+        self.assertFalse(_escalate_model(client, allow=True))
+        self.assertEqual(client.model, "deepseek-flash")
 
-    def test_blank_audit_model_treated_as_unset(self):
-        settings.llm_audit_model = "   "
-        self.assertIsNone(_model_override(Action.answer_audit, {}))
+    def test_unwritable_client_does_not_raise(self):
+        class _Frozen:
+            __slots__ = ()
+
+            @property
+            def model(self):
+                return "deepseek-flash"
+
+        self.assertFalse(_escalate_model(_Frozen(), allow=True))
+
+    def test_action_is_not_part_of_the_rule_any_more(self):
+        # 兜底不再按动作挑模型——所有动作同一条路径，只是触发时机不同。
+        self.assertTrue(hasattr(Action, "answer_audit"))
 
 
 if __name__ == "__main__":

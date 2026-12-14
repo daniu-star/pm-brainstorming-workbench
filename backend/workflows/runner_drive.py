@@ -107,29 +107,33 @@ from workflows.runner_outcome import (  # noqa: F401
 # --------------------------------------------------------------------------- #
 
 
-#: 审计阶段用更强的模型：逐题追问 + 出报告，调用次数少但对推理深度敏感。
-#: 讨论（brainstorm/clarify）是 8 席 × 多轮，继续用快模型控延迟。
-_AUDIT_MODEL_ACTIONS: frozenset[Action] = frozenset(
-    {Action.start_audit, Action.answer_audit, Action.end_audit}
-)
-
-
-def _model_override(action: Action, client_kwargs: dict[str, Any]) -> str | None:
-    """返回本 Run 应使用的模型名；None 表示沿用客户端默认（``settings.llm_model``）。
-
-    只在「平台共享 Key」模式（``client_kwargs`` 为空）下生效——
-    BYOK 是用户自己在设置里填的模型，不能替用户换。
-    """
-    if client_kwargs:
-        return None
-    if action not in _AUDIT_MODEL_ACTIONS:
-        return None
+def _fallback_model() -> str | None:
+    """返回兜底模型名；未配置或全是空白时返回 None。"""
     from core.config import settings as _settings
 
-    audit_model = str(getattr(_settings, "llm_audit_model", "") or "").strip()
-    return audit_model or None
+    return str(getattr(_settings, "llm_fallback_model", "") or "").strip() or None
 
 
+def _escalate_model(client: Any, *, allow: bool) -> bool:
+    """把这一 Run 的客户端模型切到兜底模型，返回是否真的切了。
+
+    只在「平台共享 Key」模式（``allow`` 为真）下切换——BYOK 时模型是用户自己填的，
+    平台不能替他换。切换是幂等的：已经是兜底模型就不再动。
+    """
+    if not allow:
+        return False
+    fallback = _fallback_model()
+    if not fallback:
+        return False
+    current = str(getattr(client, "model", "") or "")
+    if current == fallback:
+        return False
+    try:
+        client.model = fallback
+    except Exception:  # noqa: BLE001 - 客户端不可写时静默放弃兜底
+        logger.warning("event=runner.model_fallback_skipped model=%s", fallback, exc_info=True)
+        return False
+    return True
 def _make_llm_client(**kwargs: Any):
     """构造 LLM 客户端；经 ``workflows.runner`` 解析以保持替换即全局生效的语义。"""
     import workflows.runner as _runner
@@ -164,6 +168,8 @@ def execute_run(
     # 预算账本跨 epoch 连续：上一 worker 已结算的计数从 runs.usage_json 恢复，
     # 避免租约接管/重试后 upstream_calls 清零、突破单 Run 上限。
     budget = BudgetTracker.from_budget_json(snapshot.budget_json, snapshot.usage_json)
+    # 默认不启用兜底：注入 client（测试/工厂）时模型由调用方决定。
+    allow_fallback = False
     if llm_factory is not None:
         client = llm_factory()
     else:
@@ -188,9 +194,8 @@ def execute_run(
                 now=now,
             )
             return
-        model_override = _model_override(snapshot.action, client_kwargs)
-        if model_override:
-            client_kwargs = {**client_kwargs, "model": model_override}
+        # 兜底模型只在「平台共享 Key」下启用：BYOK 的模型是用户自己填的。
+        allow_fallback = not client_kwargs
         client = _make_llm_client(**client_kwargs)
 
     stop_event = threading.Event()
@@ -212,6 +217,7 @@ def execute_run(
             snapshot=snapshot,
             budget=budget,
             client=client,
+            allow_fallback=allow_fallback,
             now=now,
             lease_lost=lease_lost,
         )
@@ -336,6 +342,7 @@ def _drive_run(
     snapshot: _RunSnapshot,
     budget: BudgetTracker,
     client: Any,
+    allow_fallback: bool = False,
     now: Callable[[], float],
     lease_lost: threading.Event,
 ) -> None:
@@ -657,6 +664,15 @@ def _drive_run(
                 budget=budget,
             )
             if exc.retryable and attempt_no < MAX_STEP_ATTEMPTS and not lease_lost.is_set():
+                # 第一次失败后升级到兜底模型再试一次：慢一点但更强，换成功率。
+                if _escalate_model(client, allow=allow_fallback):
+                    logger.warning(
+                        "event=runner.model_fallback run=%s key=%s from=%s to=%s",
+                        run_id,
+                        logical_key,
+                        exc.code,
+                        getattr(client, "model", ""),
+                    )
                 continue  # 下一步循环重新 start_step（attempt 2）
             _finalize_failure(
                 run_id=run_id,

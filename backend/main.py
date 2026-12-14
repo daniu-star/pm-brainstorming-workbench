@@ -115,7 +115,7 @@ app = FastAPI(title="产品脑暴工作台 API", version="0.1.0", lifespan=lifes
 
 # 部署指纹：每次重新构建 Space 时手动递增，`/health` 会带出来。
 # 用途是「运行中的容器到底跑的是哪一版代码」——尤其在 CI 不可观测时。
-BUILD_ID = "2026-12-14-audit-model"
+BUILD_ID = "2026-12-14-model-fallback"
 FEATURES = {"message_id_hygiene": True}
 
 install_error_handlers(app)
@@ -752,7 +752,8 @@ async def health():
         "build": BUILD_ID,
         "features": FEATURES,
         "llm_model": settings.llm_model,
-        "llm_audit_model": settings.llm_audit_model or settings.llm_model,
+        # 兜底模型留空表示不启用；前端/运维据此确认"失败后是否还有一次更强的重试"。
+        "llm_fallback_model": settings.llm_fallback_model or "",
     }
     if warnings:
         payload["warnings"] = warnings
