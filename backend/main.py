@@ -115,7 +115,7 @@ app = FastAPI(title="产品脑暴工作台 API", version="0.1.0", lifespan=lifes
 
 # 部署指纹：每次重新构建 Space 时手动递增，`/health` 会带出来。
 # 用途是「运行中的容器到底跑的是哪一版代码」——尤其在 CI 不可观测时。
-BUILD_ID = "2026-12-14-model-fallback"
+BUILD_ID = "2026-12-14-fast-code"
 FEATURES = {"message_id_hygiene": True}
 
 install_error_handlers(app)
