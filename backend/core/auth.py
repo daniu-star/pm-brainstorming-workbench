@@ -26,7 +26,7 @@ import urllib.request
 from collections import deque
 from dataclasses import dataclass
 from email.message import EmailMessage
-from threading import RLock
+from threading import RLock, Thread
 
 from core.config import settings
 
@@ -602,11 +602,10 @@ def _send_verification_email(email: str, code: str) -> str:  # pragma: no cover 
 # --------------------------------------------------------------------------- #
 
 
-def issue_verification_code_with_delivery(email: str) -> tuple[int, str]:
-    """签发验证码并返回 ``(重发等待秒数, 投递方式)``。
+def _issue_code_record(email: str) -> tuple[int, int, str]:
+    """只写库：签发验证码并返回 ``(重发等待秒数, 签发时间, 验证码明文)``。
 
-    投递方式：``proxy`` / ``smtp`` / ``logs``（仅当 AUTH_CODE_LOG_FALLBACK 打开且
-    邮件投递失败时出现，验证码写进服务日志由平台所有者转达）。
+    不碰网络。调用方负责投递；投递失败时用返回的 ``issued_at`` 撤销该码。
     """
     _require_auth_configuration()
     normalized = normalize_email(email)
@@ -633,16 +632,57 @@ def issue_verification_code_with_delivery(email: str) -> tuple[int, str]:
             ttl_seconds=int(settings.auth_code_expire_minutes * 60),
             now_epoch=now,
         )
+    return int(settings.auth_code_resend_seconds), now, code
+
+
+def _deliver_code(normalized: str, code: str, issued_at: int) -> str:
+    """同步投递验证码；失败时撤销该码并把通道状态记成不可用。"""
+    from repositories import auth_repo, database as database_module
 
     try:
         delivery = _send_verification_email(normalized, code)
-    except Exception as error:  # noqa: BLE001 - 发送失败必须让用户能立即重试
-        with database_module.session_scope() as db:
-            auth_repo.invalidate_codes(db, email=normalized, now_epoch=now)
+    except Exception as error:  # noqa: BLE001 - 投递失败必须撤销，避免留下收不到的码
+        try:
+            with database_module.session_scope() as db:
+                auth_repo.invalidate_codes(db, email=normalized, now_epoch=issued_at)
+        except Exception:  # noqa: BLE001 - 撤销失败不应盖住原始错误
+            logger.exception("撤销验证码失败 email=%s", _mask_email(normalized))
         _record_channel_state("unavailable", type(error).__name__)
         raise
     _record_channel_state(delivery, "投递成功")
-    return int(settings.auth_code_resend_seconds), delivery
+    return delivery
+
+
+def issue_verification_code_with_delivery(email: str) -> tuple[int, str]:
+    """签发验证码并**同步**投递，返回 ``(重发等待秒数, 投递方式)``。
+
+    投递方式：``proxy`` / ``smtp`` / ``logs``（仅当 AUTH_CODE_LOG_FALLBACK 打开且
+    邮件投递失败时出现，验证码写进服务日志由平台所有者转达）。
+    """
+    retry_after, issued_at, code = _issue_code_record(email)
+    delivery = _deliver_code(normalize_email(email), code, issued_at)
+    return retry_after, delivery
+
+
+def issue_verification_code_async_delivery(email: str) -> tuple[int, str]:
+    """签发验证码后**立即返回**，邮件交给后台线程投递。
+
+    返回的投递方式固定为 ``queued``：只保证码已落库、信已交给后台线程，
+    不保证收件箱已到。投递成败由 ``_record_channel_state`` 异步反映到
+    ``/api/auth/methods`` 的 ``last_delivery``。
+    用途：登录首屏不该等 SMTP 往返（实测经 Vercel 邮件代理 3–4 秒）。
+    """
+    retry_after, issued_at, code = _issue_code_record(email)
+    normalized = normalize_email(email)
+
+    def _worker() -> None:
+        try:
+            _deliver_code(normalized, code, issued_at)
+        except Exception:  # noqa: BLE001 - 后台线程里失败只能记日志
+            logger.warning("异步投递验证码失败 email=%s", _mask_email(normalized))
+
+    Thread(target=_worker, name="verify-code-delivery", daemon=True).start()
+    return retry_after, "queued"
 
 
 def issue_verification_code(email: str) -> int:

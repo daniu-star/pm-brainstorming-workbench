@@ -14,7 +14,7 @@ from core.auth import (
     check_password_rate_limit,
     check_send_rate_limit,
     create_session_token,
-    issue_verification_code_with_delivery,
+    issue_verification_code_async_delivery,
     normalize_email,
     password_login_available,
     password_login_emails,
@@ -71,7 +71,10 @@ async def send_email_code(payload: EmailCodeRequest, request: Request):
         email = normalize_email(payload.email)
         # IP 维度限流：每 IP 10 次/小时，全局 30 次/分钟（B035）。
         check_send_rate_limit(client_ip, email)
-        retry_after, delivery = await asyncio.to_thread(issue_verification_code_with_delivery, email)
+        # 签发与投递拆开：写库是毫秒级，SMTP 经代理要 3–4 秒，不能让登录首屏等它。
+        retry_after, delivery = await asyncio.to_thread(
+            issue_verification_code_async_delivery, email
+        )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except AuthRateLimitError as exc:
@@ -101,6 +104,9 @@ async def send_email_code(payload: EmailCodeRequest, request: Request):
         raise HTTPException(status_code=502, detail="验证码邮件发送失败，请检查 SMTP 配置") from exc
 
     response: dict = {"ok": True, "retry_after": retry_after, "delivery": delivery}
+    if delivery == "queued":
+        # 后台线程投递中：前端据此显示「已发出」即可，不需要等收件箱确认。
+        response["message"] = "验证码已发出，10 分钟内有效。未收到可稍等几秒或重新发送。"
     if delivery == "logs":
         # 邮件通道不可用时的兜底：验证码已写进服务日志，由平台所有者转达。
         response["message"] = (

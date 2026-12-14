@@ -25,11 +25,14 @@ export function Chrome({
   sessionId,
   right,
   loginTone = "solid",
+  bare = false,
 }: {
   current?: string;
   sessionId?: string | null;
   right?: React.ReactNode;
   loginTone?: "solid" | "line";
+  /** 透明栏：用于有整幅底板的首屏（落地页/登录页），栏本身不画底色。 */
+  bare?: boolean;
 }) {
   const menu = useHoverIntent(500);
   const wrapRef = useRef<HTMLDivElement | null>(null);
@@ -51,7 +54,13 @@ export function Chrome({
   }, [menu]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[rgba(255,255,255,0.10)] bg-[rgba(6,9,13,0.82)] backdrop-blur-xl">
+    <header
+      className={
+        bare
+          ? "sticky top-0 z-40"
+          : "sticky top-0 z-40 border-b border-[rgba(255,255,255,0.10)] bg-[rgba(6,9,13,0.82)] backdrop-blur-xl"
+      }
+    >
       <div className="mx-auto flex h-[72px] w-full max-w-[1248px] items-center gap-8 px-6 lg:px-0">
         <Link
           href="/"

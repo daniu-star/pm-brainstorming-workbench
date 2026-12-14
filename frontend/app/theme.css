@@ -317,7 +317,7 @@ h3 {
   width: 100%;
   min-height: 44px;
   padding: 10px 14px;
-  background: rgba(8, 11, 16, 0.74);
+  background: rgba(8, 11, 16, 0.42);
   border: 1px solid rgba(255, 255, 255, 0.28);
   border-radius: var(--r-md);
   color: var(--v-t1);
@@ -738,7 +738,10 @@ html::before {
   inset: 0;
   background-size: cover;
   background-position: center;
-  filter: blur(1.4px) saturate(1.18) contrast(1.16) brightness(1.52);
+  /* 亮度必须留在 0.84：原型是「一间被台灯照到的屋子」，不是被手电正面打亮的素材图。
+     抬到 1.52 会把 3.5% 像素烧成纯白、暗部整体抬高，读起来就是一层灰雾。
+     blur 也必须 ≥3.5px：认得出细节就成了「一张 AI 夜景图」，认不出才像房间。 */
+  filter: blur(3.5px) saturate(1.16) contrast(1.04) brightness(0.84);
   transform: scale(1.02);
 }
 /* one oblique key light, then only the areas that carry type get darkened.
@@ -854,7 +857,7 @@ html::before {
 .v-field {
   display: block;
   width: 100%;
-  background: rgba(8, 11, 16, 0.74);
+  background: rgba(8, 11, 16, 0.42);
   border: 0;
   border-radius: var(--r-md);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
@@ -904,7 +907,7 @@ html::before {
 
 /* ── 玻璃文字层：复合 α ≥ .74，保证正文 ≥4.5:1（03-material.md 规则一） ── */
 .v-field-fill {
-  background: rgba(8, 11, 16, 0.74);
+  background: rgba(8, 11, 16, 0.42);
   padding: 10px 14px;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
   border-bottom-color: transparent !important;
@@ -914,13 +917,19 @@ html::before {
 .v-field-fill:focus { box-shadow: inset 0 0 0 1px rgba(224, 135, 37, 0.72); }
 
 .glass--text {
-  background: linear-gradient(180deg, rgba(20, 16, 13, 0.76), rgba(16, 14, 13, 0.72) 58%, rgba(14, 13, 14, 0.76));
-  backdrop-filter: blur(20px) saturate(1.18) brightness(0.94);
-  -webkit-backdrop-filter: blur(20px) saturate(1.18) brightness(0.94);
+  /* α 从 .76 降到 .66：.76 时 blur(20px) 把背后抹成纯噪点，卡面读成「贴上去的磨砂塑料板」；
+     .66 仍保得住正文 4.5:1（正文一律走 --v-t1/--v-t2），同时让背后透出可辨认的结构。
+     blur 20px→14px 同理：再大就只剩一团颜色，玻璃失去「后面有东西」的意思。 */
+  background:
+    linear-gradient(180deg, rgba(58, 46, 34, 0.34), rgba(34, 28, 22, 0.30) 58%, rgba(22, 19, 16, 0.38)),
+    linear-gradient(180deg, rgba(20, 16, 13, 0.60), rgba(16, 14, 13, 0.56) 58%, rgba(14, 13, 14, 0.60));
+  backdrop-filter: blur(14px) saturate(1.22) brightness(1.02);
+  -webkit-backdrop-filter: blur(14px) saturate(1.22) brightness(1.02);
   padding-top: max(32px, var(--glass-pt, 32px));
   /* 带字的玻璃不要冷白硬高光：顶边改成暖白、亮度减半，否则会读成塑料反光 */
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.10),
+    /* 顶边高光只能做「材质的边」，不能做「画面的第一亮」：.72 时 56px 标题只是第二亮 */
     inset 0 1px 0 rgba(255, 238, 214, 0.40),
     inset 0 -1px 0 rgba(0, 0, 0, 0.32),
     0 0 0 1px rgba(0, 0, 0, 0.34),

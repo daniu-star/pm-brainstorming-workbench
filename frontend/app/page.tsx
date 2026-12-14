@@ -15,8 +15,10 @@ const QUICK_STARTS = [
 ];
 
 /** 一次真实审计的摘录（会话 9631078A，维度状态未做美化）。 */
+// 三个维度、带序号：原型右卡就是这个结构。序号不是装饰，是「审计逐维编号」的证据。
 const EXCERPT = [
   { id: "01", name: "问题有效性", verdict: "已核实", tone: "teal" },
+  { id: "02", name: "方案有效性", verdict: "已核实", tone: "teal" },
   { id: "03", name: "技术风险", verdict: "存在缺口", tone: "red" },
 ];
 
@@ -114,16 +116,23 @@ export default function LandingPage() {
         <div
           className="absolute inset-0 bg-[radial-gradient(760px_460px_at_97%_92%,rgba(240,177,115,0.20),transparent_68%),radial-gradient(620px_380px_at_4%_97%,rgba(240,177,115,0.12),transparent_70%)]"
         />
-        <div className="absolute inset-x-0 top-0 h-[220px] bg-[linear-gradient(180deg,rgba(6,9,13,0.92),rgba(6,9,13,0.55)_58%,transparent)]" />
-        {/* 光点只留在版心之外：压字的散景就是把照片读成模板的原因 */}
-        <div className="bokeh" style={{ opacity: 0.55 }}>
-          <i className="cool" style={{ width: 72, height: 72, left: "96%", top: "4%", opacity: 0.28 }} />
-          <i className="warm" style={{ width: 64, height: 64, left: "97%", top: "88%", opacity: 0.26 }} />
-          <i className="warm" style={{ width: 60, height: 60, left: "-2%", top: "94%", opacity: 0.4 }} />
+        <div className="absolute inset-x-0 top-0 h-[150px] bg-[linear-gradient(180deg,rgba(6,9,13,0.72),rgba(6,9,13,0.28)_52%,transparent)]" />
+        {/* 右卡后面必须有一团光：磨砂玻璃透出来的若不是光，就一定是黑——那是「实底」的唯一来源 */}
+        <div className="absolute inset-0 bg-[radial-gradient(640px_560px_at_88%_40%,rgba(240,177,115,0.30),rgba(240,177,115,0.10)_46%,transparent_72%)]" />
+        {/* 光点只留在版心之外：压字的散景就是把照片读成模板的原因。
+            原型是「窗帘缝里的暖光」——光斑要从画面边角渗进来，不能铺在文字上。 */}
+        <div className="bokeh" style={{ opacity: 0.62 }}>
+          <i className="warm" style={{ width: 130, height: 130, left: "-3%", top: "-4%", opacity: 0.5 }} />
+          <i className="warm" style={{ width: 84, height: 84, left: "9%", top: "-2%", opacity: 0.34 }} />
+          <i className="warm" style={{ width: 58, height: 58, left: "21%", top: "2%", opacity: 0.22 }} />
+          <i className="cool" style={{ width: 72, height: 72, left: "96%", top: "4%", opacity: 0.26 }} />
+          <i className="warm" style={{ width: 64, height: 64, left: "97%", top: "88%", opacity: 0.3 }} />
+          <i className="warm" style={{ width: 96, height: 96, left: "-3%", top: "90%", opacity: 0.42 }} />
+          <i className="warm" style={{ width: 52, height: 52, left: "4%", top: "72%", opacity: 0.2 }} />
         </div>
       </div>
 
-      <Chrome current="01" loginTone="line" />
+      <Chrome current="01" loginTone="solid" bare />
 
       <main
         id="main-content"
@@ -188,6 +197,10 @@ export default function LandingPage() {
                 </button>
               </div>
 
+              <p className="mt-4 text-[13px] leading-[1.7] text-[color:var(--v-t4)]">
+                全程留痕 · 结论可回溯 · 公开链接 30 天后自动失效
+              </p>
+
               {error ? (
                 <p role="alert" className="mt-4 text-[13px] text-[var(--v-danger)]">
                   {error}
@@ -209,7 +222,7 @@ export default function LandingPage() {
                   最近一次审计 · 9631078A
                 </span>
 
-                <p className="serif mt-6 text-[24px] leading-[1.36] text-[var(--v-t1)]">
+                <p className="serif mt-6 text-[20px] leading-[1.42] text-[color:var(--v-t2)]">
                   两维有证据，一维是缺口
                 </p>
 
@@ -222,7 +235,10 @@ export default function LandingPage() {
                       data-hover-item
                       className="flex items-baseline gap-4 transition-opacity duration-100"
                     >
-                      <span className="w-[150px] text-[17px] leading-[1.6] text-[var(--v-t2)]">
+                      <span className="w-[176px] whitespace-nowrap text-[17px] leading-[1.6] text-[var(--v-t2)]">
+                        <span className="mono mr-2 text-[13px] tabular-nums text-[color:var(--v-t4)]">
+                          {row.id}
+                        </span>
                         {row.name}
                       </span>
                       <span

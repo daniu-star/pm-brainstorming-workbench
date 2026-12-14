@@ -165,6 +165,12 @@ export function LoginForm({ next, onSuccess, compact = false }: LoginFormProps) 
       } else if (result.delivery === "email" || result.delivery === "proxy") {
         // email = 后端直连 SMTP；proxy = 经由 Vercel 邮件代理投递。两者都真的发出了信。
         setNotice(`验证码已发送到 ${maskEmail(email.trim())}，10 分钟内有效。未收到请查看垃圾邮件。`);
+      } else if (result.delivery === "queued") {
+        // queued = 后端已写下验证码，邮件在后台线程投递。这一步不再等 SMTP 往返。
+        setNotice(
+          result.message ||
+            `验证码已发出，10 分钟内有效。没收到就等几秒，或点「重新发送」。`,
+        );
       } else {
         setNotice(`验证码已发出，10 分钟内有效。`);
       }
