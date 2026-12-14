@@ -26,6 +26,16 @@ export function resetAuthVerification() {
   authVerified = false;
 }
 
+/**
+ * 登录成功后立刻把会话标记为已校验。
+ *
+ * 没有这一步时，登录表单跳转回受保护页面，AuthGate 会再打一次
+ * `/api/auth/me`（跨区部署约 0.7s），用户看到的是「登录成功了但页面还在转」。
+ */
+export function markAuthVerified() {
+  authVerified = true;
+}
+
 export function AuthGate({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();

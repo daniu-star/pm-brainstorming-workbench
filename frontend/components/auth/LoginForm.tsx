@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRightIcon, BrainIcon, ShieldIcon } from "@/components/icons";
 import { api, ApiError } from "@/lib/api";
+import { markAuthVerified } from "@/components/auth/AuthGate";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const COOLDOWN_KEY = "pm_cooldown_until";
@@ -120,12 +121,15 @@ export function LoginForm({ next, onSuccess, compact = false }: LoginFormProps) 
   const passwordAvailable = Boolean(methods?.password);
 
   const finish = () => {
+    // 登录已经成功，先让 AuthGate 知道「已校验」；否则目标页会再打一次
+    // /api/auth/me（线上跨区约 0.7 秒），用户看到的是「登录成功但页面还在转」。
+    markAuthVerified();
     if (onSuccess) {
       onSuccess();
       return;
     }
+    // 只 replace 不 refresh：目标页此前从未渲染，refresh 只会多一次 RSC 往返。
     router.replace(safeNext(next));
-    router.refresh();
   };
 
   const sendCode = async () => {
@@ -139,6 +143,9 @@ export function LoginForm({ next, onSuccess, compact = false }: LoginFormProps) 
     // 发码要经过后端 → 邮件代理 → SMTP，正常要 4–6 秒。先给即时反馈，
     // 否则用户会以为按钮没反应而重复点击。
     setNotice("正在发送验证码…");
+    // 后端的验证码是「先落库再发信」，所以可以立刻切到输码步骤：
+    // 用户敲 6 位数字的时间里请求正好跑完，感知上不再是干等 4 秒。
+    setStep("code");
     try {
       const result = await api<{
         retry_after: number;
@@ -149,7 +156,6 @@ export function LoginForm({ next, onSuccess, compact = false }: LoginFormProps) 
         method: "POST",
         body: JSON.stringify({ email: email.trim() }),
       });
-      setStep("code");
       setCooldown(result.retry_after);
       if (result.delivery === "logs") {
         setNotice(
@@ -163,6 +169,9 @@ export function LoginForm({ next, onSuccess, compact = false }: LoginFormProps) 
         setNotice(`验证码已发出，10 分钟内有效。`);
       }
     } catch (requestError) {
+      // 发信失败要退回邮箱步骤，并清掉刚才的乐观提示。
+      setStep("email");
+      setNotice(null);
       const retryAfter = readRetryAfter(requestError);
       if (retryAfter > 0) setCooldown(retryAfter);
       const status = requestError instanceof ApiError ? requestError.status : 0;
