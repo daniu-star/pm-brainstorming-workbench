@@ -30,6 +30,15 @@ import {
   resolveAnswerText,
   validateAnswerInput,
 } from "@/lib/auditView";
+const ASSESSMENT_DOT: Record<string, string> = {
+  supported: "bg-[var(--v-sage)]",
+  gap: "bg-[var(--v-danger)]",
+  needs_clarification: "bg-[var(--v-amber-2)]",
+  awaiting_answer: "bg-[var(--v-amber-2)]",
+  not_applicable: "bg-[var(--v-line-strong)]",
+  not_discussed: "bg-[var(--v-line-strong)]",
+};
+
 import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
 import { VoiceButton } from "@/components/common/VoiceButton";
 import { downloadAuditReport } from "@/lib/reportExport";
@@ -344,10 +353,10 @@ export function ReportView({
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[15px] text-[color:var(--v-t1)]">{dimension.label}</span>
-                      <Chip
-                        text={dimension.assessmentLabel}
-                        className={ASSESSMENT_CLASSES[dimension.assessment]}
-                      />
+                      <span className="inline-flex shrink-0 items-center gap-1.5 text-[13px] text-[color:var(--v-t3)]">
+                        <i aria-hidden className={`h-1.5 w-1.5 rounded-full ${ASSESSMENT_DOT[dimension.assessment] ?? ASSESSMENT_DOT.not_discussed}`} />
+                        {dimension.assessmentLabel}
+                      </span>
                     </div>
                     {dimension.rationale ? (
                       <details className="mt-1">
