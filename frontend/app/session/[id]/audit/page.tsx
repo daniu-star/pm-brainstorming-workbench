@@ -751,18 +751,19 @@ function AuditPageContent() {
             </div>
 
             {canControlAudit(audit) ? (
-              <div className="mt-auto w-full border-t border-[color:var(--v-line-soft)] pt-4">
-              <Section
-              title="审计控制"
-              collapsible
-              hint={
-                canEndAudit(audit)
-                  ? canEndNow
-                    ? "可结束"
-                    : `${answeredNow}/${MIN_ANSWERS_TO_END} 题`
-                  : "准备中"
-              }
-            >
+              <div className="mt-2 w-full border-t border-[color:var(--v-line-soft)] pt-5">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <span className="mono text-[13px] tracking-[0.14em] text-[color:var(--v-amber)]">
+                  结束与取消
+                </span>
+                <span className="text-[13px] text-[color:var(--v-t4)]">
+                  {canEndAudit(audit)
+                    ? canEndNow
+                      ? "可以生成报告"
+                      : `待答满 ${minAnswers} 题（当前 ${answeredNow}/${minAnswers}）`
+                    : "审计准备中，暂时只能取消"}
+                </span>
+              </div>
                 <div className="flex flex-wrap items-center gap-2">
                   {canEndAudit(audit) ? (
                     canEndNow ? (
@@ -797,7 +798,7 @@ function AuditPageContent() {
                           结束审计并生成报告
                         </button>
                         <span className="text-[15px] leading-relaxed text-[color:var(--v-t3)]">
-                          {`至少回答 ${MIN_ANSWERS_TO_END} 题后才能生成报告（当前 ${answeredNow}/${MIN_ANSWERS_TO_END}）`}
+                          {`至少回答 ${minAnswers} 题后才能生成报告（当前 ${answeredNow}/${minAnswers}）`}
                         </span>
                       </div>
                     )
@@ -834,16 +835,16 @@ function AuditPageContent() {
                     </button>
                   )}
                 </div>
-                <div className="mt-2 text-[13px] leading-relaxed text-[color:var(--v-t3)]">
-                  结束 / 取消是控制动作：若当前仍有生成任务在跑，回执状态为「{controlStatusHint(
-                    "scheduled"
-                  )}」。
+                <div className="mt-2 text-[13px] leading-relaxed text-[color:var(--v-t4)]">
+                  结束或取消会先排进队列，正在生成的那一步会先停下。
                 </div>
-              </Section>
-              <p className="mt-4 text-[13px] leading-relaxed text-[color:var(--v-dim)]">
+              </div>
+            ) : null}
+
+            {canControlAudit(audit) ? (
+              <p className="text-[13px] leading-relaxed text-[color:var(--v-dim)]">
                 {`审计 ${audit.id.slice(0, 8)} · 产品版本 v${audit.productVersion} · 审计版本 ${audit.auditVersion} · 已答 ${answeredNow}/${audit.questions.length} 题`}
               </p>
-              </div>
             ) : null}
 
             <div className="lg:hidden">

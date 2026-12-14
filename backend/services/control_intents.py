@@ -230,13 +230,19 @@ def _submit_control(
         now_iso=now_iso,
     )
     SM.validate_audit_transition(audit_status, AuditStatus.closing)
+    # question_count 记的是「已提出」的题数（含当前未答的一题），不能直接拿来和
+    # 「至少答 3 题」比：问过 3 题只答了 2 题时它也是 3。这里按答题记录数「已答」。
+    answered_count = sum(
+        1 for question in audit_repo.questions_for_audit(db, audit.id)
+        if getattr(question, "answer_message_id", None)
+    )
     audit_repo.update_audit(
         db,
         audit,
         now_iso=now_iso,
         status=AuditStatus.closing,
         # 提前结束（已答不足 3 题）要如实记录，否则报告会谎称「正常结束」。
-        end_reason=end_reason_for_question_count(audit.question_count),
+        end_reason=end_reason_for_question_count(answered_count),
         close_requested=1,
         closing_control_id=control.id,
     )
