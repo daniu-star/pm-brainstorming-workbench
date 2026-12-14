@@ -115,7 +115,7 @@ app = FastAPI(title="产品脑暴工作台 API", version="0.1.0", lifespan=lifes
 
 # 部署指纹：每次重新构建 Space 时手动递增，`/health` 会带出来。
 # 用途是「运行中的容器到底跑的是哪一版代码」——尤其在 CI 不可观测时。
-BUILD_ID = "2026-12-12-hygiene"
+BUILD_ID = "2026-12-14-model-switch"
 FEATURES = {"message_id_hygiene": True}
 
 install_error_handlers(app)
@@ -745,7 +745,14 @@ async def health():
 
     status = "ok" if all(_service_status().values()) else "degraded"
     warnings = _persistence_warnings()
-    payload: dict = {"status": status, "build": BUILD_ID, "features": FEATURES}
+    # 模型 id 不敏感（供应商公开型号），但必须能从外部确认「容器到底跑的哪个模型」——
+    # deepseek-chat 下线那次就是靠这个才不用翻日志。
+    payload: dict = {
+        "status": status,
+        "build": BUILD_ID,
+        "features": FEATURES,
+        "llm_model": settings.llm_model,
+    }
     if warnings:
         payload["warnings"] = warnings
     return payload
