@@ -107,6 +107,29 @@ from workflows.runner_outcome import (  # noqa: F401
 # --------------------------------------------------------------------------- #
 
 
+#: 审计阶段用更强的模型：逐题追问 + 出报告，调用次数少但对推理深度敏感。
+#: 讨论（brainstorm/clarify）是 8 席 × 多轮，继续用快模型控延迟。
+_AUDIT_MODEL_ACTIONS: frozenset[Action] = frozenset(
+    {Action.start_audit, Action.answer_audit, Action.end_audit}
+)
+
+
+def _model_override(action: Action, client_kwargs: dict[str, Any]) -> str | None:
+    """返回本 Run 应使用的模型名；None 表示沿用客户端默认（``settings.llm_model``）。
+
+    只在「平台共享 Key」模式（``client_kwargs`` 为空）下生效——
+    BYOK 是用户自己在设置里填的模型，不能替用户换。
+    """
+    if client_kwargs:
+        return None
+    if action not in _AUDIT_MODEL_ACTIONS:
+        return None
+    from core.config import settings as _settings
+
+    audit_model = str(getattr(_settings, "llm_audit_model", "") or "").strip()
+    return audit_model or None
+
+
 def _make_llm_client(**kwargs: Any):
     """构造 LLM 客户端；经 ``workflows.runner`` 解析以保持替换即全局生效的语义。"""
     import workflows.runner as _runner
@@ -165,6 +188,9 @@ def execute_run(
                 now=now,
             )
             return
+        model_override = _model_override(snapshot.action, client_kwargs)
+        if model_override:
+            client_kwargs = {**client_kwargs, "model": model_override}
         client = _make_llm_client(**client_kwargs)
 
     stop_event = threading.Event()

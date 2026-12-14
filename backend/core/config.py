@@ -70,6 +70,10 @@ class Settings(BaseSettings):
     llm_api_key: str = ""
     llm_base_url: str = "https://api.openai.com/v1"
     llm_model: str = "gpt-4o"
+    #: 审计阶段专用模型（可选）。留空则沿用 ``llm_model``。
+    #: 审计是「逐题追问 + 出报告」，对推理深度敏感、调用次数少（3–6 问 + 1 次报告），
+    #: 适合用比讨论更强的模型；讨论是 8 席 × 多轮，用快模型控延迟。
+    llm_audit_model: str = ""
     llm_embedding_model: str = "text-embedding-3-small"
     llm_timeout_seconds: float = 60.0
     llm_max_retries: int = 3
