@@ -1,0 +1,22 @@
+{
+ "stats": {
+  "n": 72,
+  "rated": 39,
+  "reviews_total": 677,
+  "rating_avg": 4.48,
+  "rating_simple": 4.62,
+  "pmin": 59.99,
+  "pmax": 1367.48,
+  "pavg": 316.53,
+  "sponsored": 2
+ },
+ "meta": {
+  "header": "67 Produkte",
+  "tiles": 120,
+  "real": 83,
+  "unique": 72,
+  "label": "ULTIMEA",
+  "url": "https://www.otto.de/suche/soundbar/?marke=ultimea",
+  "ts": "2026-12-15 16:01:29"
+ }
+}

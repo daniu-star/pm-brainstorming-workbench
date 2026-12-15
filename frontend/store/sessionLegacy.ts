@@ -304,14 +304,15 @@ export function createSessionLegacy(deps: SessionLegacyDeps): SessionLegacy {
       sessionLoading: false,
       errors: { ...get().errors, [sessionId]: null },
     });
-    await hydrateMessages(sessionId, captured);
-    if (!assertCurrent(captured)) return;
-    await hydrateProductAndCanvas(sessionId, captured, {
-      productVersion: view.current_product_version,
-      canvasVersion: view.current_product_version,
-    });
-    if (!assertCurrent(captured)) return;
-    await hydrateFailedRun(sessionId, captured);
+    // 三条读取互不依赖，并行发：串行时线上每次约 0.7s，首屏要多等 2 秒。
+    await Promise.all([
+      hydrateMessages(sessionId, captured),
+      hydrateProductAndCanvas(sessionId, captured, {
+        productVersion: view.current_product_version,
+        canvasVersion: view.current_product_version,
+      }),
+      hydrateFailedRun(sessionId, captured),
+    ]);
     if (!assertCurrent(captured)) return;
     if (view.current_audit_id) void hydrateAudit(view.current_audit_id, captured);
     if (view.current_loop_id) void get().hydrateLoopById(view.current_loop_id);

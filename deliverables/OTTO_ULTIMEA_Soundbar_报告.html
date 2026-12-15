@@ -1,0 +1,1119 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ULTIMEA · Soundbar 品牌扫描 · OTTO</title><style>
+:root{--red:#D4001A;--navy:#12213F;--ink:#1a1a1a;--mut:#7a8494;--bg:#F4F6F9;--line:#E3E8EF;--gold:#F5A623}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",-apple-system,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1440px;margin:0 auto;padding:0 40px 80px}
+header{background:linear-gradient(135deg,#12213F 0%,#1D3567 55%,#274B8F 100%);color:#fff;padding:56px 0 44px;position:relative;overflow:hidden}
+header::after{content:"";position:absolute;right:-120px;top:-120px;width:460px;height:460px;border-radius:50%;background:radial-gradient(circle,rgba(212,0,26,.55),transparent 68%)}
+header .in{max-width:1440px;margin:0 auto;padding:0 40px;position:relative;z-index:2}
+.logo{font-size:13px;letter-spacing:.32em;font-weight:800;color:#FF5A6E;margin-bottom:16px}
+h1{font-size:44px;line-height:1.2;font-weight:800;letter-spacing:-.5px}
+h1 span{color:#FF8A9B}
+.sub{margin-top:14px;font-size:15px;color:#C3D0E6}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.chip{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);padding:8px 15px;border-radius:100px;font-size:12.5px;color:#E4EBF7}
+.chip b{color:#fff;font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin:-34px 0 0;position:relative;z-index:5}
+.kpi{background:#fff;border-radius:16px;padding:22px 22px 20px;box-shadow:0 8px 26px rgba(18,33,63,.09);border:1px solid var(--line)}
+.kpi .k{font-size:11.5px;color:var(--mut);letter-spacing:.06em;font-weight:600}
+.kpi .v{font-size:31px;font-weight:800;color:var(--navy);margin-top:8px;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.kpi .v small{font-size:14px;font-weight:600;color:var(--mut);margin-left:3px}
+.kpi.hl{background:linear-gradient(135deg,#D4001A,#FF3B2F);border:0}
+.kpi.hl .k{color:rgba(255,255,255,.8)}.kpi.hl .v{color:#fff}
+section{margin-top:52px}
+h2{font-size:21px;font-weight:800;color:var(--navy);display:flex;align-items:center;gap:12px;margin-bottom:8px}
+h2::before{content:"";width:5px;height:22px;background:var(--red);border-radius:3px}
+.lead{color:var(--mut);font-size:13.5px;line-height:1.85;margin-bottom:22px;max-width:1000px}
+.bars{background:#fff;border-radius:16px;padding:26px 28px;border:1px solid var(--line)}
+.bar{display:grid;grid-template-columns:96px 1fr 54px;align-items:center;gap:16px;margin-bottom:13px;font-size:13px}
+.bar .t{color:#40506B;font-weight:600;font-variant-numeric:tabular-nums}
+.bar .track{height:9px;background:#EEF1F6;border-radius:100px;overflow:hidden}
+.bar .fill{height:100%;background:linear-gradient(90deg,#274B8F,#D4001A);border-radius:100px;transition:width .8s}
+.bar .n{text-align:right;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:18px 0 22px;position:sticky;top:0;background:var(--bg);padding:12px 0;z-index:20;border-bottom:1px solid var(--line)}
+input[type=search],select{font-family:inherit;font-size:13.5px;padding:11px 16px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);outline:none}
+input[type=search]{flex:1;min-width:240px}
+input[type=search]:focus,select:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(39,75,143,.1)}
+.count{font-size:12.5px;color:var(--mut);margin-left:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:18px}
+.card{background:#fff;border-radius:14px;overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column;transition:.22s}
+.card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(18,33,63,.13);border-color:#C9D3E3}
+.thumb{display:block;position:relative;aspect-ratio:1/1;background:#FAFBFD;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:contain;padding:14px;transition:.32s}
+.card:hover .thumb img{transform:scale(1.05)}
+.ad{position:absolute;top:10px;left:10px;background:var(--red);color:#fff;font-size:9.5px;font-weight:800;letter-spacing:.08em;padding:3px 7px;border-radius:4px}
+.body{padding:14px 15px 16px;display:flex;flex-direction:column;gap:7px;flex:1}
+.brand{font-size:10.5px;font-weight:800;letter-spacing:.11em;color:var(--red);text-transform:uppercase}
+.ttl{font-size:12.6px;line-height:1.5;color:#25303F;text-decoration:none;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:56px}
+.ttl:hover{color:var(--red)}
+.row{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-top:auto;padding-top:6px;border-top:1px dashed #EDF0F5}
+.price{font-size:18px;font-weight:800;color:var(--navy);letter-spacing:-.4px;font-variant-numeric:tabular-nums}
+.rate{text-align:right;font-size:10.5px;color:var(--mut);line-height:1.5}
+.st{color:var(--gold);font-size:11.5px;letter-spacing:-1px;display:block}
+.rate b{color:var(--navy);font-size:11.5px}
+.mut{color:#C2C9D4}.nors{color:#C2C9D4;font-size:10px}
+.bhead{display:flex;align-items:baseline;gap:14px;margin:44px 0 18px;padding-bottom:10px;border-bottom:2px solid var(--navy)}
+.bhead h3{font-size:17px;font-weight:800;color:var(--navy)}
+.bhead .c{font-size:12px;color:#fff;background:var(--navy);padding:2px 9px;border-radius:100px;font-weight:700}
+.bhead .p{font-size:12px;color:var(--mut);margin-left:auto;font-variant-numeric:tabular-nums}
+.nav{position:fixed;right:18px;top:50%;transform:translateY(-50%);background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 10px;max-height:70vh;overflow:auto;width:150px;font-size:11.5px;box-shadow:0 10px 30px rgba(0,0,0,.1);z-index:50}
+.nav a{display:block;color:#4A586E;text-decoration:none;padding:3.5px 6px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav a:hover{background:#EEF2F8;color:var(--red)}
+footer{margin-top:64px;padding-top:26px;border-top:1px solid var(--line);font-size:11.5px;color:var(--mut);line-height:2}
+.hide{display:none!important}
+@media print{.toolbar,.nav{display:none}body{background:#fff}.card{break-inside:avoid}}
+</style></head><body><header><div class="in">
+<div class="logo">OTTO.DE · CATEGORY SCAN</div>
+<h1>ULTIMEA<span> · Soundbar 品牌扫描</span></h1>
+<div class="sub">OTTO.de 搜索词 soundbar ｜ 评论评分 · 价格 · 商品链接</div>
+<div class="chips">
+  <div class="chip">来源 <b>https://www.otto.de/suche/soundbar/?marke=ultimea</b></div>
+  <div class="chip">采集时间 <b>2026-12-15 16:01:29</b></div>
+  <div class="chip">页面显示 <b>67 Produkte</b></div>
+</div></div></header><div class="wrap"><div class="kpis"><div class="kpi"><div class="k">商品数</div><div class="v">72<small>款</small></div></div><div class="kpi"><div class="k">价格区间</div><div class="v">59–1.367<small>€</small></div></div><div class="kpi"><div class="k">平均价格</div><div class="v">316<small>€</small></div></div><div class="kpi hl"><div class="k">加权平均评分</div><div class="v">4.48<small>/ 5</small></div></div><div class="kpi"><div class="k">累计评论</div><div class="v">677<small>条</small></div></div></div><section><h2>价格结构分布</h2><div class="lead">ULTIMEA 的价格带呈「纺锤偏左」：100–299 € 两档合计 40 款，占 56%；500 € 以上仅 11 款，承担品牌形象与高端旗舰角色。</div><div class="bars"><div class="bar"><div class="t">< 100 €</div><div class="track"><div class="fill" style="width:33%"></div></div><div class="n">8</div></div><div class="bar"><div class="t">100–199 €</div><div class="track"><div class="fill" style="width:100%"></div></div><div class="n">24</div></div><div class="bar"><div class="t">200–299 €</div><div class="track"><div class="fill" style="width:67%"></div></div><div class="n">16</div></div><div class="bar"><div class="t">300–499 €</div><div class="track"><div class="fill" style="width:54%"></div></div><div class="n">13</div></div><div class="bar"><div class="t">500–799 €</div><div class="track"><div class="fill" style="width:29%"></div></div><div class="n">7</div></div><div class="bar"><div class="t">≥ 800 €</div><div class="track"><div class="fill" style="width:17%"></div></div><div class="n">4</div></div></div></section><section><h2>全部商品 · 72 款</h2><div class="lead">按评论数降序排列。点击商品卡可直达 OTTO 商品页；价格取页面结构化数据，部分为「ab（起售价）」。</div><div class="toolbar">
+<input type="search" id="q" placeholder="搜索商品名称…">
+<select id="sort">
+<option value="rev">评论数 ↓</option><option value="pl">价格 ↑</option><option value="ph">价格 ↓</option>
+<option value="rh">评分 ↓</option></select>
+<div class="count" id="cnt"></div></div><div class="grid" id="grid"><article class="card" data-name="ultimea apollo s40 soundbar 2.2-kanal (bluetooth 5.3, 100 w, teilbare 2-in-1 soundbar mit 3 eq-modi und verstellbarem bass)" data-brand="ultimea"
+  data-price="69.99" data-rating="4.5" data-reviews="88">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-apollo-s40-soundbar-2-2-kanal-bluetooth-5-3-100-w-teilbare-2-in-1-soundbar-mit-3-eq-modi-und-verstellbarem-bass-S09A20K5/?variationId=S09A20K5WXNJ" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S09A20K5.jpg" alt="Ultimea Apollo S40 Soundbar 2.2-Kanal (Bluetooth 5.3, 100 W,">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-apollo-s40-soundbar-2-2-kanal-bluetooth-5-3-100-w-teilbare-2-in-1-soundbar-mit-3-eq-modi-und-verstellbarem-bass-S09A20K5/?variationId=S09A20K5WXNJ" target="_blank" rel="noopener" title="Ultimea Apollo S40 Soundbar 2.2-Kanal (Bluetooth 5.3, 100 W, Teilbare 2-in-1 Soundbar mit 3 EQ-Modi und verstellbarem Bass)">Ultimea Apollo S40 Soundbar 2.2-Kanal (Bluetooth 5.3, 100 W, Teilbare 2-in-1 Soundbar mit 3 EQ-Modi und verstellbarem Bass)</a>
+    <div class="row">
+      <div class="price">69,99 €</div>
+      <div class="rate"><span class="st">★★★★⯪</span><span class="cnt"><b>4.5</b> · 88 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea aura s5t dolby atmos soundbar 7.1 soundsystem mit 5,25&#x27;&#x27; subwoofer (4 surround lautsprecher, 420 w, hdmi earc und bluetooth® 6.0 surround sound system, voicemx, bassmx)" data-brand="ultimea"
+  data-price="189.99" data-rating="4.5" data-reviews="69">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-aura-s5t-dolby-atmos-soundbar-7-1-soundsystem-mit-5-25-subwoofer-4-surround-lautsprecher-420-w-hdmi-earc-und-bluetooth-6-0-surround-sound-system-voicemx-bassmx-S019H0CA/?variationId=SWYVHXIY2GMM" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S019H0CA.jpg" alt="Ultimea Aura S5T Dolby Atmos Soundbar 7.1 Soundsystem mit 5,">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-aura-s5t-dolby-atmos-soundbar-7-1-soundsystem-mit-5-25-subwoofer-4-surround-lautsprecher-420-w-hdmi-earc-und-bluetooth-6-0-surround-sound-system-voicemx-bassmx-S019H0CA/?variationId=SWYVHXIY2GMM" target="_blank" rel="noopener" title="Ultimea Aura S5T Dolby Atmos Soundbar 7.1 Soundsystem mit 5,25&#x27;&#x27; Subwoofer (4 Surround Lautsprecher, 420 W, HDMI eARC und Bluetooth® 6.0 Surround Sound System, VoiceMX, BassMX)">Ultimea Aura S5T Dolby Atmos Soundbar 7.1 Soundsystem mit 5,25&#x27;&#x27; Subwoofer (4 Surround Lautsprecher, 420 W, HDMI eARC und Bluetooth® 6.0 Surround Sound System, VoiceMX, BassMX)</a>
+    <div class="row">
+      <div class="price">189,99 €</div>
+      <div class="rate"><span class="st">★★★★⯪</span><span class="cnt"><b>4.5</b> · 69 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea aura s4t pro soundbar 7.1 soundsystem surround soundbar (hdmi, bluetooth, 350 w, soundbar für tv geräte mit app steuerung)" data-brand="ultimea"
+  data-price="139.99" data-rating="4.5" data-reviews="68">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-aura-s4t-pro-soundbar-7-1-soundsystem-surround-soundbar-hdmi-bluetooth-350-w-soundbar-fuer-tv-geraete-mit-app-steuerung-S0RCK0GY/?variationId=SZLF7WJ81QIT" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S0RCK0GY.jpg" alt="Ultimea Aura S4T Pro Soundbar 7.1 Soundsystem Surround Sound">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-aura-s4t-pro-soundbar-7-1-soundsystem-surround-soundbar-hdmi-bluetooth-350-w-soundbar-fuer-tv-geraete-mit-app-steuerung-S0RCK0GY/?variationId=SZLF7WJ81QIT" target="_blank" rel="noopener" title="Ultimea Aura S4T Pro Soundbar 7.1 Soundsystem Surround Soundbar (HDMI, Bluetooth, 350 W, Soundbar für TV Geräte mit App Steuerung)">Ultimea Aura S4T Pro Soundbar 7.1 Soundsystem Surround Soundbar (HDMI, Bluetooth, 350 W, Soundbar für TV Geräte mit App Steuerung)</a>
+    <div class="row">
+      <div class="price">139,99 €</div>
+      <div class="rate"><span class="st">★★★★⯪</span><span class="cnt"><b>4.5</b> · 68 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea 2.1 für tv geräte mit integriertem subwoofer all-in-one pc soundbar 2.1-kanal (bluetooth, 120 w, mit integriertem subwoofer, app-steuerung, all-in-one-pc-lautsprecher)" data-brand="ultimea"
+  data-price="59.99" data-rating="4.5" data-reviews="51">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-2-1-fuer-tv-geraete-mit-integriertem-subwoofer-all-in-one-pc-soundbar-2-1-kanal-bluetooth-120-w-mit-integriertem-subwoofer-app-steuerung-all-in-one-pc-lautsprecher-S05C2033/?variationId=S05C2033KJKD" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S05C2033.jpg" alt="Ultimea 2.1 für TV Geräte mit integriertem Subwoofer All-in-">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-2-1-fuer-tv-geraete-mit-integriertem-subwoofer-all-in-one-pc-soundbar-2-1-kanal-bluetooth-120-w-mit-integriertem-subwoofer-app-steuerung-all-in-one-pc-lautsprecher-S05C2033/?variationId=S05C2033KJKD" target="_blank" rel="noopener" title="Ultimea 2.1 für TV Geräte mit integriertem Subwoofer All-in-One PC Soundbar 2.1-Kanal (Bluetooth, 120 W, Mit integriertem Subwoofer, APP-Steuerung, All-in-One-PC-Lautsprecher)">Ultimea 2.1 für TV Geräte mit integriertem Subwoofer All-in-One PC Soundbar 2.1-Kanal (Bluetooth, 120 W, Mit integriertem Subwoofer, APP-Steuerung, All-in-One-PC-Lautsprecher)</a>
+    <div class="row">
+      <div class="price">59,99 €</div>
+      <div class="rate"><span class="st">★★★★⯪</span><span class="cnt"><b>4.5</b> · 51 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="aura series 7.1 soundsystem 7.1-kanal virtual surround soundbar (bluetooth 6.0, 350 w, soundbar für tv geräte mit app steuerung)" data-brand="ultimea"
+  data-price="139.99" data-rating="4.5" data-reviews="50">
+  <a class="thumb" href="https://www.otto.de/p/aura-series-7-1-soundsystem-7-1-kanal-virtual-surround-soundbar-bluetooth-6-0-350-w-soundbar-fuer-tv-geraete-mit-app-steuerung-S03C203U/?variationId=S03C203UX2SC" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S03C203U.jpg" alt="Aura series 7.1 Soundsystem 7.1-Kanal Virtual Surround Sound">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/aura-series-7-1-soundsystem-7-1-kanal-virtual-surround-soundbar-bluetooth-6-0-350-w-soundbar-fuer-tv-geraete-mit-app-steuerung-S03C203U/?variationId=S03C203UX2SC" target="_blank" rel="noopener" title="Aura series 7.1 Soundsystem 7.1-Kanal Virtual Surround Soundbar (Bluetooth 6.0, 350 W, Soundbar für TV Geräte mit App Steuerung)">Aura series 7.1 Soundsystem 7.1-Kanal Virtual Surround Soundbar (Bluetooth 6.0, 350 W, Soundbar für TV Geräte mit App Steuerung)</a>
+    <div class="row">
+      <div class="price">139,99 €</div>
+      <div class="rate"><span class="st">★★★★⯪</span><span class="cnt"><b>4.5</b> · 50 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea poseidon d80 boom soundbar 7.1 surround sound system (4 kabelgebundene surround-lautsprecher) (bluetooth, hdmi, 500 w, 6.5&#x27;&#x27; wireless subwoofer, dolby atmos für tv)" data-brand="ultimea"
+  data-price="239.99" data-rating="4.5" data-reviews="44">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-poseidon-d80-boom-soundbar-7-1-surround-sound-system-4-kabelgebundene-surround-lautsprecher-bluetooth-hdmi-500-w-6-5-wireless-subwoofer-dolby-atmos-fuer-tv-S05CC0E9/?variationId=S05CC0E9QLTG" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S05CC0E9.jpg" alt="Ultimea Poseidon D80 Boom Soundbar 7.1 Surround Sound System">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-poseidon-d80-boom-soundbar-7-1-surround-sound-system-4-kabelgebundene-surround-lautsprecher-bluetooth-hdmi-500-w-6-5-wireless-subwoofer-dolby-atmos-fuer-tv-S05CC0E9/?variationId=S05CC0E9QLTG" target="_blank" rel="noopener" title="Ultimea Poseidon D80 Boom Soundbar 7.1 Surround Sound System (4 kabelgebundene Surround-Lautsprecher) (Bluetooth, HDMI, 500 W, 6.5&#x27;&#x27; Wireless Subwoofer, Dolby Atmos für TV)">Ultimea Poseidon D80 Boom Soundbar 7.1 Surround Sound System (4 kabelgebundene Surround-Lautsprecher) (Bluetooth, HDMI, 500 W, 6.5&#x27;&#x27; Wireless Subwoofer, Dolby Atmos für TV)</a>
+    <div class="row">
+      <div class="price">239,99 €</div>
+      <div class="rate"><span class="st">★★★★⯪</span><span class="cnt"><b>4.5</b> · 44 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="poseidon r5t soundbar 5.1-kanal-dolby-atmos-soundbar mit kabellosem 5,25&#x27;&#x27; subwoofer (bluetooth 6.0, 312 w, 3d surround sound tv lautsprecher für heimkino mit einstellbarem bass)" data-brand="ultimea"
+  data-price="199.99" data-rating="4.5" data-reviews="42">
+  <a class="thumb" href="https://www.otto.de/p/poseidon-r5t-soundbar-5-1-kanal-dolby-atmos-soundbar-mit-kabellosem-5-25-subwoofer-bluetooth-6-0-312-w-3d-surround-sound-tv-lautsprecher-fuer-heimkino-mit-einstellbarem-bass-S019H0AQ/?variationId=SVQ6LELDB8Y5" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S019H0AQ.jpg" alt="Poseidon R5T Soundbar 5.1-Kanal-Dolby-Atmos-Soundbar mit kab">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/poseidon-r5t-soundbar-5-1-kanal-dolby-atmos-soundbar-mit-kabellosem-5-25-subwoofer-bluetooth-6-0-312-w-3d-surround-sound-tv-lautsprecher-fuer-heimkino-mit-einstellbarem-bass-S019H0AQ/?variationId=SVQ6LELDB8Y5" target="_blank" rel="noopener" title="Poseidon R5T Soundbar 5.1-Kanal-Dolby-Atmos-Soundbar mit kabellosem 5,25&#x27;&#x27; Subwoofer (Bluetooth 6.0, 312 W, 3D Surround Sound TV Lautsprecher für Heimkino mit einstellbarem Bass)">Poseidon R5T Soundbar 5.1-Kanal-Dolby-Atmos-Soundbar mit kabellosem 5,25&#x27;&#x27; Subwoofer (Bluetooth 6.0, 312 W, 3D Surround Sound TV Lautsprecher für Heimkino mit einstellbarem Bass)</a>
+    <div class="row">
+      <div class="price">199,99 €</div>
+      <div class="rate"><span class="st">★★★★⯪</span><span class="cnt"><b>4.5</b> · 42 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea poseidon r3t soundbar 2.1 kanal kabellose soundbar (soundbar für smart-tv, 240 w, 5,25&#x27;&#x27; kabelloser subwoofer, hdmi, bluetooth6.0)" data-brand="ultimea"
+  data-price="84.99" data-rating="4.5" data-reviews="33">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-poseidon-r3t-soundbar-2-1-kanal-kabellose-soundbar-soundbar-fuer-smart-tv-240-w-5-25-kabelloser-subwoofer-hdmi-bluetooth6-0-S0M9T0A6/?variationId=S0M9T0A62D24" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S0M9T0A6.jpg" alt="Ultimea Poseidon R3T Soundbar 2.1 Kanal Kabellose Soundbar (">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-poseidon-r3t-soundbar-2-1-kanal-kabellose-soundbar-soundbar-fuer-smart-tv-240-w-5-25-kabelloser-subwoofer-hdmi-bluetooth6-0-S0M9T0A6/?variationId=S0M9T0A62D24" target="_blank" rel="noopener" title="Ultimea Poseidon R3T Soundbar 2.1 Kanal Kabellose Soundbar (Soundbar für Smart-TV, 240 W, 5,25&#x27;&#x27; kabelloser Subwoofer, HDMI, Bluetooth6.0)">Ultimea Poseidon R3T Soundbar 2.1 Kanal Kabellose Soundbar (Soundbar für Smart-TV, 240 W, 5,25&#x27;&#x27; kabelloser Subwoofer, HDMI, Bluetooth6.0)</a>
+    <div class="row">
+      <div class="price">84,99 €</div>
+      <div class="rate"><span class="st">★★★★⯪</span><span class="cnt"><b>4.5</b> · 33 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea poseidon d70 soundbar 7.1 virtual surround sound (6,5&#x27;&#x27; kabelloser subwoofer für tv, 410 w, 4 kabelgebundene surround-lautsprecher, app-steuerung)" data-brand="ultimea"
+  data-price="159.99" data-rating="4.5" data-reviews="25">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-poseidon-d70-soundbar-7-1-virtual-surround-sound-6-5-kabelloser-subwoofer-fuer-tv-410-w-4-kabelgebundene-surround-lautsprecher-app-steuerung-S079F0D3/?variationId=S079F0D3MKS1" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S079F0D3.jpg" alt="Ultimea Poseidon D70 Soundbar 7.1 Virtual Surround Sound (6,">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-poseidon-d70-soundbar-7-1-virtual-surround-sound-6-5-kabelloser-subwoofer-fuer-tv-410-w-4-kabelgebundene-surround-lautsprecher-app-steuerung-S079F0D3/?variationId=S079F0D3MKS1" target="_blank" rel="noopener" title="Ultimea Poseidon D70 Soundbar 7.1 Virtual Surround Sound (6,5&#x27;&#x27; kabelloser Subwoofer für TV, 410 W, 4 kabelgebundene Surround-Lautsprecher, App-Steuerung)">Ultimea Poseidon D70 Soundbar 7.1 Virtual Surround Sound (6,5&#x27;&#x27; kabelloser Subwoofer für TV, 410 W, 4 kabelgebundene Surround-Lautsprecher, App-Steuerung)</a>
+    <div class="row">
+      <div class="price">159,99 €</div>
+      <div class="rate"><span class="st">★★★★⯪</span><span class="cnt"><b>4.5</b> · 25 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="poseidon r5t soundbar 5.1 surround sound system mit dolby atmos (bluetooth 6.0, 312 w, mit kabelloser subwoofer, 2 rear-lautsprechern, einstellbarem bass)" data-brand="ultimea"
+  data-price="199.99" data-rating="4.5" data-reviews="22">
+  <a class="thumb" href="https://www.otto.de/p/poseidon-r5t-soundbar-5-1-surround-sound-system-mit-dolby-atmos-bluetooth-6-0-312-w-mit-kabelloser-subwoofer-2-rear-lautsprechern-einstellbarem-bass-S0M9T0O3/?variationId=S0M9T0O3DPEX" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S0M9T0O3.jpg" alt="Poseidon R5T Soundbar 5.1 Surround Sound System mit Dolby At">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/poseidon-r5t-soundbar-5-1-surround-sound-system-mit-dolby-atmos-bluetooth-6-0-312-w-mit-kabelloser-subwoofer-2-rear-lautsprechern-einstellbarem-bass-S0M9T0O3/?variationId=S0M9T0O3DPEX" target="_blank" rel="noopener" title="Poseidon R5T Soundbar 5.1 Surround Sound System mit Dolby Atmos (Bluetooth 6.0, 312 W, Mit kabelloser Subwoofer, 2 Rear-Lautsprechern, Einstellbarem Bass)">Poseidon R5T Soundbar 5.1 Surround Sound System mit Dolby Atmos (Bluetooth 6.0, 312 W, Mit kabelloser Subwoofer, 2 Rear-Lautsprechern, Einstellbarem Bass)</a>
+    <div class="row">
+      <div class="price">199,99 €</div>
+      <div class="rate"><span class="st">★★★★⯪</span><span class="cnt"><b>4.5</b> · 22 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea skywave f40 boom soundbar 5.1.2-kanal dolby atmos (bluetooth 5.4, hdmi earc, 460 w, 360° surroundx audio, verlustfreie audioübertragung)" data-brand="ultimea"
+  data-price="239.99" data-rating="4" data-reviews="20">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-skywave-f40-boom-soundbar-5-1-2-kanal-dolby-atmos-bluetooth-5-4-hdmi-earc-460-w-360-surroundx-audio-verlustfreie-audiouebertragung-S03CM0I3/?variationId=S03CM0I3B5KL" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S03CM0I3.jpg" alt="Ultimea Skywave F40 Boom Soundbar 5.1.2-Kanal Dolby Atmos (B">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-skywave-f40-boom-soundbar-5-1-2-kanal-dolby-atmos-bluetooth-5-4-hdmi-earc-460-w-360-surroundx-audio-verlustfreie-audiouebertragung-S03CM0I3/?variationId=S03CM0I3B5KL" target="_blank" rel="noopener" title="Ultimea Skywave F40 Boom Soundbar 5.1.2-Kanal Dolby Atmos (Bluetooth 5.4, HDMI eARC, 460 W, 360° SurroundX Audio, Verlustfreie Audioübertragung)">Ultimea Skywave F40 Boom Soundbar 5.1.2-Kanal Dolby Atmos (Bluetooth 5.4, HDMI eARC, 460 W, 360° SurroundX Audio, Verlustfreie Audioübertragung)</a>
+    <div class="row">
+      <div class="price">239,99 €</div>
+      <div class="rate"><span class="st">★★★★☆</span><span class="cnt"><b>4.0</b> · 20 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea poseidon m30 stream soundbar 2.1-kanal-wlan-streaming-soundbar für fernseher (bluetooth 5.2, hdmi arc, 240 w, airplay 2, spotify/tidal connect)" data-brand="ultimea"
+  data-price="159.99" data-rating="4.5" data-reviews="20">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-poseidon-m30-stream-soundbar-2-1-kanal-wlan-streaming-soundbar-fuer-fernseher-bluetooth-5-2-hdmi-arc-240-w-airplay-2-spotify-tidal-connect-S0K9T0Z9/?variationId=SM1LRPLEMEEB" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S0K9T0Z9.jpg" alt="Ultimea Poseidon M30 Stream Soundbar 2.1-Kanal-WLAN-Streamin">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-poseidon-m30-stream-soundbar-2-1-kanal-wlan-streaming-soundbar-fuer-fernseher-bluetooth-5-2-hdmi-arc-240-w-airplay-2-spotify-tidal-connect-S0K9T0Z9/?variationId=SM1LRPLEMEEB" target="_blank" rel="noopener" title="Ultimea Poseidon M30 Stream Soundbar 2.1-Kanal-WLAN-Streaming-Soundbar für Fernseher (Bluetooth 5.2, HDMI ARC, 240 W, AirPlay 2, Spotify/TIDAL Connect)">Ultimea Poseidon M30 Stream Soundbar 2.1-Kanal-WLAN-Streaming-Soundbar für Fernseher (Bluetooth 5.2, HDMI ARC, 240 W, AirPlay 2, Spotify/TIDAL Connect)</a>
+    <div class="row">
+      <div class="price">159,99 €</div>
+      <div class="rate"><span class="st">★★★★⯪</span><span class="cnt"><b>4.5</b> · 20 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea skywave x60 soundbar 7.1.4-kanal dolby atmos (surround sound system, 840 w, 360° surroundx audio, 8&#x27;&#x27; subwoofer, heimkino soundsystem)" data-brand="ultimea"
+  data-price="459.99" data-rating="5" data-reviews="15">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-skywave-x60-soundbar-7-1-4-kanal-dolby-atmos-surround-sound-system-840-w-360-surroundx-audio-8-subwoofer-heimkino-soundsystem-S05FQ05O/?variationId=S05FQ05ON5GP" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S05FQ05O.jpg" alt="Ultimea Skywave X60 Soundbar 7.1.4-Kanal Dolby Atmos (surrou">
+    <span class="ad">AD</span>
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-skywave-x60-soundbar-7-1-4-kanal-dolby-atmos-surround-sound-system-840-w-360-surroundx-audio-8-subwoofer-heimkino-soundsystem-S05FQ05O/?variationId=S05FQ05ON5GP" target="_blank" rel="noopener" title="Ultimea Skywave X60 Soundbar 7.1.4-Kanal Dolby Atmos (surround sound system, 840 W, 360° SurroundX Audio, 8&#x27;&#x27; Subwoofer, heimkino soundsystem)">Ultimea Skywave X60 Soundbar 7.1.4-Kanal Dolby Atmos (surround sound system, 840 W, 360° SurroundX Audio, 8&#x27;&#x27; Subwoofer, heimkino soundsystem)</a>
+    <div class="row">
+      <div class="price">459,99 €</div>
+      <div class="rate"><span class="st">★★★★★</span><span class="cnt"><b>5.0</b> · 15 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea poseidon r3t tv soundbar 2.1 (240 w, 5,25&#x27;&#x27; kabelloser subwoofer, bluetooth 6.0)" data-brand="ultimea"
+  data-price="84.99" data-rating="4" data-reviews="15">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-poseidon-r3t-tv-soundbar-2-1-240-w-5-25-kabelloser-subwoofer-bluetooth-6-0-S019H037/?variationId=S019H037MZZT" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S019H037.jpg" alt="Ultimea Poseidon R3T TV Soundbar 2.1 (240 W, 5,25&#x27;&#x27; kabellos">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-poseidon-r3t-tv-soundbar-2-1-240-w-5-25-kabelloser-subwoofer-bluetooth-6-0-S019H037/?variationId=S019H037MZZT" target="_blank" rel="noopener" title="Ultimea Poseidon R3T TV Soundbar 2.1 (240 W, 5,25&#x27;&#x27; kabelloser Subwoofer, Bluetooth 6.0)">Ultimea Poseidon R3T TV Soundbar 2.1 (240 W, 5,25&#x27;&#x27; kabelloser Subwoofer, Bluetooth 6.0)</a>
+    <div class="row">
+      <div class="price">84,99 €</div>
+      <div class="rate"><span class="st">★★★★☆</span><span class="cnt"><b>4.0</b> · 15 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea poseidon d80 boom 7.1 soundsystem dolby atmos (hdmi, bluetooth, 500 w, 4 surround-lautsprecher + 6,5&quot; subwoofer (33 % mehr bass)" data-brand="ultimea"
+  data-price="239.99" data-rating="4" data-reviews="13">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-poseidon-d80-boom-7-1-soundsystem-dolby-atmos-hdmi-bluetooth-500-w-4-surround-lautsprecher-plus-6-5-subwoofer-33-mehr-bass-S0PCD00C/?variationId=S0PCD00CTQKJ" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S0PCD00C.jpg" alt="Ultimea Poseidon D80 Boom 7.1 Soundsystem Dolby Atmos (HDMI,">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-poseidon-d80-boom-7-1-soundsystem-dolby-atmos-hdmi-bluetooth-500-w-4-surround-lautsprecher-plus-6-5-subwoofer-33-mehr-bass-S0PCD00C/?variationId=S0PCD00CTQKJ" target="_blank" rel="noopener" title="Ultimea Poseidon D80 Boom 7.1 Soundsystem Dolby Atmos (HDMI, Bluetooth, 500 W, 4 Surround-Lautsprecher + 6,5&quot; Subwoofer (33 % mehr Bass)">Ultimea Poseidon D80 Boom 7.1 Soundsystem Dolby Atmos (HDMI, Bluetooth, 500 W, 4 Surround-Lautsprecher + 6,5&quot; Subwoofer (33 % mehr Bass)</a>
+    <div class="row">
+      <div class="price">239,99 €</div>
+      <div class="rate"><span class="st">★★★★☆</span><span class="cnt"><b>4.0</b> · 13 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea poseidon d70 7.1 soundsystem (bluetooth, optische, hdmi, 410 w, 4 surround-lautsprecher, heimkino-soundsystem, app-steuerung)" data-brand="ultimea"
+  data-price="159.99" data-rating="4" data-reviews="13">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-poseidon-d70-7-1-soundsystem-bluetooth-optische-hdmi-410-w-4-surround-lautsprecher-heimkino-soundsystem-app-steuerung-S04BO0Z8/?variationId=S04BO0Z8XOGY" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S04BO0Z8.jpg" alt="Ultimea Poseidon D70 7.1 Soundsystem (Bluetooth, Optische, H">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-poseidon-d70-7-1-soundsystem-bluetooth-optische-hdmi-410-w-4-surround-lautsprecher-heimkino-soundsystem-app-steuerung-S04BO0Z8/?variationId=S04BO0Z8XOGY" target="_blank" rel="noopener" title="Ultimea Poseidon D70 7.1 Soundsystem (Bluetooth, Optische, HDMI, 410 W, 4 Surround-Lautsprecher, Heimkino-Soundsystem, App-Steuerung)">Ultimea Poseidon D70 7.1 Soundsystem (Bluetooth, Optische, HDMI, 410 W, 4 Surround-Lautsprecher, Heimkino-Soundsystem, App-Steuerung)</a>
+    <div class="row">
+      <div class="price">159,99 €</div>
+      <div class="rate"><span class="st">★★★★☆</span><span class="cnt"><b>4.0</b> · 13 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="skywave 7.1.4ch series + steady 500 lautsprecherständer soundbar 7.1.4-kanal dolby atmos (bluetooth, 980 w, 360° surroundx audio, verlustfreie audioübertragung, dolby atmos)" data-brand="ultimea"
+  data-price="599.99" data-rating="5" data-reviews="11">
+  <a class="thumb" href="https://www.otto.de/p/skywave-7-1-4ch-series-plus-steady-500-lautsprecherstaender-soundbar-7-1-4-kanal-dolby-atmos-bluetooth-980-w-360-surroundx-audio-verlustfreie-audiouebertragung-dolby-atmos-S0HFC0IJ/?variationId=S0HFC0IJZVCN" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S0HFC0IJ.jpg" alt="Skywave 7.1.4ch Series + Steady 500 Lautsprecherständer Soun">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/skywave-7-1-4ch-series-plus-steady-500-lautsprecherstaender-soundbar-7-1-4-kanal-dolby-atmos-bluetooth-980-w-360-surroundx-audio-verlustfreie-audiouebertragung-dolby-atmos-S0HFC0IJ/?variationId=S0HFC0IJZVCN" target="_blank" rel="noopener" title="Skywave 7.1.4ch Series + Steady 500 Lautsprecherständer Soundbar 7.1.4-Kanal Dolby Atmos (Bluetooth, 980 W, 360° SurroundX Audio, Verlustfreie Audioübertragung, Dolby Atmos)">Skywave 7.1.4ch Series + Steady 500 Lautsprecherständer Soundbar 7.1.4-Kanal Dolby Atmos (Bluetooth, 980 W, 360° SurroundX Audio, Verlustfreie Audioübertragung, Dolby Atmos)</a>
+    <div class="row">
+      <div class="price">599,99 €</div>
+      <div class="rate"><span class="st">★★★★★</span><span class="cnt"><b>5.0</b> · 11 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="skywave f40 5.1.2 soundbar 5.1.2(dolby atmos surround sound system für tv mit 2 surround-lautsprechern) (bluetooth® 5.4, 400 w, 360° surroundx audio, verlustfreie audioübertragung, app steuerung)" data-brand="ultimea"
+  data-price="199.99" data-rating="4.5" data-reviews="10">
+  <a class="thumb" href="https://www.otto.de/p/skywave-f40-5-1-2-soundbar-5-1-2-dolby-atmos-surround-sound-system-fuer-tv-mit-2-surround-lautsprechern-bluetooth-5-4-400-w-360-surroundx-audio-verlustfreie-audiouebertragung-app-steuerung-S02AK06X/?variationId=S62EFD2YD53Z" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S02AK06X.jpg" alt="Skywave F40 5.1.2 Soundbar 5.1.2(Dolby Atmos Surround Sound ">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/skywave-f40-5-1-2-soundbar-5-1-2-dolby-atmos-surround-sound-system-fuer-tv-mit-2-surround-lautsprechern-bluetooth-5-4-400-w-360-surroundx-audio-verlustfreie-audiouebertragung-app-steuerung-S02AK06X/?variationId=S62EFD2YD53Z" target="_blank" rel="noopener" title="Skywave F40 5.1.2 Soundbar 5.1.2(Dolby Atmos Surround Sound System für TV mit 2 Surround-Lautsprechern) (Bluetooth® 5.4, 400 W, 360° SurroundX Audio, Verlustfreie Audioübertragung, App Steuerung)">Skywave F40 5.1.2 Soundbar 5.1.2(Dolby Atmos Surround Sound System für TV mit 2 Surround-Lautsprechern) (Bluetooth® 5.4, 400 W, 360° SurroundX Audio, Verlustfreie Audioübertragung, App Steuerung)</a>
+    <div class="row">
+      <div class="price">199,99 €</div>
+      <div class="rate"><span class="st">★★★★⯪</span><span class="cnt"><b>4.5</b> · 10 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea poseidon m20 2.1 soundsystem (bluetooth 5.4, 120 w, soundbar für tv mit integriertem subwoofer, app-steuerung)" data-brand="ultimea"
+  data-price="59.99" data-rating="4" data-reviews="10">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-poseidon-m20-2-1-soundsystem-bluetooth-5-4-120-w-soundbar-fuer-tv-mit-integriertem-subwoofer-app-steuerung-S0CC80R0/?variationId=S0CC80R0X6OG" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S0CC80R0.jpg" alt="Ultimea Poseidon M20 2.1 Soundsystem (Bluetooth 5.4, 120 W, ">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-poseidon-m20-2-1-soundsystem-bluetooth-5-4-120-w-soundbar-fuer-tv-mit-integriertem-subwoofer-app-steuerung-S0CC80R0/?variationId=S0CC80R0X6OG" target="_blank" rel="noopener" title="Ultimea Poseidon M20 2.1 Soundsystem (Bluetooth 5.4, 120 W, Soundbar für TV mit integriertem Subwoofer, APP-Steuerung)">Ultimea Poseidon M20 2.1 Soundsystem (Bluetooth 5.4, 120 W, Soundbar für TV mit integriertem Subwoofer, APP-Steuerung)</a>
+    <div class="row">
+      <div class="price">59,99 €</div>
+      <div class="rate"><span class="st">★★★★☆</span><span class="cnt"><b>4.0</b> · 10 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea bs-3 3-way bookshelf speakers regal-lautsprecher 5,25&#x27;&#x27; tieftöner (edge horn &amp; bassmx, bluetooth® 6.0, 70 w, heimkino, design ohne frontgitter)" data-brand="ultimea"
+  data-price="169.99" data-rating="4.5" data-reviews="7">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-bs-3-3-way-bookshelf-speakers-regal-lautsprecher-5-25-tieftoener-edge-horn-bassmx-bluetooth-6-0-70-w-heimkino-design-ohne-frontgitter-S0KA304G/?variationId=S7XX78TAQ7G2" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S0KA304G.jpg" alt="Ultimea BS-3 3-Way Bookshelf Speakers Regal-Lautsprecher 5,2">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-bs-3-3-way-bookshelf-speakers-regal-lautsprecher-5-25-tieftoener-edge-horn-bassmx-bluetooth-6-0-70-w-heimkino-design-ohne-frontgitter-S0KA304G/?variationId=S7XX78TAQ7G2" target="_blank" rel="noopener" title="Ultimea BS-3 3-Way Bookshelf Speakers Regal-Lautsprecher 5,25&#x27;&#x27; Tieftöner (Edge Horn &amp; BassMX, Bluetooth® 6.0, 70 W, Heimkino, Design ohne Frontgitter)">Ultimea BS-3 3-Way Bookshelf Speakers Regal-Lautsprecher 5,25&#x27;&#x27; Tieftöner (Edge Horn &amp; BassMX, Bluetooth® 6.0, 70 W, Heimkino, Design ohne Frontgitter)</a>
+    <div class="row">
+      <div class="price">169,99 €</div>
+      <div class="rate"><span class="st">★★★★⯪</span><span class="cnt"><b>4.5</b> · 7 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea lautsprecher 7.1 kanal (bluetooth, hdmi, 500 w, dolby atmos, app-steuerung,surround-lautsprecher, kabellosem subwoofer)" data-brand="ultimea"
+  data-price="239.99" data-rating="5" data-reviews="6">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-lautsprecher-7-1-kanal-bluetooth-hdmi-500-w-dolby-atmos-app-steuerung-surround-lautsprecher-kabellosem-subwoofer-S0PCD00K/?variationId=S0PCD00KPUM0" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S0PCD00K.jpg" alt="Ultimea Lautsprecher 7.1 Kanal (Bluetooth, HDMI, 500 W, Dolb">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-lautsprecher-7-1-kanal-bluetooth-hdmi-500-w-dolby-atmos-app-steuerung-surround-lautsprecher-kabellosem-subwoofer-S0PCD00K/?variationId=S0PCD00KPUM0" target="_blank" rel="noopener" title="Ultimea Lautsprecher 7.1 Kanal (Bluetooth, HDMI, 500 W, Dolby Atmos, APP-Steuerung,Surround-Lautsprecher, kabellosem Subwoofer)">Ultimea Lautsprecher 7.1 Kanal (Bluetooth, HDMI, 500 W, Dolby Atmos, APP-Steuerung,Surround-Lautsprecher, kabellosem Subwoofer)</a>
+    <div class="row">
+      <div class="price">239,99 €</div>
+      <div class="rate"><span class="st">★★★★★</span><span class="cnt"><b>5.0</b> · 6 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea poseidon m20 lautsprecher 2.1 kanal (bluetooth 5.3, opt, aux, usb, 120 w, app-steuerung, integrierter subwoofer, all-in-one-soundbar)" data-brand="ultimea"
+  data-price="59.99" data-rating="4.5" data-reviews="6">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-poseidon-m20-lautsprecher-2-1-kanal-bluetooth-5-3-opt-aux-usb-120-w-app-steuerung-integrierter-subwoofer-all-in-one-soundbar-S0CC80RQ/?variationId=S0CC80RQY2ZO" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S0CC80RQ.jpg" alt="Ultimea Poseidon M20 Lautsprecher 2.1 Kanal (Bluetooth 5.3, ">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-poseidon-m20-lautsprecher-2-1-kanal-bluetooth-5-3-opt-aux-usb-120-w-app-steuerung-integrierter-subwoofer-all-in-one-soundbar-S0CC80RQ/?variationId=S0CC80RQY2ZO" target="_blank" rel="noopener" title="Ultimea Poseidon M20 Lautsprecher 2.1 Kanal (Bluetooth 5.3, OPT, AUX, USB, 120 W, APP-Steuerung, integrierter Subwoofer, All-in-One-Soundbar)">Ultimea Poseidon M20 Lautsprecher 2.1 Kanal (Bluetooth 5.3, OPT, AUX, USB, 120 W, APP-Steuerung, integrierter Subwoofer, All-in-One-Soundbar)</a>
+    <div class="row">
+      <div class="price">59,99 €</div>
+      <div class="rate"><span class="st">★★★★⯪</span><span class="cnt"><b>4.5</b> · 6 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea aura s5t 7.1 soundsystem 7.1-kanal dolby atmos soundbar (hdmi earc und bluetooth® 6.0, 420 w, 5,25&#x27;&#x27; subwoofer, voicemx, bassmx, 4 surround lautsprecher)" data-brand="ultimea"
+  data-price="189.99" data-rating="3.5" data-reviews="5">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-aura-s5t-7-1-soundsystem-7-1-kanal-dolby-atmos-soundbar-hdmi-earc-und-bluetooth-6-0-420-w-5-25-subwoofer-voicemx-bassmx-4-surround-lautsprecher-S07DC0I1/?variationId=SUVERCLSNM2X" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S07DC0I1.jpg" alt="Ultimea Aura S5T 7.1 Soundsystem 7.1-Kanal Dolby Atmos Sound">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-aura-s5t-7-1-soundsystem-7-1-kanal-dolby-atmos-soundbar-hdmi-earc-und-bluetooth-6-0-420-w-5-25-subwoofer-voicemx-bassmx-4-surround-lautsprecher-S07DC0I1/?variationId=SUVERCLSNM2X" target="_blank" rel="noopener" title="Ultimea Aura S5T 7.1 Soundsystem 7.1-Kanal Dolby Atmos Soundbar (HDMI eARC und Bluetooth® 6.0, 420 W, 5,25&#x27;&#x27; Subwoofer, VoiceMX, BassMX, 4 Surround Lautsprecher)">Ultimea Aura S5T 7.1 Soundsystem 7.1-Kanal Dolby Atmos Soundbar (HDMI eARC und Bluetooth® 6.0, 420 W, 5,25&#x27;&#x27; Subwoofer, VoiceMX, BassMX, 4 Surround Lautsprecher)</a>
+    <div class="row">
+      <div class="price">189,99 €</div>
+      <div class="rate"><span class="st">★★★⯪☆</span><span class="cnt"><b>3.5</b> · 5 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea skywave 5.1.4ch series soundbar 5.1.4-kanal dolby atmos (surround sound system, 760 w, 360° surroundx audio, verlustfreie audioübertragung, dolby atmos)" data-brand="ultimea"
+  data-price="449.99" data-rating="4.5" data-reviews="4">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-skywave-5-1-4ch-series-soundbar-5-1-4-kanal-dolby-atmos-surround-sound-system-760-w-360-surroundx-audio-verlustfreie-audiouebertragung-dolby-atmos-S03FM0A1/?variationId=S03FM0A1UQD9" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S03FM0A1.jpg" alt="Ultimea Skywave 5.1.4ch Series Soundbar 5.1.4-Kanal Dolby At">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-skywave-5-1-4ch-series-soundbar-5-1-4-kanal-dolby-atmos-surround-sound-system-760-w-360-surroundx-audio-verlustfreie-audiouebertragung-dolby-atmos-S03FM0A1/?variationId=S03FM0A1UQD9" target="_blank" rel="noopener" title="Ultimea Skywave 5.1.4ch Series Soundbar 5.1.4-Kanal Dolby Atmos (surround sound system, 760 W, 360° SurroundX Audio, Verlustfreie Audioübertragung, Dolby Atmos)">Ultimea Skywave 5.1.4ch Series Soundbar 5.1.4-Kanal Dolby Atmos (surround sound system, 760 W, 360° SurroundX Audio, Verlustfreie Audioübertragung, Dolby Atmos)</a>
+    <div class="row">
+      <div class="price">449,99 €</div>
+      <div class="rate"><span class="st">★★★★⯪</span><span class="cnt"><b>4.5</b> · 4 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea teilbare 2-in-1 soundbar 2.2 kanal (bluetooth 5.3, 100 w, mit 3 eq-modi und verstellbarem bass, hdmi arc / optisch / aux)" data-brand="ultimea"
+  data-price="69.99" data-rating="5" data-reviews="4">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-teilbare-2-in-1-soundbar-2-2-kanal-bluetooth-5-3-100-w-mit-3-eq-modi-und-verstellbarem-bass-hdmi-arc-optisch-aux-S0JAV0WJ/?variationId=S0JAV0WJ8XXD" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S0JAV0WJ.jpg" alt="Ultimea Teilbare 2-in-1 Soundbar 2.2 Kanal (Bluetooth 5.3, 1">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-teilbare-2-in-1-soundbar-2-2-kanal-bluetooth-5-3-100-w-mit-3-eq-modi-und-verstellbarem-bass-hdmi-arc-optisch-aux-S0JAV0WJ/?variationId=S0JAV0WJ8XXD" target="_blank" rel="noopener" title="Ultimea Teilbare 2-in-1 Soundbar 2.2 Kanal (Bluetooth 5.3, 100 W, Mit 3 EQ-Modi und verstellbarem Bass, HDMI ARC / Optisch / Aux)">Ultimea Teilbare 2-in-1 Soundbar 2.2 Kanal (Bluetooth 5.3, 100 W, Mit 3 EQ-Modi und verstellbarem Bass, HDMI ARC / Optisch / Aux)</a>
+    <div class="row">
+      <div class="price">69,99 €</div>
+      <div class="rate"><span class="st">★★★★★</span><span class="cnt"><b>5.0</b> · 4 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea skywave x100 dolby atmos &amp; dts:x + steady 500 lautsprecherständer soundbar 9.1.6-kanal-surround-sound (abgestimmt von thx, 1500 w, 20hz low frequency, app, 8k-hdr-passthrough, heimkino soundsyste)" data-brand="ultimea"
+  data-price="799.99" data-rating="5" data-reviews="3">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-skywave-x100-dolby-atmos-dts-x-plus-steady-500-lautsprecherstaender-soundbar-9-1-6-kanal-surround-sound-abgestimmt-von-thx-1500-w-20hz-low-frequency-app-8k-hdr-passthrough-heimkino-soundsyste-S0KDJ0PZ/?variationId=S92TJUNQ1LQJ" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S0KDJ0PZ.jpg" alt="Ultimea Skywave X100 Dolby Atmos &amp; DTS:X + Steady 500 Lautsp">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-skywave-x100-dolby-atmos-dts-x-plus-steady-500-lautsprecherstaender-soundbar-9-1-6-kanal-surround-sound-abgestimmt-von-thx-1500-w-20hz-low-frequency-app-8k-hdr-passthrough-heimkino-soundsyste-S0KDJ0PZ/?variationId=S92TJUNQ1LQJ" target="_blank" rel="noopener" title="Ultimea Skywave X100 Dolby Atmos &amp; DTS:X + Steady 500 Lautsprecherständer Soundbar 9.1.6-Kanal-Surround-Sound (Abgestimmt von THX, 1500 W, 20Hz Low Frequency, App, 8K-HDR-Passthrough, heimkino soundsyste)">Ultimea Skywave X100 Dolby Atmos &amp; DTS:X + Steady 500 Lautsprecherständer Soundbar 9.1.6-Kanal-Surround-Sound (Abgestimmt von THX, 1500 W, 20Hz Low Frequency, App, 8K-HDR-Passthrough, heimkino soundsyste)</a>
+    <div class="row">
+      <div class="price">799,99 €</div>
+      <div class="rate"><span class="st">★★★★★</span><span class="cnt"><b>5.0</b> · 3 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="skywave 7.1.4 kanal dolby atmos heimkinosystem + lautsprecherständer soundbar 7.1.4 dolby atmos-heimkino,surround sound system (bluetooth, 980 w, mit subwoofer und 2 surround-lautsprecher, tv-soundbar, app-steuerung)" data-brand="ultimea"
+  data-price="599.99" data-rating="5" data-reviews="3">
+  <a class="thumb" href="https://www.otto.de/p/skywave-7-1-4-kanal-dolby-atmos-heimkinosystem-plus-lautsprecherstaender-soundbar-7-1-4-dolby-atmos-heimkino-surround-sound-system-bluetooth-980-w-mit-subwoofer-und-2-surround-lautsprecher-tv-soundbar-app-steuerung-S0XBZ0FI/?variationId=SL8YRVRYK4L5" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S0XBZ0FI.jpg" alt="Skywave 7.1.4 Kanal Dolby Atmos Heimkinosystem + Lautspreche">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/skywave-7-1-4-kanal-dolby-atmos-heimkinosystem-plus-lautsprecherstaender-soundbar-7-1-4-dolby-atmos-heimkino-surround-sound-system-bluetooth-980-w-mit-subwoofer-und-2-surround-lautsprecher-tv-soundbar-app-steuerung-S0XBZ0FI/?variationId=SL8YRVRYK4L5" target="_blank" rel="noopener" title="Skywave 7.1.4 Kanal Dolby Atmos Heimkinosystem + Lautsprecherständer Soundbar 7.1.4 Dolby Atmos-Heimkino,Surround Sound System (Bluetooth, 980 W, Mit Subwoofer und 2 Surround-Lautsprecher, TV-Soundbar, App-Steuerung)">Skywave 7.1.4 Kanal Dolby Atmos Heimkinosystem + Lautsprecherständer Soundbar 7.1.4 Dolby Atmos-Heimkino,Surround Sound System (Bluetooth, 980 W, Mit Subwoofer und 2 Surround-Lautsprecher, TV-Soundbar, App-Steuerung)</a>
+    <div class="row">
+      <div class="price">599,99 €</div>
+      <div class="rate"><span class="st">★★★★★</span><span class="cnt"><b>5.0</b> · 3 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="skywave 5.1.4 dolby atmos + lautsprecherständer soundbar 5.1.4-kanal dolby atmos soundbar für tv (bluetooth, hdmi, 760 w, kraftvoller heimkino-sound und präzisem bass-erlebnis)" data-brand="ultimea"
+  data-price="449.99" data-rating="5" data-reviews="3">
+  <a class="thumb" href="https://www.otto.de/p/skywave-5-1-4-dolby-atmos-plus-lautsprecherstaender-soundbar-5-1-4-kanal-dolby-atmos-soundbar-fuer-tv-bluetooth-hdmi-760-w-kraftvoller-heimkino-sound-und-praezisem-bass-erlebnis-S0DEB048/?variationId=S4HBQ8DUBFFR" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S0DEB048.jpg" alt="Skywave 5.1.4 Dolby Atmos + Lautsprecherständer Soundbar 5.1">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/skywave-5-1-4-dolby-atmos-plus-lautsprecherstaender-soundbar-5-1-4-kanal-dolby-atmos-soundbar-fuer-tv-bluetooth-hdmi-760-w-kraftvoller-heimkino-sound-und-praezisem-bass-erlebnis-S0DEB048/?variationId=S4HBQ8DUBFFR" target="_blank" rel="noopener" title="Skywave 5.1.4 Dolby Atmos + Lautsprecherständer Soundbar 5.1.4-Kanal Dolby Atmos soundbar für tv (Bluetooth, HDMI, 760 W, Kraftvoller Heimkino-Sound und präzisem Bass-Erlebnis)">Skywave 5.1.4 Dolby Atmos + Lautsprecherständer Soundbar 5.1.4-Kanal Dolby Atmos soundbar für tv (Bluetooth, HDMI, 760 W, Kraftvoller Heimkino-Sound und präzisem Bass-Erlebnis)</a>
+    <div class="row">
+      <div class="price">449,99 €</div>
+      <div class="rate"><span class="st">★★★★★</span><span class="cnt"><b>5.0</b> · 3 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea poseidon m90 soundbar 5.1.2-kanal-soundbar – komplett kabellos (mit dolby atmos und zwei nach oben gerichteten lautsprechern (up-firing), 384 w)" data-brand="ultimea"
+  data-price="269.99" data-rating="5" data-reviews="3">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-poseidon-m90-soundbar-5-1-2-kanal-soundbar-komplett-kabellos-mit-dolby-atmos-und-zwei-nach-oben-gerichteten-lautsprechern-up-firing-384-w-S0LL003J/?variationId=S5FRNNS8T4G4" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S0LL003J.jpg" alt="Ultimea Poseidon M90 Soundbar 5.1.2-Kanal-Soundbar – komplet">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-poseidon-m90-soundbar-5-1-2-kanal-soundbar-komplett-kabellos-mit-dolby-atmos-und-zwei-nach-oben-gerichteten-lautsprechern-up-firing-384-w-S0LL003J/?variationId=S5FRNNS8T4G4" target="_blank" rel="noopener" title="Ultimea Poseidon M90 Soundbar 5.1.2-Kanal-Soundbar – komplett kabellos (mit Dolby Atmos und zwei nach oben gerichteten Lautsprechern (Up-Firing), 384 W)">Ultimea Poseidon M90 Soundbar 5.1.2-Kanal-Soundbar – komplett kabellos (mit Dolby Atmos und zwei nach oben gerichteten Lautsprechern (Up-Firing), 384 W)</a>
+    <div class="row">
+      <div class="price">269,99 €</div>
+      <div class="rate"><span class="st">★★★★★</span><span class="cnt"><b>5.0</b> · 3 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="heimkinosystem skywave x100 dual soundbar + lautsprecherständer 9.2.6-kanal-surround-sound dolby atmos &amp; dts:x (2000 w, dualer 10&#x27;&#x27; subwoofer, 8k-hdr-passthrough, heimkino soundsyste, soundbar mit avr-qualität)" data-brand="ultimea"
+  data-price="1139.99" data-rating="5" data-reviews="2">
+  <a class="thumb" href="https://www.otto.de/p/heimkinosystem-skywave-x100-dual-soundbar-plus-lautsprecherstaender-9-2-6-kanal-surround-sound-dolby-atmos-dts-x-2000-w-dualer-10-subwoofer-8k-hdr-passthrough-heimkino-soundsyste-soundbar-mit-avr-qualitaet-S0PCW04Z/?variationId=SPRE6IYQXK6K" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S0PCW04Z.jpg" alt="Heimkinosystem Skywave X100 Dual Soundbar + Lautsprecherstän">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/heimkinosystem-skywave-x100-dual-soundbar-plus-lautsprecherstaender-9-2-6-kanal-surround-sound-dolby-atmos-dts-x-2000-w-dualer-10-subwoofer-8k-hdr-passthrough-heimkino-soundsyste-soundbar-mit-avr-qualitaet-S0PCW04Z/?variationId=SPRE6IYQXK6K" target="_blank" rel="noopener" title="Heimkinosystem Skywave X100 Dual Soundbar + Lautsprecherständer 9.2.6-Kanal-Surround-Sound Dolby Atmos &amp; DTS:X (2000 W, Dualer 10&#x27;&#x27; Subwoofer, 8K-HDR-Passthrough, heimkino soundsyste, Soundbar mit AVR-Qualität)">Heimkinosystem Skywave X100 Dual Soundbar + Lautsprecherständer 9.2.6-Kanal-Surround-Sound Dolby Atmos &amp; DTS:X (2000 W, Dualer 10&#x27;&#x27; Subwoofer, 8K-HDR-Passthrough, heimkino soundsyste, Soundbar mit AVR-Qualität)</a>
+    <div class="row">
+      <div class="price">1.139,99 €</div>
+      <div class="rate"><span class="st">★★★★★</span><span class="cnt"><b>5.0</b> · 2 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="skywave x100 dual dolby atmos &amp; dts:x soundbar 9.2.6-kanal-surround-sound (dualer 10&#x27;&#x27; subwoofer, 2000 w, ultimea app, 8k-hdr-passthrough, heimkino soundsystem)" data-brand="ultimea"
+  data-price="1099.99" data-rating="5" data-reviews="2">
+  <a class="thumb" href="https://www.otto.de/p/skywave-x100-dual-dolby-atmos-dts-x-soundbar-9-2-6-kanal-surround-sound-dualer-10-subwoofer-2000-w-ultimea-app-8k-hdr-passthrough-heimkino-soundsystem-S0SJ80T6/?variationId=SHQ64A2D7FPI" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S0SJ80T6.jpg" alt="Skywave X100 Dual Dolby Atmos &amp; DTS:X Soundbar 9.2.6-Kanal-S">
+    <span class="ad">AD</span>
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/skywave-x100-dual-dolby-atmos-dts-x-soundbar-9-2-6-kanal-surround-sound-dualer-10-subwoofer-2000-w-ultimea-app-8k-hdr-passthrough-heimkino-soundsystem-S0SJ80T6/?variationId=SHQ64A2D7FPI" target="_blank" rel="noopener" title="Skywave X100 Dual Dolby Atmos &amp; DTS:X Soundbar 9.2.6-Kanal-Surround-Sound (Dualer 10&#x27;&#x27; Subwoofer, 2000 W, Ultimea App, 8K-HDR-Passthrough, heimkino soundsystem)">Skywave X100 Dual Dolby Atmos &amp; DTS:X Soundbar 9.2.6-Kanal-Surround-Sound (Dualer 10&#x27;&#x27; Subwoofer, 2000 W, Ultimea App, 8K-HDR-Passthrough, heimkino soundsystem)</a>
+    <div class="row">
+      <div class="price">1.099,99 €</div>
+      <div class="rate"><span class="st">★★★★★</span><span class="cnt"><b>5.0</b> · 2 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea skywave 5.1.2ch series soundbar surround sound system (hdmi, 530 w, app-steuerung, dolby atmos)" data-brand="ultimea"
+  data-price="299.99" data-rating="5" data-reviews="2">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-skywave-5-1-2ch-series-soundbar-surround-sound-system-hdmi-530-w-app-steuerung-dolby-atmos-S0CFA0NG/?variationId=S0CFA0NGR3T4" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S0CFA0NG.jpg" alt="Ultimea Skywave 5.1.2ch Series Soundbar surround sound syste">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-skywave-5-1-2ch-series-soundbar-surround-sound-system-hdmi-530-w-app-steuerung-dolby-atmos-S0CFA0NG/?variationId=S0CFA0NGR3T4" target="_blank" rel="noopener" title="Ultimea Skywave 5.1.2ch Series Soundbar surround sound system (HDMI, 530 W, App-Steuerung, Dolby Atmos)">Ultimea Skywave 5.1.2ch Series Soundbar surround sound system (HDMI, 530 W, App-Steuerung, Dolby Atmos)</a>
+    <div class="row">
+      <div class="price">299,99 €</div>
+      <div class="rate"><span class="st">★★★★★</span><span class="cnt"><b>5.0</b> · 2 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="poseidon r5t 5.1 soundbar 312 w spitzenleistung und rückwärtigen surround-lautsprechern (bluetooth 6.0, 312 w, heimkino-soundbar mit kabellosem subwoofer&amp;dual surround-lautsprecher)" data-brand="ultimea"
+  data-price="199.99" data-rating="5" data-reviews="2">
+  <a class="thumb" href="https://www.otto.de/p/poseidon-r5t-5-1-soundbar-312-w-spitzenleistung-und-rueckwaertigen-surround-lautsprechern-bluetooth-6-0-312-w-heimkino-soundbar-mit-kabellosem-subwoofer-dual-surround-lautsprecher-S0R9X07I/?variationId=SEFQPDLEYFZV" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S0R9X07I.jpg" alt="Poseidon R5T 5.1 Soundbar 312 W Spitzenleistung und rückwärt">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/poseidon-r5t-5-1-soundbar-312-w-spitzenleistung-und-rueckwaertigen-surround-lautsprechern-bluetooth-6-0-312-w-heimkino-soundbar-mit-kabellosem-subwoofer-dual-surround-lautsprecher-S0R9X07I/?variationId=SEFQPDLEYFZV" target="_blank" rel="noopener" title="Poseidon R5T 5.1 Soundbar 312 W Spitzenleistung und rückwärtigen Surround-Lautsprechern (Bluetooth 6.0, 312 W, Heimkino-Soundbar mit kabellosem Subwoofer&amp;Dual Surround-Lautsprecher)">Poseidon R5T 5.1 Soundbar 312 W Spitzenleistung und rückwärtigen Surround-Lautsprechern (Bluetooth 6.0, 312 W, Heimkino-Soundbar mit kabellosem Subwoofer&amp;Dual Surround-Lautsprecher)</a>
+    <div class="row">
+      <div class="price">199,99 €</div>
+      <div class="rate"><span class="st">★★★★★</span><span class="cnt"><b>5.0</b> · 2 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="skywave f40 air 5.1.2 lautsprecher 5.1.2(kanal kabelloses dolby-atmos-surround-sound-system soundbar) (bluetooth 6.0, 490 w, immersiver 360°-surround-sound, app-steuerung)" data-brand="ultimea"
+  data-price="329.99" data-rating="5" data-reviews="1">
+  <a class="thumb" href="https://www.otto.de/p/skywave-f40-air-5-1-2-lautsprecher-5-1-2-kanal-kabelloses-dolby-atmos-surround-sound-system-soundbar-bluetooth-6-0-490-w-immersiver-360-surround-sound-app-steuerung-S0RCK0XL/?variationId=SFRETFL1JI8F" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S0RCK0XL.jpg" alt="Skywave F40 Air 5.1.2 Lautsprecher 5.1.2(Kanal Kabelloses Do">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/skywave-f40-air-5-1-2-lautsprecher-5-1-2-kanal-kabelloses-dolby-atmos-surround-sound-system-soundbar-bluetooth-6-0-490-w-immersiver-360-surround-sound-app-steuerung-S0RCK0XL/?variationId=SFRETFL1JI8F" target="_blank" rel="noopener" title="Skywave F40 Air 5.1.2 Lautsprecher 5.1.2(Kanal Kabelloses Dolby-Atmos-Surround-Sound-System Soundbar) (Bluetooth 6.0, 490 W, Immersiver 360°-Surround-Sound, App-Steuerung)">Skywave F40 Air 5.1.2 Lautsprecher 5.1.2(Kanal Kabelloses Dolby-Atmos-Surround-Sound-System Soundbar) (Bluetooth 6.0, 490 W, Immersiver 360°-Surround-Sound, App-Steuerung)</a>
+    <div class="row">
+      <div class="price">329,99 €</div>
+      <div class="rate"><span class="st">★★★★★</span><span class="cnt"><b>5.0</b> · 1 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea kabelloses 7.1-kanal-surround-sound-system soundbar ( multi room audio für heimkino tv, dolby atmos) (hdmi earc, 432 w)" data-brand="ultimea"
+  data-price="299.99" data-rating="5" data-reviews="1">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-kabelloses-7-1-kanal-surround-sound-system-soundbar-multi-room-audio-fuer-heimkino-tv-dolby-atmos-hdmi-earc-432-w-S06FV05M/?variationId=SSWCB2LB66YX" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S06FV05M.jpg" alt="Ultimea Kabelloses 7.1-Kanal-Surround-Sound-System Soundbar ">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-kabelloses-7-1-kanal-surround-sound-system-soundbar-multi-room-audio-fuer-heimkino-tv-dolby-atmos-hdmi-earc-432-w-S06FV05M/?variationId=SSWCB2LB66YX" target="_blank" rel="noopener" title="Ultimea Kabelloses 7.1-Kanal-Surround-Sound-System Soundbar ( Multi Room Audio für Heimkino TV, Dolby Atmos) (HDMI eARC, 432 W)">Ultimea Kabelloses 7.1-Kanal-Surround-Sound-System Soundbar ( Multi Room Audio für Heimkino TV, Dolby Atmos) (HDMI eARC, 432 W)</a>
+    <div class="row">
+      <div class="price">299,99 €</div>
+      <div class="rate"><span class="st">★★★★★</span><span class="cnt"><b>5.0</b> · 1 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea skywave f40 boom tv lautsprechersystem 5.1.2-kanal dolby atmos (360° surroundx audio, verlustfreie audioübertragung, 460 w, surround sound system für tv mit 2 surround-lautsprechern)" data-brand="ultimea"
+  data-price="249.96" data-rating="5" data-reviews="1">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-skywave-f40-boom-tv-lautsprechersystem-5-1-2-kanal-dolby-atmos-360-surroundx-audio-verlustfreie-audiouebertragung-460-w-surround-sound-system-fuer-tv-mit-2-surround-lautsprechern-S0TG10N7/?variationId=S0TG10N7QHCW" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S0TG10N7.jpg" alt="Ultimea Skywave F40 Boom TV Lautsprechersystem 5.1.2-Kanal D">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-skywave-f40-boom-tv-lautsprechersystem-5-1-2-kanal-dolby-atmos-360-surroundx-audio-verlustfreie-audiouebertragung-460-w-surround-sound-system-fuer-tv-mit-2-surround-lautsprechern-S0TG10N7/?variationId=S0TG10N7QHCW" target="_blank" rel="noopener" title="Ultimea Skywave F40 Boom TV Lautsprechersystem 5.1.2-Kanal Dolby Atmos (360° SurroundX Audio, Verlustfreie Audioübertragung, 460 W, Surround Sound System für TV mit 2 Surround-Lautsprechern)">Ultimea Skywave F40 Boom TV Lautsprechersystem 5.1.2-Kanal Dolby Atmos (360° SurroundX Audio, Verlustfreie Audioübertragung, 460 W, Surround Sound System für TV mit 2 Surround-Lautsprechern)</a>
+    <div class="row">
+      <div class="price">249,96 €</div>
+      <div class="rate"><span class="st">★★★★★</span><span class="cnt"><b>5.0</b> · 1 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea apollo s90 soundbar 9.1-kanal dolby atmos (hdmi in/earc, bluetooth, 470 w, mit rgb &amp; subwoofer &amp; surround-lautsprecher für heimkino)" data-brand="ultimea"
+  data-price="212.49" data-rating="5" data-reviews="1">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-apollo-s90-soundbar-9-1-kanal-dolby-atmos-hdmi-in-earc-bluetooth-470-w-mit-rgb-subwoofer-surround-lautsprecher-fuer-heimkino-S03CM0C0/?variationId=S03CM0C0GOSB" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S03CM0C0.jpg" alt="Ultimea Apollo S90 Soundbar 9.1-Kanal Dolby Atmos (HDMI IN/e">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-apollo-s90-soundbar-9-1-kanal-dolby-atmos-hdmi-in-earc-bluetooth-470-w-mit-rgb-subwoofer-surround-lautsprecher-fuer-heimkino-S03CM0C0/?variationId=S03CM0C0GOSB" target="_blank" rel="noopener" title="Ultimea Apollo S90 Soundbar 9.1-Kanal Dolby Atmos (HDMI IN/eARC, Bluetooth, 470 W, Mit RGB &amp; Subwoofer &amp; Surround-Lautsprecher für Heimkino)">Ultimea Apollo S90 Soundbar 9.1-Kanal Dolby Atmos (HDMI IN/eARC, Bluetooth, 470 W, Mit RGB &amp; Subwoofer &amp; Surround-Lautsprecher für Heimkino)</a>
+    <div class="row">
+      <div class="price">212,49 €</div>
+      <div class="rate"><span class="st">★★★★★</span><span class="cnt"><b>5.0</b> · 1 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea bs-3 3-way bookshelf speakers regal-lautsprecher edge horn &amp; bassmx (bluetooth 6.0, 70 w, 5,25&#x27;&#x27; tieftöner, app, heimkino, auracast, design ohne frontgitter)" data-brand="ultimea"
+  data-price="169.99" data-rating="4" data-reviews="1">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-bs-3-3-way-bookshelf-speakers-regal-lautsprecher-edge-horn-bassmx-bluetooth-6-0-70-w-5-25-tieftoener-app-heimkino-auracast-design-ohne-frontgitter-S0WJB0YU/?variationId=S2KCIKP9LJZW" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S0WJB0YU.jpg" alt="Ultimea BS-3 3-Way Bookshelf Speakers Regal-Lautsprecher Edg">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-bs-3-3-way-bookshelf-speakers-regal-lautsprecher-edge-horn-bassmx-bluetooth-6-0-70-w-5-25-tieftoener-app-heimkino-auracast-design-ohne-frontgitter-S0WJB0YU/?variationId=S2KCIKP9LJZW" target="_blank" rel="noopener" title="Ultimea BS-3 3-Way Bookshelf Speakers Regal-Lautsprecher Edge Horn &amp; BassMX (Bluetooth 6.0, 70 W, 5,25&#x27;&#x27; Tieftöner, App, Heimkino, Auracast, Design ohne Frontgitter)">Ultimea BS-3 3-Way Bookshelf Speakers Regal-Lautsprecher Edge Horn &amp; BassMX (Bluetooth 6.0, 70 W, 5,25&#x27;&#x27; Tieftöner, App, Heimkino, Auracast, Design ohne Frontgitter)</a>
+    <div class="row">
+      <div class="price">169,99 €</div>
+      <div class="rate"><span class="st">★★★★☆</span><span class="cnt"><b>4.0</b> · 1 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea lautsprecherständer steady 500 1 paar ständer für skywave &amp;poseidon &amp; aura serie soundbar, (ausziehbar von 67 cm bis 100 cm, freistehende ohrenhöhe surround sound)" data-brand="ultimea"
+  data-price="99.99" data-rating="5" data-reviews="1">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-lautsprecherstaender-steady-500-1-paar-staender-fuer-skywave-poseidon-aura-serie-soundbar-ausziehbar-von-67-cm-bis-100-cm-freistehende-ohrenhoehe-surround-sound-S08DC0NF/?variationId=S08DC0NF032N" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S08DC0NF.jpg" alt="Ultimea Lautsprecherständer Steady 500 1 Paar Ständer für Sk">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-lautsprecherstaender-steady-500-1-paar-staender-fuer-skywave-poseidon-aura-serie-soundbar-ausziehbar-von-67-cm-bis-100-cm-freistehende-ohrenhoehe-surround-sound-S08DC0NF/?variationId=S08DC0NF032N" target="_blank" rel="noopener" title="Ultimea Lautsprecherständer Steady 500 1 Paar Ständer für Skywave &amp;Poseidon &amp; Aura Serie Soundbar, (Ausziehbar von 67 cm bis 100 cm, Freistehende Ohrenhöhe Surround Sound)">Ultimea Lautsprecherständer Steady 500 1 Paar Ständer für Skywave &amp;Poseidon &amp; Aura Serie Soundbar, (Ausziehbar von 67 cm bis 100 cm, Freistehende Ohrenhöhe Surround Sound)</a>
+    <div class="row">
+      <div class="price">99,99 €</div>
+      <div class="rate"><span class="st">★★★★★</span><span class="cnt"><b>5.0</b> · 1 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea dlp-beamer" data-brand="ultimea"
+  data-price="1367.48" data-rating="0" data-reviews="0">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-dlp-beamer-CS03M70NW/?variationId=SVHUNK3UIZD3" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/CS03M70NW.jpg" alt="Ultimea DLP-Beamer">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-dlp-beamer-CS03M70NW/?variationId=SVHUNK3UIZD3" target="_blank" rel="noopener" title="Ultimea DLP-Beamer">Ultimea DLP-Beamer</a>
+    <div class="row">
+      <div class="price">1.367,48 €</div>
+      <div class="rate"><span class="nors">暂无评分</span><span class="cnt"><span class="mut">—</span> · 0 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea ultimea skywave x70 7.1.4 soundbar bluetooth tv soundbar" data-brand="ultimea"
+  data-price="804.99" data-rating="0" data-reviews="0">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-ultimea-skywave-x70-7-1-4-soundbar-bluetooth-tv-soundbar-S0JI7088/?variationId=SZY3CKGJ4I9J" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S0JI7088.jpg" alt="Ultimea Ultimea Skywave X70 7.1.4 Soundbar Bluetooth TV Soun">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-ultimea-skywave-x70-7-1-4-soundbar-bluetooth-tv-soundbar-S0JI7088/?variationId=SZY3CKGJ4I9J" target="_blank" rel="noopener" title="Ultimea Ultimea Skywave X70 7.1.4 Soundbar Bluetooth TV Soundbar">Ultimea Ultimea Skywave X70 7.1.4 Soundbar Bluetooth TV Soundbar</a>
+    <div class="row">
+      <div class="price">804,99 €</div>
+      <div class="rate"><span class="nors">暂无评分</span><span class="cnt"><span class="mut">—</span> · 0 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="heimkinosystem skywave x100 dolby atmos &amp; dts:x soundbar 9.1.6-kanal-surround-sound (1500 w, bluetooth 6.0, ultimea app-steuerung, 8k-hdr-passthrough, heimkino soundsyste, soundbar mit avr-qualität)" data-brand="ultimea"
+  data-price="799.99" data-rating="0" data-reviews="0">
+  <a class="thumb" href="https://www.otto.de/p/heimkinosystem-skywave-x100-dolby-atmos-dts-x-soundbar-9-1-6-kanal-surround-sound-1500-w-bluetooth-6-0-ultimea-app-steuerung-8k-hdr-passthrough-heimkino-soundsyste-soundbar-mit-avr-qualitaet-S0WM6019/?variationId=SP6Q3K7TPL3W" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S0WM6019.jpg" alt="Heimkinosystem Skywave X100 Dolby Atmos &amp; DTS:X Soundbar 9.1">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/heimkinosystem-skywave-x100-dolby-atmos-dts-x-soundbar-9-1-6-kanal-surround-sound-1500-w-bluetooth-6-0-ultimea-app-steuerung-8k-hdr-passthrough-heimkino-soundsyste-soundbar-mit-avr-qualitaet-S0WM6019/?variationId=SP6Q3K7TPL3W" target="_blank" rel="noopener" title="Heimkinosystem Skywave X100 Dolby Atmos &amp; DTS:X Soundbar 9.1.6-Kanal-Surround-Sound (1500 W, Bluetooth 6.0, Ultimea App-Steuerung, 8K-HDR-Passthrough, heimkino soundsyste, Soundbar mit AVR-Qualität)">Heimkinosystem Skywave X100 Dolby Atmos &amp; DTS:X Soundbar 9.1.6-Kanal-Surround-Sound (1500 W, Bluetooth 6.0, Ultimea App-Steuerung, 8K-HDR-Passthrough, heimkino soundsyste, Soundbar mit AVR-Qualität)</a>
+    <div class="row">
+      <div class="price">799,99 €</div>
+      <div class="rate"><span class="nors">暂无评分</span><span class="cnt"><span class="mut">—</span> · 0 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea ultimea skywave x50 5.1.4 soundbar bluetooth tv soundbar" data-brand="ultimea"
+  data-price="554.99" data-rating="0" data-reviews="0">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-ultimea-skywave-x50-5-1-4-soundbar-bluetooth-tv-soundbar-S0JI7086/?variationId=SGXQ8PXC5M2Q" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S0JI7086.jpg" alt="Ultimea Ultimea Skywave X50 5.1.4 Soundbar Bluetooth TV Soun">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-ultimea-skywave-x50-5-1-4-soundbar-bluetooth-tv-soundbar-S0JI7086/?variationId=SGXQ8PXC5M2Q" target="_blank" rel="noopener" title="Ultimea Ultimea Skywave X50 5.1.4 Soundbar Bluetooth TV Soundbar">Ultimea Ultimea Skywave X50 5.1.4 Soundbar Bluetooth TV Soundbar</a>
+    <div class="row">
+      <div class="price">554,99 €</div>
+      <div class="rate"><span class="nors">暂无评分</span><span class="cnt"><span class="mut">—</span> · 0 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea ultimea apollo s90 9.1 soundbar bluetooth tv soundbar" data-brand="ultimea"
+  data-price="504.99" data-rating="0" data-reviews="0">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-ultimea-apollo-s90-9-1-soundbar-bluetooth-tv-soundbar-S0JI7085/?variationId=S17DNASA1745" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S0JI7085.jpg" alt="Ultimea Ultimea Apollo S90 9.1 Soundbar Bluetooth TV Soundba">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-ultimea-apollo-s90-9-1-soundbar-bluetooth-tv-soundbar-S0JI7085/?variationId=S17DNASA1745" target="_blank" rel="noopener" title="Ultimea Ultimea Apollo S90 9.1 Soundbar Bluetooth TV Soundbar">Ultimea Ultimea Apollo S90 9.1 Soundbar Bluetooth TV Soundbar</a>
+    <div class="row">
+      <div class="price">504,99 €</div>
+      <div class="rate"><span class="nors">暂无评分</span><span class="cnt"><span class="mut">—</span> · 0 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea ultimea skywave x40 5.1.2 soundbar bluetooth tv soundbar" data-brand="ultimea"
+  data-price="504.99" data-rating="0" data-reviews="0">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-ultimea-skywave-x40-5-1-2-soundbar-bluetooth-tv-soundbar-S0JI7084/?variationId=SR894N1M5NQG" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S0JI7084.jpg" alt="Ultimea Ultimea Skywave X40 5.1.2 Soundbar Bluetooth TV Soun">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-ultimea-skywave-x40-5-1-2-soundbar-bluetooth-tv-soundbar-S0JI7084/?variationId=SR894N1M5NQG" target="_blank" rel="noopener" title="Ultimea Ultimea Skywave X40 5.1.2 Soundbar Bluetooth TV Soundbar">Ultimea Ultimea Skywave X40 5.1.2 Soundbar Bluetooth TV Soundbar</a>
+    <div class="row">
+      <div class="price">504,99 €</div>
+      <div class="rate"><span class="nors">暂无评分</span><span class="cnt"><span class="mut">—</span> · 0 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea heimkinosystem skywave x60 soundbar + lautsprecherständer 7.1.4 (sub, dolby atmos, surround sound) (840 w, kabelloses surround sound bar system, heimkino soundsystem)" data-brand="ultimea"
+  data-price="499.99" data-rating="0" data-reviews="0">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-heimkinosystem-skywave-x60-soundbar-plus-lautsprecherstaender-7-1-4-sub-dolby-atmos-surround-sound-840-w-kabelloses-surround-sound-bar-system-heimkino-soundsystem-S0QJX05N/?variationId=S92N2SSAXFF6" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S0QJX05N.jpg" alt="Ultimea Heimkinosystem Skywave X60 Soundbar + Lautsprecherst">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-heimkinosystem-skywave-x60-soundbar-plus-lautsprecherstaender-7-1-4-sub-dolby-atmos-surround-sound-840-w-kabelloses-surround-sound-bar-system-heimkino-soundsystem-S0QJX05N/?variationId=S92N2SSAXFF6" target="_blank" rel="noopener" title="Ultimea Heimkinosystem Skywave X60 Soundbar + Lautsprecherständer 7.1.4 (Sub, Dolby Atmos, Surround Sound) (840 W, Kabelloses Surround Sound Bar System, heimkino soundsystem)">Ultimea Heimkinosystem Skywave X60 Soundbar + Lautsprecherständer 7.1.4 (Sub, Dolby Atmos, Surround Sound) (840 W, Kabelloses Surround Sound Bar System, heimkino soundsystem)</a>
+    <div class="row">
+      <div class="price">499,99 €</div>
+      <div class="rate"><span class="nors">暂无评分</span><span class="cnt"><span class="mut">—</span> · 0 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea poseidon m300 9.1 kabelloser soundbar mit thx abgestimmt (dolby atmos, heimkino soundsystem, 594 w, 8&quot; wireless subwoofe, 4 kabellose surround-lautsprecher)" data-brand="ultimea"
+  data-price="499.99" data-rating="0" data-reviews="0">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-poseidon-m300-9-1-kabelloser-soundbar-mit-thx-abgestimmt-dolby-atmos-heimkino-soundsystem-594-w-8-wireless-subwoofe-4-kabellose-surround-lautsprecher-S03LC0L5/?variationId=SRI8SVWKFHDF" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S03LC0L5.jpg" alt="Ultimea Poseidon M300 9.1 Kabelloser Soundbar mit THX abgest">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-poseidon-m300-9-1-kabelloser-soundbar-mit-thx-abgestimmt-dolby-atmos-heimkino-soundsystem-594-w-8-wireless-subwoofe-4-kabellose-surround-lautsprecher-S03LC0L5/?variationId=SRI8SVWKFHDF" target="_blank" rel="noopener" title="Ultimea Poseidon M300 9.1 Kabelloser Soundbar mit THX abgestimmt (Dolby Atmos, heimkino soundsystem, 594 W, 8&quot; Wireless Subwoofe, 4 kabellose Surround-Lautsprecher)">Ultimea Poseidon M300 9.1 Kabelloser Soundbar mit THX abgestimmt (Dolby Atmos, heimkino soundsystem, 594 W, 8&quot; Wireless Subwoofe, 4 kabellose Surround-Lautsprecher)</a>
+    <div class="row">
+      <div class="price">499,99 €</div>
+      <div class="rate"><span class="nors">暂无评分</span><span class="cnt"><span class="mut">—</span> · 0 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea poseidon m300 soundbar 9.1( kabelloser soundbar mit dolby atmos) heimkino soundsystem (mit thx abgestimmt, 594 w, 8&quot; wireless subwoofer, 4 kabellose surround-lautsprecher)" data-brand="ultimea"
+  data-price="499.99" data-rating="0" data-reviews="0">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-poseidon-m300-soundbar-9-1-kabelloser-soundbar-mit-dolby-atmos-heimkino-soundsystem-mit-thx-abgestimmt-594-w-8-wireless-subwoofer-4-kabellose-surround-lautsprecher-S02LC0YE/?variationId=SIJLCSADTULN" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S02LC0YE.jpg" alt="Ultimea Poseidon M300 Soundbar 9.1( Kabelloser Soundbar mit ">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-poseidon-m300-soundbar-9-1-kabelloser-soundbar-mit-dolby-atmos-heimkino-soundsystem-mit-thx-abgestimmt-594-w-8-wireless-subwoofer-4-kabellose-surround-lautsprecher-S02LC0YE/?variationId=SIJLCSADTULN" target="_blank" rel="noopener" title="Ultimea Poseidon M300 Soundbar 9.1( Kabelloser Soundbar mit Dolby Atmos) heimkino soundsystem (mit THX abgestimmt, 594 W, 8&quot; Wireless Subwoofer, 4 kabellose Surround-Lautsprecher)">Ultimea Poseidon M300 Soundbar 9.1( Kabelloser Soundbar mit Dolby Atmos) heimkino soundsystem (mit THX abgestimmt, 594 W, 8&quot; Wireless Subwoofer, 4 kabellose Surround-Lautsprecher)</a>
+    <div class="row">
+      <div class="price">499,99 €</div>
+      <div class="rate"><span class="nors">暂无评分</span><span class="cnt"><span class="mut">—</span> · 0 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea ultimea skywave f40 boom 5.1.2 soundbar bluetooth soundbar" data-brand="ultimea"
+  data-price="404.99" data-rating="0" data-reviews="0">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-ultimea-skywave-f40-boom-5-1-2-soundbar-bluetooth-soundbar-S0JI708D/?variationId=SI5NXP8H9GSA" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S0JI708D.jpg" alt="Ultimea Ultimea Skywave F40 BOOM 5.1.2 Soundbar Bluetooth So">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-ultimea-skywave-f40-boom-5-1-2-soundbar-bluetooth-soundbar-S0JI708D/?variationId=SI5NXP8H9GSA" target="_blank" rel="noopener" title="Ultimea Ultimea Skywave F40 BOOM 5.1.2 Soundbar Bluetooth Soundbar">Ultimea Ultimea Skywave F40 BOOM 5.1.2 Soundbar Bluetooth Soundbar</a>
+    <div class="row">
+      <div class="price">404,99 €</div>
+      <div class="rate"><span class="nors">暂无评分</span><span class="cnt"><span class="mut">—</span> · 0 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea ultimea poseidon d80 boom 7.1 soundbar bluetooth soundbar" data-brand="ultimea"
+  data-price="404.99" data-rating="0" data-reviews="0">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-ultimea-poseidon-d80-boom-7-1-soundbar-bluetooth-soundbar-S0JI7083/?variationId=SRSCV9CIPSH6" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S0JI7083.jpg" alt="Ultimea Ultimea Poseidon D80 BOOM 7.1 Soundbar Bluetooth Sou">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-ultimea-poseidon-d80-boom-7-1-soundbar-bluetooth-soundbar-S0JI7083/?variationId=SRSCV9CIPSH6" target="_blank" rel="noopener" title="Ultimea Ultimea Poseidon D80 BOOM 7.1 Soundbar Bluetooth Soundbar">Ultimea Ultimea Poseidon D80 BOOM 7.1 Soundbar Bluetooth Soundbar</a>
+    <div class="row">
+      <div class="price">404,99 €</div>
+      <div class="rate"><span class="nors">暂无评分</span><span class="cnt"><span class="mut">—</span> · 0 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea aktivbox poseidon d80 7.1 surround soundbar 7.1 soundsystem" data-brand="ultimea"
+  data-price="365.31" data-rating="0" data-reviews="0">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-aktivbox-poseidon-d80-7-1-surround-soundbar-7-1-soundsystem-CS0UM60RY/?variationId=S5D196ANGRMJ" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/CS0UM60RY.jpg" alt="Ultimea Aktivbox Poseidon D80 7.1 Surround Soundbar 7.1 Soun">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-aktivbox-poseidon-d80-7-1-surround-soundbar-7-1-soundsystem-CS0UM60RY/?variationId=S5D196ANGRMJ" target="_blank" rel="noopener" title="Ultimea Aktivbox Poseidon D80 7.1 Surround Soundbar 7.1 Soundsystem">Ultimea Aktivbox Poseidon D80 7.1 Surround Soundbar 7.1 Soundsystem</a>
+    <div class="row">
+      <div class="price">365,31 €</div>
+      <div class="rate"><span class="nors">暂无评分</span><span class="cnt"><span class="mut">—</span> · 0 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea sub12 12 zoll aktiv subwoofer subwoofer mit kabellosem adapter und app-basierter basssteuerung (blutooth 6.0, cinch/lfe, lautsprechereingang (high-level), hifi/avr, 900 w, 18 hz tieffrequenz, 30–180 hz tiefpass, class-d, app eq / phase 0–180)" data-brand="ultimea"
+  data-price="349.99" data-rating="0" data-reviews="0">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-sub12-12-zoll-aktiv-subwoofer-subwoofer-mit-kabellosem-adapter-und-app-basierter-basssteuerung-blutooth-6-0-cinch-lfe-lautsprechereingang-high-level-hifi-avr-900-w-18-hz-tieffrequenz-30-180-hz-tiefpass-class-d-app-eq-phase-0-180-S07LO05C/?variationId=SYGCF711XMQL" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S07LO05C.jpg" alt="Ultimea SUB12 12 Zoll Aktiv Subwoofer Subwoofer mit kabellos">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-sub12-12-zoll-aktiv-subwoofer-subwoofer-mit-kabellosem-adapter-und-app-basierter-basssteuerung-blutooth-6-0-cinch-lfe-lautsprechereingang-high-level-hifi-avr-900-w-18-hz-tieffrequenz-30-180-hz-tiefpass-class-d-app-eq-phase-0-180-S07LO05C/?variationId=SYGCF711XMQL" target="_blank" rel="noopener" title="Ultimea SUB12 12 Zoll Aktiv Subwoofer Subwoofer mit kabellosem Adapter und App-basierter Basssteuerung (Blutooth 6.0, Cinch/LFE, Lautsprechereingang (High-Level), HiFi/AVR, 900 W, 18 Hz Tieffrequenz, 30–180 Hz Tiefpass, Class-D, App EQ / Phase 0–180)">Ultimea SUB12 12 Zoll Aktiv Subwoofer Subwoofer mit kabellosem Adapter und App-basierter Basssteuerung (Blutooth 6.0, Cinch/LFE, Lautsprechereingang (High-Level), HiFi/AVR, 900 W, 18 Hz Tieffrequenz, 30–180 Hz Tiefpass, Class-D, App EQ / Phase 0–180)</a>
+    <div class="row">
+      <div class="price">349,99 €</div>
+      <div class="rate"><span class="nors">暂无评分</span><span class="cnt"><span class="mut">—</span> · 0 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea ultimea apollo s70 ultra 7.1 soundbar bluetooth soundbar" data-brand="ultimea"
+  data-price="304.99" data-rating="0" data-reviews="0">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-ultimea-apollo-s70-ultra-7-1-soundbar-bluetooth-soundbar-S0JI7082/?variationId=SFC6JITMLBRJ" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S0JI7082.jpg" alt="Ultimea Ultimea Apollo S70 Ultra 7.1 Soundbar Bluetooth Soun">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-ultimea-apollo-s70-ultra-7-1-soundbar-bluetooth-soundbar-S0JI7082/?variationId=SFC6JITMLBRJ" target="_blank" rel="noopener" title="Ultimea Ultimea Apollo S70 Ultra 7.1 Soundbar Bluetooth Soundbar">Ultimea Ultimea Apollo S70 Ultra 7.1 Soundbar Bluetooth Soundbar</a>
+    <div class="row">
+      <div class="price">304,99 €</div>
+      <div class="rate"><span class="nors">暂无评分</span><span class="cnt"><span class="mut">—</span> · 0 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea ultimea apollo p40 projektor full hd beamer mini-beamer" data-brand="ultimea"
+  data-price="304.99" data-rating="0" data-reviews="0">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-ultimea-apollo-p40-projektor-full-hd-beamer-mini-beamer-S02HC0YE/?variationId=S02HC0YELWM8" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S02HC0YE.jpg" alt="Ultimea Ultimea Apollo P40 Projektor Full HD Beamer Mini-Bea">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-ultimea-apollo-p40-projektor-full-hd-beamer-mini-beamer-S02HC0YE/?variationId=S02HC0YELWM8" target="_blank" rel="noopener" title="Ultimea Ultimea Apollo P40 Projektor Full HD Beamer Mini-Beamer">Ultimea Ultimea Apollo P40 Projektor Full HD Beamer Mini-Beamer</a>
+    <div class="row">
+      <div class="price">304,99 €</div>
+      <div class="rate"><span class="nors">暂无评分</span><span class="cnt"><span class="mut">—</span> · 0 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea skywave series soundbar 6.5&#x27;&#x27; subwoofer,surround sound system (dolby atmos soundbar, soundbar für tv, 530 w, soundbar für tv geräte mit app steuerung)" data-brand="ultimea"
+  data-price="299.99" data-rating="0" data-reviews="0">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-skywave-series-soundbar-6-5-subwoofer-surround-sound-system-dolby-atmos-soundbar-soundbar-fuer-tv-530-w-soundbar-fuer-tv-geraete-mit-app-steuerung-S0XIS0LL/?variationId=SF7CW4VILDJZ" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S0XIS0LL.jpg" alt="Ultimea Skywave Series Soundbar 6.5&#x27;&#x27; Subwoofer,Surround Sou">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-skywave-series-soundbar-6-5-subwoofer-surround-sound-system-dolby-atmos-soundbar-soundbar-fuer-tv-530-w-soundbar-fuer-tv-geraete-mit-app-steuerung-S0XIS0LL/?variationId=SF7CW4VILDJZ" target="_blank" rel="noopener" title="Ultimea Skywave Series Soundbar 6.5&#x27;&#x27; Subwoofer,Surround Sound System (Dolby Atmos Soundbar, Soundbar für tv, 530 W, Soundbar für TV Geräte mit App Steuerung)">Ultimea Skywave Series Soundbar 6.5&#x27;&#x27; Subwoofer,Surround Sound System (Dolby Atmos Soundbar, Soundbar für tv, 530 W, Soundbar für TV Geräte mit App Steuerung)</a>
+    <div class="row">
+      <div class="price">299,99 €</div>
+      <div class="rate"><span class="nors">暂无评分</span><span class="cnt"><span class="mut">—</span> · 0 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea ultimea poseidon m60 boom 5.1 soundbar bluetooth soundbar" data-brand="ultimea"
+  data-price="274.99" data-rating="0" data-reviews="0">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-ultimea-poseidon-m60-boom-5-1-soundbar-bluetooth-soundbar-S0JI7089/?variationId=SWPWSKMWWKJS" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S0JI7089.jpg" alt="Ultimea Ultimea Poseidon M60 BOOM 5.1 Soundbar Bluetooth Sou">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-ultimea-poseidon-m60-boom-5-1-soundbar-bluetooth-soundbar-S0JI7089/?variationId=SWPWSKMWWKJS" target="_blank" rel="noopener" title="Ultimea Ultimea Poseidon M60 BOOM 5.1 Soundbar Bluetooth Soundbar">Ultimea Ultimea Poseidon M60 BOOM 5.1 Soundbar Bluetooth Soundbar</a>
+    <div class="row">
+      <div class="price">274,99 €</div>
+      <div class="rate"><span class="nors">暂无评分</span><span class="cnt"><span class="mut">—</span> · 0 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea ultimea poseidon d70 7.1 soundbar bluetooth tv soundbar" data-brand="ultimea"
+  data-price="274.99" data-rating="0" data-reviews="0">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-ultimea-poseidon-d70-7-1-soundbar-bluetooth-tv-soundbar-S0JI708C/?variationId=SPPIFVYH7WTT" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S0JI708C.jpg" alt="Ultimea Ultimea Poseidon D70 7.1 Soundbar Bluetooth TV Sound">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-ultimea-poseidon-d70-7-1-soundbar-bluetooth-tv-soundbar-S0JI708C/?variationId=SPPIFVYH7WTT" target="_blank" rel="noopener" title="Ultimea Ultimea Poseidon D70 7.1 Soundbar Bluetooth TV Soundbar">Ultimea Ultimea Poseidon D70 7.1 Soundbar Bluetooth TV Soundbar</a>
+    <div class="row">
+      <div class="price">274,99 €</div>
+      <div class="rate"><span class="nors">暂无评分</span><span class="cnt"><span class="mut">—</span> · 0 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea poseidon m90 5.1.2 soundbar mit dolby atmos und zwei nach oben gerichteten lautsprechern (up-firing) (384 w, 5.1.2-kanal-soundbar – komplett kabellos)" data-brand="ultimea"
+  data-price="269.99" data-rating="0" data-reviews="0">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-poseidon-m90-5-1-2-soundbar-mit-dolby-atmos-und-zwei-nach-oben-gerichteten-lautsprechern-up-firing-384-w-5-1-2-kanal-soundbar-komplett-kabellos-S0LL004Y/?variationId=S2ZYYQKA52ET" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S0LL004Y.jpg" alt="Ultimea Poseidon M90 5.1.2 Soundbar mit Dolby Atmos und zwei">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-poseidon-m90-5-1-2-soundbar-mit-dolby-atmos-und-zwei-nach-oben-gerichteten-lautsprechern-up-firing-384-w-5-1-2-kanal-soundbar-komplett-kabellos-S0LL004Y/?variationId=S2ZYYQKA52ET" target="_blank" rel="noopener" title="Ultimea Poseidon M90 5.1.2 Soundbar mit Dolby Atmos und zwei nach oben gerichteten Lautsprechern (Up-Firing) (384 W, 5.1.2-Kanal-Soundbar – komplett kabellos)">Ultimea Poseidon M90 5.1.2 Soundbar mit Dolby Atmos und zwei nach oben gerichteten Lautsprechern (Up-Firing) (384 W, 5.1.2-Kanal-Soundbar – komplett kabellos)</a>
+    <div class="row">
+      <div class="price">269,99 €</div>
+      <div class="rate"><span class="nors">暂无评分</span><span class="cnt"><span class="mut">—</span> · 0 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea poseidon m4t 5.1 surround soundbar soundbar" data-brand="ultimea"
+  data-price="263.22" data-rating="0" data-reviews="0">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-poseidon-m4t-5-1-schwarz-5-1-kanaele-5-1-soundsystem-CS03LY04K/?variationId=SSW8JNDEK7XN" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/CS03LY04K.jpg" alt="Ultimea Poseidon M4T 5.1 Surround Soundbar Soundbar">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-poseidon-m4t-5-1-schwarz-5-1-kanaele-5-1-soundsystem-CS03LY04K/?variationId=SSW8JNDEK7XN" target="_blank" rel="noopener" title="Ultimea Poseidon M4T 5.1 Surround Soundbar Soundbar">Ultimea Poseidon M4T 5.1 Surround Soundbar Soundbar</a>
+    <div class="row">
+      <div class="price">263,22 €</div>
+      <div class="rate"><span class="nors">暂无评分</span><span class="cnt"><span class="mut">—</span> · 0 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea ultimea aura a50 pro 5.1 soundbar bluetooth tv soundbar" data-brand="ultimea"
+  data-price="244.99" data-rating="0" data-reviews="0">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-ultimea-aura-a50-pro-5-1-soundbar-bluetooth-tv-soundbar-S0JI708B/?variationId=S1DVG9NGJHTI" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S0JI708B.jpg" alt="Ultimea Ultimea Aura A50 Pro 5.1 Soundbar Bluetooth TV Sound">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-ultimea-aura-a50-pro-5-1-soundbar-bluetooth-tv-soundbar-S0JI708B/?variationId=S1DVG9NGJHTI" target="_blank" rel="noopener" title="Ultimea Ultimea Aura A50 Pro 5.1 Soundbar Bluetooth TV Soundbar">Ultimea Ultimea Aura A50 Pro 5.1 Soundbar Bluetooth TV Soundbar</a>
+    <div class="row">
+      <div class="price">244,99 €</div>
+      <div class="rate"><span class="nors">暂无评分</span><span class="cnt"><span class="mut">—</span> · 0 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea ultimea aura a40 7.1 soundbar bluetooth tv soundbar" data-brand="ultimea"
+  data-price="224.99" data-rating="0" data-reviews="0">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-ultimea-aura-a40-7-1-soundbar-bluetooth-tv-soundbar-S0JI707Z/?variationId=S44XDCMCHFCS" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S0JI707Z.jpg" alt="Ultimea Ultimea Aura A40 7.1 Soundbar Bluetooth TV Soundbar">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-ultimea-aura-a40-7-1-soundbar-bluetooth-tv-soundbar-S0JI707Z/?variationId=S44XDCMCHFCS" target="_blank" rel="noopener" title="Ultimea Ultimea Aura A40 7.1 Soundbar Bluetooth TV Soundbar">Ultimea Ultimea Aura A40 7.1 Soundbar Bluetooth TV Soundbar</a>
+    <div class="row">
+      <div class="price">224,99 €</div>
+      <div class="rate"><span class="nors">暂无评分</span><span class="cnt"><span class="mut">—</span> · 0 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea ultimea apollo s40 2.2 soundbar soundbar" data-brand="ultimea"
+  data-price="187.45" data-rating="0" data-reviews="0">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-ultimea-apollo-s40-2-2-soundbar-soundbar-CS05KS0SE/?variationId=STPUUFFXUR99" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/CS05KS0SE.jpg" alt="Ultimea Ultimea Apollo S40 2.2 Soundbar Soundbar">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-ultimea-apollo-s40-2-2-soundbar-soundbar-CS05KS0SE/?variationId=STPUUFFXUR99" target="_blank" rel="noopener" title="Ultimea Ultimea Apollo S40 2.2 Soundbar Soundbar">Ultimea Ultimea Apollo S40 2.2 Soundbar Soundbar</a>
+    <div class="row">
+      <div class="price">187,45 €</div>
+      <div class="rate"><span class="nors">暂无评分</span><span class="cnt"><span class="mut">—</span> · 0 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea poseidon m30 stream 2.1 soundbar inklusive kabellosem 5,25-zoll-subwoofer (240 w, 2.1-kanal-wlan-streaming-soundbar für fernseher)" data-brand="ultimea"
+  data-price="159.99" data-rating="0" data-reviews="0">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-poseidon-m30-stream-2-1-soundbar-inklusive-kabellosem-5-25-zoll-subwoofer-240-w-2-1-kanal-wlan-streaming-soundbar-fuer-fernseher-S0LL00TC/?variationId=S57AEJLVEHSM" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S0LL00TC.jpg" alt="Ultimea Poseidon M30 Stream 2.1 Soundbar inklusive kabellose">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-poseidon-m30-stream-2-1-soundbar-inklusive-kabellosem-5-25-zoll-subwoofer-240-w-2-1-kanal-wlan-streaming-soundbar-fuer-fernseher-S0LL00TC/?variationId=S57AEJLVEHSM" target="_blank" rel="noopener" title="Ultimea Poseidon M30 Stream 2.1 Soundbar inklusive kabellosem 5,25-Zoll-Subwoofer (240 W, 2.1-Kanal-WLAN-Streaming-Soundbar für Fernseher)">Ultimea Poseidon M30 Stream 2.1 Soundbar inklusive kabellosem 5,25-Zoll-Subwoofer (240 W, 2.1-Kanal-WLAN-Streaming-Soundbar für Fernseher)</a>
+    <div class="row">
+      <div class="price">159,99 €</div>
+      <div class="rate"><span class="nors">暂无评分</span><span class="cnt"><span class="mut">—</span> · 0 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea bs-2 pro aktive regal-lautsprecher hdmi arc, 4-zoll-tieftöner, subwoofer-ausgang (bluetooth 6.0, 66 w, hochtöner mit seidenkalotte, optischer eingang &amp; cinch, app, stereo)" data-brand="ultimea"
+  data-price="159.99" data-rating="0" data-reviews="0">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-bs-2-pro-aktive-regal-lautsprecher-hdmi-arc-4-zoll-tieftoener-subwoofer-ausgang-bluetooth-6-0-66-w-hochtoener-mit-seidenkalotte-optischer-eingang-cinch-app-stereo-S0CLJ010/?variationId=S44SNKW2S9XN" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S0CLJ010.jpg" alt="Ultimea BS-2 Pro Aktive Regal-Lautsprecher HDMI ARC, 4-Zoll-">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-bs-2-pro-aktive-regal-lautsprecher-hdmi-arc-4-zoll-tieftoener-subwoofer-ausgang-bluetooth-6-0-66-w-hochtoener-mit-seidenkalotte-optischer-eingang-cinch-app-stereo-S0CLJ010/?variationId=S44SNKW2S9XN" target="_blank" rel="noopener" title="Ultimea BS-2 Pro Aktive Regal-Lautsprecher HDMI ARC, 4-Zoll-Tieftöner, Subwoofer-Ausgang (Bluetooth 6.0, 66 W, Hochtöner mit Seidenkalotte, optischer Eingang &amp; Cinch, App, Stereo)">Ultimea BS-2 Pro Aktive Regal-Lautsprecher HDMI ARC, 4-Zoll-Tieftöner, Subwoofer-Ausgang (Bluetooth 6.0, 66 W, Hochtöner mit Seidenkalotte, optischer Eingang &amp; Cinch, App, Stereo)</a>
+    <div class="row">
+      <div class="price">159,99 €</div>
+      <div class="rate"><span class="nors">暂无评分</span><span class="cnt"><span class="mut">—</span> · 0 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea bs-2 pro aktive regal-lautsprecher 4-zoll-tieftöner, hdmi arc, bluetooth 6.0, stereo (subwoofer-ausgang, 66 w, hochtöner mit seidenkalotte, optischer eingang &amp; cinch, app-steuerung)" data-brand="ultimea"
+  data-price="159.99" data-rating="0" data-reviews="0">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-bs-2-pro-aktive-regal-lautsprecher-4-zoll-tieftoener-hdmi-arc-bluetooth-6-0-stereo-subwoofer-ausgang-66-w-hochtoener-mit-seidenkalotte-optischer-eingang-cinch-app-steuerung-S0CLJ05M/?variationId=SMTPXXH9S1IM" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S0CLJ05M.jpg" alt="Ultimea BS-2 Pro Aktive Regal-Lautsprecher 4-Zoll-Tieftöner,">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-bs-2-pro-aktive-regal-lautsprecher-4-zoll-tieftoener-hdmi-arc-bluetooth-6-0-stereo-subwoofer-ausgang-66-w-hochtoener-mit-seidenkalotte-optischer-eingang-cinch-app-steuerung-S0CLJ05M/?variationId=SMTPXXH9S1IM" target="_blank" rel="noopener" title="Ultimea BS-2 Pro Aktive Regal-Lautsprecher 4-Zoll-Tieftöner, HDMI ARC, Bluetooth 6.0, Stereo (Subwoofer-Ausgang, 66 W, Hochtöner mit Seidenkalotte, optischer Eingang &amp; Cinch, App-Steuerung)">Ultimea BS-2 Pro Aktive Regal-Lautsprecher 4-Zoll-Tieftöner, HDMI ARC, Bluetooth 6.0, Stereo (Subwoofer-Ausgang, 66 W, Hochtöner mit Seidenkalotte, optischer Eingang &amp; Cinch, App-Steuerung)</a>
+    <div class="row">
+      <div class="price">159,99 €</div>
+      <div class="rate"><span class="nors">暂无评分</span><span class="cnt"><span class="mut">—</span> · 0 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea ultimea poseidon r3t soundbar soundbar" data-brand="ultimea"
+  data-price="159.99" data-rating="0" data-reviews="0">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-ultimea-poseidon-r3t-soundbar-soundbar-S09JO02X/?variationId=SWCTHCLJ3LJ9" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S09JO02X.jpg" alt="Ultimea Ultimea Poseidon R3T Soundbar Soundbar">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-ultimea-poseidon-r3t-soundbar-soundbar-S09JO02X/?variationId=SWCTHCLJ3LJ9" target="_blank" rel="noopener" title="Ultimea Ultimea Poseidon R3T Soundbar Soundbar">Ultimea Ultimea Poseidon R3T Soundbar Soundbar</a>
+    <div class="row">
+      <div class="price">159,99 €</div>
+      <div class="rate"><span class="nors">暂无评分</span><span class="cnt"><span class="mut">—</span> · 0 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea bs-2 pro regal-lautsprecher hdmi arc, subwoofer-ausgang, 4-zoll-tieftöner (bluetooth 6.0, 66 w, stereo, hochtöner mit seidenkalotte, optischer eingang &amp; cinch, app)" data-brand="ultimea"
+  data-price="159.99" data-rating="0" data-reviews="0">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-bs-2-pro-regal-lautsprecher-hdmi-arc-subwoofer-ausgang-4-zoll-tieftoener-bluetooth-6-0-66-w-stereo-hochtoener-mit-seidenkalotte-optischer-eingang-cinch-app-S0CLJ049/?variationId=S7DQXXXJI4XB" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S0CLJ049.jpg" alt="Ultimea BS-2 Pro Regal-Lautsprecher HDMI ARC, Subwoofer-Ausg">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-bs-2-pro-regal-lautsprecher-hdmi-arc-subwoofer-ausgang-4-zoll-tieftoener-bluetooth-6-0-66-w-stereo-hochtoener-mit-seidenkalotte-optischer-eingang-cinch-app-S0CLJ049/?variationId=S7DQXXXJI4XB" target="_blank" rel="noopener" title="Ultimea BS-2 Pro Regal-Lautsprecher HDMI ARC, Subwoofer-Ausgang, 4-Zoll-Tieftöner (Bluetooth 6.0, 66 W, Stereo, Hochtöner mit Seidenkalotte, optischer Eingang &amp; Cinch, App)">Ultimea BS-2 Pro Regal-Lautsprecher HDMI ARC, Subwoofer-Ausgang, 4-Zoll-Tieftöner (Bluetooth 6.0, 66 W, Stereo, Hochtöner mit Seidenkalotte, optischer Eingang &amp; Cinch, App)</a>
+    <div class="row">
+      <div class="price">159,99 €</div>
+      <div class="rate"><span class="nors">暂无评分</span><span class="cnt"><span class="mut">—</span> · 0 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea aura s4t pro soundbar 7.1-kanal surround system mit hdmi arc (bluetooth 6.0, 350 w, mit kabelgebundene 5.25&quot; subwoofer, hdmi, bluetooth 6.0)" data-brand="ultimea"
+  data-price="139.99" data-rating="0" data-reviews="0">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-aura-s4t-pro-soundbar-7-1-kanal-surround-system-mit-hdmi-arc-bluetooth-6-0-350-w-mit-kabelgebundene-5-25-subwoofer-hdmi-bluetooth-6-0-S05GK00P/?variationId=S05GK00PY9WD" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S05GK00P.jpg" alt="Ultimea Aura S4T Pro Soundbar 7.1-Kanal Surround System mit ">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-aura-s4t-pro-soundbar-7-1-kanal-surround-system-mit-hdmi-arc-bluetooth-6-0-350-w-mit-kabelgebundene-5-25-subwoofer-hdmi-bluetooth-6-0-S05GK00P/?variationId=S05GK00PY9WD" target="_blank" rel="noopener" title="Ultimea Aura S4T Pro Soundbar 7.1-Kanal Surround System mit HDMI ARC (Bluetooth 6.0, 350 W, mit Kabelgebundene 5.25&quot; Subwoofer, HDMI, Bluetooth 6.0)">Ultimea Aura S4T Pro Soundbar 7.1-Kanal Surround System mit HDMI ARC (Bluetooth 6.0, 350 W, mit Kabelgebundene 5.25&quot; Subwoofer, HDMI, Bluetooth 6.0)</a>
+    <div class="row">
+      <div class="price">139,99 €</div>
+      <div class="rate"><span class="nors">暂无评分</span><span class="cnt"><span class="mut">—</span> · 0 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea bs-2 regal-lautsprecher subwoofer-ausgang, stereo-sound (bluetooth 6.0, 66 w, 4-zoll-tieftöner, hochtöner mit seidenkalotte, app, 3 eq-modi)" data-brand="ultimea"
+  data-price="139.99" data-rating="0" data-reviews="0">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-bs-2-regal-lautsprecher-subwoofer-ausgang-stereo-sound-bluetooth-6-0-66-w-4-zoll-tieftoener-hochtoener-mit-seidenkalotte-app-3-eq-modi-S0ALJ0Z1/?variationId=SSV6SJW6FG11" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S0ALJ0Z1.jpg" alt="Ultimea BS-2 Regal-Lautsprecher Subwoofer-Ausgang, Stereo-So">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-bs-2-regal-lautsprecher-subwoofer-ausgang-stereo-sound-bluetooth-6-0-66-w-4-zoll-tieftoener-hochtoener-mit-seidenkalotte-app-3-eq-modi-S0ALJ0Z1/?variationId=SSV6SJW6FG11" target="_blank" rel="noopener" title="Ultimea BS-2 Regal-Lautsprecher Subwoofer-Ausgang, Stereo-Sound (Bluetooth 6.0, 66 W, 4-Zoll-Tieftöner, Hochtöner mit Seidenkalotte, App, 3 EQ-Modi)">Ultimea BS-2 Regal-Lautsprecher Subwoofer-Ausgang, Stereo-Sound (Bluetooth 6.0, 66 W, 4-Zoll-Tieftöner, Hochtöner mit Seidenkalotte, App, 3 EQ-Modi)</a>
+    <div class="row">
+      <div class="price">139,99 €</div>
+      <div class="rate"><span class="nors">暂无评分</span><span class="cnt"><span class="mut">—</span> · 0 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea bs-2 aktiver regal-lautsprecher 4-zoll-tieftöner (subwoofer-ausgang, 3 eq-modi, 66 w, stereo-sound, hochtöner mit seidenkalotte, bluetooth, app-steuerung)" data-brand="ultimea"
+  data-price="139.99" data-rating="0" data-reviews="0">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-bs-2-aktiver-regal-lautsprecher-4-zoll-tieftoener-subwoofer-ausgang-3-eq-modi-66-w-stereo-sound-hochtoener-mit-seidenkalotte-bluetooth-app-steuerung-S0ALJ0WN/?variationId=S8K3WC5RLLC7" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S0ALJ0WN.jpg" alt="Ultimea BS-2 Aktiver Regal-Lautsprecher 4-Zoll-Tieftöner (Su">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-bs-2-aktiver-regal-lautsprecher-4-zoll-tieftoener-subwoofer-ausgang-3-eq-modi-66-w-stereo-sound-hochtoener-mit-seidenkalotte-bluetooth-app-steuerung-S0ALJ0WN/?variationId=S8K3WC5RLLC7" target="_blank" rel="noopener" title="Ultimea BS-2 Aktiver Regal-Lautsprecher 4-Zoll-Tieftöner (Subwoofer-Ausgang, 3 EQ-Modi, 66 W, Stereo-Sound, Hochtöner mit Seidenkalotte, Bluetooth, App-Steuerung)">Ultimea BS-2 Aktiver Regal-Lautsprecher 4-Zoll-Tieftöner (Subwoofer-Ausgang, 3 EQ-Modi, 66 W, Stereo-Sound, Hochtöner mit Seidenkalotte, Bluetooth, App-Steuerung)</a>
+    <div class="row">
+      <div class="price">139,99 €</div>
+      <div class="rate"><span class="nors">暂无评分</span><span class="cnt"><span class="mut">—</span> · 0 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea bs-2 regal-lautsprecher 4-zoll-tieftöner (stereo-klang, bluetooth 6.0, hochtöner mit seidenkalotte, 66 w, app-steuerung, 3 eq-modi, subwoofer-ausgang, aktiver regallautsprecher)" data-brand="ultimea"
+  data-price="139.99" data-rating="0" data-reviews="0">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-bs-2-regal-lautsprecher-4-zoll-tieftoener-stereo-klang-bluetooth-6-0-hochtoener-mit-seidenkalotte-66-w-app-steuerung-3-eq-modi-subwoofer-ausgang-aktiver-regallautsprecher-S0ALJ0NY/?variationId=S3IX18UC9MSN" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S0ALJ0NY.jpg" alt="Ultimea BS-2 Regal-Lautsprecher 4-Zoll-Tieftöner (Stereo-Kla">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-bs-2-regal-lautsprecher-4-zoll-tieftoener-stereo-klang-bluetooth-6-0-hochtoener-mit-seidenkalotte-66-w-app-steuerung-3-eq-modi-subwoofer-ausgang-aktiver-regallautsprecher-S0ALJ0NY/?variationId=S3IX18UC9MSN" target="_blank" rel="noopener" title="Ultimea BS-2 Regal-Lautsprecher 4-Zoll-Tieftöner (Stereo-Klang, Bluetooth 6.0, Hochtöner mit Seidenkalotte, 66 W, App-Steuerung, 3 EQ-Modi, Subwoofer-Ausgang, Aktiver Regallautsprecher)">Ultimea BS-2 Regal-Lautsprecher 4-Zoll-Tieftöner (Stereo-Klang, Bluetooth 6.0, Hochtöner mit Seidenkalotte, 66 W, App-Steuerung, 3 EQ-Modi, Subwoofer-Ausgang, Aktiver Regallautsprecher)</a>
+    <div class="row">
+      <div class="price">139,99 €</div>
+      <div class="rate"><span class="nors">暂无评分</span><span class="cnt"><span class="mut">—</span> · 0 条</span></div>
+    </div>
+  </div>
+</article><article class="card" data-name="ultimea ultima poseidon m20 soundbar soundbar" data-brand="ultimea"
+  data-price="124.99" data-rating="0" data-reviews="0">
+  <a class="thumb" href="https://www.otto.de/p/ultimea-ultima-poseidon-m20-soundbar-soundbar-S09JO02U/?variationId=SC2VQVLCCYVW" target="_blank" rel="noopener">
+    <img loading="lazy" src="img_ultimea/S09JO02U.jpg" alt="Ultimea Ultima Poseidon M20 Soundbar Soundbar">
+    
+  </a>
+  <div class="body">
+    <div class="brand">Ultimea</div>
+    <a class="ttl" href="https://www.otto.de/p/ultimea-ultima-poseidon-m20-soundbar-soundbar-S09JO02U/?variationId=SC2VQVLCCYVW" target="_blank" rel="noopener" title="Ultimea Ultima Poseidon M20 Soundbar Soundbar">Ultimea Ultima Poseidon M20 Soundbar Soundbar</a>
+    <div class="row">
+      <div class="price">124,99 €</div>
+      <div class="rate"><span class="nors">暂无评分</span><span class="cnt"><span class="mut">—</span> · 0 条</span></div>
+    </div>
+  </div>
+</article></div></section><footer>
+数据来源：OTTO.de 搜索结果页（https://www.otto.de/suche/soundbar/?marke=ultimea）｜采集时间 2026-12-15 16:01:29<br>
+价格取页面 JSON-LD 结构化数据 <code>offers.price</code>，部分商品显示为 ab（起售价）；评分为 OTTO 商品页星级均值（1–5）；评论数为页面显示的评价条数。<br>
+数据为采集时点快照，商品价格与库存可能随时变动，请以 OTTO 页面实时信息为准。本报告仅用于市场研究，不构成购买建议。
+</footer></div><script>
+const q=document.getElementById('q'),sort=document.getElementById('sort'),cnt=document.getElementById('cnt');
+function apply(){
+  const kw=(q.value||'').trim().toLowerCase();
+  let vis=0;
+  document.querySelectorAll('.grid').forEach(g=>{
+    const cards=[...g.children];
+    cards.forEach(c=>{
+      const ok=!kw||c.dataset.name.includes(kw)||c.dataset.brand.includes(kw);
+      c.classList.toggle('hide',!ok); if(ok)vis++;
+    });
+    const s=sort.value;
+    cards.sort((a,b)=>{
+      if(s==='pl')return a.dataset.price-b.dataset.price;
+      if(s==='ph')return b.dataset.price-a.dataset.price;
+      if(s==='rh')return b.dataset.rating-a.dataset.rating||b.dataset.reviews-a.dataset.reviews;
+      return b.dataset.reviews-a.dataset.reviews;
+    }).forEach(c=>g.appendChild(c));
+  });
+  if(cnt)cnt.textContent=vis+' 款商品';
+  document.querySelectorAll('.bhead').forEach(h=>{
+    const g=h.nextElementSibling;
+    if(g&&g.classList.contains('grid')){
+      const n=[...g.children].filter(c=>!c.classList.contains('hide')).length;
+      h.style.display=n?'flex':'none';
+    }
+  });
+}
+if(q){q.addEventListener('input',apply);sort.addEventListener('change',apply);apply();}
+</script></body></html>

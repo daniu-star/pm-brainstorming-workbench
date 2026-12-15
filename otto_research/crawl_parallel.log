@@ -1,0 +1,37 @@
+nohup: ignoring input
+facets=118 todo=113 workers=3
+[1/113] Teufel                 facet=15   got=18   16s
+[2/113] Bose                   facet=19   got=15   16s
+[3/113] Sony                   facet=35   got=18   16s
+[4/113] JBL                    facet=9    got=15   4s
+[5/113] Sonos                  facet=13   got=14   4s
+[6/113] Philips                facet=6    got=16   4s
+[7/113] CANTON                 facet=16   got=18   14s
+[8/113] Grundig                facet=3    got=18   13s
+[9/113] Hisense                facet=7    got=15   16s
+[10/113] Sharp                  facet=11   got=17   15s
+[11/113] TCL                    facet=7    got=16   18s
+[12/113] Nubert                 facet=4    got=18   18s
+[13/113] Yamaha                 facet=5    got=18   19s
+[14/113] Denon                  facet=6    got=18   16s
+[15/113] Sennheiser             facet=3    got=18   18s
+[16/113] Klipsch                facet=6    got=18   20s
+[17/113] Medion®                facet=2    got=14   20s
+[18/113] Magnat                 facet=1    got=18   26s
+[19/113] Marshall               facet=3    got=16   19s
+[20/113] Hama                   facet=13   got=16   19s
+[21/113] Lenco                  facet=2    got=15   15s
+[22/113] Creative               facet=5    got=9    20s
+[23/113] Edifier®               facet=11   got=15   20s
+[24/113] Logitech               facet=12   got=18   23s
+[25/113] Maclean                facet=10   got=18   20s
+[26/113] my wall                facet=11   got=18   21s
+[27/113] audio pirates          facet=8    got=17   18s
+[28/113] Dell                   facet=5    got=18   13s
+[29/113] Thomson                facet=5    got=15   12s
+[30/113] Harman Kardon          facet=5    got=12   10s
+[31/113] Caratec                facet=4    got=6    18s
+[32/113] One for All            facet=4    got=18   18s
+[33/113] BLOW                   facet=4    got=9    37s
+[34/113] Creative Labs          facet=4    got=18   27s
+[35/113] Trust                  facet=4    got=18   28s
