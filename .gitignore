@@ -63,3 +63,6 @@ pip-ephem-wheel-cache-*/
 __pycache__/
 
 runner-test-*/
+
+# 与本产品无关的调研产物（本地工作文件，不进仓库）
+otto_research/
