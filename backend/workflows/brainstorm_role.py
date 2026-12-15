@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 from typing import Any
+from core.role_prompts import role_result_schema
 from domain.contracts import SCHEMA_VERSION, ProductState, RoleCode, RoleResult, StepStatus, canonical_json
 from domain.errors import AppError, ErrorCode
 from services import number_guard
@@ -168,7 +169,7 @@ async def _complete_role(
         max_output_tokens=ROLE_MAX_OUTPUT_TOKENS,
         timeout_seconds=_remaining_timeout(ctx),
         purpose=f"{_PURPOSE_PREFIX}.{role_code.value}",
-        json_schema=RoleResult.model_json_schema(),
+        json_schema=role_result_schema(),
         temperature=0.2,
     )
 
