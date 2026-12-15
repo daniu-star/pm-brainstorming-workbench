@@ -576,10 +576,12 @@ export function CurrentQuestionCard({
           htmlFor="audit-answer"
           className="mono block text-[13px] tracking-[0.12em] text-[var(--v-t4)]"
         >
-          补充依据 · 选填
+          你的回答 · 必填
         </label>
         <textarea
           id="audit-answer"
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? "audit-answer-error" : "audit-answer-help"}
           value={text}
           onChange={(event) => setText(event.target.value)}
           rows={4}
@@ -622,7 +624,7 @@ export function CurrentQuestionCard({
               disabled={submitting}
               className="min-h-[44px] px-2 text-[13px] text-[var(--v-t4)] transition-colors duration-150 hover:text-[var(--v-t2)] disabled:opacity-60"
             >
-              没答完，先看结论
+              重新生成这一题
             </button>
             <button
               type="button"
@@ -638,14 +640,16 @@ export function CurrentQuestionCard({
           </div>
         </div>
 
-        <p className="mt-4 text-[13px] leading-[1.7] text-[rgba(246,242,234,0.42)]">
+        <p id="audit-answer-help" className="mt-4 text-[13px] leading-[1.7] text-[rgba(246,242,234,0.42)]">
           回答会作为审计证据写进报告，按下 Ctrl / ⌘ + Enter 也可以提交。
         </p>
         {warning ? (
           <div className="mt-2 text-[13px] text-[var(--v-amber)]">{warning}</div>
         ) : null}
         {error ? (
-          <div className="mt-2 text-[13px] text-[var(--v-danger)]">{error}</div>
+          <div id="audit-answer-error" role="alert" className="mt-2 text-[13px] text-[var(--v-danger)]">
+            {error}
+          </div>
         ) : null}
       </div>
     </section>
