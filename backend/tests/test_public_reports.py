@@ -103,5 +103,37 @@ class PublicReportEndpointTests(V2ApiTestBase):
         self.assertEqual(resp.status_code, 404, resp.text)
 
 
+class PublicReportSigningKeyTests(unittest.TestCase):
+    """签名密钥必须 fail-closed：缺配置时报 500，绝不回落到硬编码串。"""
+
+    def test_missing_secret_rejected(self) -> None:
+        from core.config import settings
+        from unittest import mock
+
+        with mock.patch.multiple(settings, auth_secret_key="", public_report_secret=""):
+            with self.assertRaises(AppError) as ctx:
+                public_reports.issue_token("s-1", "a-1")
+            self.assertEqual(ctx.exception.code, ErrorCode.INTERNAL)
+
+    def test_short_secret_rejected(self) -> None:
+        from core.config import settings
+        from unittest import mock
+
+        with mock.patch.multiple(settings, auth_secret_key="too-short", public_report_secret=""):
+            with self.assertRaises(AppError):
+                public_reports.verify_token("not-a-token")
+
+    def test_public_report_secret_takes_precedence(self) -> None:
+        from core.config import settings
+        from unittest import mock
+
+        token_a, _ = public_reports.issue_token("s-1", "a-1")
+        with mock.patch.object(settings, "public_report_secret", "r" * 40):
+            with self.assertRaises(AppError):
+                public_reports.verify_token(token_a)
+            token_b, _ = public_reports.issue_token("s-1", "a-1")
+            self.assertEqual(public_reports.verify_token(token_b)[:2], ("s-1", "a-1"))
+
+
 if __name__ == "__main__":
     unittest.main()

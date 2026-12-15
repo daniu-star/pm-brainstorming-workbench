@@ -40,11 +40,12 @@ ENV AUTH_COOKIE_SAMESITE="lax"
 
 # 容器平台常封出站 25/465/587：SMTP 直连会卡到超时，登录入口表现为 502 / 504。
 #   - 首选配 EMAIL_PROXY_URL + EMAIL_PROXY_KEY，用 HTTPS 代理投递验证码；
-#   - 没有代理时把 AUTH_CODE_LOG_FALLBACK 打开：投递失败立即把验证码写进服务日志
-#     （只有平台所有者能读），接口返回 200 + delivery="logs"，保证入口可用。
+#   - AUTH_CODE_LOG_FALLBACK 在生产镜像里必须保持 false：它会把明文邮箱与六位验证码
+#     写进服务日志，任何能读日志的人都能接管任意邮箱。私有部署确需兜底时，在平台
+#     变量里显式把它设为 true，并自行承担日志访问控制责任。
 # SMTP_TIMEOUT_SECONDS 收紧到 8 秒，避免 Vercel 反向代理先超时返回 502。
 ENV SMTP_TIMEOUT_SECONDS="8"
-ENV AUTH_CODE_LOG_FALLBACK="true"
+ENV AUTH_CODE_LOG_FALLBACK="false"
 
 ENV BACKEND_HOST="0.0.0.0"
 ENV BACKEND_PORT="7860"

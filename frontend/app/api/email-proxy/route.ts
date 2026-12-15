@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import crypto from "node:crypto";
 import tls from "node:tls";
 import net from "node:net";
 
@@ -28,6 +29,13 @@ type ProxyPayload = {
 };
 
 const SMTP_TIMEOUT_MS = 20_000;
+
+/** 定长摘要后再比较：避免按字符提前返回带来的时序侧信道，也兼容长度不同的输入。 */
+function keyMatches(provided: string, expected: string): boolean {
+  const a = crypto.createHash("sha256").update(provided, "utf-8").digest();
+  const b = crypto.createHash("sha256").update(expected, "utf-8").digest();
+  return crypto.timingSafeEqual(a, b);
+}
 const EMAIL_RE = /^[^\s@,;:<>]+@[^\s@,;:<>]+\.[^\s@,;:<>]+$/;
 
 function encodeWord(value: string): string {
@@ -210,7 +218,7 @@ export async function POST(request: NextRequest) {
     );
   }
   const provided = request.headers.get("x-api-key") || "";
-  if (provided !== expected) {
+  if (!keyMatches(provided, expected)) {
     return Response.json({ success: false, error: "Unauthorized" }, { status: 401 });
   }
 
@@ -222,11 +230,24 @@ export async function POST(request: NextRequest) {
   }
 
   const to = (payload.to_email || "").trim();
-  const host = (payload.smtp_host || "").trim();
-  const user = (payload.smtp_user || "").trim();
-  const password = payload.smtp_password || "";
-  const port = Number(payload.smtp_port || 465);
+  // 凭据优先留在代理侧（Vercel 环境变量）：这样 SMTP 授权码不必随请求体穿过第三方。
+  // 未配置代理侧凭据时，才兼容旧行为由调用方在 body 里携带。
+  const envHost = (process.env.SMTP_HOST || "").trim();
+  const envUser = (process.env.SMTP_USERNAME || "").trim();
+  const envPassword = process.env.SMTP_PASSWORD || "";
+  const useEnvCreds = Boolean(envHost && envUser && envPassword);
+  const host = useEnvCreds ? envHost : (payload.smtp_host || "").trim();
+  const user = useEnvCreds ? envUser : (payload.smtp_user || "").trim();
+  const password = useEnvCreds ? envPassword : payload.smtp_password || "";
+  const port = Number(useEnvCreds ? process.env.SMTP_PORT || 465 : payload.smtp_port || 465);
   if (!EMAIL_RE.test(to)) return Response.json({ success: false, error: `invalid to_email: ${to}` }, { status: 400 });
+  if (port === 587 || port === 25) {
+    // 这两个端口需要 STARTTLS 才能安全提交口令；极简客户端不支持，直接拒绝而非明文发 AUTH。
+    return Response.json(
+      { success: false, error: `不支持的 SMTP 端口 ${port}：请使用 465（SSL），或为 587 配置 STARTTLS` },
+      { status: 400 },
+    );
+  }
   if (!host || !user || !password) {
     return Response.json({ success: false, error: "smtp_host/smtp_user/smtp_password 必填" }, { status: 400 });
   }
@@ -253,9 +274,6 @@ export async function POST(request: NextRequest) {
 }
 
 export async function GET() {
-  return Response.json({
-    ok: true,
-    configured: Boolean(process.env.EMAIL_PROXY_KEY),
-    hint: "POST {to_email, subject, text, html, smtp_host, smtp_port, smtp_user, smtp_password} with x-api-key",
-  });
+  // 不暴露任何配置状态（是否配了 KEY / SMTP），减少攻击面探测。
+  return Response.json({ ok: true });
 }

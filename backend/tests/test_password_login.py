@@ -165,7 +165,7 @@ class PasswordLoginApiTests(V2ApiTestBase):
         with (
             mock.patch.multiple(settings, **self._enable_password()),
             mock.patch(
-                "api.auth_routes.issue_verification_code_with_delivery",
+                "api.auth_routes.issue_verification_code_async_delivery",
                 return_value=(60, "logs"),
             ),
         ):

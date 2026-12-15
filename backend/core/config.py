@@ -143,6 +143,11 @@ class Settings(BaseSettings):
     # V3 用 JWT_SECRET 签发登录 Cookie，V4 改名为 AUTH_SECRET_KEY。
     # 线上 Space 里可能只配了旧名字，这里做兼容回退，避免升级后登录直接 500。
     auth_secret_key: str = Field(default="", validation_alias=AliasChoices("AUTH_SECRET_KEY", "JWT_SECRET"))
+    # 公开报告链接的独立签名密钥（域分离）：不配则回退 AUTH_SECRET_KEY；
+    # 两者都缺或不足 32 字符时 public_reports 直接拒绝签发/校验（fail-closed，不再有内置兜底串）。
+    public_report_secret: str = Field(
+        default="", validation_alias=AliasChoices("PUBLIC_REPORT_SECRET", "REPORT_LINK_SECRET")
+    )
     auth_cookie_name: str = "pm_brainstorm_session"
     auth_cookie_secure: bool = False
     auth_cookie_samesite: str = "lax"

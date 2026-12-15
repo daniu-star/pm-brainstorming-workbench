@@ -52,10 +52,20 @@ _FINISHED_STATUSES = {
 }
 
 
+_MIN_SIGNING_KEY_LEN = 32
+
+
 def _signing_key() -> bytes:
-    # 生产环境必须配置 AUTH_SECRET_KEY（会话 Cookie 也用同一密钥签名）；
-    # 本地未配置时给一个固定串，避免 dev 环境整条链路不可用。
-    return (settings.auth_secret_key or "pm-brainstorm-dev-secret").encode("utf-8")
+    """公开报告令牌的签名密钥。
+
+    优先用独立的 ``PUBLIC_REPORT_SECRET``（与登录 Cookie 的 AUTH_SECRET_KEY 域分离），
+    未配置时回退 AUTH_SECRET_KEY。**绝不使用内置兜底串**：``/api/v2/public/`` 是免登录
+    前缀，只要漏配密钥，任何人都能用公开硬编码串签出合法令牌、读取任意报告。
+    """
+    secret = (settings.public_report_secret or settings.auth_secret_key or "").strip()
+    if len(secret) < _MIN_SIGNING_KEY_LEN:
+        raise AppError(ErrorCode.INTERNAL, "公开报告链接未配置签名密钥，请联系管理员")
+    return secret.encode("utf-8")
 
 
 def _b64encode(raw: bytes) -> str:
