@@ -1,0 +1,67 @@
+{
+ "meta": {
+  "header": "3 Produkte",
+  "tiles": 120,
+  "real": 3,
+  "unique": 3,
+  "brand_value": "hiwill",
+  "brand_label": "Hiwill",
+  "facet_count": "3",
+  "ts": "2026-12-15 16:11:14",
+  "url": "https://www.otto.de/suche/soundbar/?marke=hiwill",
+  "http": 200
+ },
+ "items": [
+  {
+   "pos": 1,
+   "productId": "S0TK20SK",
+   "variationId": "SYEEN895ES38",
+   "articleNumber": "S0TK20SK",
+   "origin": "",
+   "brand": "Hiwill",
+   "name": "Hiwill-Audio N512 Soundbar 5.1.2",
+   "url": "/p/hiwill-audio-n512-soundbar-5-1-2-S0TK20SK/?variationId=SYEEN895ES38",
+   "image": "https://i.otto.de/i/otto/b4ee24f1-7ae7-4254-8d4f-83ec626717dc?$responsive_ft2$",
+   "price": "236.99",
+   "currency": "EUR",
+   "ratingValue": null,
+   "reviewCount": 0,
+   "availability": "InStock",
+   "sponsored": false
+  },
+  {
+   "pos": 2,
+   "productId": "S0NK20XW",
+   "variationId": "SAPR1CZW4UXR",
+   "articleNumber": "S0NK20XW",
+   "origin": "",
+   "brand": "Hiwill",
+   "name": "Hiwill Hiwill-Audio A534 Soundbar 5.3.4",
+   "url": "/p/hiwill-hiwill-audio-a534-soundbar-5-3-4-S0NK20XW/?variationId=SAPR1CZW4UXR",
+   "image": "https://i.otto.de/i/otto/a00e0db8-3aaa-4de1-8343-f83289cb318e?$responsive_ft2$",
+   "price": "419.00",
+   "currency": "EUR",
+   "ratingValue": null,
+   "reviewCount": 0,
+   "availability": "InStock",
+   "sponsored": false
+  },
+  {
+   "pos": 3,
+   "productId": "S0OK20IA",
+   "variationId": "SGNECFGE7CYU",
+   "articleNumber": "S0OK20IA",
+   "origin": "",
+   "brand": "Hiwill",
+   "name": "Hiwill Hiwill-Audio M514 Soundbar 5.1.4",
+   "url": "/p/hiwill-hiwill-audio-m514-soundbar-5-1-4-S0OK20IA/?variationId=SGNECFGE7CYU",
+   "image": "https://i.otto.de/i/otto/4dee37e1-0aa7-414e-b56c-ebf149798609?$responsive_ft2$",
+   "price": "419.99",
+   "currency": "EUR",
+   "ratingValue": null,
+   "reviewCount": 0,
+   "availability": "InStock",
+   "sponsored": false
+  }
+ ]
+}

@@ -1,0 +1,33 @@
+{
+ "meta": {
+  "header": "1 Produkte",
+  "tiles": 120,
+  "real": 1,
+  "unique": 1,
+  "brand_value": "mecool",
+  "brand_label": "MECOOL",
+  "facet_count": "1",
+  "ts": "2026-12-15 16:15:07",
+  "url": "https://www.otto.de/suche/soundbar/?marke=mecool",
+  "http": 200
+ },
+ "items": [
+  {
+   "pos": 1,
+   "productId": "S08JX03M",
+   "variationId": "SI6MKXPI3RSI",
+   "articleNumber": "S08JX03M",
+   "origin": "",
+   "brand": "MECOOL",
+   "name": "MECOOL KS3 UHD OTT Soundbar mit Subwoofer und 2 Lautsprechern Soundbar (Betriebssystem: Android TV)",
+   "url": "/p/mecool-ks3-uhd-ott-soundbar-mit-subwoofer-und-2-lautsprechern-soundbar-betriebssystem-android-tv-S08JX03M/?variationId=SI6MKXPI3RSI",
+   "image": "https://i.otto.de/i/otto/a400e835-bf41-40c3-b25b-123192b74904?$responsive_ft2$",
+   "price": "675.75",
+   "currency": "EUR",
+   "ratingValue": null,
+   "reviewCount": 0,
+   "availability": "InStock",
+   "sponsored": false
+  }
+ ]
+}

@@ -1,0 +1,33 @@
+{
+ "meta": {
+  "header": "1 Produkte",
+  "tiles": 120,
+  "real": 1,
+  "unique": 1,
+  "brand_value": "zd-trading",
+  "brand_label": "ZD Trading",
+  "facet_count": "1",
+  "ts": "2026-12-15 16:18:03",
+  "url": "https://www.otto.de/suche/soundbar/?marke=zd-trading",
+  "http": 200
+ },
+ "items": [
+  {
+   "pos": 1,
+   "productId": "S0T2F0C7",
+   "variationId": "S0T2F0C7QEJA",
+   "articleNumber": "S0T2F0C7",
+   "origin": "",
+   "brand": "ZD Trading",
+   "name": "ZD Trading Lautsprecherset 2 x 3 W USB und Klinke Gaming Speakers PC-Lautsprecher",
+   "url": "/p/zd-trading-lautsprecherset-2-x-3-w-usb-und-klinke-gaming-speakers-pc-lautsprecher-S0T2F0C7/?variationId=S0T2F0C7QEJA",
+   "image": "https://i.otto.de/i/otto/f1629882-7323-4fc9-900c-754f7c0b2df8?$responsive_ft2$",
+   "price": "22.22",
+   "currency": "EUR",
+   "ratingValue": 3,
+   "reviewCount": 2,
+   "availability": "InStock",
+   "sponsored": false
+  }
+ ]
+}

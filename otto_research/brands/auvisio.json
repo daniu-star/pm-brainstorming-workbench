@@ -1,0 +1,67 @@
+{
+ "meta": {
+  "header": "3 Produkte",
+  "tiles": 120,
+  "real": 3,
+  "unique": 3,
+  "brand_value": "auvisio",
+  "brand_label": "auvisio",
+  "facet_count": "2",
+  "ts": "2026-12-15 16:12:13",
+  "url": "https://www.otto.de/suche/soundbar/?marke=auvisio",
+  "http": 200
+ },
+ "items": [
+  {
+   "pos": 1,
+   "productId": "S0J1K0Y1",
+   "variationId": "S0J1K0Y147JT",
+   "articleNumber": "S0J1K0Y1",
+   "origin": "",
+   "brand": "auvisio",
+   "name": "auvisio 6-Kanal-3D-Soundbar 5.1-Surround-Sound 4.0, HDMI, 250 Watt Soundbar (Bluetooth, 125 W, insgesamt 15 Lautsprecher)",
+   "url": "/p/auvisio-6-kanal-3d-soundbar-5-1-surround-sound-4-0-hdmi-250-watt-soundbar-bluetooth-125-w-insgesamt-15-lautsprecher-S0J1K0Y1/?variationId=S0J1K0Y147JT",
+   "image": "https://i.otto.de/i/otto/8147d1f1-01e5-53f7-8570-9ae426817827?$responsive_ft2$",
+   "price": "319.99",
+   "currency": "EUR",
+   "ratingValue": 1,
+   "reviewCount": 1,
+   "availability": "InStock",
+   "sponsored": false
+  },
+  {
+   "pos": 2,
+   "productId": "CS01LS0JM",
+   "variationId": "S073X0QSXE1U",
+   "articleNumber": "S073X0QS",
+   "origin": "",
+   "brand": "auvisio",
+   "name": "auvisio Soundbar MSX-700.dig 2.1-Soundbase integrierter Subwoofer Bluetooth Soundbar (60 W)",
+   "url": "/p/auvisio-soundbar-msx-700-dig-2-1-soundbase-integrierter-subwoofer-bluetooth-soundbar-60-w-CS01LS0JM/?variationId=S073X0QSXE1U",
+   "image": "https://i.otto.de/i/otto/9ea6e71b-9d4d-552b-8f0f-850468cb62fa?$responsive_ft2$",
+   "price": "114.99",
+   "currency": "EUR",
+   "ratingValue": 4.5,
+   "reviewCount": 3,
+   "availability": "InStock",
+   "sponsored": false
+  },
+  {
+   "pos": 3,
+   "productId": "S032A09R",
+   "variationId": "S032A09RXWC4",
+   "articleNumber": "S032A09R",
+   "origin": "",
+   "brand": "auvisio",
+   "name": "auvisio MP4-Player mit Pedometer, Bluetooth, Radio & Video MP4-Player",
+   "url": "/p/auvisio-mp4-player-mit-pedometer-bluetooth-radio-video-mp4-player-S032A09R/?variationId=S032A09RXWC4",
+   "image": "https://i.otto.de/i/otto/b064d525-b192-4a0e-ab06-338d6a8cd9d4?$responsive_ft2$",
+   "price": "39.95",
+   "currency": "EUR",
+   "ratingValue": null,
+   "reviewCount": 0,
+   "availability": "InStock",
+   "sponsored": false
+  }
+ ]
+}

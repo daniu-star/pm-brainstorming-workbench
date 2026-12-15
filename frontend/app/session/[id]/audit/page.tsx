@@ -593,7 +593,7 @@ function AuditPageContent() {
               }}
               aria-label="刷新审计状态"
               title="刷新审计状态"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[color:var(--v-line)] text-[15px] leading-none text-[color:var(--v-t3)] hover:text-[color:var(--v-t2)]"
+              className="v-btn v-btn-sm v-btn-line h-11 w-11 px-0 leading-none text-[color:var(--v-t3)] hover:text-[color:var(--v-t2)]"
             >
               ↻
             </button>
@@ -634,7 +634,7 @@ function AuditPageContent() {
               ) : null}
               <Link
                 href={`/session/${sessionIdParam ?? ""}`}
-                className="inline-flex min-h-[44px] items-center rounded-lg border border-[color:var(--v-line-strong)] px-3 text-[13px] font-medium text-[color:var(--v-t2)] hover:bg-[rgba(255,255,255,0.04)]"
+                className="v-btn v-btn-sm v-btn-line text-[color:var(--v-t2)]"
               >
                 返回工作台
               </Link>

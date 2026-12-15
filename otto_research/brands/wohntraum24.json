@@ -1,0 +1,33 @@
+{
+ "meta": {
+  "header": "1 Produkte",
+  "tiles": 120,
+  "real": 1,
+  "unique": 1,
+  "brand_value": "wohntraum24",
+  "brand_label": "wohnTRAUM24",
+  "facet_count": "1",
+  "ts": "2026-12-15 16:15:38",
+  "url": "https://www.otto.de/suche/soundbar/?marke=wohntraum24",
+  "http": 200
+ },
+ "items": [
+  {
+   "pos": 1,
+   "productId": "S0DJC0S8",
+   "variationId": "SDBCTQB8A6MT",
+   "articleNumber": "S0DJC0S8",
+   "origin": "",
+   "brand": "wohnTRAUM24",
+   "name": "wohnTRAUM24 für TV Geräte, Soundbar mit Subwoofer für Fernseher 2.1 Soundbar Soundbar 2.1 (Bluetooth/HDMI/AUX/Optisch/USB, 60 W, Fernbedienung und Wandmontage-Kit, Schlankes und Kompaktes Design)",
+   "url": "/p/wohntraum24-fuer-tv-geraete-soundbar-mit-subwoofer-fuer-fernseher-2-1-soundbar-soundbar-2-1-bluetooth-hdmi-aux-optisch-usb-60-w-fernbedienung-und-wandmontage-kit-schlankes-und-kompaktes-design-S0DJC0S8/?variationId=SDBCTQB8A6MT",
+   "image": "https://i.otto.de/i/otto/0f395920-de38-4f7e-a3a3-0462f70e0d3f?$responsive_ft2$",
+   "price": "119.39",
+   "currency": "EUR",
+   "ratingValue": null,
+   "reviewCount": 0,
+   "availability": "InStock",
+   "sponsored": false
+  }
+ ]
+}

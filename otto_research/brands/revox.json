@@ -1,0 +1,50 @@
+{
+ "meta": {
+  "header": "2 Produkte",
+  "tiles": 120,
+  "real": 2,
+  "unique": 2,
+  "brand_value": "revox",
+  "brand_label": "Revox",
+  "facet_count": "2",
+  "ts": "2026-12-15 16:12:34",
+  "url": "https://www.otto.de/suche/soundbar/?marke=revox",
+  "http": 200
+ },
+ "items": [
+  {
+   "pos": 1,
+   "productId": "CS02780T4",
+   "variationId": "S02780T47ROK",
+   "articleNumber": "S02780T4",
+   "origin": "",
+   "brand": "Revox",
+   "name": "STUDIOART S100 Audiobar schwarz Soundbar",
+   "url": "/p/studioart-s100-audiobar-schwarz-soundbar-CS02780T4/?variationId=S02780T47ROK",
+   "image": "https://i.otto.de/i/otto/9d5174df-3d86-57ee-9544-0aceec6b548f?$responsive_ft2$",
+   "price": "975.00",
+   "currency": "EUR",
+   "ratingValue": null,
+   "reviewCount": 0,
+   "availability": "InStock",
+   "sponsored": false
+  },
+  {
+   "pos": 2,
+   "productId": "CS02780ML",
+   "variationId": "S02780MLB7TL",
+   "articleNumber": "S02780ML",
+   "origin": "",
+   "brand": "Revox",
+   "name": "Revox STUDIOART S100 Audiobar weiss Soundbar",
+   "url": "/p/revox-studioart-s100-audiobar-weiss-soundbar-CS02780ML/?variationId=S02780MLB7TL",
+   "image": "https://i.otto.de/i/otto/54d1911a-f7f5-56fe-9f5e-a1b424537826?$responsive_ft2$",
+   "price": "975.00",
+   "currency": "EUR",
+   "ratingValue": 4,
+   "reviewCount": 1,
+   "availability": "InStock",
+   "sponsored": false
+  }
+ ]
+}

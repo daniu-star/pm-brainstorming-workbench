@@ -830,7 +830,8 @@ html::before {
   height: 44px;
   min-width: 44px;
   padding: 0 24px;
-  border-radius: var(--r-md);
+  /* 全站按钮统一 4px：8px 会让操作块显得像卡片，和 2px 的轻量按钮并存又是第三套圆角。 */
+  border-radius: var(--r-sm);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -844,6 +845,7 @@ html::before {
   transition: background var(--m-2) var(--ease-out), color var(--m-2) var(--ease-out),
     box-shadow var(--m-2) var(--ease-out), transform var(--m-2) var(--ease-out);
 }
+.v-btn-sm { padding: 0 14px; font-size: 13px; border-radius: var(--r-sm); }
 .v-btn-solid { background: var(--v-amber-2); color: #1a1206; }
 .v-btn-solid:hover { background: #f2a852; }
 .v-btn-solid:active { transform: translateY(1px); }
