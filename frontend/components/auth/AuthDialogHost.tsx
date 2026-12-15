@@ -86,7 +86,7 @@ export function AuthDialogHost() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="login-dialog-title"
-        className="relative z-10 w-full max-w-[440px] overflow-hidden rounded-[14px] border border-[color:var(--v-line)] bg-[var(--v-card)] px-7 py-7 shadow-[0_40px_120px_rgba(0,0,0,0.55)]"
+        className="relative z-10 w-full max-w-[440px] overflow-hidden rounded-[12px] border border-[color:var(--v-line)] bg-[var(--v-card)] px-7 py-7 shadow-[0_40px_120px_rgba(0,0,0,0.55)]"
       >
         <button
           type="button"

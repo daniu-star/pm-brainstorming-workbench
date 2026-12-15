@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { isGateAllowedPath } from "@/lib/llmConfig";
 import { usePathname, useRouter } from "next/navigation";
 import { BrainIcon } from "@/components/icons";
 import { api, ApiError, errorMessage } from "@/lib/api";
+import { clearBootstrapCache, prefetchLlmConfig, prefetchMe } from "@/lib/bootstrap";
 import { toast } from "@/components/Toast";
 
 // 公开页面：落地页 /、营销页 /product、登录页 /login 无需登录即可访问。
@@ -24,6 +26,8 @@ let authVerified = false;
 
 export function resetAuthVerification() {
   authVerified = false;
+  // 换账号必须丢掉上一个人的模型配置，否则闸门会拿旧结果放行。
+  clearBootstrapCache();
 }
 
 /**
@@ -54,11 +58,17 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
 
     let cancelled = false;
     setAuthorized(false);
+    // 与登录态校验**并行**预取模型配置：闸门挂载时直接复用，首屏少一段串行等待。
+    if (!isGateAllowedPath(pathname)) void prefetchLlmConfig().catch(() => {});
     // 第 42 批：旧实现走无超时的 legacy GET，Space 唤醒时最坏要转 43s；
     // 5s 拿不到结果就先放行（页面自己的请求会再校验），避免冷启动白屏。
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 5_000);
-    api<{ authenticated: boolean }>("/api/auth/me", { signal: controller.signal })
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new DOMException("auth check timed out", "AbortError")), 5_000);
+    });
+    // 复用 bootstrap 的 me 预取：重复调用同一个 Promise，不会打出第二发请求。
+    // 5 秒兜底改为与预取赛跑（预取本身不带 signal，不会因超时被取消，结果会留给后续调用复用）。
+    Promise.race([prefetchMe(), timeout])
       .then(() => {
         authVerified = true;
         if (!cancelled) setAuthorized(true);

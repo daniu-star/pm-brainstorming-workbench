@@ -9,6 +9,7 @@
  * * viewer：只读。
  */
 import { api, apiV2 } from "@/lib/api";
+import { prefetchMe } from "@/lib/bootstrap";
 
 export type SessionShareRole = "viewer" | "editor";
 
@@ -59,9 +60,10 @@ export function withoutSelf(items: SessionShare[], myEmail: string | null): Sess
 /** 当前登录账号（`/api/auth/me`）：会话页据此判断自己是不是所有者。 */
 export async function getCurrentEmail(): Promise<string | null> {
   try {
-    const me = await api<{ authenticated?: boolean; email?: string }>("/api/auth/me");
+    // 复用 bootstrap 的 me 预取，避免会话页为「我是谁」再打一次 /api/auth/me。
+    const me = await prefetchMe();
     const email = (me?.email ?? "").trim().toLowerCase();
-    return email || null;
+    return me?.authenticated ? email || null : null;
   } catch {
     return null;
   }

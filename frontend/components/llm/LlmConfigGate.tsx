@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BrainIcon, ShieldIcon } from "@/components/icons";
-import { gateState, getLlmConfig, isGateAllowedPath, type LlmConfigView } from "@/lib/llmConfig";
+import { gateState, isGateAllowedPath, type LlmConfigView } from "@/lib/llmConfig";
+import { clearBootstrapCache, loadLlmConfig } from "@/lib/bootstrap";
 import { errorMessage, isUnauthenticated } from "@/lib/api";
 
 /**
@@ -26,7 +27,7 @@ export function LlmConfigGate({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (isGateAllowedPath(pathname)) return;
     let cancelled = false;
-    getLlmConfig()
+    loadLlmConfig()
       .then((next) => {
         if (cancelled) return;
         setView(next);
@@ -60,7 +61,8 @@ export function LlmConfigGate({ children }: { children: React.ReactNode }) {
     setFailed(false);
     setUnauthorized(false);
     setView(null);
-    getLlmConfig()
+    clearBootstrapCache();
+    loadLlmConfig()
       .then((next) => {
         setView(next);
         setBypassNotice(null);

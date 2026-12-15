@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { apiUrl } from "@/lib/api";
+import { prefetchMe } from "@/lib/bootstrap";
 
 export interface AuthUser {
   email: string;
@@ -22,13 +22,13 @@ async function load(): Promise<void> {
   if (inflight) return inflight;
   inflight = (async () => {
     try {
-      // 用裸 fetch 而不是 api()：未登录时的 401 是正常状态，不应触发全局登录弹窗。
-      const res = await fetch(apiUrl("/api/auth/me"), { credentials: "include" });
-      if (res.ok) {
-        const data = (await res.json()) as { email?: string };
-        cachedUser = data.email ? { email: data.email } : null;
+      // 走 bootstrap 的 me 预取：AuthGate 已经打过这一发，这里直接复用结果，
+      // 不再单独请求一次 /api/auth/me（跨区约 0.7 秒）。
+      try {
+        const data = await prefetchMe();
+        cachedUser = data.authenticated && data.email ? { email: data.email } : null;
         cachedStatus = cachedUser ? "authed" : "anonymous";
-      } else {
+      } catch {
         cachedUser = null;
         cachedStatus = "anonymous";
       }

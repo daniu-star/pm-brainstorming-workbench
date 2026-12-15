@@ -178,7 +178,7 @@ function InterviewContent() {
         <div className="mx-auto max-w-[620px]">
           <div ref={consentCardRef} data-tilt className="glass glass--text spot-card rounded-[4px] p-8 sm:p-10">
             <div className="mb-6 flex items-center gap-4">
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-[6px] bg-[rgba(224,135,37,0.14)] text-[color:var(--v-amber-lit)]">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-[4px] bg-[rgba(224,135,37,0.14)] text-[color:var(--v-amber-lit)]">
                 <VideoIcon size={20} />
               </span>
               <div>

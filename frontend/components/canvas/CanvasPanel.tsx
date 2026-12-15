@@ -240,7 +240,7 @@ function CanvasNodeCard({ node, root = false }: { node: CanvasNode; root?: boole
             ) : null}
             {unverifiedNumbers.length > 0 ? (
               <span
-                className="text-[13px] leading-none px-1.5 py-0.5 rounded-[3px] border border-[rgba(224,135,37,0.40)] bg-[rgba(224,135,37,0.10)] text-[color:var(--v-amber)]"
+                className="text-[13px] leading-none px-1.5 py-0.5 rounded-[4px] border border-[rgba(224,135,37,0.40)] bg-[rgba(224,135,37,0.10)] text-[color:var(--v-amber)]"
                 title={node.verification_suggestion ?? "来源中找不到这些数字，请补充出处与统计日期"}
               >
                 数字未验证 {unverifiedNumbers.join("、")}
@@ -336,7 +336,7 @@ function CanvasV2({ onCollapse }: { onCollapse?: () => void }) {
             onClick={onCollapse}
             aria-label="收起实时画布，把宽度让给讨论"
             title="收起画布"
-            className="ml-1 hidden min-h-[44px] min-w-[44px] items-center justify-center rounded-[6px] border border-[color:var(--v-line)] text-[color:var(--v-t3)] transition-colors hover:border-[rgba(78,143,168,0.55)] hover:text-[color:var(--v-teal-lit)] md:flex"
+            className="ml-1 hidden min-h-[44px] min-w-[44px] items-center justify-center rounded-[4px] border border-[color:var(--v-line)] text-[color:var(--v-t3)] transition-colors hover:border-[rgba(78,143,168,0.55)] hover:text-[color:var(--v-teal-lit)] md:flex"
           >
             <ArrowRightIcon size={14} className="rotate-180" />
           </button>
@@ -347,7 +347,7 @@ function CanvasV2({ onCollapse }: { onCollapse?: () => void }) {
             onClick={onCollapse}
             aria-label="收起实时画布，把宽度让给讨论"
             title="收起画布"
-            className="ml-1 hidden min-h-[44px] min-w-[44px] items-center justify-center rounded-[6px] border border-[color:var(--v-line)] text-[color:var(--v-t3)] transition-colors hover:border-[rgba(78,143,168,0.55)] hover:text-[color:var(--v-teal-lit)] md:flex"
+            className="ml-1 hidden min-h-[44px] min-w-[44px] items-center justify-center rounded-[4px] border border-[color:var(--v-line)] text-[color:var(--v-t3)] transition-colors hover:border-[rgba(78,143,168,0.55)] hover:text-[color:var(--v-teal-lit)] md:flex"
           >
             <ArrowRightIcon size={14} className="rotate-180" />
           </button>

@@ -184,7 +184,7 @@ export function ChatPanel({ isWorkbenchSide = false }: { isWorkbenchSide?: boole
       {displayError && (
         <div
           role="alert"
-          className="mx-4 mt-2 flex items-center gap-2 rounded-[6px] border border-[rgba(196,87,74,0.22)] bg-[rgba(196,87,74,0.07)] px-3 py-1.5 text-[13px] leading-[1.5] text-[color:var(--v-danger)]"
+          className="mx-4 mt-2 flex items-center gap-2 rounded-[4px] border border-[rgba(196,87,74,0.22)] bg-[rgba(196,87,74,0.07)] px-3 py-1.5 text-[13px] leading-[1.5] text-[color:var(--v-danger)]"
         >
           <span className="min-w-0 flex-1 break-words">{displayError}</span>
           <span className="flex shrink-0 items-center gap-1">
@@ -209,7 +209,7 @@ export function ChatPanel({ isWorkbenchSide = false }: { isWorkbenchSide?: boole
       )}
 
       {lastFailedSend && !isStreaming && (
-        <div className="mx-4 mt-2 flex items-center gap-2 rounded-[6px] border border-[rgba(224,135,37,0.22)] bg-[rgba(224,135,37,0.07)] px-3 py-1.5 text-[13px] leading-[1.5] text-[color:var(--v-amber)]">
+        <div className="mx-4 mt-2 flex items-center gap-2 rounded-[4px] border border-[rgba(224,135,37,0.22)] bg-[rgba(224,135,37,0.07)] px-3 py-1.5 text-[13px] leading-[1.5] text-[color:var(--v-amber)]">
           <span className="truncate">
             发送失败{lastFailedSend.content ? `：${lastFailedSend.content.slice(0, 24)}${lastFailedSend.content.length > 24 ? "…" : ""}` : ""}
           </span>
@@ -234,14 +234,14 @@ export function ChatPanel({ isWorkbenchSide = false }: { isWorkbenchSide?: boole
       {queuedHint && (
         <div
           role="status"
-          className="mx-4 mt-2 rounded-[6px] border border-[color:var(--v-line-soft)] bg-[rgba(255,255,255,0.04)] px-3 py-1.5 text-[13px] leading-[1.5] text-[color:var(--v-t3)] break-words"
+          className="mx-4 mt-2 rounded-[4px] border border-[color:var(--v-line-soft)] bg-[rgba(255,255,255,0.04)] px-3 py-1.5 text-[13px] leading-[1.5] text-[color:var(--v-t3)] break-words"
         >
           {queuedHint}
         </div>
       )}
 
       {showPartialBrainstorm && (
-        <div className="mx-4 mt-2 flex items-center gap-2 rounded-[6px] border border-[rgba(224,135,37,0.22)] bg-[rgba(224,135,37,0.07)] px-3 py-1.5 text-[13px] leading-[1.5] text-[color:var(--v-amber)]">
+        <div className="mx-4 mt-2 flex items-center gap-2 rounded-[4px] border border-[rgba(224,135,37,0.22)] bg-[rgba(224,135,37,0.07)] px-3 py-1.5 text-[13px] leading-[1.5] text-[color:var(--v-amber)]">
           <span className="min-w-0 flex-1 break-words">有专家本轮失败，可重试失败专家补齐</span>
           <span className="flex shrink-0 items-center gap-1">
             <button type="button"
@@ -263,7 +263,7 @@ export function ChatPanel({ isWorkbenchSide = false }: { isWorkbenchSide?: boole
       )}
 
       {showStartDiscussion && (
-        <div className="mx-4 mt-2 flex flex-wrap items-center gap-2 rounded-[6px] border border-[color:var(--v-line-soft)] bg-transparent px-3 py-1.5">
+        <div className="mx-4 mt-2 flex flex-wrap items-center gap-2 rounded-[4px] border border-[color:var(--v-line-soft)] bg-transparent px-3 py-1.5">
           <span className="text-xs text-[color:var(--v-t2)]">简报已就绪，八位专家可以开始讨论了。</span>
           <button type="button"
             onClick={requestDiscussion}

@@ -130,7 +130,7 @@ export function BriefCard() {
   if (!brief) {
     return (
       <div className="shrink-0 px-3 pt-3">
-        <div className="rounded-[6px] bg-[rgba(255,255,255,0.024)] px-3 py-3 text-[15px] text-[color:var(--v-dim)]">
+        <div className="rounded-[4px] bg-[rgba(255,255,255,0.024)] px-3 py-3 text-[15px] text-[color:var(--v-dim)]">
           {sessionLoading ? "正在读取澄清简报…" : "与产品教练聊完，七个字段会自动汇总到这里。"}
         </div>
       </div>
@@ -321,7 +321,7 @@ export function BriefCard() {
         ) : null}
 
         {driftFields.length > 0 ? (
-          <div className="mt-2 flex flex-wrap items-center gap-2 rounded-[6px] bg-[rgba(224,135,37,0.07)] px-2.5 py-1.5">
+          <div className="mt-2 flex flex-wrap items-center gap-2 rounded-[4px] bg-[rgba(224,135,37,0.07)] px-2.5 py-1.5">
             <p className="min-w-0 flex-1 text-[13px] leading-relaxed text-[color:var(--v-amber)]">
               {`${BRIEF_FIELD_DRIFT_NOTICE}待并入：${driftFields
                 .map((field) => BRIEF_FIELD_LABELS[field] ?? field)
@@ -331,7 +331,7 @@ export function BriefCard() {
               type="button"
               onClick={handleConfirmDrift}
               disabled={locked}
-              className="min-h-[44px] rounded-[6px] px-2 text-[13px] font-medium text-[color:var(--v-amber)] hover:bg-[rgba(224,135,37,0.12)] disabled:opacity-60"
+              className="min-h-[44px] rounded-[4px] px-2 text-[13px] font-medium text-[color:var(--v-amber)] hover:bg-[rgba(224,135,37,0.12)] disabled:opacity-60"
             >
               {pendingAction === "确认字段修订" ? "确认中…" : "确认字段修订"}
             </button>
@@ -370,7 +370,7 @@ export function BriefCard() {
               type="button"
               onClick={handleSkip}
               disabled={locked}
-              className="inline-flex min-h-[44px] items-center rounded-[6px] px-3 text-[13px] font-medium text-[color:var(--v-amber)] transition-colors hover:bg-[rgba(224,135,37,0.12)] disabled:opacity-60"
+              className="inline-flex min-h-[44px] items-center rounded-[4px] px-3 text-[13px] font-medium text-[color:var(--v-amber)] transition-colors hover:bg-[rgba(224,135,37,0.12)] disabled:opacity-60"
             >
               {pendingAction === "skip_clarification" ? "跳过中…" : "带假设进入脑暴"}
             </button>
@@ -402,7 +402,7 @@ export function BriefCard() {
               <button
                 type="button"
                 onClick={() => setEditorOpen(false)}
-                className="ml-auto flex size-[44px] items-center justify-center rounded-[6px] text-[15px] text-[color:var(--v-t3)] hover:bg-[rgba(255,255,255,0.05)] hover:text-[color:var(--v-t1)]"
+                className="ml-auto flex size-[44px] items-center justify-center rounded-[4px] text-[15px] text-[color:var(--v-t3)] hover:bg-[rgba(255,255,255,0.05)] hover:text-[color:var(--v-t1)]"
                 aria-label="关闭简报编辑器"
               >
                 ✕
@@ -455,7 +455,7 @@ export function BriefCard() {
                 type="button"
                 onClick={handleRevise}
                 disabled={locked || Object.keys(changedFields).length === 0}
-                className="inline-flex min-h-[44px] items-center rounded-[6px] px-3 text-[13px] font-medium text-[color:var(--v-t2)] transition-colors hover:bg-[rgba(255,255,255,0.05)] disabled:opacity-50"
+                className="inline-flex min-h-[44px] items-center rounded-[4px] px-3 text-[13px] font-medium text-[color:var(--v-t2)] transition-colors hover:bg-[rgba(255,255,255,0.05)] disabled:opacity-50"
               >
                 {pendingAction === "revise_brief" ? "保存中…" : "只保存修订"}
               </button>
@@ -464,7 +464,7 @@ export function BriefCard() {
                   type="button"
                   onClick={handleConfirm}
                   disabled={locked || missingRequired.length > 0}
-                  className="inline-flex min-h-[44px] items-center rounded-[6px] bg-[var(--v-teal)] px-4 text-[13px] font-semibold text-[#04121a] transition-colors hover:bg-[var(--v-teal-lit)] disabled:cursor-not-allowed disabled:bg-[rgba(255,255,255,0.06)] disabled:text-[color:var(--v-dim)]"
+                  className="inline-flex min-h-[44px] items-center rounded-[4px] bg-[var(--v-teal)] px-4 text-[13px] font-semibold text-[#04121a] transition-colors hover:bg-[var(--v-teal-lit)] disabled:cursor-not-allowed disabled:bg-[rgba(255,255,255,0.06)] disabled:text-[color:var(--v-dim)]"
                 >
                   {pendingAction === "confirm_brief" ? "确认中…" : "确认并进入脑暴"}
                 </button>
