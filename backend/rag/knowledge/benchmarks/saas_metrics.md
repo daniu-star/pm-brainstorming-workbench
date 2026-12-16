@@ -1,3 +1,12 @@
+---
+id: saas-metrics
+title: SaaS 关键指标基准
+publisher: 项目内整理（未标注原始来源）
+source_type: aggregate-unsourced
+attribution: 框架/方法摘要，非原文转载
+provenance: unverified
+note: 行业区间来自多方公开材料、无统一来源与统一口径；provenance=unverified，检索默认过滤，只可作背景提示
+---
 # SaaS 关键指标基准
 
 ## 用户获取与激活

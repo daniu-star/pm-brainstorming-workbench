@@ -528,6 +528,55 @@ class ResourceDetailTests(V2ApiTestBase):
         )
         self.assertEqual(missing_version.status_code, 404, missing_version.text)
 
+    def test_public_knowledge_evidence_access_rules(self) -> None:
+        """E4：``session_id=NULL`` 只在「公开类型白名单 + 无用户来源」时可见。"""
+
+        with database.session_scope() as db:
+            public = session_repo.add_evidence(
+                db,
+                None,
+                kind=C.EvidenceKind.methodology,
+                title="双钻模型",
+                excerpt="公开方法论资料",
+            )
+            private_by_kind = session_repo.add_evidence(
+                db,
+                None,
+                kind=C.EvidenceKind.user_statement,
+                title="用户原话",
+                excerpt="用户私有内容",
+            )
+            private_by_owner = session_repo.add_evidence(
+                db,
+                None,
+                kind=C.EvidenceKind.methodology,
+                title="某人上传",
+                excerpt="可追溯到登录用户",
+                created_by=self.email,
+            )
+            public_id = public.id
+            private_ids = (private_by_kind.id, private_by_owner.id)
+
+        fetched = self.get(f"/api/v2/evidence/{public_id}")
+        self.assertEqual(fetched.status_code, 200, fetched.text)
+        self.assertEqual(fetched.json()["kind"], C.EvidenceKind.methodology.value)
+        # 公开知识读取不得暴露用户来源：公开白名单要求 created_by 为空，payload 也只能是 None。
+        self.assertIsNone(fetched.json().get("created_by"))
+
+        for evidence_id in private_ids:
+            hidden = self.get(f"/api/v2/evidence/{evidence_id}")
+            self.assertEqual(hidden.status_code, 404, hidden.text)
+
+        session = self.create_session()
+        session_id = session["id"]
+        nested_public = self.get(f"/api/v2/sessions/{session_id}/evidence/{public_id}")
+        self.assertEqual(nested_public.status_code, 200, nested_public.text)
+        for evidence_id in private_ids:
+            nested_hidden = self.get(
+                f"/api/v2/sessions/{session_id}/evidence/{evidence_id}"
+            )
+            self.assertEqual(nested_hidden.status_code, 404, nested_hidden.text)
+
     def test_sse_disconnect_does_not_cancel_run(self) -> None:
         """客户端断开（CancelledError）只停止订阅，服务器 Run 状态不变。"""
 

@@ -4,7 +4,7 @@
 
 
 /**
- * 闭环工作室（Loop Studio）页面。
+ * 闭环工作台（Loop Studio）页面。
  *
  * 数据来源全部是 store 里缓存的 LoopSnapshot：
  * - 首屏：`loadSession` → `sessionView.current_loop_id` → `hydrateLoopById`；
@@ -616,7 +616,7 @@ function LoopPageContent() {
         ) : null}
 
         <p className="border-t border-[rgba(255,255,255,0.08)] pt-5 text-[13px] text-[color:var(--v-t4)]">
-          闭环工作室 · 五阶段推进 · 每轮产物均标注是否需人工落地
+          闭环工作台 · 五阶段推进 · 每轮产物均标注是否需人工落地
         </p>
       </main>
     </div>

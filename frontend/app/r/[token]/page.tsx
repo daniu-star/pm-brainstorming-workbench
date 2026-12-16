@@ -18,6 +18,7 @@ export default function PublicReportPage() {
   const params = useParams();
   const token = params?.token as string | undefined;
   const [audit, setAudit] = useState<NormalizedAudit | null>(null);
+  const [problemStatement, setProblemStatement] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -48,6 +49,9 @@ export default function PublicReportPage() {
           return;
         }
         setAudit(normalized);
+        setProblemStatement(
+          typeof body?.problem_statement === "string" ? body.problem_statement.trim() : ""
+        );
       })
       .catch((err) => {
         if (!cancelled) setError(err instanceof Error ? err.message : "读取失败，请稍后重试。");
@@ -108,13 +112,33 @@ export default function PublicReportPage() {
             <h1 className="serif mt-4 text-[34px] leading-[1.24]">这份报告打不开</h1>
             <p className="mt-4 max-w-[640px] text-[15px] leading-[1.78] text-[color:var(--v-t2)]">{error}</p>
             <p className="mt-2 max-w-[640px] text-[13px] leading-[1.7] text-[color:var(--v-t4)]">
-              链接 30 天有效；过期或权限变更后，需要会话所有者重新生成。
+              链接 30 天有效；过期或被所有者撤销后，需要会话所有者重新生成。
             </p>
             <Link href="/" className="v-btn v-btn-solid mt-8">去产品首页</Link>
           </div>
         ) : null}
 
-        {audit && finished ? <ReportView audit={audit} readOnly /> : null}
+        {audit && finished ? (
+          <>
+            {problemStatement ? (
+              <section className="mb-10" data-reveal>
+                <p className="mono text-[13px] tracking-[0.14em] text-[color:var(--v-amber)]">审计议题</p>
+                <p className="serif mt-3 text-[24px] leading-[1.42] text-[color:var(--v-t1)]">
+                  {problemStatement}
+                </p>
+              </section>
+            ) : null}
+            <ReportView audit={audit} readOnly />
+            <div className="mt-14 border-t border-[rgba(255,255,255,0.12)] pt-6" data-reveal>
+              <p className="text-[15px] leading-[1.78] text-[color:var(--v-t2)]">
+                想知道自己的产品还缺哪几块证据？写下议题，八席讨论、六维质询，最后带走一份可回看的报告。
+              </p>
+              <Link href="/" className="v-btn v-btn-solid mt-4">
+                打开产品脑暴工作台
+              </Link>
+            </div>
+          </>
+        ) : null}
 
         {audit && !finished ? (
           <div className="border-t border-[rgba(255,255,255,0.14)] pt-8">

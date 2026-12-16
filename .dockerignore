@@ -1,6 +1,8 @@
 # 容器构建上下文裁剪：镜像里只需要 backend/ 与 scripts/container_start.py。
 # 注意 Docker 的 pattern 是对「相对路径全串」做匹配，`*.md` 只命中根目录的 md，
 # 因此 backend/rag/knowledge/**/*.md 不会被误伤（它们是 RAG 语料，必须进镜像）。
+# 第 61 批 E5：Dockerfile 在仓库根、构建上下文也是仓库根，因此生效的是本文件
+# （不是 backend/.dockerignore）；运行期数据、本地库、浏览器 E2E profile 一律不进镜像。
 .git
 .gitignore
 .github
@@ -30,11 +32,22 @@ backend/runner-test-*
 backend/audit-test-*
 backend/probe-*
 backend/chrome-e2e-*.log
+backend/browser-e2e-*
+backend/db
 backend/*.log
 *.env
 .env
 **/.env
 backend/.env
+# 任何位置都不应把 SQLite 库（含备份与 journal）或本地备份打进镜像：
+# 运行期库由启动恢复/建表在 /app/data 下生成，镜像自带旧库会污染用户数据。
+**/*.db
+**/*.sqlite
+**/*.sqlite3
+**/*.db-journal
+**/*.db-wal
+**/*.db-shm
+**/*.bak
 *.md
 start.bat
 stop.bat

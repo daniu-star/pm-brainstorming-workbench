@@ -9,7 +9,7 @@ import { useRef } from "react";
 import { useRevealOnScroll, useSpotlight, useTilt } from "@/lib/interaction";
 
 const POINTS = [
-  ["01", "八个席位不会客气", "产品、设计、美术、服务端、客户端、算法、测试与用户各说各的立场。"],
+  ["01", "八席不会客气", "产品、设计、美术、服务端、客户端、算法、测试与用户各说各的立场。"],
   ["02", "审计官逐题要证据", "六维里每一维都要落到一句可核对的话，缺什么就写缺什么。"],
   ["03", "报告可以带走", "结论、证据与下一步在同一页，公开链接 30 天内只读可见。"],
 ];
@@ -34,8 +34,9 @@ function LoginShell() {
         </div>
       </div>
 
-      <header className="sticky top-0 z-30 border-b border-[rgba(255,255,255,0.10)] bg-[rgba(6,9,13,0.90)] backdrop-blur-xl">
-        <div className="mx-auto flex h-[72px] w-full max-w-[1248px] items-center px-6 lg:px-0">
+      {/* G12：顶栏起线与 Chrome 非 bare 态对齐（z-40 / 底边 0.10 / 底色 0.82 / 72px / max-w 1248）。 */}
+      <header className="sticky top-0 z-40 border-b border-[rgba(255,255,255,0.10)] bg-[rgba(6,9,13,0.82)] backdrop-blur-xl">
+        <div className="mx-auto flex h-[72px] w-full max-w-[1248px] items-center gap-8 px-6 lg:px-0">
           <Link href="/" className="flex min-h-[44px] items-center gap-3" aria-label="返回首页">
             <BrandMark size={20} ink="amber" />
             <span className="text-[15px] font-semibold text-[var(--v-t1)]">产品脑暴工作台</span>
@@ -50,7 +51,7 @@ function LoginShell() {
             PM BRAINSTORM · 决策台
           </p>
           <h1 className="serif mt-6 text-[52px] leading-[1.14] tracking-[-0.01em] text-[var(--v-t1)]">
-            八个人先吵一遍，
+            八席先吵一遍，
             <br />
             再由审计官逐条追问
           </h1>

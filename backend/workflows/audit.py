@@ -115,6 +115,7 @@ from workflows.audit_pure import (  # noqa: F401
     _refs_of,
     build_dimension_states,
     build_fallback_report,
+    end_reason_for_states,
     normalize_assessment,
     plan_next_dimension,
     render_report_message,
@@ -475,7 +476,7 @@ async def _answer(ctx: Any) -> Any:
         warnings.append("执行已收到取消请求，本次不再写入评估或新问题")
         return cs.RunOutcome(status=RunStatus.succeeded, warnings=warnings, session_phase=None)
 
-    if status is not AuditStatus.active:
+    if status not in (AuditStatus.active, AuditStatus.closing):
         warnings.append(f"审计状态为 {status.value}，本次回答不再写入评估或新问题")
         return cs.RunOutcome(status=RunStatus.succeeded, warnings=warnings, session_phase=None)
 
@@ -490,10 +491,17 @@ async def _answer(ctx: Any) -> Any:
     state = _load_state(ctx.db, _session_id(ctx), int(audit.product_version))
     issue_ids = _known_issue_ids(ctx, audit)
 
+    # 结束请求已落库（`end_audit` 控制意图）时，本次评估必须完成并落库，但不得再
+    # 追加下一问、发新消息或自行收尾——收尾由扫描器（reconcile）在 Run 结束后补做。
+    # 这样「用户答题 → 立即点结束」不会丢掉正在评估的这一题（AC-36）。
+    ending = status is AuditStatus.closing or _end_requested(ctx.db, audit_id)
+
     states_before = build_dimension_states(_questions(ctx.db, audit_id))
     preview = _preview_states(states_before, question, assessment=Assessment.supported)
-    closing = should_close(ordinal=ordinal, question_count=int(audit.question_count or 0), states=preview)
-    next_dimension = None if closing else plan_next_dimension(preview)
+    closing = (not ending) and should_close(
+        ordinal=ordinal, question_count=int(audit.question_count or 0), states=preview
+    )
+    next_dimension = None if (ending or closing) else plan_next_dimension(preview)
 
     messages, bundle = _context_messages(
         ctx,
@@ -503,7 +511,7 @@ async def _answer(ctx: Any) -> Any:
             audit,
             question=question,
             ordinal=ordinal,
-            closing=closing,
+            closing=ending or closing,
             next_dimension=next_dimension,
             issue_ids=issue_ids,
         ),
@@ -542,12 +550,28 @@ async def _answer(ctx: Any) -> Any:
         warnings=warnings,
     )
 
+    # 模型调用期间用户可能刚提交了「结束审计」：落库前再确认一次，避免生成
+    # 下一问/报告消息而旧评估又没写（消息与问题行错位）。
+    if not ending:
+        latest_audit = _load_audit(ctx.db, audit_id)
+        if AuditStatus(str(latest_audit.status)) is AuditStatus.closing or _end_requested(
+            ctx.db, audit_id
+        ):
+            ending = True
+            closing = False
+            next_dimension = None
+
     message_id = new_id()
     report: AuditReport | None = None
     report_message = ""
     next_question: dict[str, Any] | None = None
+    content = ""
+    generated_by = "n/a"
 
-    if closing:
+    if ending:
+        # 只落评估：不发消息、不加下一问、不生成报告；收尾交给 reconcile。
+        pass
+    elif closing:
         states_after = _preview_states(states_before, question, assessment=assessment)
         report, generated_by = await _generate_report(
             ctx,
@@ -559,7 +583,6 @@ async def _answer(ctx: Any) -> Any:
         )
         content = render_report_message(report)
     else:
-        generated_by = "n/a"
         content = _next_question_text(
             draft,
             audit=audit,
@@ -576,17 +599,32 @@ async def _answer(ctx: Any) -> Any:
             "message_id": message_id,
         }
 
-    message = cs.OutgoingMessage(
-        content=content,
-        sender_kind=SenderKind.agent,
-        role_code=RoleCode.interviewer,
-        stage=MessageStage.audit,
-        status=MessageStatus.completed,
-        audit_id=audit_id,
-        message_id=message_id,
-    )
-    if closing:
+    message: cs.OutgoingMessage | None = None
+    if content:
+        message = cs.OutgoingMessage(
+            content=content,
+            sender_kind=SenderKind.agent,
+            role_code=RoleCode.interviewer,
+            stage=MessageStage.audit,
+            status=MessageStatus.completed,
+            audit_id=audit_id,
+            message_id=message_id,
+        )
+    if ending:
         event_payload: dict[str, Any] = {
+            "audit_id": audit_id,
+            "status": (
+                AuditStatus.closing.value
+                if status is AuditStatus.closing
+                else AuditStatus.active.value
+            ),
+            "question_count": int(audit.question_count or 0),
+            "assessed_ordinal": ordinal,
+            "assessment": assessment.value,
+            "ending": True,
+        }
+    elif closing:
+        event_payload = {
             "audit_id": audit_id,
             "status": AuditStatus.completed.value,
             "question_count": int(audit.question_count or 0),
@@ -606,11 +644,15 @@ async def _answer(ctx: Any) -> Any:
 
     return cs.RunOutcome(
         status=RunStatus.succeeded,
-        messages=[message],
+        messages=[message] if message is not None else [],
         events=[{"type": EventType.audit_updated.value, "payload": event_payload}],
         warnings=warnings,
         usage=usage or None,
-        session_phase=SessionPhase.audit_completed if closing else SessionPhase.auditing,
+        session_phase=(
+            SessionPhase.audit_completed
+            if closing
+            else (None if ending else SessionPhase.auditing)
+        ),
         brief_status=None,
         apply=_apply_answer(
             ctx=ctx,
@@ -622,8 +664,15 @@ async def _answer(ctx: Any) -> Any:
             next_question=next_question,
             report=report,
             generated_by=generated_by,
+            finalize=not ending,
         ),
     )
+
+
+def _end_requested(db: Any, audit_id: str) -> bool:
+    """审计是否已有未完成的 end_audit 控制意图（用户已请求结束）。"""
+
+    return _audit_repo().pending_end_intent(db, audit_id) is not None
 
 
 def _preview_states(
@@ -636,6 +685,7 @@ def _preview_states(
 
     dimension = str(getattr(question, "dimension", "") or "")
     preview: list[DimensionState] = []
+    current_score = _DIMENSION_PRIORITY.get(assessment, 0)
     for state in states:
         if state.key != dimension:
             preview.append(state)
@@ -644,14 +694,19 @@ def _preview_states(
         if question.id not in asked:
             asked.append(str(question.id))
         answered = list(state.answered_question_ids)
-        if question.id not in answered:
+        if assessment is not Assessment.awaiting_answer and question.id not in answered:
             answered.append(str(question.id))
+        # 与 ``build_dimension_states`` 同一合并规则：评估取信息量更高的一条，
+        # 同分取后问的。旧实现直接覆盖，导致预演出的维度状态与落库后的不一致。
+        chosen = assessment
+        if current_score < _DIMENSION_PRIORITY.get(state.assessment, 0):
+            chosen = state.assessment
         preview.append(
             state.model_copy(
                 update={
                     "asked_question_ids": asked,
                     "answered_question_ids": answered,
-                    "assessment": assessment,
+                    "assessment": chosen,
                 }
             )
         )

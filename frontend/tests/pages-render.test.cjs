@@ -248,9 +248,9 @@ test("闭环页：阶段不满足时渲染门槛说明而不是空白页", () =>
 
   const html = render(React.createElement(LoopPage));
 
-  assert.match(html, /闭环工作室/);
-  assert.match(html, /需要先完成头脑风暴或审计，才能开启闭环工作室/);
-  assert.doesNotMatch(html, /启动闭环工作室/);
+  assert.match(html, /闭环工作台/);
+  assert.match(html, /需要先完成头脑风暴或审计，才能开启闭环工作台/);
+  assert.doesNotMatch(html, /启动闭环工作台/);
 });
 
 test("闭环页：允许开启时渲染启动面板与五阶段说明", () => {
@@ -268,8 +268,8 @@ test("闭环页：允许开启时渲染启动面板与五阶段说明", () => {
 
   const html = render(React.createElement(LoopPage));
 
-  assert.match(html, /闭环工作室/);
-  assert.match(html, /启动闭环工作室/);
+  assert.match(html, /闭环工作台/);
+  assert.match(html, /启动闭环工作台/);
   assert.doesNotMatch(html, /需要先完成头脑风暴或审计/);
 });
 

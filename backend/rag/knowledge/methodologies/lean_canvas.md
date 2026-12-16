@@ -1,3 +1,13 @@
+---
+id: lean-canvas
+title: Lean Canvas
+publisher: O'Reilly Media
+author: Ash Maurya
+source_type: book
+attribution: 框架/方法摘要，非原文转载
+provenance: secondary
+note: 依据 Ash Maurya《Running Lean》(O'Reilly, 2012) 的公开摘要整理；leanstack.com 现已重定向，故不引链接
+---
 # Lean Canvas（精益画布）
 
 ## 概述

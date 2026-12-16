@@ -100,13 +100,17 @@ test("排队未超过阈值时不给提示", () => {
   assert.equal(queuedRunHint({ run_1: queued() }, "s1", { nowMs }), null);
 });
 
-test("排队超过阈值时提示 Worker 可能未启动并给出可执行命令", () => {
+test("排队超过阈值时提示后台处理未启动，且不泄露运维命令", () => {
   const nowMs = Date.parse("2026-11-24T10:01:30Z");
   const value = queuedRunHint({ run_1: queued() }, "s1", { nowMs });
   assert.ok(value);
   assert.match(value, /任务已排队 90 秒/);
-  assert.match(value, /start\.bat/);
-  assert.match(value, /python -m workers\.run_worker/);
+  assert.match(value, /后台处理暂时没有启动/);
+  assert.match(value, /稍后重试/);
+  // G5：面向用户的提示不得出现 start.bat / python -m workers.run_worker 等运维命令
+  assert.doesNotMatch(value, /start\.bat/);
+  assert.doesNotMatch(value, /workers\.run_worker/);
+  assert.doesNotMatch(value, /Worker/);
 });
 
 test("多条排队任务按最早那条计时", () => {

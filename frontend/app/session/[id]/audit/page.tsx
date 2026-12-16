@@ -7,6 +7,7 @@ import { useParams, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useSessionStore } from "@/store/sessionStore";
 import { isApiError } from "@/lib/api";
+import { track } from "@/lib/analytics";
 import type { CommandReceipt, StartAuditRecovery } from "@/lib/contracts.generated";
 import {
   AUDIT_LOAD_ERROR_TEXT,
@@ -193,7 +194,7 @@ function AuditPageContent() {
   const handleStartAudit = useCallback(async () => {
     // UX-D3：会话快照未加载时 start_audit 缺少 expected_product_version 依据，直接拦住并给可见提示
     if (!sessionView) {
-      setActionError("会话状态尚未加载，请点击「重新加载会话」后再试");
+      setActionError("会话状态尚未加载，请先点「重新加载会话」再试。");
       setActionErrorCode(null);
       return;
     }
@@ -244,6 +245,11 @@ function AuditPageContent() {
         );
         setAnsweredQuestionId(question.id);
         setActionNotice("回答已提交");
+        track("audit_answer", {
+          session_id: sessionIdParam ?? "",
+          question_id: question.id,
+          ordinal: answeredCount(audit) + 1,
+        });
         // 不依赖 SSE：主动回读快照，保证问题卡立即前进（断线/延迟时也能用）。
         await hydrateAuditById(audit.id);
       } catch (error) {
@@ -257,7 +263,7 @@ function AuditPageContent() {
         setSubmitting(false);
       }
     },
-    [audit, sendCommand, sessionVersion, hydrateAuditById]
+    [audit, sendCommand, sessionVersion, hydrateAuditById, sessionIdParam]
   );
 
   const handleControl = useCallback(
@@ -319,8 +325,8 @@ function AuditPageContent() {
       try {
         const ok = await retryFailedRun(lastFailedRunId);
         if (!ok) {
-          // store 已把真实错误写进 error/toast；这里不能提示成功（FE-DX-01）
-          setActionError("重试未成功，请查看错误提示后重试。");
+          // store 已把真实错误写进 error/toast；这里不能提示成功（FE-DX-01），也不让用户「看完提示再重试」空转
+          setActionError("任务没有重新排队：这次重试没有生效，具体原因见上方提示。");
           return;
         }
         setActionNotice("已重新排队重试该任务");
@@ -335,7 +341,7 @@ function AuditPageContent() {
       return;
     }
     if (!sessionView) {
-      setActionError("会话状态尚未加载，请点「刷新」后重试。");
+      setActionError("会话状态尚未加载，请点「刷新审计状态」后重试。");
       return;
     }
     try {
@@ -349,7 +355,7 @@ function AuditPageContent() {
         await hydrateAuditById(receipt.audit_id);
         if (recoverRunId) {
           const ok = await retryFailedRun(recoverRunId);
-          if (!ok) setActionError("重试未成功，请查看错误提示后重试。");
+          if (!ok) setActionError("任务没有重新排队：这次重试没有生效，具体原因见上方提示。");
           return;
         }
       } else if (receipt.audit_id) {
@@ -400,7 +406,7 @@ function AuditPageContent() {
     setActionErrorCode(null);
     if (lastFailedRunId) {
       const ok = await retryFailedRun(lastFailedRunId);
-      if (!ok) setActionError("重试生成报告未成功，请查看错误提示后重试。");
+      if (!ok) setActionError("报告没有重新开始生成，具体原因见上方提示。");
       return;
     }
     await handleRetryContinuation();
@@ -415,7 +421,7 @@ function AuditPageContent() {
       lastFailedRunId
     ) {
       void retryFailedRun(lastFailedRunId).then((ok) => {
-        if (!ok) setActionError("重试生成报告未成功，请查看错误提示后重试。");
+        if (!ok) setActionError("报告没有重新开始生成，具体原因见上方提示。");
       });
       return;
     }
@@ -471,7 +477,7 @@ function AuditPageContent() {
     try {
       const ok = await retryFailedRun(lastFailedRunId);
       if (!ok) {
-        setActionError("重试该步骤未成功，请查看错误提示后重试。");
+        setActionError("该步骤没有重新排队，具体原因见上方提示。");
         return;
       }
       setActionNotice("已重新排队重试该步骤");
@@ -578,7 +584,7 @@ function AuditPageContent() {
             href={`/session/${sessionIdParam}/loop`}
             className="inline-flex min-h-11 shrink-0 items-center rounded-[8px] px-4 text-[15px] text-[color:var(--v-t2)] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.20)] hover:bg-[rgba(255,255,255,0.04)]"
           >
-            进入闭环工作室 →
+            进入闭环工作台 →
           </Link>
         ) : null}
         {finished && sessionIdParam ? (

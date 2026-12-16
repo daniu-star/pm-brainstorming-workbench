@@ -187,7 +187,7 @@ export function MessageList() {
             </div>
             <h3 className="text-lg font-medium text-[color:var(--v-t2)] mb-1.5">准备开始脑暴</h3>
             <p className="text-sm text-[color:var(--v-t3)] leading-relaxed">
-              还没有消息。可以先在下方补充想法；简报就绪后，八位角色会按问题自动分配发言人，在这里依次发言
+              还没有消息。可以先在下方补充想法；简报就绪后，八席会按问题自动分配发言人，在这里依次发言
             </p>
             <div className="mt-6 flex items-center justify-center gap-3">
               {ROLES.map((r) => (

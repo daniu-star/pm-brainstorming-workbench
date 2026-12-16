@@ -197,8 +197,12 @@ class RunWorker:
         recovered: list[str] = []
         interrupted: list[str] = []
         expired: list[str] = []
+        controls: list[str] = []
         running = 0
 
+        # 第 1 段：恢复 / 重排 / 过期 / 清理 / 控制意图回执 + 队列计数。
+        # E3：这些维护动作必须先独立提交；领取若和它们同事务，claim 的
+        # SQLITE_BUSY ``db.rollback()`` 会把整轮 reconcile 一起回滚。
         with _database().session_scope() as db:
             now_epoch = int(time.time())
             now_iso = utc_now_iso()
@@ -262,17 +266,25 @@ class RunWorker:
             )
             running = int(run_repo.count_running_runs(db))
 
-            # 本机串行执行：本地活跃数（0 或 1）+ 全局运行数双重门禁。
-            local_active = 0
-            if local_active < C.MAX_RUNNING_RUNS and running < C.MAX_RUNNING_RUNS:
-                run = run_repo.claim_next_run(
-                    db,
-                    worker_id=self.worker_id,
-                    now_epoch=now_epoch,
-                    lease_seconds=C.LEASE_SECONDS,
-                )
-                if run is not None:
-                    claimed = (run.id, int(run.lease_epoch or 0))
+        # 第 2 段：领取单独事务。claim 失败（含仓储层对 locked/busy 的 rollback 重试）
+        # 只影响这一段，已提交的维护/回执不会被拖累（E3）。
+        with _database().session_scope() as db:
+            claim_epoch = int(time.time())
+            running = int(run_repo.count_running_runs(db))
+            if running < C.MAX_RUNNING_RUNS:
+                try:
+                    run = run_repo.claim_next_run(
+                        db,
+                        worker_id=self.worker_id,
+                        now_epoch=claim_epoch,
+                        lease_seconds=C.LEASE_SECONDS,
+                    )
+                except Exception:  # noqa: BLE001 - 单个 claim 失败不能拖累整轮维护
+                    logger.exception("event=worker.claim_failed worker=%s", self.worker_id)
+                    db.rollback()
+                else:
+                    if run is not None:
+                        claimed = (run.id, int(run.lease_epoch or 0))
 
         logger.info(
             "event=worker.tick worker=%s recovered=%d interrupted=%d expired=%d "

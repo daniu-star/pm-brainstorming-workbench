@@ -144,7 +144,10 @@ export function ReportView({
   const supportedCount = countAssessment(["supported"]);
   const gapCount = countAssessment(["gap"]);
   const pendingCount = countAssessment(["awaiting_answer", "needs_clarification"]);
-  const notDiscussedCount = dimensionStates.length - supportedCount - gapCount - pendingCount;
+  const notApplicableCount = countAssessment(["not_applicable"]);
+  // 「未讨论」只算真正没进过题目的维度：not_applicable 是已判定「不适用」，不能混进来。
+  const notDiscussedCount =
+    dimensionStates.length - supportedCount - gapCount - pendingCount - notApplicableCount;
 
   /** 点「数字未验证」里的数字 → 跳到报告正文里出现它的那句话并高亮。
    *  只做前端定位，不改报告内容；找不到时明确说「只在来源消息里」。 */
@@ -225,6 +228,12 @@ export function ReportView({
                 <dt className="mono text-[13px] tracking-[0.10em] text-[var(--v-t4)]">未讨论</dt>
                 <dd className="num mt-2 text-[24px] leading-none text-[color:var(--v-t3)]">{notDiscussedCount}</dd>
               </div>
+              {notApplicableCount > 0 ? (
+                <div>
+                  <dt className="mono text-[13px] tracking-[0.10em] text-[var(--v-t4)]">不适用</dt>
+                  <dd className="num mt-2 text-[24px] leading-none text-[color:var(--v-t3)]">{notApplicableCount}</dd>
+                </div>
+              ) : null}
             </dl>
           </div>
         </section>
@@ -331,16 +340,18 @@ export function ReportView({
                 setEvidenceBusy(false);
                 if (!saved) return;
                 const refreshed = await hydrateAuditById(audit.id);
+                // 只陈述「保存成功 + 已按最新证据重新标注」，不替报告打包票说「数字都有来源了」：
+                // 是否还有未验证数字由刷新后的报告自行展示（数字来源逻辑不在文案层判断）。
                 toast.success(
-                  refreshed && audit.report && audit.report.unverifiedNumbers.length === 0
-                    ? "证据已保存，报告里的数字现在都有来源了"
-                    : "证据已保存，报告标注已按最新证据重算"
+                  refreshed
+                    ? "证据已保存，报告已按最新证据重新核对标注"
+                    : "证据已保存，但报告刷新失败；请刷新审计状态后查看最新标注"
                 );
                 setEvidenceOpen(false);
               }}
             />
           ) : null}
-          <Section title="维度评估" hint={`${supportedCount} 支撑 · ${gapCount} 缺口`}>
+          <Section title="维度评估" hint={`${supportedCount} 支撑 · ${gapCount} 缺口${pendingCount > 0 ? ` · ${pendingCount} 待补` : ""}`}>
             {report.dimensionStates.length === 0 ? (
               <div className="text-sm text-[color:var(--v-t3)]">{NOT_GENERATED}</div>
             ) : (
@@ -524,8 +535,13 @@ export function CurrentQuestionCard({
     appliedTranscriptRef.current = transcript;
   }, [transcript]);
 
+  // 换到另一题才清空；同一题「重新生成这一题」会换 question.id，但用户已经写下的
+  // 回答必须留着——否则一次误操作就把几百字草稿吞掉。
+  const draftSlotRef = useRef<string>("");
   useEffect(() => {
-    setText("");
+    const slot = question ? `${question.ordinal}` : "";
+    setText((current) => (slot && slot === draftSlotRef.current ? current : ""));
+    draftSlotRef.current = slot;
     setError(null);
     setWarning(null);
   }, [audit.id, question?.id]);

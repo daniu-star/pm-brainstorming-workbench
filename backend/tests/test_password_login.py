@@ -157,7 +157,7 @@ class PasswordLoginApiTests(V2ApiTestBase):
         self.assertEqual(response.status_code, 200)
         body = response.json()
         self.assertTrue(body["password"])
-        self.assertEqual(body["password_emails"], ["owner@example.com"])
+        self.assertEqual(body["password_emails"], ["o***@example.com"])
         self.assertTrue(body["email_code"])
         self.assertIn(body["email_delivery"], {"email", "logs", "unavailable"})
 

@@ -730,7 +730,13 @@ html::before {
    ============================================================ */
 
 .serif { font-family: "V Serif", "Songti SC", "SimSun", "Noto Serif SC", serif; }
-.mono { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+.mono {
+  font-family: "IBM Plex Mono", "JetBrains Mono", ui-monospace, SFMono-Regular,
+    Menlo, Consolas, "Liberation Mono", monospace;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  letter-spacing: 0.055em;
+}
 
 /* the room: one photograph, blurred past recognition, never the subject */
 .plate {
@@ -1081,3 +1087,206 @@ html::before {
   z-index: -1;
 }
 .plate-layer { position: fixed; inset: 0; z-index: -2; overflow: hidden; }
+
+/* ============================================================
+   V24 — ROOM LIGHT
+   04-art 的 P0：主光落在画框外、又被每页不透明的 .plate / .plate-scrim 盖死，
+   页面读成「死黑」。这里把光改成「每页版心的一盏台灯」：
+   · 光心用版心坐标（--room-key-x/y），不再依赖底图偶然的亮部；
+   · 压暗层只做「静态的边」，且底部不再压到死黑；
+   · 呼吸动效挪到「光」上（错误方向是让暗部脉动）。
+   ============================================================ */
+
+:root {
+  /* 主光：暖白，落点与半径按页面覆盖（见各页作用域） */
+  --room-key: 255, 214, 170;
+  --room-key-a: 0.11;
+  --room-floor-a: 0.05;
+}
+
+/* 主光层：在底图之上、压暗层之下，光本身呼吸，暗部不动 */
+.plate::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(900px 640px at 64% 30%, rgba(var(--room-key), var(--room-key-a)), transparent 68%),
+    radial-gradient(780px 540px at 84% 44%, rgba(240, 177, 115, 0.06), transparent 70%),
+    radial-gradient(700px 460px at 46% 100%, rgba(240, 177, 115, var(--room-floor-a)), transparent 74%);
+  opacity: 0.8;
+  animation: v23-glow-breathe 26s ease-in-out infinite alternate;
+}
+
+/* 静态的边：左/上给文字让路，底部留一点地面反光，不再一层 .62 拉到底 */
+.plate::after {
+  animation: none;
+  background:
+    linear-gradient(90deg, rgba(4, 6, 9, 0.74) 0%, rgba(4, 6, 9, 0.50) 24%, rgba(4, 6, 9, 0.16) 42%, transparent 60%),
+    linear-gradient(180deg, rgba(4, 6, 9, 0.52) 0%, rgba(4, 6, 9, 0.18) 8%, transparent 25%),
+    linear-gradient(0deg, rgba(4, 6, 9, 0.38) 0%, rgba(4, 6, 9, 0.12) 10%, transparent 28%),
+    radial-gradient(1180px 760px at 88% -12%, rgba(255, 226, 186, 0.18), transparent 62%);
+}
+
+/* 漂移幅度过大（1.02→1.09 会把 3.5px 的糊放大成可辨认的纹理），收到「几乎静止」 */
+@keyframes v23-plate-drift {
+  from { transform: scale(1.02) translate3d(0, 0, 0); }
+  to { transform: scale(1.045) translate3d(-0.6%, -0.4%, 0); }
+}
+
+/* 台灯落点默认常亮（原来只有 hover 才有 --spot-on），卡片才有「被照到」的感觉 */
+.spot-card::after {
+  opacity: var(--spot-on, 0.30);
+}
+
+/* ── 设置四页：唯一的暖光原来打在 2%/8% 的墙外，scrim 又压到 0.88–0.94 ──
+   光位改成工作区（x300–1000 / y250–700），scrim 退回「可透光」的薄纱。 */
+main:has(.plate[data-plate="settings"]) .plate-scrim {
+  background:
+    linear-gradient(270deg, rgba(6, 9, 13, 0.26) 0%, rgba(6, 9, 13, 0.10) 14%, transparent 30%),
+    radial-gradient(1100px 760px at 36% 30%, rgba(var(--room-key), 0.10), transparent 68%),
+    linear-gradient(180deg, rgba(6, 9, 13, 0.70) 0%, rgba(6, 9, 13, 0.66) 42%, rgba(6, 9, 13, 0.74) 100%),
+    linear-gradient(90deg, rgba(6, 9, 13, 0.40) 0%, rgba(6, 9, 13, 0.14) 22%, transparent 40%);
+}
+main:has(.plate[data-plate="settings"]) .plate-scrim::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(980px 680px at 36% 32%, rgba(var(--room-key), 0.09), transparent 68%),
+    radial-gradient(760px 460px at 44% 100%, rgba(240, 177, 115, 0.05), transparent 74%);
+}
+
+/* ── 审计现场：底图最黑的一条在底部，之前还被 contrast(1.26) 再压一次 ── */
+.plate[data-plate="audit"] {
+  background-position: center 25%;
+  filter: blur(3px) saturate(1.16) contrast(1.04) brightness(0.80);
+}
+.plate[data-plate="audit"]::before {
+  opacity: 0.45;
+  animation: none;
+}
+.plate[data-plate="audit"]::after {
+  animation: none;
+  background:
+    linear-gradient(180deg, rgba(4, 6, 9, 0.74) 0%, rgba(4, 6, 9, 0.42) 9%, rgba(4, 6, 9, 0.12) 20%, transparent 30%),
+    linear-gradient(90deg, rgba(4, 6, 9, 0.34) 0%, rgba(4, 6, 9, 0.12) 26%, transparent 52%),
+    radial-gradient(760px 560px at 34% 34%, rgba(var(--room-key), 0.035), transparent 66%),
+    radial-gradient(900px 460px at 50% 102%, rgba(240, 177, 115, 0.015), transparent 72%);
+}
+/* 页面自带的 vignette 在四角压到 .42；在它之上补光，问题卡包围盒才亮得起来 */
+div:has(> .plate[data-plate="audit"])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(1000px 700px at 34% 30%, rgba(var(--room-key), 0.035), transparent 68%),
+    linear-gradient(0deg, rgba(240, 177, 115, 0.015) 0%, rgba(240, 177, 115, 0.005) 12%, transparent 34%),
+    radial-gradient(780px 420px at 50% 102%, rgba(127, 179, 201, 0.03), transparent 72%);
+}
+
+/* ── 报告页：底图被内联的 0.82/0.88 黑层压住，先提亮底图，再在页面上补一盏 ── */
+.plate[data-plate="report"] {
+  filter: blur(3px) saturate(1.14) contrast(1.03) brightness(1.22);
+}
+.plate[data-plate="report"]::after {
+  animation: none;
+  background:
+    linear-gradient(180deg, rgba(4, 6, 9, 0.55) 0%, transparent 18%),
+    radial-gradient(1100px 700px at 46% 24%, rgba(var(--room-key), 0.08), transparent 66%),
+    radial-gradient(900px 500px at 52% 100%, rgba(240, 177, 115, 0.05), transparent 72%);
+}
+div:has(> .plate[data-plate="report"])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(1000px 640px at 46% 26%, rgba(var(--room-key), 0.09), transparent 68%),
+    linear-gradient(0deg, rgba(240, 177, 115, 0.05) 0%, transparent 22%);
+}
+
+/* 纸纹在报告/设置页也铺一层（原来只有 landing/audit 有） */
+main:has(.plate[data-plate="settings"])::before,
+main:has(> div:has(> .plate[data-plate="report"]))::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.10;
+  background-image:
+    radial-gradient(rgba(255, 236, 208, 0.55) 0.5px, transparent 0.5px),
+    radial-gradient(rgba(0, 0, 0, 0.55) 0.5px, transparent 0.5px);
+  background-size: 3px 3px, 4px 4px;
+  background-position: 0 0, 1px 2px;
+}
+
+/* ── 玻璃卡：比房间更亮一格。α 从 .69–.75 退到 .40–.52，加一层卡内暖光与顶边高光。 ── */
+.glass--text {
+  background:
+    radial-gradient(130% 96% at 22% 0%, rgba(255, 228, 192, 0.20), transparent 58%),
+    linear-gradient(180deg, rgba(38, 40, 44, 0.46) 0%, rgba(28, 31, 36, 0.42) 46%, rgba(20, 23, 28, 0.50) 100%);
+  -webkit-backdrop-filter: blur(14px) saturate(1.24) brightness(1.20);
+  backdrop-filter: blur(14px) saturate(1.24) brightness(1.20);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.13),
+    inset 0 1px 0 rgba(255, 240, 216, 0.50),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.30),
+    0 0 0 1px rgba(0, 0, 0, 0.34),
+    0 30px 80px -28px rgba(0, 0, 0, 0.58);
+}
+.glass--text::before {
+  content: "";
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    radial-gradient(120% 78% at 50% 100%, rgba(240, 177, 115, 0.10), transparent 62%),
+    linear-gradient(180deg, rgba(255, 236, 208, 0.10), transparent 34%);
+}
+/* reduced-motion 原来把 backdrop-filter 关掉，玻璃直接变磨砂灰；动画可以停，材质不能停 */
+@media (prefers-reduced-motion: reduce) {
+  .glass--text {
+    -webkit-backdrop-filter: blur(14px) saturate(1.24) brightness(1.20);
+    backdrop-filter: blur(14px) saturate(1.24) brightness(1.20);
+  }
+  .plate::before, .plate, .bokeh i { animation: none !important; }
+}
+
+/* ── 六维刻度：报告/审计共用的轻量图形（6 段刻度条，纯 CSS） ── */
+.dim-rail {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+}
+.dim-seg {
+  width: 22px;
+  height: 6px;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.10);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+.dim-seg[data-state="supported"] { background: rgba(240, 177, 115, 0.95); box-shadow: none; }
+.dim-seg[data-state="gap"] { background: transparent; box-shadow: inset 0 0 0 1px rgba(232, 137, 122, 0.85); }
+.dim-seg[data-state="needs_clarification"] { background: rgba(240, 177, 115, 0.45); }
+.dim-seg[data-state="awaiting_answer"] { background: rgba(240, 177, 115, 0.45); }
+.dim-seg[data-state="not_applicable"] { background: rgba(255, 255, 255, 0.16); }
+.dim-seg[data-state="not_discussed"] { background: rgba(255, 255, 255, 0.08); }
+.dim-seg-sm { width: 14px; height: 4px; }
+
+/* 报告刊头与正文共用同一条起线（1248 版心），错位 184px 的根因是正文单独走了 880 */
+.report-mast { position: relative; }
+.report-folio {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  border-top: 1px solid rgba(240, 177, 115, 0.22);
+  padding-top: 10px;
+}

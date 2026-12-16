@@ -11,6 +11,7 @@ from pydantic import Field, model_validator
 from domain.contracts import (
     AUDIT_DIMENSIONS,
     AUDIT_DIMENSION_LABELS,
+    AUDIT_MIN_ANSWERED_FOR_REPORT,
     AUDIT_QUESTION_HARD_LIMIT,
     AUDIT_QUESTION_TARGET,
     MAX_DISPLAY_TEXT_CHARS,
@@ -199,10 +200,15 @@ def build_dimension_states(rows: Iterable[Any]) -> list[DimensionState]:
             for row in items
             if getattr(row, "id", None)
         ]
+        # 只有「已评估」的回答才算已答：answer_message_id 在提交回答时即写入，
+        # 若随后的评估 Run 被取消/失败，评估仍是 awaiting_answer，此时不能把
+        # 该题算作已答，否则覆盖度与提前结束的 end_reason 都会被抬高。
         answered = [
             str(getattr(row, "id"))
             for row in items
-            if getattr(row, "id", None) and getattr(row, "answer_message_id", None)
+            if getattr(row, "id", None)
+            and getattr(row, "answer_message_id", None)
+            and _assessment_value(getattr(row, "assessment", None)) is not Assessment.awaiting_answer
         ]
 
         chosen: Any = None
@@ -230,10 +236,14 @@ def build_dimension_states(rows: Iterable[Any]) -> list[DimensionState]:
 
 
 def plan_next_dimension(states: Sequence[DimensionState]) -> str | None:
-    """确定性问题计划：先补"从未讨论"的维度，再补"有缺口"的维度。
+    """确定性问题计划：先补"从未讨论"的维度，再对有缺口的维度各追问一次。
 
     维度顺序固定为 :data:`AUDIT_DIMENSIONS`，不依赖模型文本，也不依赖网络
-    到达顺序；返回 ``None`` 表示六个维度都已有结论。
+    到达顺序；返回 ``None`` 表示六个维度都有结论、或缺口维度都已追问过。
+
+    缺口追问上限为「每个维度最多 2 问」：进入第二轮时该维度已问过 1 题，
+    若追问后仍是 gap/needs_clarification，不再继续追问，改由报告如实呈现缺口
+    （否则会在同一维度上无限追问、永远走不到报告）。
     """
 
     by_key = {state.key: state for state in states or []}
@@ -244,7 +254,8 @@ def plan_next_dimension(states: Sequence[DimensionState]) -> str | None:
     for key in AUDIT_DIMENSIONS:
         state = by_key[key]
         if state.assessment in (Assessment.gap, Assessment.needs_clarification):
-            return key
+            if len(state.asked_question_ids) <= 1:
+                return key
     return None
 
 
@@ -253,18 +264,17 @@ def should_close(*, ordinal: int, question_count: int, states: Sequence[Dimensio
 
     规则（确定性）：
     * 第 ``AUDIT_QUESTION_HARD_LIMIT``(12) 问的回答被接收后必须收尾，禁止第 13 问；
-    * 六个维度都已有结论时收尾；
-    * 否则达到目标问题数 ``AUDIT_QUESTION_TARGET``(6) 时收尾。
+    * 六个维度都有结论、或缺口维度都已追问过一次时收尾。
 
-    目标是「六维各至少一问」，因此正常一次审计落在 3–6 问；报告至少需要
-    ``AUDIT_MIN_ANSWERED_FOR_REPORT``(3) 个已答问题才有判定基础。
+    目标仍是「六维各至少一问」：六维都有结论时在 6 问内自然收尾；有缺口的
+    维度允许各追问一次，最多追问到硬上限 12 问。不再按固定目标题数 6 强行截断——
+    那样第 6 题即使判为 gap 也会直接进报告，追问永远不会发生。
+    报告至少需要 ``AUDIT_MIN_ANSWERED_FOR_REPORT``(3) 个已答问题才有判定基础。
     """
 
     if int(ordinal) >= AUDIT_QUESTION_HARD_LIMIT:
         return True
-    if plan_next_dimension(states) is None:
-        return True
-    return int(question_count) >= AUDIT_QUESTION_TARGET
+    return plan_next_dimension(states) is None
 
 
 def normalize_assessment(
@@ -307,13 +317,35 @@ def _dimension_label(key: str) -> str:
 
 
 def _end_reason_of(audit: Any) -> EndReason:
+    """读取审计的结束原因；历史数据里的错误码字符串一律归一为 failed。
+
+    错误码只说明「为什么失败」，不是结束方式；把它当 end_reason 会让报告出现
+    ``end_reason="MODEL_OUTPUT_INVALID"`` 这种非法枚举值，且读侧要靠猜。
+    """
+
     raw = getattr(audit, "end_reason", None)
-    if raw is None:
+    if raw is None or not str(raw).strip():
         return EndReason.completed
     try:
         return EndReason(str(raw))
     except ValueError:
-        return EndReason.completed
+        return EndReason.failed
+
+
+def end_reason_for_states(states: Sequence[DimensionState]) -> EndReason:
+    """按落库时的维度状态判定结束原因（报告收尾用）。
+
+    结束原因 = 「已评估的已答题目数」是否达到成报告门槛（3 题）：
+    不足 3 题是用户主动提前结束（``user_ended``），达到才是正常结束（``completed``）。
+    以落库时的状态为准，避免「结束请求发出时还有 1 题在评估」导致计数少 1。
+    """
+
+    answered = sum(len(state.answered_question_ids) for state in states or [])
+    return (
+        EndReason.completed
+        if answered >= AUDIT_MIN_ANSWERED_FOR_REPORT
+        else EndReason.user_ended
+    )
 
 
 def _experiment_methods(product_state: Any) -> list[str]:
@@ -346,8 +378,12 @@ def build_fallback_report(
         label = _dimension_label(state.key)
         if state.assessment is Assessment.supported:
             supported.append(f"{label}：{state.rationale.strip() or '（未记录具体理由）'}")
-        elif state.assessment in (Assessment.gap, Assessment.needs_clarification):
+        elif state.assessment is Assessment.gap:
             gaps.append(f"{label}：{state.rationale.strip() or '尚未获得充分回答'}")
+        elif state.assessment is Assessment.needs_clarification:
+            gaps.append(f"{label}：{state.rationale.strip() or '回答仍需澄清'}")
+        elif state.assessment is Assessment.awaiting_answer:
+            gaps.append(f"{label}：回答已收到、评估尚未完成")
         elif state.assessment is Assessment.not_discussed:
             gaps.append(f"{label}：本次审计未覆盖")
 
@@ -360,16 +396,26 @@ def build_fallback_report(
 
     question_count = int(getattr(audit, "question_count", 0) or 0)
     question_count = max(0, min(question_count, AUDIT_QUESTION_HARD_LIMIT))
+    total_dims = len(list(states or []))
     supported_count = sum(1 for s in (states or []) if s.assessment is Assessment.supported)
-    gap_count = sum(
-        1
-        for s in (states or [])
-        if s.assessment in (Assessment.gap, Assessment.needs_clarification)
+    gap_count = sum(1 for s in (states or []) if s.assessment is Assessment.gap)
+    clarify_count = sum(
+        1 for s in (states or []) if s.assessment is Assessment.needs_clarification
+    )
+    awaiting_count = sum(
+        1 for s in (states or []) if s.assessment is Assessment.awaiting_answer
     )
     undiscussed = sum(1 for s in (states or []) if s.assessment is Assessment.not_discussed)
+    inapplicable = sum(
+        1 for s in (states or []) if s.assessment is Assessment.not_applicable
+    )
+    extra = f"、{inapplicable} 个不适用" if inapplicable else ""
+    # 六个桶必须恰好覆盖全部维度（合计 = 6）：旧版把 awaiting/not_applicable 漏掉，
+    # 导致「覆盖 6 个维度：1+0+5」这类自相矛盾的计数。
     summary = (
-        f"本轮审计共提出 {question_count} 个问题，覆盖 {len(list(states or []))} 个维度："
-        f"{supported_count} 个已支撑、{gap_count} 个存在缺口或需澄清、{undiscussed} 个未讨论。"
+        f"本轮审计共提出 {question_count} 个问题，覆盖 {total_dims} 个维度："
+        f"{supported_count} 个已支撑、{gap_count} 个有缺口、{clarify_count} 个待澄清、"
+        f"{awaiting_count} 个已答待评估、{undiscussed} 个未讨论{extra}。"
         "本摘要由结构化审计记录生成，未使用模型撰写。"
     )
     return AuditReport(

@@ -26,7 +26,6 @@
 from __future__ import annotations
 
 import logging
-import re
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -41,6 +40,7 @@ from domain.contracts import (
     ProductState,
     RoleCode,
     TaskKind,
+    estimate_text_tokens,
     initial_product_state,
 )
 from domain.errors import AppError, ErrorCode
@@ -115,10 +115,6 @@ VERIFICATION_WEIGHT: dict[str, int] = {
 
 _TRUNCATED = "…（已截断）"
 
-_CJK_RE = re.compile(
-    "[\u3000-\u303f\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]"
-)
-
 _BRIEF_LABELS: tuple[tuple[str, str], ...] = (
     ("target_users", "目标用户"),
     ("usage_scenario", "使用场景"),
@@ -136,12 +132,13 @@ _BRIEF_LABELS: tuple[tuple[str, str], ...] = (
 
 
 def estimate_tokens(text: str) -> int:
-    """粗略估算 token 数：CJK 字符 ≈ 1 token，其余按 ``len/4``；空串 0，非空至少 1。"""
-    if not text:
-        return 0
-    cjk = len(_CJK_RE.findall(text))
-    other = len(text) - cjk
-    return max(1, cjk + other // 4)
+    """保守估算 token 数：CJK 字符 ≈ 1 token，其余按 ``len/4``；空串 0，非空至少 1。
+
+    第 154 批 C4：实现统一收拢到 :func:`domain.contracts.estimate_text_tokens`，
+    与预算闸门（``budget_tracker._estimate_prompt_tokens``）、``LLMClient`` 的缺 usage
+    兜底估算共用同一把尺子；本函数保留为兼容别名（历史导入路径不变）。
+    """
+    return estimate_text_tokens(text)
 
 
 # --------------------------------------------------------------------------- #
@@ -619,16 +616,21 @@ def _apply_budget(
             else list(reversed(section.units))
         )
         picked: list[_Unit] = []
+        skipped = 0
         for unit in units:
             cost = estimate_tokens(unit.text)
             if cost <= remaining:
                 remaining -= cost
                 picked.append(unit)
             else:
-                notes.append(
-                    f"预算不足，未纳入 {section.section.value} 中的 {len(units) - len(picked)} 条内容"
-                )
-                break
+                # 第 154 批 P1：放不下时不再 break 直接放弃后面所有条目（「丢小保大」），
+                # 而是继续尝试后面的 unit——单条超长内容不会连累同段里能装下的小条目；
+                # 一条都装不下时整段记为 omitted。备注里的条数按实际跳过数统计。
+                skipped += 1
+        if skipped:
+            notes.append(
+                f"预算不足，未纳入 {section.section.value} 中的 {skipped} 条内容"
+            )
         if not picked:
             omitted.append(section.section)
             continue

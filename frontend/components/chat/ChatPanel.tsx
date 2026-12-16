@@ -264,7 +264,7 @@ export function ChatPanel({ isWorkbenchSide = false }: { isWorkbenchSide?: boole
 
       {showStartDiscussion && (
         <div className="mx-4 mt-2 flex flex-wrap items-center gap-2 rounded-[4px] border border-[color:var(--v-line-soft)] bg-transparent px-3 py-1.5">
-          <span className="text-xs text-[color:var(--v-t2)]">简报已就绪，八位专家可以开始讨论了。</span>
+          <span className="text-xs text-[color:var(--v-t2)]">简报已就绪，八席可以开始讨论了。</span>
           <button type="button"
             onClick={requestDiscussion}
             disabled={isStreaming || discussionRequested}

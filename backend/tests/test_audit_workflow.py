@@ -442,13 +442,13 @@ class AuditPureFunctionsTests(unittest.TestCase):
         self.assertFalse(
             audit_workflow.should_close(ordinal=3, question_count=3, states=uncovered)
         )
-        self.assertTrue(
+        self.assertFalse(
             audit_workflow.should_close(
                 ordinal=AUDIT_QUESTION_TARGET,
                 question_count=AUDIT_QUESTION_TARGET,
                 states=uncovered,
             ),
-            "达到目标问题数即收尾",
+            "达到目标题数但仍有缺口时应继续追问（每维最多追问一次），不因 6 题就收尾",
         )
         all_settled = [
             DimensionState(key=key, assessment=Assessment.supported)
@@ -456,7 +456,7 @@ class AuditPureFunctionsTests(unittest.TestCase):
         ]
         self.assertTrue(
             audit_workflow.should_close(ordinal=6, question_count=6, states=all_settled),
-            "六个维度都有结论时提前收尾",
+            "六个维度都有结论时在目标题数处收尾",
         )
 
     def test_build_dimension_states_is_ordered_and_prefers_strongest(self) -> None:

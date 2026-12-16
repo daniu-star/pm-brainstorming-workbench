@@ -101,7 +101,24 @@ def _load_list(text: str | None) -> list[Any]:
     except ValueError:  # pragma: no cover - 旧数据损坏时降级为空列表
         logger.warning("审计 JSON 列不是合法数组，已降级为空：%r", text[:80])
         return []
-    return value if isinstance(value, list) else []
+    if isinstance(value, list):
+        return value
+    # 历史数据里 dimension_states_json 曾写成对象（按维度 key 的 map，或包了
+    # states/dimension_states 字段）：直接当空数组会把已有结论整段吞掉，这里
+    # 兼容还原成列表（A6）。
+    if isinstance(value, dict):
+        for key in ("dimension_states", "states", "items"):
+            inner = value.get(key)
+            if isinstance(inner, list):
+                return inner
+        if value and all(isinstance(item, dict) for item in value.values()):
+            restored: list[Any] = []
+            for key, item in value.items():
+                row = dict(item)
+                row.setdefault("dimension", key)
+                restored.append(row)
+            return restored
+    return []
 
 
 def _load_dict(text: str | None) -> dict[str, Any] | None:

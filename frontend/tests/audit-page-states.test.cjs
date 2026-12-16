@@ -228,9 +228,9 @@ test("resolveAuditEntryState：sessionLoaded=false 时 canStart=false（会话�
 });
 
 // ---------------------------------------------------------------------------
-// PROD-07：进度分母恒 18 会误导（六维都有结论即收尾，目标 12 问）
+// PROD-07：进度分母必须与后端硬上限一致（12 问），六维都有结论即收尾
 // ---------------------------------------------------------------------------
-test("auditProgressLabel：显示六维覆盖 k/6，并把 18 标成上限而非目标", () => {
+test("auditProgressLabel：显示六维覆盖 k/6，并把 12 标成上限而非目标", () => {
   const states = [
     { key: "problem_validity", assessment: "supported" },
     { key: "solution_effectiveness", assessment: "supported" },
@@ -242,7 +242,7 @@ test("auditProgressLabel：显示六维覆盖 k/6，并把 18 标成上限而非
   const label = view.auditProgressLabel(6, states);
   assert.ok(label.includes("已回答 6 问"));
   assert.ok(label.includes("六维覆盖 6/6"));
-  assert.ok(label.includes("上限 18 问"));
+  assert.ok(label.includes("上限 12 问"));
   assert.ok(label.includes("即收尾"));
 });
 

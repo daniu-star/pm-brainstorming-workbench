@@ -151,5 +151,109 @@
       "sha256": "15970397e1c3118c",
       "size": "1200x800"
     }
-  ]
+  ],
+  "attribution": "ATTRIBUTION.md",
+  "directories": {
+    "v19": {
+      "manifest": "v19/MANIFEST.json",
+      "usage": "unused（见 ATTRIBUTION.md 第 5 节）"
+    },
+    "v24": {
+      "manifest": "v24/MANIFEST.json",
+      "usage": "in-use（五屏底图）"
+    }
+  },
+  "updated_at": "2026-12-16",
+  "removed": [
+    {
+      "file": "frontend/public/media/v22/plate-audit.webp",
+      "bytes": 187128,
+      "sha256": "853199499ac199ae523843c5421c4bf5868a0798689dd3d0e0d1e97c3b8c4a42",
+      "size": [
+        1400,
+        934
+      ],
+      "reason": "零运行时引用（全仓 grep 无命中，无脚本生成/消费），公开即等于免费分发，H4 移除"
+    },
+    {
+      "file": "frontend/public/media/v22/plate-landing.webp",
+      "bytes": 42682,
+      "sha256": "87af7f6f6ad04190e6722688cfb58ea5e4f53a5800098a6762da23ff9d3a79b8",
+      "size": [
+        1600,
+        1067
+      ],
+      "reason": "零运行时引用（全仓 grep 无命中，无脚本生成/消费），公开即等于免费分发，H4 移除"
+    },
+    {
+      "file": "frontend/public/media/v22/plate-login.webp",
+      "bytes": 70540,
+      "sha256": "b4a6680ab25bdbd0b5a8b908e5bad7a8ecc1ca9d600b85984cbcc84ba6a2d1a3",
+      "size": [
+        1500,
+        1000
+      ],
+      "reason": "零运行时引用（全仓 grep 无命中，无脚本生成/消费），公开即等于免费分发，H4 移除"
+    },
+    {
+      "file": "frontend/public/media/v22/plate-report.webp",
+      "bytes": 190476,
+      "sha256": "dddb541269a3976f2d940ce19e6f1fda80c83eb7e2c63dbf5ef7afbddabf0715",
+      "size": [
+        1200,
+        800
+      ],
+      "reason": "零运行时引用（全仓 grep 无命中，无脚本生成/消费），公开即等于免费分发，H4 移除"
+    },
+    {
+      "file": "frontend/public/media/v22/plate-workbench.webp",
+      "bytes": 103086,
+      "sha256": "374b2f2a6d44013b2ea40cadcf79aa22cbc9def92fe467401429885e55f569b9",
+      "size": [
+        1600,
+        1200
+      ],
+      "reason": "零运行时引用（全仓 grep 无命中，无脚本生成/消费），公开即等于免费分发，H4 移除"
+    },
+    {
+      "file": "frontend/public/media/v24/bg-a.jpg",
+      "bytes": 245128,
+      "sha256": "59210ba15fe914b41e84c305f6a5f0932128f8c9b85e3dad2e506f8079d05c6c",
+      "size": [
+        1920,
+        1280
+      ],
+      "reason": "零运行时引用（全仓 grep 无命中，无脚本生成/消费），公开即等于免费分发，H4 移除"
+    },
+    {
+      "file": "frontend/public/media/v24/bg-b.jpg",
+      "bytes": 262024,
+      "sha256": "44aa643dc40d49ac88c5f6f0c8c6875a2d476c5289c10c8edda8132f848474b7",
+      "size": [
+        1920,
+        1280
+      ],
+      "reason": "零运行时引用（全仓 grep 无命中，无脚本生成/消费），公开即等于免费分发，H4 移除"
+    },
+    {
+      "file": "frontend/public/media/v24/bg-c.jpg",
+      "bytes": 268919,
+      "sha256": "09ca2face5c1e78de744e06b1632eb2226d8abe1c6732a90bf2c5e5a99b3289b",
+      "size": [
+        1920,
+        1440
+      ],
+      "reason": "零运行时引用（全仓 grep 无命中，无脚本生成/消费），公开即等于免费分发，H4 移除"
+    }
+  ],
+  "unused": [
+    "doc-paper-scan.webp",
+    "doc-reading-room.webp",
+    "loop-night-desk.mp4",
+    "plate-night-window.webp",
+    "plate-paper-stack.webp",
+    "plate-proof-desk.webp",
+    "tex-lamp-flare.webp"
+  ],
+  "note": "根目录素材清单。第三方署名集中在 frontend/public/ATTRIBUTION.md；v24 五图清单见 v24/MANIFEST.json；unused 条目保留原因见 ATTRIBUTION.md 第 5 节。"
 }

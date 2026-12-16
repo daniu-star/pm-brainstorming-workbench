@@ -31,17 +31,50 @@ from services.command_cancel import _abort_loop_for_run
 logger = logging.getLogger(__name__)
 
 
-def _set_run_fields(db, run: RunRow, **values: Any) -> None:
-    """直接更新 runs 行（命令服务内部使用；仓储层 release_run 需要租约）。"""
+def _set_run_fields(
+    db,
+    run: RunRow,
+    *,
+    lease: tuple[str, int] | None = None,
+    **values: Any,
+) -> None:
+    """更新 runs 行（命令服务内部使用）。
+
+    ``lease=(worker_id, lease_epoch)`` 时改成**条件更新**：只有仍持有该租约的
+    Worker 才能写终结态（``UPDATE ... WHERE id=? AND lease_owner=? AND
+    lease_epoch=?``）。E2：此前是「读内存 ORM 再写」，租约在读到写之间被接管时
+    旧 Worker 仍会提交结果；条件更新用 rowcount 把这类迟到提交挡在事务内回滚。
+    """
 
     from sqlalchemy import update as sa_update
 
     if values:
-        db.execute(sa_update(RunRow).where(RunRow.id == run.id).values(**values))
+        stmt = sa_update(RunRow).where(RunRow.id == run.id)
+        if lease is not None:
+            owner, epoch = lease
+            stmt = stmt.where(RunRow.lease_owner == owner, RunRow.lease_epoch == epoch)
+        result = db.execute(stmt.values(**values))
+        if lease is not None and int(result.rowcount or 0) != 1:
+            raise AppError(
+                ErrorCode.LEASE_LOST,
+                "执行租约已失效，结果不再提交",
+                details={
+                    "run_id": run.id,
+                    "worker_id": lease[0],
+                    "expected_epoch": lease[1],
+                },
+            )
     db.refresh(run)
 
 
-def _walk_run_status(db, run: RunRow, target: RunStatus, *, now_iso: str) -> None:
+def _walk_run_status(
+    db,
+    run: RunRow,
+    target: RunStatus,
+    *,
+    now_iso: str,
+    lease: tuple[str, int] | None = None,
+) -> None:
     """把 Run 从任意非终结态推到 target，途经合法中间态（queued→running→…）。"""
 
     current = RunStatus(run.status)
@@ -49,11 +82,17 @@ def _walk_run_status(db, run: RunRow, target: RunStatus, *, now_iso: str) -> Non
         return
     if current is RunStatus.queued:
         SM.validate_run_transition(current, RunStatus.running)
-        _set_run_fields(db, run, status=RunStatus.running.value, started_at=run.started_at or now_iso)
+        _set_run_fields(
+            db,
+            run,
+            lease=lease,
+            status=RunStatus.running.value,
+            started_at=run.started_at or now_iso,
+        )
         current = RunStatus.running
     if current is not target:
         SM.validate_run_transition(current, target)
-        _set_run_fields(db, run, status=target.value, finished_at=now_iso)
+        _set_run_fields(db, run, lease=lease, status=target.value, finished_at=now_iso)
 
 
 def _enqueue_follow_up(
@@ -116,12 +155,15 @@ def _commit_outcome(
     """
 
     if lease_required and worker_id is not None:
-        if run.lease_owner != worker_id or int(run.lease_epoch or 0) != int(lease_epoch or 0):
+        lease = (worker_id, int(lease_epoch or 0))
+        if run.lease_owner != worker_id or int(run.lease_epoch or 0) != lease[1]:
             raise AppError(
                 ErrorCode.LEASE_LOST,
                 "执行租约已失效，结果不再提交",
                 details={"run_id": run.id, "worker_id": worker_id},
             )
+    else:
+        lease = None
 
     target = RunStatus(outcome.status)
     if SM.terminal_event_for(target) is None:
@@ -193,7 +235,7 @@ def _commit_outcome(
         )
 
     # 4) Run 终结 + 恰好一个终结事件
-    _walk_run_status(db, run, target, now_iso=now_iso)
+    _walk_run_status(db, run, target, now_iso=now_iso, lease=lease)
     terminal_payload: dict[str, Any] = {"status": target.value}
     if outcome.error_code:
         terminal_payload["error_code"] = outcome.error_code
@@ -217,6 +259,7 @@ def _commit_outcome(
     _set_run_fields(
         db,
         run,
+        lease=lease,
         result_product_version=result_product_version,
         error_code=outcome.error_code,
         error_message=outcome.error_message,

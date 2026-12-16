@@ -113,7 +113,7 @@ test("normalizeAudit 读取 questions 并按 ordinal 排序", () => {
     audit.questions.map((question) => question.id),
     ["q_1", "q_2", "q_3"]
   );
-  assert.equal(audit.questions[0].ordinalText, "第 1 / 18 问");
+  assert.equal(audit.questions[0].ordinalText, "第 1 / 12 问");
   assert.equal(audit.questions[0].dimensionLabel, "问题真实性");
   // question_text 为空 → hasText=false，页面显示「（问题文本未生成）」
   assert.equal(audit.questions[1].hasText, false);
@@ -191,16 +191,16 @@ test("normalizeReport 对非对象返回 null（页面显示报告未生成）",
 });
 
 // ---------------------------------------------------------------------------
-// 3. 进度 `第 N / 18 问`
+// 3. 进度 `第 N / 12 问`
 // ---------------------------------------------------------------------------
-test("questionOrdinalText 输出 `第 N / 18 问`，非法 ordinal 不假装有进度", () => {
-  assert.equal(view.questionOrdinalText(1), "第 1 / 18 问");
-  assert.equal(view.questionOrdinalText(12), "第 12 / 18 问");
+test("questionOrdinalText 输出 `第 N / 12 问`（与后端硬上限一致），非法 ordinal 不假装有进度", () => {
+  assert.equal(view.questionOrdinalText(1), "第 1 / 12 问");
+  assert.equal(view.questionOrdinalText(12), "第 12 / 12 问");
   assert.equal(view.questionOrdinalText(3, 12), "第 3 / 12 问");
-  assert.equal(view.questionOrdinalText(0), "第 — / 18 问");
-  assert.equal(view.questionOrdinalText(-2), "第 — / 18 问");
-  assert.equal(view.questionOrdinalText(Number.NaN), "第 — / 18 问");
-  assert.equal(view.AUDIT_QUESTION_HARD_LIMIT, 18);
+  assert.equal(view.questionOrdinalText(0), "第 — / 12 问");
+  assert.equal(view.questionOrdinalText(-2), "第 — / 12 问");
+  assert.equal(view.questionOrdinalText(Number.NaN), "第 — / 12 问");
+  assert.equal(view.AUDIT_QUESTION_HARD_LIMIT, 12);
 });
 
 // ---------------------------------------------------------------------------

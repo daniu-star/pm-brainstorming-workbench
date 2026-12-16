@@ -32,6 +32,7 @@ from core.llm_client import (
     LLMRequestError,
     LLMUnavailableError,
 )
+from domain.contracts.constants import estimate_text_tokens  # noqa: E402
 
 
 # --------------------------------------------------------------------------- #
@@ -42,8 +43,8 @@ from core.llm_client import (
 class FakeStatusError(Exception):
     """模拟 openai.APIStatusError（有 status_code 即可走映射逻辑）。"""
 
-    def __init__(self, status_code: int) -> None:
-        super().__init__(f"HTTP {status_code}")
+    def __init__(self, status_code: int, message: str | None = None) -> None:
+        super().__init__(message or f"HTTP {status_code}")
         self.status_code = status_code
 
 
@@ -155,6 +156,24 @@ class LLMClientCompleteTests(unittest.TestCase):
         self.assertEqual(call["temperature"], 0.1)
         self.assertNotIn("response_format", call)
 
+    def test_request_timeout_is_capped_by_llm_timeout_seconds(self) -> None:
+        """P1：``LLM_TIMEOUT_SECONDS`` 不再是死配置——单次请求超时取 min(剩余时间, 配置)。"""
+
+        from core.config import settings
+
+        sdk = FakeSDK(make_response("ok"))
+        client = LLMClient(sdk_client=sdk, model="fake-model")
+        _run(
+            client.complete(
+                messages=MESSAGES,
+                max_output_tokens=100,
+                timeout_seconds=240,  # 步骤剩余预算 240s
+                purpose="test.timeout",
+            )
+        )
+        expected = min(240.0, float(settings.llm_timeout_seconds))
+        self.assertEqual(sdk.calls[0]["timeout"], expected)
+
     def test_missing_usage_falls_back_to_estimated(self) -> None:
         sdk = FakeSDK(make_response("abcdef", with_usage=False))
         client = LLMClient(sdk_client=sdk, model="fake-model")
@@ -170,9 +189,10 @@ class LLMClientCompleteTests(unittest.TestCase):
 
         self.assertEqual(result.usage.usage_source, "estimated")
         self.assertTrue(result.estimated_usage)
-        # 保守估算：3 字符 ≈ 1 token
-        self.assertEqual(result.usage.completion_tokens, len("abcdef") // 3)
-        self.assertEqual(result.usage.prompt_tokens, len("请分析这个问题") // 3)
+        # 统一估算口径（C4）：CJK≈1 token/字、其余≈4 字符/token，与预算闸门/上下文预算一致
+        self.assertEqual(result.usage.completion_tokens, estimate_text_tokens("abcdef"))
+        self.assertEqual(result.usage.prompt_tokens, estimate_text_tokens("请分析这个问题"))
+        self.assertGreater(result.usage.prompt_tokens, len("请分析这个问题") // 3)
         self.assertEqual(
             result.usage.total_tokens,
             result.usage.prompt_tokens + result.usage.completion_tokens,
@@ -293,8 +313,14 @@ class LLMInsufficientBalanceTests(unittest.TestCase):
 
 
 class LLMClientJsonTests(unittest.TestCase):
+    #: 只有明确指向 schema / response_format 能力的 400 才允许降级（C5）。
+    SCHEMA_UNSUPPORTED_400 = "response_format type json_schema is not supported"
+
     def test_json_schema_downgrades_to_json_object(self) -> None:
-        sdk = FakeSDK(FakeStatusError(400), make_response('{"answer": 42}'))
+        sdk = FakeSDK(
+            FakeStatusError(400, self.SCHEMA_UNSUPPORTED_400),
+            make_response('{"answer": 42}'),
+        )
         client = LLMClient(sdk_client=sdk, model="fake-model")
 
         parsed, result = _run(
@@ -313,6 +339,88 @@ class LLMClientJsonTests(unittest.TestCase):
         self.assertEqual(sdk.calls[0]["response_format"]["type"], "json_schema")
         self.assertEqual(sdk.calls[1]["response_format"], {"type": "json_object"})
 
+    def test_unrelated_400_is_not_misread_as_schema_unsupported(self) -> None:
+        """非 schema 相关 400（上下文过长/参数错误）必须原样抛出、不降级、不缓存（C5）。"""
+
+        sdk = FakeSDK(
+            FakeStatusError(400, "context length exceeded: maximum context is 8192"),
+            make_response('{"answer": 7}'),
+        )
+        client = LLMClient(sdk_client=sdk, model="fake-model")
+        schema = {"name": "answer", "schema": {"type": "object"}}
+
+        with self.assertRaises(LLMRequestError) as ctx:
+            _run(
+                client.complete_json(
+                    messages=MESSAGES,
+                    max_output_tokens=200,
+                    timeout_seconds=5,
+                    purpose="test.json.bad400",
+                    json_schema=schema,
+                )
+            )
+        self.assertEqual(ctx.exception.status_code, 400)
+        self.assertEqual(len(sdk.calls), 1, "请求错误不得触发降级重试")
+        self.assertIsNone(client._json_schema_supported, "请求错误不得被缓存成能力不支持")
+
+        # 后续调用仍应尝试原生 json_schema（而 json_object），并只计 1 次 attempt。
+        parsed, result = _run(
+            client.complete_json(
+                messages=MESSAGES,
+                max_output_tokens=200,
+                timeout_seconds=5,
+                purpose="test.json.after400",
+                json_schema=schema,
+            )
+        )
+        self.assertEqual(parsed, {"answer": 7})
+        self.assertEqual(result.attempts, 1)
+        self.assertEqual(sdk.calls[1]["response_format"]["type"], "json_schema")
+
+    def test_bare_schema_is_strictified_before_sending(self) -> None:
+        """strict 归一化：object 节点 required 覆盖全部 properties、additionalProperties=false（C5）。"""
+
+        bare = {
+            "type": "object",
+            "properties": {
+                "display_text": {"type": "string"},
+                "claims": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "local_id": {"type": "string"},
+                            "text": {"type": "string"},
+                        },
+                        "required": ["local_id"],
+                    },
+                },
+            },
+            "required": ["display_text"],
+        }
+        sdk = FakeSDK(make_response('{"display_text": "ok", "claims": []}'))
+        client = LLMClient(sdk_client=sdk, model="fake-model")
+        _run(
+            client.complete_json(
+                messages=MESSAGES,
+                max_output_tokens=200,
+                timeout_seconds=5,
+                purpose="test.strict",
+                json_schema=bare,
+            )
+        )
+
+        sent = sdk.calls[0]["response_format"]["json_schema"]
+        self.assertTrue(sent["strict"])
+        self.assertEqual(sent["schema"]["required"], ["display_text", "claims"])
+        self.assertIs(sent["schema"]["additionalProperties"], False)
+        item = sent["schema"]["properties"]["claims"]["items"]
+        self.assertEqual(item["required"], ["local_id", "text"])
+        self.assertIs(item["additionalProperties"], False)
+        # 不修改调用方传入的原始 schema
+        self.assertEqual(bare["required"], ["display_text"])
+        self.assertNotIn("additionalProperties", bare)
+
     def test_json_schema_downgrade_is_cached_per_client(self) -> None:
         """同一 client 已知供应商拒绝 json_schema 后，第二次直接 json_object。
 
@@ -321,7 +429,7 @@ class LLMClientJsonTests(unittest.TestCase):
         """
 
         sdk = FakeSDK(
-            FakeStatusError(400),
+            FakeStatusError(400, self.SCHEMA_UNSUPPORTED_400),
             make_response('{"answer": 1}'),
             make_response('{"answer": 2}'),
         )

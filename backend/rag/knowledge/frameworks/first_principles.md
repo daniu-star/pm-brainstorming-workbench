@@ -1,3 +1,14 @@
+---
+id: first-principles
+title: 第一性原理
+publisher: Wikipedia
+author: Aristotle / Elon Musk
+source_type: encyclopedia
+source_url: https://en.wikipedia.org/wiki/First_principle
+attribution: 框架/方法摘要，非原文转载
+provenance: secondary
+note: 概念溯源条目；Aristotle 与 Musk 的论述属公开材料的二次整理
+---
 # 第一性原理（First Principles Thinking）
 
 ## 定义

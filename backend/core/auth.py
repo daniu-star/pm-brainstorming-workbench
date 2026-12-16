@@ -134,6 +134,16 @@ def _gc_send_times(now: float) -> None:
 # --------------------------------------------------------------------------- #
 
 
+def _seconds_until_window_end(epoch: int, window_seconds: int) -> int:
+    """限流窗口按整点对齐（见 ``auth_repo.hit_rate_limit``），返回距离窗口结束的秒数。
+
+    拒绝文案必须带真实数字：前端靠 ``re.search(r"\\d+", ...)`` 取倒计时秒数，
+    文案里没有数字就会回退成 60 秒，而真实封锁是按整小时算的——用户会连点十几次。
+    """
+
+    return max(1, int(window_seconds) - int(epoch) % int(window_seconds))
+
+
 def check_send_rate_limit(ip: str, email: str | None = None) -> None:
     """发送验证码前的限流：每 IP 10 次/小时 + 每邮箱 5 次/小时 + 全局 30 次/分钟（B035）。
 
@@ -157,7 +167,9 @@ def check_send_rate_limit(ip: str, email: str | None = None) -> None:
                 now_epoch=now,
             )
             if not allowed_ip:
-                raise AuthRateLimitError("发送过于频繁，请一小时后再试")
+                raise AuthRateLimitError(
+                    f"发送过于频繁，请 {_seconds_until_window_end(now, IP_SEND_WINDOW_SECONDS)} 秒后再试"
+                )
             email_key = (email or "").strip().lower()
             if email_key:
                 allowed_email = auth_repo.hit_rate_limit(
@@ -169,7 +181,9 @@ def check_send_rate_limit(ip: str, email: str | None = None) -> None:
                     now_epoch=now,
                 )
                 if not allowed_email:
-                    raise AuthRateLimitError("该邮箱发送过于频繁，请一小时后再试")
+                    raise AuthRateLimitError(
+                        f"该邮箱发送过于频繁，请 {_seconds_until_window_end(now, IP_SEND_WINDOW_SECONDS)} 秒后再试"
+                    )
             allowed_global = auth_repo.hit_rate_limit(
                 db,
                 scope="auth_send_global",
@@ -179,7 +193,9 @@ def check_send_rate_limit(ip: str, email: str | None = None) -> None:
                 now_epoch=now,
             )
             if not allowed_global:
-                raise AuthRateLimitError("当前发送请求过多，请稍后再试")
+                raise AuthRateLimitError(
+                    f"当前发送请求过多，请 {_seconds_until_window_end(now, GLOBAL_SEND_WINDOW_SECONDS)} 秒后再试"
+                )
     except AuthRateLimitError:
         raise
     except Exception:  # noqa: BLE001 - 数据库故障时降级放行，但必须留痕
@@ -330,7 +346,9 @@ def check_password_rate_limit(ip: str) -> None:
                 now_epoch=now,
             )
             if not allowed_ip:
-                raise AuthRateLimitError("密码尝试过于频繁，请 3600 秒后再试")
+                raise AuthRateLimitError(
+                    f"密码尝试过于频繁，请 {_seconds_until_window_end(now, IP_SEND_WINDOW_SECONDS)} 秒后再试"
+                )
             allowed_global = auth_repo.hit_rate_limit(
                 db,
                 scope="auth_password_global",
@@ -340,7 +358,9 @@ def check_password_rate_limit(ip: str) -> None:
                 now_epoch=now,
             )
             if not allowed_global:
-                raise AuthRateLimitError("当前登录请求过多，请稍后再试")
+                raise AuthRateLimitError(
+                    f"当前登录请求过多，请 {_seconds_until_window_end(now, GLOBAL_SEND_WINDOW_SECONDS)} 秒后再试"
+                )
     except AuthRateLimitError:
         raise
     except Exception:  # noqa: BLE001 - 限流存储故障时降级放行，但必须留痕

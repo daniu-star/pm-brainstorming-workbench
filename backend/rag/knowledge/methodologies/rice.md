@@ -1,3 +1,14 @@
+---
+id: rice
+title: RICE 优先级排序
+publisher: Intercom
+author: Intercom Sean McBride
+source_type: blog-article
+source_url: https://www.intercom.com/blog/rice-simple-prioritization-for-product-managers/
+attribution: 框架/方法摘要，非原文转载
+provenance: secondary
+note: RICE 由 Intercom 产品经理 Sean McBride 提出，此为官方博客说明
+---
 # RICE 优先级框架
 
 ## 概述

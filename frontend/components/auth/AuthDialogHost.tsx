@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { LoginForm } from "@/components/auth/LoginForm";
 import { useAuth } from "@/lib/useAuth";
 
@@ -15,6 +16,7 @@ interface AuthRequiredDetail {
  */
 export function AuthDialogHost() {
   const { refresh } = useAuth();
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState<string | null>(null);
   const [next, setNext] = useState<string>("/");
@@ -25,6 +27,12 @@ export function AuthDialogHost() {
     setOpen(false);
     previousFocus.current?.focus?.();
   }, []);
+
+  // 受保护页收到 401 时 AuthGate 会跳回 /login 并带上 next；
+  // 路由一变就收起弹窗，避免登录页上又叠一层登录框（评审 D3：回登录页/重验要二选一，不能叠加）。
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     const onAuthRequired = (event: Event) => {

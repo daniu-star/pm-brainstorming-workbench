@@ -78,7 +78,8 @@ export function displayChatError(
  * 背景：命令先落库再等 Worker 领取（ADR-04）。Worker 没起来时命令只会一直排队，
  * 用户看到的是「点了没反应」，直到 QUEUE_TIMEOUT（10 分钟）才失败——这段时间
  * 没有任何提示。这里按 ``run.queued`` 事件的 createdAt 计时，超过阈值就明确
- * 告诉用户「大概率是 Worker 没启动」，并给出可执行的命令。
+ * 告诉用户「任务还在排队、后台处理暂时没有启动」，并给出面向用户的动作
+ * （稍后重试 / 联系管理员）；只给面向用户的信息，不暴露任何内部部署与运维细节（G5）。
  */
 export function queuedRunHint(
   runs: Record<string, ChatRunFailure | undefined>,
@@ -98,5 +99,5 @@ export function queuedRunHint(
   if (!Number.isFinite(earliest)) return null;
   const waitedSeconds = Math.max(0, Math.round((nowMs - earliest) / 1000));
   if (waitedSeconds < thresholdSeconds) return null;
-  return `任务已排队 ${waitedSeconds} 秒，Worker 可能未启动：请运行 start.bat，或在 backend 目录执行 python -m workers.run_worker`;
+  return `任务已排队 ${waitedSeconds} 秒，后台处理暂时没有启动：请稍后重试，或联系管理员检查服务状态。`;
 }

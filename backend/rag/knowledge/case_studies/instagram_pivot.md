@@ -1,3 +1,13 @@
+---
+id: instagram-pivot
+title: Instagram 转向移动端的取舍
+publisher: Wikipedia / 公开报道
+source_type: encyclopedia+press
+source_url: https://en.wikipedia.org/wiki/Instagram
+attribution: 框架/方法摘要，非原文转载
+provenance: secondary
+note: 依据公开报道与公司史条目整理，数字与时间线以原始报道为准
+---
 # Instagram Pivot: 从 Burbn 到 Instagram
 
 ## 背景

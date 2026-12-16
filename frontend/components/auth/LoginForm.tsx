@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { ArrowRightIcon, BrainIcon, ShieldIcon } from "@/components/icons";
 import { api, ApiError } from "@/lib/api";
 import { markAuthVerified } from "@/components/auth/AuthGate";
+import { invalidateAuth } from "@/lib/useAuth";
+import { track } from "@/lib/analytics";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const COOLDOWN_KEY = "pm_cooldown_until";
@@ -124,11 +126,15 @@ export function LoginForm({ next, onSuccess, compact = false }: LoginFormProps) 
     // 登录已经成功，先让 AuthGate 知道「已校验」；否则目标页会再打一次
     // /api/auth/me（线上跨区约 0.7 秒），用户看到的是「登录成功但页面还在转」。
     markAuthVerified();
+    // F1 埋点：无密码注册即登录，「注册成功」统一记为 auth_success；只记方式与入口形态，不记邮箱。
+    track("auth_success", { method: mode, entry: compact ? "modal" : "page" });
     if (onSuccess) {
       onSuccess();
       return;
     }
-    // 只 replace 不 refresh：目标页此前从未渲染，refresh 只会多一次 RSC 往返。
+    // 整页 /login 没有 AuthDialogHost 帮忙刷新：不丢掉 useAuth 的旧缓存，
+    // 回到落地页时仍是「匿名」，1.6 秒后又会弹一次登录框（实测复现）。
+    invalidateAuth();
     router.replace(safeNext(next));
   };
 
@@ -452,7 +458,13 @@ export function LoginForm({ next, onSuccess, compact = false }: LoginFormProps) 
 
         {compact && (
           <p className="mt-5 text-center text-xs text-[color:var(--v-t3)]">
-            也可以<Link href="/login" className="mx-1 underline underline-offset-2 hover:text-[color:var(--v-t2)]">打开完整登录页</Link>
+            也可以
+            <Link
+              href={next ? `/login?next=${encodeURIComponent(safeNext(next))}` : "/login"}
+              className="mx-1 underline underline-offset-2 hover:text-[color:var(--v-t2)]"
+            >
+              打开完整登录页
+            </Link>
           </p>
         )}
       </form>

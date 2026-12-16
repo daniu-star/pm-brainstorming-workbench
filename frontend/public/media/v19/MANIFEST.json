@@ -13,7 +13,8 @@
       "title": "File:EOS RF 50 F12. bokeh distant lights (31351925867).jpg",
       "author": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/people/34785245@N07\">i see world in lines</a>",
       "license": "CC BY-SA 2.0",
-      "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/EOS_RF_50_F12._bokeh_distant_lights_%2831351925867%29.jpg/1920px-EOS_RF_50_F12._bokeh_distant_lights_%2831351925867%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/EOS_RF_50_F12._bokeh_distant_lights_%2831351925867%29.jpg/1920px-EOS_RF_50_F12._bokeh_distant_lights_%2831351925867%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "usage": "unused"
     },
     {
       "id": "forest-light",
@@ -28,7 +29,8 @@
       "title": "File:Dülmen, Umland -- 2014 -- 7056.jpg",
       "author": "<bdi><a href=\"https://www.wikidata.org/wiki/Q34788025\" class=\"extiw\" title=\"d:Q34788025\"><span title=\"German photographe",
       "license": "CC BY-SA 4.0",
-      "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/D%C3%BClmen%2C_Umland_--_2014_--_7056.jpg/1920px-D%C3%BClmen%2C_Umland_--_2014_--_7056.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/D%C3%BClmen%2C_Umland_--_2014_--_7056.jpg/1920px-D%C3%BClmen%2C_Umland_--_2014_--_7056.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "usage": "unused"
     },
     {
       "id": "glass-facade",
@@ -43,7 +45,8 @@
       "title": "File:Curved modern apartment building with glass stairwell tower.jpg",
       "author": "<a href=\"//commons.wikimedia.org/wiki/User:Wiki.cullin\" title=\"User:Wiki.cullin\">Wiki.cullin</a>",
       "license": "CC0",
-      "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Curved_modern_apartment_building_with_glass_stairwell_tower.jpg/1920px-Curved_modern_apartment_building_with_glass_stairwell_tower.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Curved_modern_apartment_building_with_glass_stairwell_tower.jpg/1920px-Curved_modern_apartment_building_with_glass_stairwell_tower.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "usage": "unused"
     },
     {
       "id": "glow-amber",
@@ -54,7 +57,8 @@
         1600,
         1000
       ],
-      "sha256": "cf30f7610de9cdda"
+      "sha256": "cf30f7610de9cdda",
+      "usage": "unused"
     },
     {
       "id": "glow-mint",
@@ -65,7 +69,8 @@
         1600,
         1000
       ],
-      "sha256": "c829f027622590c4"
+      "sha256": "c829f027622590c4",
+      "usage": "unused"
     },
     {
       "id": "glow-teal",
@@ -76,7 +81,8 @@
         1600,
         1000
       ],
-      "sha256": "02dd13e4e8cb056a"
+      "sha256": "02dd13e4e8cb056a",
+      "usage": "unused"
     },
     {
       "id": "glow-violet",
@@ -87,7 +93,8 @@
         1600,
         1000
       ],
-      "sha256": "bd3158712412a6e5"
+      "sha256": "bd3158712412a6e5",
+      "usage": "unused"
     },
     {
       "id": "poster-glass-tower",
@@ -100,7 +107,8 @@
       "kind": "poster",
       "origin": "seedream-5.5",
       "model": "",
-      "prompt": "Cinematic architectural photograph, a curved frosted glass tower at dusk, warm interior lights glowing through diffused glass, deep teal sky behind, thin film grain, shallow depth of field, 35mm, no text, no people, no logos"
+      "prompt": "Cinematic architectural photograph, a curved frosted glass tower at dusk, warm interior lights glowing through diffused glass, deep teal sky behind, thin film grain, shallow depth of field, 35mm, no text, no people, no logos",
+      "usage": "unused"
     },
     {
       "id": "poster-liquid",
@@ -113,7 +121,8 @@
       "kind": "poster",
       "origin": "seedream-5.5",
       "model": "",
-      "prompt": "Macro photograph of clear liquid ripples lit from one side, amber and cyan light refracting through water onto a dark surface, fine bubbles, 85mm macro, no text, no people"
+      "prompt": "Macro photograph of clear liquid ripples lit from one side, amber and cyan light refracting through water onto a dark surface, fine bubbles, 85mm macro, no text, no people",
+      "usage": "unused"
     },
     {
       "id": "poster-night-window",
@@ -126,7 +135,8 @@
       "kind": "poster",
       "origin": "seedream-5.5",
       "model": "",
-      "prompt": "Rain droplets on a dark window at night, city bokeh beyond the glass, warm amber reflections, deep focus falloff, 50mm, no text, no people"
+      "prompt": "Rain droplets on a dark window at night, city bokeh beyond the glass, warm amber reflections, deep focus falloff, 50mm, no text, no people",
+      "usage": "unused"
     },
     {
       "id": "poster-veil",
@@ -139,7 +149,8 @@
       "kind": "poster",
       "origin": "seedream-5.5",
       "model": "",
-      "prompt": "Abstract photograph of translucent silk curtains backlit by warm afternoon sun, soft light shafts, suspended dust particles, muted sand and slate palette, no text, no people"
+      "prompt": "Abstract photograph of translucent silk curtains backlit by warm afternoon sun, soft light shafts, suspended dust particles, muted sand and slate palette, no text, no people",
+      "usage": "unused"
     },
     {
       "id": "silk-flow",
@@ -154,7 +165,8 @@
       "title": "File:Kosode (garment with small wrist openings), view 4, Edo period, 19th century, stream, flowing plant, house and insect cage design on purple and light green tussah silk crepe ground - Tokyo National Museum - DSC06004.JPG",
       "author": "<a href=\"//commons.wikimedia.org/wiki/User:Daderot\" title=\"User:Daderot\">Daderot</a>",
       "license": "CC0",
-      "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Kosode_%28garment_with_small_wrist_openings%29%2C_view_4%2C_Edo_period%2C_19th_century%2C_stream%2C_flowing_plant%2C_house_and_insect_cage_design_on_purple_and_light_green_tussah_silk_crepe_ground_-_Tokyo_National_Museum_-_DSC06004.JPG/1920px-thumbnail.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Kosode_%28garment_with_small_wrist_openings%29%2C_view_4%2C_Edo_period%2C_19th_century%2C_stream%2C_flowing_plant%2C_house_and_insect_cage_design_on_purple_and_light_green_tussah_silk_crepe_ground_-_Tokyo_National_Museum_-_DSC06004.JPG/1920px-thumbnail.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "usage": "unused"
     },
     {
       "id": "wet-asphalt",
@@ -169,7 +181,9 @@
       "title": "File:Reflection of the Roanoke Star on wet asphalt (02).png",
       "author": "SchuminWeb",
       "license": "CC BY-SA 2.0",
-      "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Reflection_of_the_Roanoke_Star_on_wet_asphalt_%2802%29.png/1920px-Reflection_of_the_Roanoke_Star_on_wet_asphalt_%2802%29.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Reflection_of_the_Roanoke_Star_on_wet_asphalt_%2802%29.png/1920px-Reflection_of_the_Roanoke_Star_on_wet_asphalt_%2802%29.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "usage": "unused"
     }
-  ]
+  ],
+  "usage_note": "本目录 13 图当前零运行时引用（H4 实测），保留为素材流水线输入；若启用，先补 frontend/public/ATTRIBUTION.md 的署名。"
 }

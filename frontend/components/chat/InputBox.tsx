@@ -167,6 +167,9 @@ export function InputBox() {
             }
             className="w-full bg-[rgba(255,236,214,0.04)] border border-[color:rgba(255,232,206,0.14)] rounded-[8px] px-4 py-2.5 text-sm text-[color:var(--v-t2)] placeholder-[rgba(154,166,178,1)] resize-none focus:outline-none focus:border-[rgba(240,177,115,0.55)] focus:ring-2 focus:ring-[rgba(240,177,115,0.22)] transition-all"
             onKeyDown={(e) => {
+              // 中文输入法选词时也会触发 Enter（keyCode 229）：不能当成发送，
+              // 否则「回」字还没选完就把半句话发出去了。
+              if (e.nativeEvent.isComposing || e.keyCode === 229) return;
               if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();
                 handleSend();

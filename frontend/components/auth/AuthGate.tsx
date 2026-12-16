@@ -5,7 +5,9 @@ import { isGateAllowedPath } from "@/lib/llmConfig";
 import { usePathname, useRouter } from "next/navigation";
 import { BrainIcon } from "@/components/icons";
 import { api, ApiError, errorMessage } from "@/lib/api";
+import { trackReportView } from "@/lib/analytics";
 import { clearBootstrapCache, prefetchLlmConfig, prefetchMe } from "@/lib/bootstrap";
+import { authStatusNow, markAuthExpired } from "@/lib/useAuth";
 import { toast } from "@/components/Toast";
 
 // 公开页面：落地页 /、营销页 /product、登录页 /login 无需登录即可访问。
@@ -46,6 +48,32 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
   const [authorized, setAuthorized] = useState(isPublicPath(pathname) || authVerified);
 
   useEffect(() => {
+    // 任何请求收到 401 都会派发 `pm:auth-required`（apiTransport）。
+    // 旧实现没有监听：受保护页面继续拿旧状态渲染，模型配置缓存也留在旧账号上（评审 D1–D3）。
+    // 这里统一失效缓存：公开页交给 AuthDialogHost 弹登录框，受保护页回到登录页并带上回跳地址。
+    const onAuthRequired = () => {
+      authVerified = false;
+      markAuthExpired();
+      if (isPublicPath(pathname)) return;
+      setAuthorized(false);
+      const next = encodeURIComponent(pathname || "/");
+      router.replace(`/login?next=${next}`);
+    };
+    window.addEventListener("pm:auth-required", onAuthRequired);
+    return () => window.removeEventListener("pm:auth-required", onAuthRequired);
+  }, [pathname, router]);
+
+  useEffect(() => {
+    // 弹窗/整页登录成功后，AuthDialogHost 会派发 `pm:auth-resolved`；
+    // 此时登录态已刷新为 authed，直接把会话标记为已校验，避免下一次进入受保护页再等一次 /api/auth/me。
+    const onAuthResolved = () => {
+      if (authStatusNow() === "authed") authVerified = true;
+    };
+    window.addEventListener("pm:auth-resolved", onAuthResolved);
+    return () => window.removeEventListener("pm:auth-resolved", onAuthResolved);
+  }, []);
+
+  useEffect(() => {
     if (isPublicPath(pathname)) {
       setAuthorized(true);
       return;
@@ -78,6 +106,8 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
         const status = err instanceof ApiError ? err.status : 0;
         if (status === 401) {
           authVerified = false;
+          // 401 已确认失效：清掉登录态与模型配置缓存，避免下一个账号复用旧结果（D3）。
+          markAuthExpired();
           toast.error("登录已过期，请重新登录");
           const next = encodeURIComponent(pathname || "/");
           router.replace(`/login?next=${next}`);
@@ -98,6 +128,25 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
       cancelled = true;
     };
   }, [pathname, router]);
+
+  // F1 报告查看埋点：报告页 `/session/[id]/report` 与公开分享页 `/r/[token]` 都由 AuthGate 包着，
+  // 统一在这里按路由打点；等 `authorized` 为真再记，避免未登录被拦到登录页也算一次查看。
+  useEffect(() => {
+    if (!authorized || !pathname) return;
+    if (pathname.startsWith("/r/")) {
+      trackReportView("public");
+      return;
+    }
+    const match = /^\/session\/([^/]+)\/report$/.exec(pathname);
+    if (!match) return;
+    let sessionId = match[1];
+    try {
+      sessionId = decodeURIComponent(sessionId);
+    } catch {
+      // pathname 已是解码后的形态或含非法转义，原样使用即可。
+    }
+    trackReportView("report", sessionId);
+  }, [authorized, pathname]);
 
   if (!authorized) {
     return (

@@ -32,23 +32,26 @@ export function pickCurrentQuestion(audit: NormalizedAudit | null): NormalizedQu
 }
 
 /**
- * 已回答数量（用于 `已回答 3 / 18`）。
+ * 已回答数量（用于 `已回答 3 / 12`）。
  *
- * 逐题回执（answer_message_id）在报告生成后可能已从快照里清掉，
- * 这时用报告里的逐维回答计数兜底，避免右栏写「0 问已回答」而左侧列出 4 道已答。
+ * 有逐题列表（questions）时以逐题回执（answer_message_id）为准：列表在但 0 题已答，
+ * 就应显示 0——旧逻辑会回落到报告逐维计数，把未评估的维度反推成「已答 4 问」。
+ * 只有报告生成后逐题回执被快照清掉、questions 为空时，才退回逐维回答计数。
  */
 export function answeredCount(audit: NormalizedAudit | null): number {
   if (!audit) return 0;
-  const fromQuestions = audit.questions.filter((item) => item.answerMessageId !== null).length;
-  if (fromQuestions > 0) return fromQuestions;
+  if (audit.questions.length > 0) {
+    return audit.questions.filter((item) => item.answerMessageId !== null).length;
+  }
   const report = audit.report;
   if (report) {
     const fromDimensions = report.dimensionStates.reduce(
       (total, state) => total + state.answeredCount,
       0
     );
-    if (fromDimensions > 0) return Math.min(fromDimensions, report.questionCount || fromDimensions);
-    if (report.questionCount > 0) return report.questionCount;
+    if (fromDimensions > 0) {
+      return report.questionCount > 0 ? Math.min(fromDimensions, report.questionCount) : fromDimensions;
+    }
   }
   return 0;
 }
@@ -56,9 +59,10 @@ export function answeredCount(audit: NormalizedAudit | null): number {
 /**
  * 页头进度文案（PROD-07）。
  *
- * 18 只是硬上限：六维都有结论（或达到 12 问目标）就会提前收尾
- * （backend/domain/constants.py AUDIT_QUESTION_TARGET / AUDIT_QUESTION_HARD_LIMIT，
- * backend/workflows/audit.py should_close）。只写「N / 18」会让用户以为必须走满 18 问。
+ * 12 是硬上限：每维最多追问一次，六维都有结论即收尾
+ * （backend/domain/contracts/constants.py AUDIT_QUESTION_HARD_LIMIT=12，
+ * backend/workflows/audit_pure.py plan_next_dimension / should_close）。
+ * 只写「N / 12」会让用户以为必须走满 12 问，所以同时标注「上限」与「即收尾」。
  */
 export function auditProgressLabel(
   answered: number,

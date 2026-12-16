@@ -497,6 +497,14 @@ class BudgetedLLM:
 
 
 def _estimate_prompt_tokens(messages: list[dict]) -> int:
+    """调用前的输入 token 估算（预算闸门用）。
+
+    C4：与 ``provider`` 真实 usage、``LLMClient`` 的缺 usage 兜底、``ContextBuilder`` 的
+    上下文裁剪、以及 ``usage_service`` 的用量估算统一到同一口径
+    （``estimate_text_tokens``：CJK 约 1 token/字、其余约 4 字符/token）。旧实现
+    ``len(text)//3`` 只记真实值的约 0.53 倍（实测 cto system 提示词估算 754 vs 真值
+    1428），12_000 的上下文闸门实际放到约 22_600，账本按真值扣款必爆。
+    """
     parts: list[str] = []
     for message in messages or []:
         content = message.get("content")
@@ -506,4 +514,4 @@ def _estimate_prompt_tokens(messages: list[dict]) -> int:
             for item in content:
                 if isinstance(item, dict) and isinstance(item.get("text"), str):
                     parts.append(item["text"])
-    return len("\n".join(parts)) // 3
+    return C.estimate_text_tokens("\n".join(parts))

@@ -208,6 +208,55 @@ class ReleaseTests(RunRepoTestCase):
                 )
 
 
+class LeaseConditionalUpdateTests(RunRepoTestCase):
+    """E2 故障注入：租约在「读内存 ORM」之后被接管，条件更新必须拒绝旧 Worker。
+
+    用原生 SQL 在同一事务里改掉 ``lease_owner/lease_epoch``，绕过 ORM 同步，
+    让内存对象仍停留在旧租约上，精确复现 read-then-write 的 TOCTOU 窗口。
+    """
+
+    def _takeover_without_orm_refresh(self, db, run_id: str, new_epoch: int) -> None:
+        db.connection().exec_driver_sql(
+            "UPDATE runs SET lease_owner = ?, lease_epoch = ? WHERE id = ?",
+            ("w2", int(new_epoch), run_id),
+        )
+
+    def test_release_rejects_stale_lease_via_conditional_update(self):
+        run_id = self._create_run()
+        _, epoch = self._claim("w1")
+        with self.assertRaises(AppError) as ctx:
+            with session_scope() as db:
+                run = run_repo.get_run(db, run_id)
+                self.assertEqual((run.lease_owner, int(run.lease_epoch)), ("w1", epoch))
+                self._takeover_without_orm_refresh(db, run_id, epoch + 1)
+                # 内存仍是 w1/epoch，预检查会通过；只有条件 UPDATE 能挡住。
+                run_repo.release_run(
+                    db, run, worker_id="w1", lease_epoch=epoch, status=RunStatus.succeeded
+                )
+        self.assertEqual(ctx.exception.code, ErrorCode.LEASE_LOST)
+        with session_scope() as db:
+            row = run_repo.get_run(db, run_id)
+            self.assertEqual(row.status, RunStatus.running.value, "迟到提交不得写终结态")
+            self.assertIsNone(row.finished_at)
+            self.assertEqual(row.lease_owner, "w1", "异常回滚后接管方的更新也未提交")
+
+    def test_save_usage_stale_lease_does_not_write(self):
+        run_id = self._create_run()
+        _, epoch = self._claim("w1")
+        with session_scope() as db:
+            run = run_repo.get_run(db, run_id)
+            self._takeover_without_orm_refresh(db, run_id, epoch + 1)
+            ok = run_repo.save_usage(
+                db, run, usage={"steps": 3}, worker_id="w1", lease_epoch=epoch
+            )
+            self.assertFalse(ok)
+        with session_scope() as db:
+            row = run_repo.get_run(db, run_id)
+            self.assertEqual(row.lease_owner, "w2")
+            self.assertEqual(int(row.lease_epoch), epoch + 1)
+            self.assertEqual(row.usage_json, "{}", "旧 epoch 不得覆盖新租约的预算账本")
+
+
 class QueueExpiryTests(RunRepoTestCase):
     def test_queued_run_expires_after_ten_minutes(self):
         run_id = self._create_run()

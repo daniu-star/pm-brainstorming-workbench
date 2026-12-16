@@ -4,9 +4,15 @@ AC-36「生成下一问题时结束审计，收到回执后关闭页面并重启
     1. 提交「回答审计问题」的 Run（会生成下一问）；
     2. 该 Run 正在生成时提交 ``end_audit`` —— 结束意图必须先落库；
     3. 强杀正在生成的工作进程（真 ``SIGKILL`` / ``TerminateProcess``）；
-    4. 断言旧生成没有提交（评估、下一问、消息都没写）；
-    5. 重启 Worker（租约过期后接管），断言只有唯一一条 ``end_audit`` closing Run
-       接续报告，审计最终 ``completed``，会话阶段 ``audit_completed``。
+    4. 断言旧生成没有提交（评估、下一问、消息都没写），且结束意图把
+       「结束」延迟到在途评估落库之后（不取消 answer Run、审计保持 active）；
+    5. 重启 Worker（租约过期后接管），重排后的旧 Run 只落评估、不追问、不发消息，
+       随后由唯一一条 ``end_audit`` closing Run 接续报告，审计最终 ``completed``，
+       会话阶段 ``audit_completed``，结束控制意图收敛为 ``applied``。
+
+    设计说明（第 157 批 B9）：用户点击结束时，在途的 answer Run 已经收到用户回答，
+    取消它会让「已答但未评」的题永久空洞化；因此结束改为延迟收尾——先记录结束意图、
+    等评估落库后再按真实答数结算 end_reason 并生成报告。
 
 AC-41「开场失败后同产品版本新建审计，再重试旧 Run」：必须以
 ``RETRY_AUDIT_CONTEXT_CHANGED`` 拒绝，且不复活旧审计实例。
@@ -258,28 +264,34 @@ class ControlCrashCase(unittest.TestCase):
                 slow.kill()
                 slow.communicate(timeout=30)
 
-        # 4) 结束意图已持久；旧生成不提交。
+        # 4) 结束意图已持久；在途评估不取消、不提前提交（等重排后的 Run 落库）。
         with database.session_scope() as db:
             run = run_repo.get_run(db, run_id)
             self.assertIsNotNone(run)
             self.assertEqual(
                 run.status,
-                C.RunStatus.cancel_requested.value,
-                "end_audit 的取消意图必须落库，且不得被其它机制改写",
+                C.RunStatus.running.value,
+                "结束审计不得取消在途 answer Run（否则已答未评的题会永久空洞化）",
             )
             self.assertEqual(run.lease_owner, "crash-slow-worker", "进程已死，租约仍应保留待接管")
             audit = audit_repo.get_audit(db, audit_id)
-            self.assertEqual(audit.status, C.AuditStatus.closing.value)
+            self.assertEqual(
+                audit.status,
+                C.AuditStatus.active.value,
+                "在途评估落库前审计保持 active，由控制意图延迟收尾",
+            )
             control = audit_repo.get_control(db, receipt.control_id)
             self.assertEqual(control.status, C.ControlStatus.scheduled.value)
             self.assertEqual(control.action, C.Action.end_audit.value)
+            self.assertEqual(control.target_run_id, run_id, "结束意图绑定当时在途的 answer Run")
+            self.assertIsNone(control.related_run_id, "closing Run 只能等评估落库后再创建")
             self.assertEqual(int(audit.question_count), 1, "旧生成不得追加下一问")
             questions = audit_repo.questions_for_audit(db, audit_id)
             self.assertEqual(len(questions), 1)
             self.assertEqual(
                 questions[0].assessment,
                 C.Assessment.awaiting_answer.value,
-                "旧生成不得写入评估",
+                "强杀时尚未落库，评估保持 awaiting_answer",
             )
             self.assertEqual(
                 audit.dimension_states_json,
@@ -301,15 +313,44 @@ class ControlCrashCase(unittest.TestCase):
 
         with database.session_scope() as db:
             run = run_repo.get_run(db, run_id)
-            self.assertEqual(run.status, C.RunStatus.cancelled.value, "被强杀的旧生成应终结为 cancelled")
+            self.assertEqual(
+                run.status,
+                C.RunStatus.succeeded.value,
+                "被强杀的 answer Run 重排后应只落评估并成功结束，而不是被取消丢弃回答",
+            )
+            audit = audit_repo.get_audit(db, audit_id)
+            self.assertEqual(audit.status, C.AuditStatus.completed.value, "审计最终必须 completed")
+            self.assertEqual(
+                audit.end_reason,
+                C.EndReason.user_ended.value,
+                "只评估了 1 题（<3），结束原因必须如实记为 user_ended",
+            )
+            self.assertEqual(int(audit.question_count), 1, "结束后的评估不得追加下一问")
+            questions = audit_repo.questions_for_audit(db, audit_id)
+            self.assertEqual(len(questions), 1)
+            self.assertEqual(
+                questions[0].assessment,
+                C.Assessment.gap.value,
+                "重排后的 answer Run 必须把评估真正落库（不再 awaiting_answer）",
+            )
+            self.assertNotEqual(
+                audit.dimension_states_json,
+                baseline_dimension_states,
+                "评估落库后维度状态必须写入",
+            )
+            report = json.loads(audit.report_json or "{}")
+            self.assertTrue(report.get("summary"), "closing Run 必须产出报告")
             runs = run_repo.list_session_runs(db, self.session_id, limit=100)
             closing = [r for r in runs if r.action == C.Action.end_audit.value]
             self.assertEqual(len(closing), 1, f"必须只有唯一 closing Run：{[r.id for r in closing]}")
             self.assertEqual(closing[0].status, C.RunStatus.succeeded.value, "closing Run 必须接续完成报告")
-            audit = audit_repo.get_audit(db, audit_id)
-            self.assertEqual(audit.status, C.AuditStatus.completed.value, "审计最终必须 completed")
-            self.assertEqual(int(audit.question_count), 1, "旧生成始终不得追加下一问")
-            self.assertEqual(len(audit_repo.questions_for_audit(db, audit_id)), 1)
+            control = audit_repo.get_control(db, receipt.control_id)
+            self.assertEqual(control.related_run_id, closing[0].id, "结束控制意图应关联唯一 closing Run")
+            self.assertEqual(
+                control.status,
+                C.ControlStatus.scheduled.value,
+                "closing Run 刚结束的这一轮 reconcile 早于它完成，状态留给下一次对账",
+            )
             session = session_repo.require_session(db, self.session_id, owner_email=OWNER)
             self.assertEqual(session.phase, C.SessionPhase.audit_completed.value)
             self.assertIsNone(session.active_run_id, "所有 Run 终结后不得残留占位")
@@ -319,6 +360,25 @@ class ControlCrashCase(unittest.TestCase):
                 len([e for e in events if e.type in C.TERMINAL_EVENT_TYPES]),
                 1,
                 "closing Run 只有一条终结事件",
+            )
+            messages = session_repo.list_messages(db, self.session_id)
+            self.assertEqual(
+                len(messages),
+                baseline_messages + 1,
+                "只有 closing Run 写一条报告消息（评估 Run 不再发追问消息）",
+            )
+
+        # 6) 再跑一次控制意图对账：已完成的结束控制必须收敛为 applied。
+        from services.control_intents import reconcile_control_intents
+
+        with database.session_scope() as db:
+            reconcile_control_intents(db)
+        with database.session_scope() as db:
+            control = audit_repo.get_control(db, receipt.control_id)
+            self.assertEqual(
+                control.status,
+                C.ControlStatus.applied.value,
+                "审计 completed 后结束控制意图必须标记 applied，不能永久停在 scheduled",
             )
 
     # -- AC-41 ------------------------------------------------------------- #

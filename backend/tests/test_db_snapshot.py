@@ -599,5 +599,133 @@ class SnapshotFileFormatTests(unittest.TestCase):
         self.assertEqual(gzip.decompress(__import__("base64").b64decode(text)), raw)
 
 
+class RestoreFailureBlocksUploadTests(unittest.TestCase):
+    """E1 故障注入：恢复失败后必须禁止上传，避免 schema-only 空壳覆盖远端历史。"""
+
+    def _config(self, *, local_path: Path, enabled: bool = True) -> dict[str, object]:
+        return {
+            "enabled": enabled,
+            "repo": "owner/db",
+            "token": "hf_x",
+            "interval_seconds": 120,
+            "local_path": str(local_path),
+        }
+
+    def _make_schema_shell(self, path: Path, *, with_session: bool = False) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        conn = sqlite3.connect(str(path))
+        try:
+            conn.execute("CREATE TABLE sessions (id TEXT PRIMARY KEY)")
+            if with_session:
+                conn.execute("INSERT INTO sessions (id) VALUES ('s-1')")
+            conn.commit()
+        finally:
+            conn.close()
+
+    def _snapshot_payload(self) -> bytes:
+        raw = b"SQLite format 3\x00" + os.urandom(512)
+        return db_snapshot.encode_snapshot(raw).encode("utf-8")
+
+    def test_restore_failure_blocks_empty_shell_upload(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            local = Path(tmpdir) / "app.db"
+            config = self._config(local_path=local)
+            result = db_snapshot.restore_snapshot(config, urlopen=_fake_urlopen(b"", status=503))
+            self.assertIn("failed", result)
+            self.assertIsNotNone(db_snapshot.read_restore_failure(config))
+            self.assertIn("503", str(db_snapshot.read_restore_failure(config)["reason"]))
+
+            # 模拟 container_start：恢复失败后 initialize_database 建出 schema-only 空壳。
+            self._make_schema_shell(local)
+            fake = _fake_urlopen(b'{"commitOid":"abc"}')
+            uploader = db_snapshot.SnapshotUploader(config, urlopen=fake)
+            result = uploader.flush()
+            self.assertIn("blocked", result)
+            self.assertIn("恢复失败", result)
+            self.assertEqual(fake.calls, [], "恢复失败时不允许发起任何上传请求")
+            self.assertEqual(uploader.uploads, 0)
+            self.assertEqual(uploader.uploads_blocked, 1)
+            status = uploader.status()
+            self.assertTrue(status["upload_blocked"])
+            self.assertTrue(status["restore_failed"])
+            self.assertIn("503", str(status["restore_error"]))
+            self.assertTrue(status["stale"], "恢复失败必须让健康检查报不持久")
+
+    def test_first_deploy_404_clears_marker_and_allows_upload(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            local = Path(tmpdir) / "app.db"
+            config = self._config(local_path=local)
+            result = db_snapshot.restore_snapshot(
+                config, urlopen=_fake_urlopen(b"", status=404)
+            )
+            self.assertIn("首次部署", result)
+            self.assertIsNone(db_snapshot.read_restore_failure(config))
+
+            self._make_schema_shell(local)
+            fake = _fake_urlopen(b'{"commitOid":"abc"}')
+            uploader = db_snapshot.SnapshotUploader(config, urlopen=fake)
+            result = uploader.flush()
+            self.assertIn("uploaded", result)
+            self.assertEqual(uploader.uploads, 1)
+            self.assertFalse(uploader.status()["upload_blocked"])
+
+    def test_retry_after_failure_replaces_schema_shell_with_safety_copy(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            local = Path(tmpdir) / "app.db"
+            config = self._config(local_path=local)
+            db_snapshot.restore_snapshot(config, urlopen=_fake_urlopen(b"", status=500))
+            self._make_schema_shell(local)
+            shell_bytes = local.read_bytes()
+
+            raw = b"SQLite format 3\x00" + os.urandom(512)
+            payload = db_snapshot.encode_snapshot(raw).encode("utf-8")
+            result = db_snapshot.restore_snapshot(config, urlopen=_fake_urlopen(payload))
+            self.assertIn("restored", result)
+            self.assertEqual(local.read_bytes(), raw)
+            self.assertIsNone(db_snapshot.read_restore_failure(config))
+
+            backup = db_snapshot.restore_safety_copy_path(config)
+            self.assertTrue(backup.exists(), "覆盖本地库前必须保留安全副本")
+            self.assertEqual(backup.read_bytes(), shell_bytes)
+
+    def test_retry_failure_keeps_local_and_safety_copy(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            local = Path(tmpdir) / "app.db"
+            config = self._config(local_path=local)
+            db_snapshot.restore_snapshot(config, urlopen=_fake_urlopen(b"", status=500))
+            self._make_schema_shell(local)
+            before = local.read_bytes()
+
+            def _boom(request, timeout=None):  # noqa: ANN001
+                raise OSError("network down")
+
+            result = db_snapshot.restore_snapshot(config, urlopen=_boom)
+            self.assertIn("failed", result)
+            self.assertEqual(local.read_bytes(), before, "恢复失败不能改动本地库")
+            self.assertEqual(db_snapshot.restore_safety_copy_path(config).read_bytes(), before)
+            self.assertIsNotNone(db_snapshot.read_restore_failure(config))
+
+    def test_local_business_data_wins_over_retry_and_unblocks_upload(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            local = Path(tmpdir) / "app.db"
+            config = self._config(local_path=local)
+            db_snapshot.restore_snapshot(config, urlopen=_fake_urlopen(b"", status=500))
+            self._make_schema_shell(local, with_session=True)
+            before = local.read_bytes()
+
+            raw = b"SQLite format 3\x00" + os.urandom(512)
+            payload = db_snapshot.encode_snapshot(raw).encode("utf-8")
+            result = db_snapshot.restore_snapshot(config, urlopen=_fake_urlopen(payload))
+            self.assertIn("已有业务数据", result)
+            self.assertEqual(local.read_bytes(), before, "已有业务数据时不得被远端覆盖")
+            self.assertIsNone(db_snapshot.read_restore_failure(config))
+
+            fake = _fake_urlopen(b'{"commitOid":"abc"}')
+            uploader = db_snapshot.SnapshotUploader(config, urlopen=fake)
+            # 本地才是最新的：解除禁上传后应允许把它推回远端。
+            self.assertIn("uploaded", uploader.flush())
+            self.assertEqual(uploader.uploads, 1)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -333,6 +333,19 @@ class RoleResult(StrictModel):
                 raise ValueError(f"unknown hypothesis ref: {exp.hypothesis_local_id}")
         return self
 
+    @model_validator(mode="after")
+    def _require_display_text(self) -> "RoleResult":
+        """C7：display_text 不能为空或纯空白。
+
+        旧行为把空 display_text 视为成功（只在 brainstorm 里记 warning、跳过对外消息），
+        一次 8 席 Run 可能付费调用 8 次却产不出任何正文。现在模型层直接拒绝：修复轮会带着
+        错误回喂重试一次；仍为空则整席按 MODEL_OUTPUT_INVALID 失败，走 runner 的步骤级
+        重试 / 兜底模型，而不是静默 succeeded。
+        """
+        if not self.display_text.strip():
+            raise ValueError("display_text 不能为空（必须给用户一段完整的中文陈述）")
+        return self
+
 
 class SynthesisConflict(StrictModel):
     topic: str = Field(min_length=1, max_length=300)

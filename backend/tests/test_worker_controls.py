@@ -230,6 +230,50 @@ class WorkerReconcileTests(_SharedCase):
             self.assertEqual(audit.status, AuditStatus.active.value)
             self.assertIsNotNone(run_repo.active_run_for_session(db, sid))
 
+    def test_claim_failure_does_not_rollback_reconcile(self):
+        """E3：claim 抛错/回滚只影响领取段，已提交的控制意图回执必须保留。"""
+
+        from sqlalchemy.exc import OperationalError
+        from unittest import mock
+
+        sid = self._new_session(phase=SessionPhase.auditing)
+        audit_id = self._new_audit(sid, status=AuditStatus.active)
+        with session_scope() as db:
+            session = session_repo.require_session(db, sid, owner_email=OWNER)
+            session_repo.touch_session(db, session, now_iso=NOW_ISO, current_audit_id=audit_id)
+            control = audit_repo.create_control_intent(
+                db,
+                session_id=sid,
+                audit_id=audit_id,
+                owner_email=OWNER,
+                request_id=C.new_request_id(),
+                action=Action.end_audit,
+                now_iso=NOW_ISO,
+            )
+            control_id = control.id
+
+        def _locked(*args, **kwargs):
+            raise OperationalError("UPDATE runs", {}, Exception("database is locked"))
+
+        worker = _NoExecWorker()
+        with mock.patch.object(run_repo, "claim_next_run", side_effect=_locked):
+            self.assertFalse(worker.tick(), "claim 失败时本轮不应报告已领取")
+        self.assertEqual(worker.executed, [])
+
+        with session_scope() as db:
+            control = audit_repo.get_control(db, control_id)
+            audit = audit_repo.get_audit(db, audit_id)
+            # 维护段已独立提交：回执没有被 claim 的 rollback 拖累。
+            self.assertEqual(control.status, ControlStatus.scheduled.value)
+            self.assertIsNotNone(control.related_run_id)
+            closing = run_repo.get_run(db, control.related_run_id)
+            self.assertEqual(closing.status, RunStatus.queued.value)
+            self.assertEqual(audit.status, AuditStatus.closing.value)
+
+        # 下一轮 claim 恢复后能正常领取上一轮已建好的 closing Run。
+        self.assertTrue(worker.tick())
+        self.assertEqual(worker.executed, [closing.id])
+
 
 class LoopSettleTests(_SharedCase):
     """P1 SRV-03：兜底终结路径必须收口闭环，不能留下 running 的 loop/round。"""

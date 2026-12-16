@@ -155,17 +155,18 @@ class RoleResultTests(unittest.TestCase):
 
     def test_duplicate_local_id_rejected(self):
         with self.assertRaises(ValidationError):
-            RoleResult(role_code=RoleCode.cto, claims=[self._claim("x"), self._claim("x")])
+            RoleResult(role_code=RoleCode.cto, display_text="评审意见", claims=[self._claim("x"), self._claim("x")])
 
     def test_claims_limit(self):
         claims = [self._claim(f"c{i}") for i in range(C.MAX_CLAIMS_PER_ROLE_RESULT + 1)]
         with self.assertRaises(ValidationError):
-            RoleResult(role_code=RoleCode.cto, claims=claims)
+            RoleResult(role_code=RoleCode.cto, display_text="评审意见", claims=claims)
 
     def test_claim_text_limit(self):
         with self.assertRaises(ValidationError):
             RoleResult(
                 role_code=RoleCode.cto,
+                display_text="评审意见",
                 claims=[self._claim(text="x" * (C.MAX_CLAIM_TEXT_CHARS + 1))],
             )
 
@@ -173,6 +174,7 @@ class RoleResultTests(unittest.TestCase):
         with self.assertRaises(ValidationError):
             RoleResult(
                 role_code=RoleCode.cto,
+                display_text="评审意见",
                 claims=[self._claim("l" * (C.MAX_LOCAL_ID_CHARS + 1))],
             )
 
@@ -182,12 +184,13 @@ class RoleResultTests(unittest.TestCase):
             for i in range(C.MAX_OPTIONS_PER_ROLE_RESULT + 1)
         ]
         with self.assertRaises(ValidationError):
-            RoleResult(role_code=RoleCode.designer, option_proposals=options)
+            RoleResult(role_code=RoleCode.designer, display_text="评审意见", option_proposals=options)
 
     def test_option_local_refs_must_exist(self):
         with self.assertRaises(ValidationError):
             RoleResult(
                 role_code=RoleCode.designer,
+                display_text="评审意见",
                 option_proposals=[
                     CandidateOption(local_id="o1", title="方案", claim_local_ids=["ghost"])
                 ],

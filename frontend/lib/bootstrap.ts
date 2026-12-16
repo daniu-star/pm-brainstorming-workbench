@@ -26,6 +26,24 @@ function fetchMe(signal?: AbortSignal): Promise<MeView> {
 
 let inflight: Promise<LlmConfigView> | null = null;
 let meInflight: Promise<MeView> | null = null;
+// 配置缓存版本号：清缓存时 +1，订阅者（LlmConfigGate）据此重新拉取。
+// 没有它的话，缓存一旦写入就再也不会被订阅者感知：新账号首登、保存配置、
+// 401 失效后页面仍拿着上一份结果渲染（评审 D1/D2）。
+let revision = 0;
+const listeners = new Set<() => void>();
+
+/** 订阅模型配置缓存失效；返回取消订阅函数。 */
+export function subscribeBootstrapCache(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+/** 当前缓存版本号（供 React 初始化 / 对账用）。 */
+export function bootstrapRevision(): number {
+  return revision;
+}
 
 /** 预取模型配置。重复调用复用同一个请求，不会放大流量。 */
 export function prefetchLlmConfig(): Promise<LlmConfigView> {
@@ -65,10 +83,12 @@ export function loadLlmConfig(signal?: AbortSignal): Promise<LlmConfigView> {
   });
 }
 
-/** 退出登录 / 切换账号时清掉缓存，避免下一个用户读到上一个人的配置。 */
+/** 退出登录 / 切换账号 / 保存配置 / 401 失效时清掉缓存，避免下一个用户读到上一个人的配置；并通知订阅者重新拉取。 */
 export function clearBootstrapCache(): void {
   inflight = null;
   meInflight = null;
+  revision += 1;
+  listeners.forEach((fn) => fn());
 }
 
 /**

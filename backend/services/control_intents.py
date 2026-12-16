@@ -230,12 +230,33 @@ def _submit_control(
         now_iso=now_iso,
     )
     SM.validate_audit_transition(audit_status, AuditStatus.closing)
+    # 结束请求遇到正在跑的「答题评估」Run：不取消它。取消会直接丢掉这一题——
+    # 回答消息已经提交、评估尚未落库，提前结束会被记成「少答一题」，
+    # 报告也会少一个维度。这里只登记意图并返回；评估 Run 写回后由
+    # reconcile_control_intents 补齐 closing 状态并建唯一 closing Run。
+    deferred = bool(
+        active_run is not None
+        and active_run.action == Action.answer_audit.value
+        and RunStatus(active_run.status)
+        in (RunStatus.queued, RunStatus.running, RunStatus.interrupted)
+    )
+    if deferred:
+        audit_repo.update_control(
+            db,
+            control,
+            status=ControlStatus.scheduled,
+            related_run_id=None,
+            now_iso=now_iso,
+        )
+        session_repo.touch_session(
+            db, session, now_iso=now_iso, current_control_id=control.id
+        )
+        session_repo.bump_session_version(db, session)
+        return control, audit
+
     # question_count 记的是「已提出」的题数（含当前未答的一题），不能直接拿来和
     # 「至少答 3 题」比：问过 3 题只答了 2 题时它也是 3。这里按答题记录数「已答」。
-    answered_count = sum(
-        1 for question in audit_repo.questions_for_audit(db, audit.id)
-        if getattr(question, "answer_message_id", None)
-    )
+    answered_count = _count_answered(audit_repo.questions_for_audit(db, audit.id))
     audit_repo.update_audit(
         db,
         audit,
@@ -273,10 +294,26 @@ def _submit_control(
     return control, audit
 
 
+def _count_answered(questions: Iterable[Any]) -> int:
+    """只数「答案已被评估」的题。
+
+    ``answer_message_id`` 在提交回答时立即写入，而评估由随后的 Run 落库；如果 Run
+    被取消/失败，这一题会同时具备「有回答消息」与「评估仍是 awaiting_answer」两个特征。
+    把它算成已答，提前结束就会被记成 ``completed``——这正是 3 份历史审计的错因。
+    """
+
+    return sum(
+        1
+        for question in questions
+        if getattr(question, "answer_message_id", None)
+        and str(getattr(question, "assessment", "")) != Assessment.awaiting_answer.value
+    )
+
+
 def cancel_audit_event(audit: AuditRow) -> dict[str, Any]:
     """取消请求触发的审计事件负载（供 runner / 控制器复用）。"""
 
-    return {"audit_id": audit.id, "status": "cancelled"}
+    return {"id": audit.id, "audit_id": audit.id, "status": "cancelled"}
 
 
 
@@ -420,7 +457,10 @@ def reconcile_control_intents(db, *, now_iso: str | None = None, now_epoch: int 
             related = run_repo.get_run(db, control.related_run_id)
             if related is not None and not SM.is_terminal_run(RunStatus(related.status)):
                 continue
-            if related is not None and RunStatus(related.status) is RunStatus.failed:
+            if related is not None and RunStatus(related.status) in (
+                RunStatus.failed,
+                RunStatus.cancelled,
+            ):
                 audit_repo.update_control(
                     db,
                     control,
@@ -431,7 +471,35 @@ def reconcile_control_intents(db, *, now_iso: str | None = None, now_epoch: int 
                 touched.append(control.id)
                 continue
             if related is not None:
+                # closing Run 已成功终结：审计也 completed 时把控制意图收口为
+                # applied，否则它会永远停在 scheduled，被 pending_end_intent
+                # 当成「结束请求还在处理」。
+                if AuditStatus(audit.status) is AuditStatus.completed:
+                    audit_repo.update_control(
+                        db, control, status=ControlStatus.applied, now_iso=now_iso
+                    )
+                    touched.append(control.id)
                 continue
+        # 延迟收尾路径：结束请求登记后，等待中的答题 Run 已经结束（前面的
+        # active 检查保证了「当前没有在途 Run」）。审计此时可能仍是 active，
+        # 由下面的补推进分支置 closing 并建 closing Run。
+        current_status = AuditStatus(audit.status)
+        if current_status is AuditStatus.completed:
+            audit_repo.update_control(
+                db, control, status=ControlStatus.applied, now_iso=now_iso
+            )
+            touched.append(control.id)
+            continue
+        if current_status in (AuditStatus.failed, AuditStatus.cancelled):
+            audit_repo.update_control(
+                db,
+                control,
+                status=ControlStatus.failed,
+                error_code=ErrorCode.AUDIT_CLOSED,
+                now_iso=now_iso,
+            )
+            touched.append(control.id)
+            continue
         # 控制意图可能先于「审计置 closing」落库（命令层崩溃/扫描器补跑）：这里补一次
         # 状态推进，否则 closing Run 会在 audit 仍 active 时被 Worker 领走，
         # 审计状态机与报告生成都缺少前置条件（AC-36）。
@@ -440,12 +508,14 @@ def reconcile_control_intents(db, *, now_iso: str | None = None, now_epoch: int 
             C.AuditStatus.opening,
             C.AuditStatus.active,
         ):
+            # 补推进这条路径原来硬写 completed：提前结束也会被记成正常结束（谎报）。
+            answered_count = _count_answered(audit_repo.questions_for_audit(db, audit.id))
             audit = audit_repo.update_audit(
                 db,
                 audit,
                 now_iso=now_iso,
                 status=C.AuditStatus.closing,
-                end_reason=C.EndReason.completed,
+                end_reason=end_reason_for_question_count(answered_count),
                 close_requested=1,
                 closing_control_id=control.id,
             )

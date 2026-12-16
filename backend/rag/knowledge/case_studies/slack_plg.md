@@ -1,3 +1,13 @@
+---
+id: slack-plg
+title: Slack 的产品驱动增长
+publisher: Wikipedia / 公开报道
+source_type: encyclopedia+press
+source_url: https://en.wikipedia.org/wiki/Slack_(software)
+attribution: 框架/方法摘要，非原文转载
+provenance: secondary
+note: 依据公开报道与公司史条目整理，增长数字以原始报道为准
+---
 # Slack 的产品驱动增长（PLG）
 
 ## 背景

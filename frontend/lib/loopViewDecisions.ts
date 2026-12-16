@@ -1,5 +1,5 @@
 /**
- * 闭环工作室（Loop Studio）视图层纯函数。
+ * 闭环工作台（Loop Studio）视图层纯函数。
  *
  * 为什么单独抽一个模块：Loop 页面的判断（阶段时间线补位、当前轮选择、决策按钮可用性、
  * 快照归一化）都是「有输入就有确定输出」的纯逻辑，放在这里可以用 node --test 直接覆盖，
@@ -13,6 +13,7 @@
 
 
 import { errorMessage } from "./api";
+import { CODE_MESSAGES, DEFAULT_ERROR_TEXT } from "./apiTransport";
 import { LOOP_ROUNDS_DEFAULT, LOOP_TARGET_SCORE_DEFAULT, LOOP_TARGET_SCORE_MAX, LOOP_TARGET_SCORE_MIN, MAX_LOOP_DECISION_NOTE_CHARS, MAX_LOOP_FOCUS_CHARS, MAX_LOOP_ROUNDS, MIN_LOOP_ROUNDS } from "./contracts.generated";
 import type { LoopArtifactKind, LoopRoundView, LoopScoreCard, LoopSnapshot, LoopTestReport, SessionPhase } from "./contracts.generated";
 import { clampInt, isKnownValue } from "./loopViewGuards";
@@ -114,25 +115,22 @@ export function blockerText(blockers: readonly string[] | null | undefined): str
   return `共 ${items.length} 个阻塞项：${items.join("；")}`;
 }
 
-const LOOP_ERROR_TEXT: Record<string, string> = {
-  LOOP_ACTIVE: "已有进行中的闭环，正在切换到该闭环",
-  LOOP_NOT_AWAITING_DECISION: "闭环当前不在决策阶段，请刷新后重试",
-  LOOP_ROUNDS_EXHAUSTED: "轮次已用尽，只能交付或停止",
-  LOOP_CLAIMED: "该轮闭环已被其他任务领取，请稍后刷新",
-  LOOP_VERSION_CONFLICT: "闭环状态已在别处更新，请刷新后重试",
+/**
+ * 闭环场景的「更具体」覆盖：只放全站表里没有、且闭环页需要更精确表述的错误码。
+ * 其余错误码统一查 apiTransport 的 CODE_MESSAGES（G4：错误文案三表合一）。
+ */
+const LOOP_SCENE_TEXT: Record<string, string> = {
   INVALID_REQUEST: "当前阶段不能执行该决策，请先结束审计或回到脑暴阶段",
-  VERSION_CONFLICT: "内容已在别处更新，请刷新后重试",
   NOT_FOUND: "闭环不存在或已删除",
   FORBIDDEN: "没有权限查看该闭环",
-  NETWORK_ERROR: "网络连接失败，请检查网络后重试",
-  TIMEOUT: "请求超时，请稍后重试",
 };
 
 export function loopErrorText(code: string | null | undefined, message?: string | null): string {
-  if (code && LOOP_ERROR_TEXT[code]) return LOOP_ERROR_TEXT[code];
+  if (code && LOOP_SCENE_TEXT[code]) return LOOP_SCENE_TEXT[code];
+  if (code && CODE_MESSAGES[code]) return CODE_MESSAGES[code];
   const trimmed = (message ?? "").trim();
   if (trimmed) return trimmed;
-  return "操作失败，请稍后重试";
+  return DEFAULT_ERROR_TEXT;
 }
 
 // --------------------------------------------------------------------------- //
@@ -323,7 +321,7 @@ export function resolveLoopEntryState(input: LoopEntryInput): LoopEntryState {
       ...loading,
       showLoading: false,
       showGate: true,
-      gateText: "旧版会话不支持闭环工作室",
+      gateText: "旧版会话不支持闭环工作台",
     };
   }
   if (input.loop) {
@@ -348,7 +346,7 @@ export function resolveLoopEntryState(input: LoopEntryInput): LoopEntryState {
       ...loading,
       showLoading: false,
       showGate: true,
-      gateText: "需要先完成头脑风暴或审计，才能开启闭环工作室",
+      gateText: "需要先完成头脑风暴或审计，才能开启闭环工作台",
     };
   }
   if (input.loopError) {

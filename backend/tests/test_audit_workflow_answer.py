@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import unittest
 
+from repositories import session_repo
 from tests.test_audit_workflow import (
     AUDIT_DIMENSIONS,
     AUDIT_QUESTION_HARD_LIMIT,
@@ -206,6 +207,8 @@ class AuditAnswerTests(AuditWorkflowTestCase):
         self.assert_no_product_state_change(outcome)
 
     async def test_answer_at_question_target_closes_audit(self) -> None:
+        """六个维度各问一次且都已定论时，第 6 题回答后收尾（有缺口则继续追问）。"""
+
         audit_id = self.create_audit(status=AuditStatus.active)
         for ordinal in range(1, AUDIT_QUESTION_TARGET):
             self.add_question(
@@ -213,20 +216,26 @@ class AuditAnswerTests(AuditWorkflowTestCase):
                 ordinal=ordinal,
                 dimension=AUDIT_DIMENSIONS[(ordinal - 1) % len(AUDIT_DIMENSIONS)],
                 answer="已回答",
-                assessment=Assessment.gap,
+                assessment=Assessment.not_applicable,
             )
         question_id, answer_id = self.add_question(
             audit_id,
             ordinal=AUDIT_QUESTION_TARGET,
-            dimension=AUDIT_DIMENSIONS[1],
-            answer="第 12 问的回答",
+            dimension=AUDIT_DIMENSIONS[5],
+            answer="第 6 问的回答",
         )
         run_id, lease_epoch = self.create_run(
             action="answer_audit", audit_id=audit_id, question_id=question_id
         )
         llm = FakeLLM(
             {
-                audit_workflow.PURPOSE_ANSWER: [_answer_payload(next_question=None)],
+                audit_workflow.PURPOSE_ANSWER: [
+                    _answer_payload(
+                        assessment="not_applicable",
+                        rationale="该维度本次不适用",
+                        next_question=None,
+                    )
+                ],
                 audit_workflow.PURPOSE_REPORT: [
                     LLMOutputInvalidError("bad"),
                     LLMOutputInvalidError("bad again"),
@@ -361,7 +370,9 @@ class AuditAnswerTests(AuditWorkflowTestCase):
         self.assertEqual(self.question(audit_id, question_id).assessment, Assessment.gap.value)
         self.assertEqual(self.session_row().phase, SessionPhase.auditing.value)
 
-    async def test_answer_ignored_when_audit_not_active(self) -> None:
+    async def test_answer_in_closing_only_records_assessment(self) -> None:
+        """审计已进入 closing 时，在途答题 Run 只落评估：不追问、不生成报告、不发消息。"""
+
         audit_id = self.create_audit(status=AuditStatus.closing)
         question_id, answer_id = self.add_question(
             audit_id, ordinal=1, dimension=AUDIT_DIMENSIONS[0], answer="一个回答"
@@ -369,19 +380,28 @@ class AuditAnswerTests(AuditWorkflowTestCase):
         run_id, lease_epoch = self.create_run(
             action="answer_audit", audit_id=audit_id, question_id=question_id
         )
-        llm = FakeLLM()
+        llm = FakeLLM(
+            {audit_workflow.PURPOSE_ANSWER: [_answer_payload(next_question=None)]}
+        )
         ctx = self.make_ctx(
             run_id, llm=llm, current_message_id=answer_id, task_kind=C.TaskKind.audit_answer
         )
 
+        phase_before = self.session_row().phase
         outcome = await audit_workflow.run_audit_answer(ctx)
-        self.assertEqual(llm.calls, [])
         self.assertEqual(outcome.status, RunStatus.succeeded)
-        self.assertTrue(any("不再写入" in warning for warning in outcome.warnings))
+        self.assertEqual(outcome.session_phase, None, "closing 中不得宣告审计完成")
         self.commit_outcome(run_id, lease_epoch, outcome)
 
-        self.assertEqual(self.reload_audit(audit_id).status, AuditStatus.closing.value)
-        self.assertEqual(len(self.questions(audit_id)), 1)
+        audit = self.reload_audit(audit_id)
+        self.assertEqual(audit.status, AuditStatus.closing.value, "closing 状态保持，等 closing Run 收尾")
+        self.assertEqual(int(audit.audit_version), 2, "评估落库 bump 版本")
+        self.assertEqual(self.question(audit_id, question_id).assessment, Assessment.gap.value)
+        self.assertEqual(len(self.questions(audit_id)), 1, "closing 中不得追加下一问")
+        self.assertEqual(self.report_revisions(audit_id), [], "closing 中不得生成报告")
+        messages = session_repo.list_messages(self.db, self.session.id)
+        self.assertEqual(len(messages), 2, "只保留既有提问与回答消息，closing 不追加审计消息")
+        self.assertEqual(self.session_row().phase, phase_before, "closing 中只落评估，不改会话阶段")
 
     async def test_answer_reads_question_id_from_run_row_when_ctx_lacks_it(self) -> None:
         """Run 恢复路径下 ctx.run 可能是过期快照，需回落到 Run 行里的 question_id。"""

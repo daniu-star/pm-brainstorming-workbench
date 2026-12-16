@@ -22,8 +22,18 @@ MAX_OUTPUT_TOKENS = 1_500
 MAX_SYNTHESIS_OUTPUT_TOKENS = 2_200
 MAX_RUN_INPUT_TOKENS = 60_000
 MAX_RUN_OUTPUT_TOKENS = 14_000
-# 8 位专家各一次 + 合成 + 修复重试余量；四角色时代是 10，扩到八角色后必须同步抬升。
-MAX_UPSTREAM_CALLS_PER_RUN = 14
+#: 单步骤最多允许的上游尝试次数（PRD FR-03）。此前在 4 个 runner_*.py 里各复制一份 ``= 2``，
+#: 这里作为唯一来源；runner_drive 直接用本常量，其余模块后续迁移。
+MAX_STEP_ATTEMPTS = 2
+#: 八席一轮的最坏合法上游调用量（第 154 批修 C2）：每席「首次 + 1 轮修复」= 2 次
+#: （brainstorm_role.MAX_REPAIR_ROUNDS=1），再乘步骤级尝试 2 次。八席最坏 8×2×2=32。
+#: 旧值 14 < 8×2=16：任何一席走到修复轮，末席 target_user 就会被「调用次数超限」误杀；
+#: 上限放宽后由 token 预算与步骤超时真正兜底，调用次数只防失控循环。
+MAX_BRAINSTORM_ROLES = 8
+MAX_CALLS_PER_ROLE = 2
+MAX_UPSTREAM_CALLS_PER_RUN = MAX_BRAINSTORM_ROLES * MAX_CALLS_PER_ROLE * MAX_STEP_ATTEMPTS  # 32
+
+
 def _env_positive_int(name: str, default: int) -> int:
     """允许用环境变量覆盖超时：慢供应商（网关/代理）单步可能超过 90 秒。"""
     raw = os.environ.get(name, "").strip()
@@ -36,14 +46,43 @@ def _env_positive_int(name: str, default: int) -> int:
     return value if value > 0 else default
 
 
-STEP_TIMEOUT_SECONDS = _env_positive_int("STEP_TIMEOUT_SECONDS", 90)
+#: CJK 字符（含全角标点、假名、韩文）按 1 token 计；其余字符按 4 字符 1 token 计。
+_CJK_RE = re.compile(
+    "[\u3000-\u303f\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]"
+)
+
+
+def estimate_text_tokens(text: str) -> int:
+    """全仓统一的 token 估算口径（第 154 批修 C4）：CJK 字符 ≈ 1 token，其余按 ``len/4``。
+
+    空串 0，非空至少 1。上下文裁剪（context_builder）、预算闸门与结算（budget_tracker）、
+    供应商不返回 usage 时的兜底（llm_client）都必须走这一个函数——此前三处各用一套
+    （``len//3`` / CJK-aware / provider 真值），同一份 cto 提示词被算成 752 / 1293 / 1428，
+    闸门因此只按真实值的 0.53× 放行。
+    """
+    if not text:
+        return 0
+    cjk = len(_CJK_RE.findall(text))
+    other = len(text) - cjk
+    return max(1, cjk + other // 4)
+
+
+#: 单步超时（第 154 批修 C3，选择「抬预算」而非并行）：实测成功 run 八席串行 81s
+#: （单席 5–15s，最慢单席 24–26s）；8×26s=208s 是串行最坏估计，240s 留出修复轮/网络抖动余量。
+#: 仍低于 RUN_TIMEOUT_SECONDS=300，单步不会先于整个 Run 的期限被截断。
+STEP_TIMEOUT_SECONDS = _env_positive_int("STEP_TIMEOUT_SECONDS", 240)
 RUN_TIMEOUT_SECONDS = _env_positive_int("RUN_TIMEOUT_SECONDS", 300)
+#: 预留：八席 4 并发（当前仍串行；并行要连带解决 SQLite 写并发、预算预留竞态与事件顺序，
+#: 不在本轮修复半径内——本轮用 STEP_TIMEOUT_SECONDS=240 覆盖串行最坏耗时）。
 ROLE_PARALLELISM = 4
 MAX_RUNNING_RUNS = 2
 MAX_QUEUED_RUNS_PER_USER = 3
 COMMANDS_PER_MINUTE = 20
 MAX_REVISION_ROUNDS = 1
-LEASE_SECONDS = 30
+#: 租约时长。必须覆盖「独占一段最长合法单步」，否则长步骤跑到一半会被别的 worker 抢走：
+#: 单步预算 STEP_TIMEOUT_SECONDS=240（八席串行最坏 208s），这里与之对齐；续租器每
+#: LEASE_RENEW_SECONDS 秒续一次，正常路径不会依赖 240 秒才回收。
+LEASE_SECONDS = 240
 LEASE_RENEW_SECONDS = 10
 QUEUE_WAIT_LIMIT_SECONDS = 600
 # FR-06 事件保留：未压缩事件保留 7 天；活动 Run 不压缩；压缩后保留每个 Run 的终结事件。
@@ -102,8 +141,16 @@ def budget_profile_limits(profile: str | None) -> dict[str, int]:
     name = (profile or "").strip().lower() or BUDGET_PROFILE_STANDARD
     return dict(BUDGET_PROFILES.get(name) or {})
 
-# FR-04C 结构上限
+# FR-04C 结构上限（硬上限，pydantic 校验；超限即校验失败）
+# 两级约束（第 154 批修 C6）：提示词同时写「目标」与「硬上限」——目标引导模型写短，
+# 硬上限是校验红线。提示词里的数字必须引用这里的常量（测试锁定），不得再写死。
 MAX_DISPLAY_TEXT_CHARS = 6_000
+
+#: 提示词目标（非校验）：display_text 建议 320 字内；claims 建议 3–5 条；每条 claim 建议 100 字内。
+DISPLAY_TEXT_TARGET_CHARS = 320
+CLAIMS_TARGET_MIN = 3
+CLAIMS_TARGET_MAX = 5
+CLAIM_TEXT_TARGET_CHARS = 100
 MAX_CLAIMS_PER_ROLE_RESULT = 12
 MAX_CLAIM_TEXT_CHARS = 500
 MAX_OPTIONS_PER_ROLE_RESULT = 3

@@ -656,6 +656,35 @@ class LoopArtifactRow(Base):
     )
 
 
+class ReportLinkRow(Base):
+    """公开报告链接的签发登记与撤销（A7）。
+
+    令牌本身是无状态 HMAC 签名（session + audit + 过期时间），本表只登记签发过的
+    令牌哈希与撤销时间，让「撤销分享链接」成为可能：
+
+    - 生成新链接时，同一会话旧的未撤销链接一并标记撤销；
+    - 访客读取时按 token_hash 查行，已撤销即拒绝；
+    - 本表上线前签发、无登记行的历史令牌保持兼容（仍靠 30 天过期兜底）。
+    """
+
+    __tablename__ = "report_links"
+
+    id = Column(String(64), primary_key=True)
+    session_id = Column(String(64), ForeignKey("sessions.id", ondelete="CASCADE"), nullable=False)
+    audit_id = Column(String(64), nullable=False)
+    token_hash = Column(String(64), nullable=False)
+    owner_email = Column(String(320), nullable=False)
+    created_at = Column(String(32), nullable=False)
+    expires_at = Column(Integer, nullable=False)
+    revoked_at = Column(String(32), nullable=True)
+
+    __table_args__ = (
+        UniqueConstraint("token_hash", name="uq_report_links_token"),
+        Index("ix_report_links_session", "session_id", "revoked_at"),
+        Index("ix_report_links_audit", "audit_id"),
+    )
+
+
 ALL_TABLES = (
     SessionRow,
     MessageRow,
@@ -674,6 +703,7 @@ ALL_TABLES = (
     AuthCodeRow,
     AuthChannelStateRow,
     RateLimitRow,
+    ReportLinkRow,
     MigrationRecordRow,
     LegacyArtifactRow,
     LoopRow,

@@ -29,6 +29,7 @@ from core.llm_client import LLMClient, LLMError, LLMUsage
 from domain import contracts as C
 from domain import state_machine as SM
 from domain.contracts import (
+    MAX_STEP_ATTEMPTS,
     Action,
     EventType,
     RoleCode,
@@ -43,8 +44,8 @@ from domain.errors import AppError, ErrorCode
 
 logger = logging.getLogger("workflows.runner")
 
-# 单步骤最多允许的上游尝试次数（PRD FR-03）。
-MAX_STEP_ATTEMPTS = 2
+#: 单步骤最多允许的上游尝试次数（PRD FR-03）唯一定义在 domain.contracts.constants；
+#: 这里保留同名导入，`workflows.runner` 仍经本模块间接拿到它，历史导入路径不变。
 
 from workflows.runner_support import (  # noqa: E402  (原模块级常量表已抽出)
     ACTION_TASK_KIND,
@@ -114,13 +115,64 @@ def _fallback_model() -> str | None:
     return str(getattr(_settings, "llm_fallback_model", "") or "").strip() or None
 
 
-def _escalate_model(client: Any, *, allow: bool) -> bool:
+def _step_attempt_limit() -> int:
+    """单步骤最多尝试几次（第 154 批 P1：接入 ``llm_max_retries`` 死配置）。
+
+    语义：``llm_max_retries`` 是**重试**次数，因此允许的尝试次数 = ``1 + llm_max_retries``。
+    默认 1 → 2 次尝试，与 ``MAX_STEP_ATTEMPTS=2`` 一致；配置为 0 → 只尝试一次（关闭重试）。
+    每次尝试在预算账本里按实际上游调用计数，超过 ``MAX_UPSTREAM_CALLS_PER_RUN`` 会显式
+    BUDGET_EXCEEDED，不会静默烧预算。
+    """
+    from core.config import settings as _settings
+
+    retries = int(getattr(_settings, "llm_max_retries", MAX_STEP_ATTEMPTS - 1) or 0)
+    return max(1, retries + 1)
+
+
+#: 只在这些错误码上切兜底（第 154 批修 C1，按错误码而非「任意可重试」）：
+#: - ``MODEL_OUTPUT_INVALID``：主模型反复产出不合规输出，换更强模型最可能一次过；
+#: - ``LLM_RATE_LIMITED``：限流可能按模型计，换一个模型可绕过。
+#: 超时 / 5xx（``LLM_UNAVAILABLE``）不切：兜底模型更慢，把一次超时换成一次更慢的超时
+#: 只会再烧一份预算；重试仍由 runner 在第二次尝试里做（step 超时 240s 已覆盖）。
+_FALLBACK_ERROR_CODES = frozenset({"MODEL_OUTPUT_INVALID", "LLM_RATE_LIMITED"})
+
+
+def _normalize_base_url(value: Any) -> str:
+    return str(value or "").strip().rstrip("/").lower()
+
+
+def _fallback_allowed_for_client(client: Any) -> bool:
+    """C1：BYOK 下也允许兜底，但只换「同供应商」的模型。
+
+    兜底模型是平台默认供应商（``settings.llm_base_url``）上的更强模型。用户自己的
+    base_url 与平台一致（或客户端没记录 base_url）时，切过去仍在同一供应商上，不会把
+    请求发到陌生地址；用户自带其他供应商时不切（模型名在那边不存在，必然 404）。
+    注入 client（测试/工厂）不走这里：调用方自己决定模型。
+    """
+    fallback = _fallback_model()
+    if not fallback:
+        return False
+    client_base = _normalize_base_url(getattr(client, "base_url", None))
+    if client_base:
+        from core.config import settings as _settings
+
+        platform_base = _normalize_base_url(getattr(_settings, "llm_base_url", ""))
+        if platform_base and client_base != platform_base:
+            return False
+    current = str(getattr(client, "model", "") or "")
+    return current != fallback
+
+
+def _escalate_model(client: Any, *, allow: bool, code: str | None = None) -> bool:
     """把这一 Run 的客户端模型切到兜底模型，返回是否真的切了。
 
-    只在「平台共享 Key」模式（``allow`` 为真）下切换——BYOK 时模型是用户自己填的，
-    平台不能替他换。切换是幂等的：已经是兜底模型就不再动。
+    ``allow`` 由调用方按客户端来源决定（共享 Key / 同供应商 BYOK 为真，注入 client 为假）；
+    ``code`` 是本次失败的错误码，只对 ``_FALLBACK_ERROR_CODES`` 生效；传 ``None`` 时不做
+    错误码过滤（仅供直接调用与历史测试）。切换是幂等的：已经是兜底模型就不再动。
     """
     if not allow:
+        return False
+    if code is not None and code not in _FALLBACK_ERROR_CODES:
         return False
     fallback = _fallback_model()
     if not fallback:
@@ -134,6 +186,16 @@ def _escalate_model(client: Any, *, allow: bool) -> bool:
         logger.warning("event=runner.model_fallback_skipped model=%s", fallback, exc_info=True)
         return False
     return True
+
+
+def _restore_model(client: Any, model: str) -> None:
+    """把客户端模型切回兜底前的值：兜底只借一次重试，不改变后续步骤的计费档位。"""
+    if not model:
+        return
+    try:
+        client.model = model
+    except Exception:  # noqa: BLE001 - 客户端不可写时静默放弃
+        logger.warning("event=runner.model_restore_skipped model=%s", model, exc_info=True)
 def _make_llm_client(**kwargs: Any):
     """构造 LLM 客户端；经 ``workflows.runner`` 解析以保持替换即全局生效的语义。"""
     import workflows.runner as _runner
@@ -194,9 +256,10 @@ def execute_run(
                 now=now,
             )
             return
-        # 兜底模型只在「平台共享 Key」下启用：BYOK 的模型是用户自己填的。
-        allow_fallback = not client_kwargs
+        # C1：BYOK 下也允许兜底，但只换「同供应商」的模型（见 _fallback_allowed_for_client）；
+        # 注入 client（测试/工厂）仍不切换——模型由调用方决定。
         client = _make_llm_client(**client_kwargs)
+        allow_fallback = _fallback_allowed_for_client(client)
 
     stop_event = threading.Event()
     lease_lost = threading.Event()
@@ -348,8 +411,21 @@ def _drive_run(
 ) -> None:
     """步骤循环：每次迭代只做“读状态 → 一步执行 → 提交”，不跨事务持有写锁。"""
     run_repo, session_repo = _repositories()
+    #: C1：切兜底前记住原模型与所属步骤；兜底只用于「同一步的第二次尝试」，
+    #: 一旦该步骤终结（成功或彻底失败）立即切回，后续步骤照常按原模型计费。
+    escalated_from: str | None = None
+    escalation_consumed = False
+    escalation_key: str | None = None
+    #: P1：单步骤尝试上限由 ``llm_max_retries`` 决定（默认 2 次尝试 = MAX_STEP_ATTEMPTS）。
+    max_attempts = _step_attempt_limit()
 
     while True:
+        # C1：兜底只借一次重试——上轮失败切到兜底模型后，本次迭代就是借用兜底模型的那一次；
+        # 该次尝试结束（无论成败）立即在 finally 里切回原模型，后续步骤照常按原模型计费。
+        using_fallback = escalated_from is not None and not escalation_consumed
+        if using_fallback:
+            escalation_consumed = True
+
         if lease_lost.is_set():
             logger.warning("租约已丢失，停止执行 run=%s", run_id)
             return
@@ -529,13 +605,13 @@ def _drive_run(
             step_status = StepStatus.failed
 
         # 尝试次数已耗尽（含崩溃边界已启动过的尝试）→ 直接失败。
-        if attempt_count >= MAX_STEP_ATTEMPTS:
+        if attempt_count >= max_attempts:
             _finalize_failure(
                 run_id=run_id,
                 worker_id=worker_id,
                 lease_epoch=lease_epoch,
                 code=str(step_error_code or ErrorCode.INTERNAL),
-                message=f"步骤 {logical_key} 已用尽 {MAX_STEP_ATTEMPTS} 次尝试",
+                message=f"步骤 {logical_key} 已用尽 {max_attempts} 次尝试",
                 warnings=list(budget.warnings),
                 usage=budget.as_dict(),
                 now=now,
@@ -663,14 +739,21 @@ def _drive_run(
                 lease_epoch=lease_epoch,
                 budget=budget,
             )
-            if exc.retryable and attempt_no < MAX_STEP_ATTEMPTS and not lease_lost.is_set():
+            if exc.retryable and attempt_no < max_attempts and not lease_lost.is_set():
                 # 第一次失败后升级到兜底模型再试一次：慢一点但更强，换成功率。
-                if _escalate_model(client, allow=allow_fallback):
+                # C1：只对「换模型有意义」的错误码切换（输出不合规 / 限流），并按客户端来源
+                # 决定是否允许；切换后记录原模型，该步骤一终结就切回。
+                previous_model = str(getattr(client, "model", "") or "")
+                if _escalate_model(client, allow=allow_fallback, code=exc.code):
+                    escalated_from = previous_model or None
+                    escalation_consumed = False
+                    escalation_key = logical_key
                     logger.warning(
-                        "event=runner.model_fallback run=%s key=%s from=%s to=%s",
+                        "event=runner.model_fallback run=%s key=%s code=%s from=%s to=%s",
                         run_id,
                         logical_key,
                         exc.code,
+                        previous_model,
                         getattr(client, "model", ""),
                     )
                 continue  # 下一步循环重新 start_step（attempt 2）
@@ -726,6 +809,18 @@ def _drive_run(
                 workflow_db.close()
             except Exception:  # noqa: BLE001 - 关连接失败不能掩盖主流程的异常
                 logger.warning("event=runner.workflow_db_close_failed run=%s", run_id, exc_info=True)
+            # C1：兜底只借这一次重试；尝试结束（成功/失败/超时/异常）都切回原模型。
+            if using_fallback and escalated_from is not None:
+                _restore_model(client, escalated_from)
+                logger.info(
+                    "event=runner.model_restored run=%s from=%s to=%s",
+                    run_id,
+                    getattr(client, "model", ""),
+                    escalated_from,
+                )
+                escalated_from = None
+                escalation_consumed = False
+                escalation_key = None
 
         # 工作流返回了非 RunOutcome（多半是契约误用）
         if not hasattr(outcome, "status"):

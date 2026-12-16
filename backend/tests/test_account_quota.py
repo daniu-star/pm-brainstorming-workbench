@@ -107,7 +107,9 @@ class UsageTests(_QuotaCase):
 
 
 class GateTests(_QuotaCase):
-    def test_snapshot_is_disabled_by_default(self) -> None:
+    def test_snapshot_is_disabled_when_limits_are_zero(self) -> None:
+        # 0 表示不限；默认配额改为非 0（1_000_000 token / 200 调用）后必须显式置 0。
+        self._limits(tokens=0, calls=0)
         with database.session_scope() as db:
             snap = quota_service.snapshot(
                 db, owner_email=self.owner, now_epoch=int(time.time())
@@ -116,6 +118,23 @@ class GateTests(_QuotaCase):
         self.assertFalse(snap["exceeded"])
         self.assertEqual(snap["window_hours"], 24)
         self.assertTrue(snap["reset_at"].endswith("Z"))
+
+    def test_default_limits_are_finite_and_enabled(self) -> None:
+        """F8：默认配额必须有合理上限（不能让新账号无限烧，也不能小到拦掉一次 8 席 Run）。"""
+
+        from core.config import settings
+
+        self.assertGreater(settings.account_daily_token_limit, 0)
+        self.assertGreater(settings.account_daily_call_limit, 0)
+        self.assertGreaterEqual(settings.account_daily_call_limit, 16)  # 单轮八席最坏 16 次调用
+        with database.session_scope() as db:
+            snap = quota_service.snapshot(
+                db, owner_email=self.owner, now_epoch=int(time.time())
+            )
+        self.assertTrue(snap["enabled"])
+        self.assertFalse(snap["exceeded"])
+        self.assertEqual(snap["token_limit"], settings.account_daily_token_limit)
+        self.assertEqual(snap["call_limit"], settings.account_daily_call_limit)
 
     def test_async_action_is_rejected_when_quota_is_used_up(self) -> None:
         self._limits(tokens=1000, calls=0)

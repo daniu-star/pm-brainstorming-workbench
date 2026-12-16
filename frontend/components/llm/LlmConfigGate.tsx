@@ -5,7 +5,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BrainIcon, ShieldIcon } from "@/components/icons";
 import { gateState, isGateAllowedPath, type LlmConfigView } from "@/lib/llmConfig";
-import { clearBootstrapCache, loadLlmConfig } from "@/lib/bootstrap";
+import {
+  bootstrapRevision,
+  clearBootstrapCache,
+  loadLlmConfig,
+  subscribeBootstrapCache,
+} from "@/lib/bootstrap";
 import { errorMessage, isUnauthenticated } from "@/lib/api";
 
 /**
@@ -23,6 +28,11 @@ export function LlmConfigGate({ children }: { children: React.ReactNode }) {
   const [unauthorized, setUnauthorized] = useState(false);
   const [bypassNotice, setBypassNotice] = useState<string | null>(null);
   const [retrying, setRetrying] = useState(false);
+  // 订阅配置缓存失效：保存配置 / 新账号首登 / 401 之后清缓存会 +1，effect 重新拉取，
+  // 否则「保存成功但闸门还停在旧结果」或「配置变化后不重渲染」（评审 D1/D2）。
+  const [revision, setRevision] = useState<number>(bootstrapRevision);
+
+  useEffect(() => subscribeBootstrapCache(() => setRevision(bootstrapRevision())), []);
 
   useEffect(() => {
     if (isGateAllowedPath(pathname)) return;
@@ -53,7 +63,7 @@ export function LlmConfigGate({ children }: { children: React.ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [pathname]);
+  }, [pathname, revision]);
 
   const retry = (): void => {
     if (retrying) return;

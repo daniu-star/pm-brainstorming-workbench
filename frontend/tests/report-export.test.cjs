@@ -68,7 +68,10 @@ test("markdown 含标题、元信息、六维表与三个结论段", () => {
   const md = buildReportMarkdown(report(), AUDIT, NOW);
   assert.match(md, /^# 审计报告\n/);
   assert.match(md, /导出于|导出 · 2026-12-05T08:30:00Z/);
-  assert.match(md, /\| 审计 ID \| 0ba9aa5ca2ba498c824d7ca6c550bd55 \|/);
+  assert.match(md, /\| 审计编号 \| 0ba9aa5c \|/);
+  assert.ok(!md.includes("0ba9aa5ca2ba498c824d7ca6c550bd55"), "导出不应带完整审计 ID");
+  assert.ok(!md.includes("2e87b342dd6642dea4c02fa9699988a9"), "导出不应带会话 ID");
+  assert.ok(!md.includes("审计 ID"), "不再输出内部 ID 行");
   assert.match(md, /\| 产品版本 \| v3 \|/);
   assert.match(md, /\| 问题数 \| 9 \|/);
   assert.match(md, /\| 待答问题 \| 2 条 \|/); // (2-2)+(2-1)+(1-0)=2 → 校验口径
@@ -122,7 +125,9 @@ test("json payload 结构与字段一一对上", () => {
   assert.equal(payload.schema, REPORT_EXPORT_SCHEMA);
   assert.equal(payload.version, REPORT_EXPORT_VERSION);
   assert.equal(payload.exportedAt, "2026-12-05T08:30:00Z");
-  assert.equal(payload.audit.id, AUDIT.id);
+  assert.equal(payload.audit.ref, "0ba9aa5c");
+  assert.equal(payload.audit.id, undefined, "payload 不带完整审计 ID");
+  assert.equal(payload.audit.sessionId, undefined, "payload 不带会话 ID");
   assert.equal(payload.audit.endReason, "completed");
   assert.equal(payload.report.dimensions.length, 3);
   assert.equal(payload.report.dimensions[1].openIssueIds[0], "i1");
@@ -131,6 +136,32 @@ test("json payload 结构与字段一一对上", () => {
   const round = JSON.parse(JSON.stringify(payload));
   assert.equal(round.report.summary, "整体可行，商业闭环需补证据。");
   assert.ok(JSON.stringify(payload).includes("商业闭环需补证据"));
+});
+
+test("正文里混入的 32 位内部 ID 会被脱敏，不随导出泄露", () => {
+  const leak = "0ba9aa5ca2ba498c824d7ca6c550bd55";
+  const md = buildReportMarkdown(
+    report({
+      summary: `关联记录 ${leak} 仍待补证`,
+      supportedPoints: [`来源会话 ${leak}`],
+      unresolvedGaps: [],
+      recommendedExperiments: [],
+      dimensionStates: [dimension({ rationale: `核验记录 ${leak}` })],
+    }),
+    AUDIT,
+    NOW,
+  );
+  assert.ok(!md.includes(leak), "markdown 不得包含完整内部 ID");
+  assert.ok(md.includes("[内部标识已省略]"));
+
+  const payload = buildReportPayload(
+    report({ summary: `关联记录 ${leak} 仍待补证` }),
+    AUDIT,
+    NOW,
+  );
+  const serialized = JSON.stringify(payload);
+  assert.ok(!serialized.includes(leak), "JSON 导出不得包含完整内部 ID");
+  assert.ok(serialized.includes("[内部标识已省略]"));
 });
 
 test("文件名可预测且区分格式", () => {

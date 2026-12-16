@@ -1,0 +1,218 @@
+{
+  "version": 1,
+  "generated": {
+    "at": "2026-12-16T08:36:56Z",
+    "by": "fix-rag (cluster H4)"
+  },
+  "schema": {
+    "required": [
+      "id",
+      "file",
+      "bytes",
+      "sha256",
+      "license",
+      "usage"
+    ],
+    "license_values": "SPDX-ish 字符串；未知时填 UNKNOWN 并标 license_status=needs-provenance"
+  },
+  "note": "v24 五图原先没有清单（H4）：本文件补齐 id/字节/哈希/尺寸/引用位置/使用状态，但作者与许可证在仓库内无任何生成记录（commit 838a1f0 只写“换纹理底图”），因此如实标为 UNKNOWN，不臆造模型或 prompt；补记录后请把 license 改为实际值并从 needs-provenance 移除。",
+  "items": [
+    {
+      "id": "v24-plate-landing",
+      "file": "plate-landing.jpg",
+      "kind": "plate",
+      "origin": "unknown",
+      "note": "五屏主视觉底图（1024 高保真稿对应图）；来源与生成记录缺失，待补",
+      "author": "",
+      "license": "UNKNOWN",
+      "license_status": "needs-provenance",
+      "source": "",
+      "bytes": 109368,
+      "sha256": "72761587ce71e57e51d2ec17fdab271dfb7bca7dc7aeb8d48d8d9f2681cfb103",
+      "size": [
+        1600,
+        837
+      ],
+      "refs": [
+        "frontend/app/page.tsx:119"
+      ],
+      "usage": "in-use"
+    },
+    {
+      "id": "v24-plate-workbench",
+      "file": "plate-workbench.jpg",
+      "kind": "plate",
+      "origin": "unknown",
+      "note": "五屏主视觉底图（1024 高保真稿对应图）；来源与生成记录缺失，待补",
+      "author": "",
+      "license": "UNKNOWN",
+      "license_status": "needs-provenance",
+      "source": "",
+      "bytes": 163534,
+      "sha256": "73957bc30f527eddae11400c92d463126ded58f526a1040883b542eeca300619",
+      "size": [
+        1600,
+        1104
+      ],
+      "refs": [
+        "frontend/app/settings/team/page.tsx:149",
+        "frontend/app/settings/llm/page.tsx:17",
+        "frontend/app/settings/accounts/page.tsx:162",
+        "frontend/app/settings/access/page.tsx:83",
+        "frontend/app/session/[id]/page.tsx:196",
+        "frontend/app/session/[id]/report/page.tsx:65",
+        "frontend/app/product/page.tsx:51"
+      ],
+      "usage": "in-use"
+    },
+    {
+      "id": "v24-plate-audit",
+      "file": "plate-audit.jpg",
+      "kind": "plate",
+      "origin": "unknown",
+      "note": "五屏主视觉底图（1024 高保真稿对应图）；来源与生成记录缺失，待补",
+      "author": "",
+      "license": "UNKNOWN",
+      "license_status": "needs-provenance",
+      "source": "",
+      "bytes": 178348,
+      "sha256": "8c2c1b2cffd3b2540cf0e3c3fc4f2b337f84715e205b90f803bdb8a93ee5e890",
+      "size": [
+        1600,
+        1167
+      ],
+      "refs": [
+        "frontend/app/session/[id]/audit/page.tsx:546",
+        "frontend/app/session/[id]/interview/page.tsx:155",
+        "frontend/app/session/[id]/interview/page.tsx:174",
+        "frontend/app/ops/page.tsx:141"
+      ],
+      "usage": "in-use"
+    },
+    {
+      "id": "v24-plate-report",
+      "file": "plate-report.jpg",
+      "kind": "plate",
+      "origin": "unknown",
+      "note": "五屏主视觉底图（1024 高保真稿对应图）；来源与生成记录缺失，待补",
+      "author": "",
+      "license": "UNKNOWN",
+      "license_status": "needs-provenance",
+      "source": "",
+      "bytes": 72191,
+      "sha256": "6588d2cd01ebb795d75c6e440fb4e5a3b4ed5f77e139f0db450e02b5d5738618",
+      "size": [
+        1600,
+        491
+      ],
+      "refs": [
+        "frontend/app/session/[id]/loop/page.tsx:426",
+        "frontend/app/r/[token]/page.tsx:78"
+      ],
+      "usage": "in-use"
+    },
+    {
+      "id": "v24-plate-login",
+      "file": "plate-login.jpg",
+      "kind": "plate",
+      "origin": "unknown",
+      "note": "五屏主视觉底图（1024 高保真稿对应图）；来源与生成记录缺失，待补",
+      "author": "",
+      "license": "UNKNOWN",
+      "license_status": "needs-provenance",
+      "source": "",
+      "bytes": 157731,
+      "sha256": "e83c335da46fd9e2704719658cdff50bda0fa94829d14fe3e14d6b6cb1e4040a",
+      "size": [
+        1600,
+        865
+      ],
+      "refs": [
+        "frontend/app/login/page.tsx:28"
+      ],
+      "usage": "in-use"
+    }
+  ],
+  "removed": [
+    {
+      "file": "frontend/public/media/v22/plate-audit.webp",
+      "bytes": 187128,
+      "sha256": "853199499ac199ae523843c5421c4bf5868a0798689dd3d0e0d1e97c3b8c4a42",
+      "size": [
+        1400,
+        934
+      ],
+      "reason": "零运行时引用（全仓 grep 无命中，无脚本生成/消费），公开即等于免费分发，H4 移除"
+    },
+    {
+      "file": "frontend/public/media/v22/plate-landing.webp",
+      "bytes": 42682,
+      "sha256": "87af7f6f6ad04190e6722688cfb58ea5e4f53a5800098a6762da23ff9d3a79b8",
+      "size": [
+        1600,
+        1067
+      ],
+      "reason": "零运行时引用（全仓 grep 无命中，无脚本生成/消费），公开即等于免费分发，H4 移除"
+    },
+    {
+      "file": "frontend/public/media/v22/plate-login.webp",
+      "bytes": 70540,
+      "sha256": "b4a6680ab25bdbd0b5a8b908e5bad7a8ecc1ca9d600b85984cbcc84ba6a2d1a3",
+      "size": [
+        1500,
+        1000
+      ],
+      "reason": "零运行时引用（全仓 grep 无命中，无脚本生成/消费），公开即等于免费分发，H4 移除"
+    },
+    {
+      "file": "frontend/public/media/v22/plate-report.webp",
+      "bytes": 190476,
+      "sha256": "dddb541269a3976f2d940ce19e6f1fda80c83eb7e2c63dbf5ef7afbddabf0715",
+      "size": [
+        1200,
+        800
+      ],
+      "reason": "零运行时引用（全仓 grep 无命中，无脚本生成/消费），公开即等于免费分发，H4 移除"
+    },
+    {
+      "file": "frontend/public/media/v22/plate-workbench.webp",
+      "bytes": 103086,
+      "sha256": "374b2f2a6d44013b2ea40cadcf79aa22cbc9def92fe467401429885e55f569b9",
+      "size": [
+        1600,
+        1200
+      ],
+      "reason": "零运行时引用（全仓 grep 无命中，无脚本生成/消费），公开即等于免费分发，H4 移除"
+    },
+    {
+      "file": "frontend/public/media/v24/bg-a.jpg",
+      "bytes": 245128,
+      "sha256": "59210ba15fe914b41e84c305f6a5f0932128f8c9b85e3dad2e506f8079d05c6c",
+      "size": [
+        1920,
+        1280
+      ],
+      "reason": "零运行时引用（全仓 grep 无命中，无脚本生成/消费），公开即等于免费分发，H4 移除"
+    },
+    {
+      "file": "frontend/public/media/v24/bg-b.jpg",
+      "bytes": 262024,
+      "sha256": "44aa643dc40d49ac88c5f6f0c8c6875a2d476c5289c10c8edda8132f848474b7",
+      "size": [
+        1920,
+        1280
+      ],
+      "reason": "零运行时引用（全仓 grep 无命中，无脚本生成/消费），公开即等于免费分发，H4 移除"
+    },
+    {
+      "file": "frontend/public/media/v24/bg-c.jpg",
+      "bytes": 268919,
+      "sha256": "09ca2face5c1e78de744e06b1632eb2226d8abe1c6732a90bf2c5e5a99b3289b",
+      "size": [
+        1920,
+        1440
+      ],
+      "reason": "零运行时引用（全仓 grep 无命中，无脚本生成/消费），公开即等于免费分发，H4 移除"
+    }
+  ]
+}

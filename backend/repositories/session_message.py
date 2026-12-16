@@ -214,6 +214,24 @@ def add_evidence(
 ) -> EvidenceRow:
     now_iso = now_iso or utc_now_iso()
     content_hash = sha256_text(f"{_value(kind)}:{source_uri or ''}:{excerpt}")
+    # 按内容哈希去重（H1）：同一会话内（公开知识为 session_id IS NULL）同样内容
+    # 只保留一条证据。没有唯一约束，靠这里先查后插；重复登记时「核验等级只升不降」。
+    existing_stmt = select(EvidenceRow).where(EvidenceRow.content_hash == content_hash)
+    if session is not None:
+        existing_stmt = existing_stmt.where(EvidenceRow.session_id == session.id)
+    else:
+        existing_stmt = existing_stmt.where(EvidenceRow.session_id.is_(None))
+    existing = db.execute(
+        existing_stmt.order_by(EvidenceRow.created_at.asc()).limit(1)
+    ).scalar_one_or_none()
+    if existing is not None:
+        if session is not None:
+            order = {"unverified": 0, "source_checked": 1, "user_confirmed": 2}
+            incoming = _value(verification_status)
+            if order.get(incoming, 0) > order.get(str(existing.verification_status), 0):
+                existing.verification_status = incoming
+                db.flush()
+        return existing
     row = EvidenceRow(
         id=new_id(),
         session_id=session.id if session is not None else None,

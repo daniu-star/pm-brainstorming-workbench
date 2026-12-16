@@ -460,6 +460,43 @@ class ApplyOutcomeTests(CommandTestCase):
                 )
         self.assertEqual(ctx.exception.code, ErrorCode.LEASE_LOST)
 
+    def test_apply_outcome_stale_lease_rolls_back_conditional_terminal_write(self):
+        """E2：内存租约仍匹配、DB 已被接管时，终结写入必须整体回滚。"""
+
+        session_id = self.make_session()
+        receipt = self.submit(session_id, Action.clarify, {"content": "问题"})
+        with session_scope() as db:
+            run_repo.claim_next_run(db, worker_id="w1", now_epoch=NOW_EPOCH)
+
+        with self.assertRaises(AppError) as ctx:
+            with session_scope() as db:
+                # 先读入 identity map，再用原生 SQL 绕过 ORM 改租约 → 内存仍为 w1/1。
+                run = run_repo.get_run(db, receipt.run_id)
+                self.assertEqual((run.lease_owner, int(run.lease_epoch)), ("w1", 1))
+                db.connection().exec_driver_sql(
+                    "UPDATE runs SET lease_owner = ?, lease_epoch = ? WHERE id = ?",
+                    ("w2", 9, receipt.run_id),
+                )
+                command_service.apply_outcome(
+                    db,
+                    run_id=receipt.run_id,
+                    worker_id="w1",
+                    lease_epoch=1,
+                    outcome=RunOutcome(status=RunStatus.succeeded),
+                    now_iso=NOW_ISO,
+                )
+        self.assertEqual(ctx.exception.code, ErrorCode.LEASE_LOST)
+        with session_scope() as db:
+            run = run_repo.get_run(db, receipt.run_id)
+            self.assertEqual(run.status, RunStatus.running.value)
+            self.assertEqual(run.lease_owner, "w1")
+            self.assertEqual(int(run.lease_epoch), 1)
+            events = run_repo.events_after(db, receipt.run_id)
+            self.assertFalse(
+                any(e.type == EventType.run_completed.value for e in events),
+                "条件更新失败后终结事件也必须随事务回滚",
+            )
+
 
 class ControlIntentTests(CommandTestCase):
     def _auditing_session(self) -> tuple[str, str]:

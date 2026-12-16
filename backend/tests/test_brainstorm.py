@@ -414,7 +414,8 @@ class OutputTests(BrainstormTestBase):
             self.assertEqual(message.stage.value, "brainstorm")
             self.assertEqual(message.sender_kind.value, "agent")
 
-    async def test_empty_display_text_skips_message_but_keeps_claims(self) -> None:
+    async def test_empty_display_text_fails_role_and_is_retried_then_reported(self) -> None:
+        """C7：空 display_text 不再算成功——修复轮重试一次后仍为空则整席失败。"""
         script = {
             role.value: [
                 role_payload(role, display="" if role is RoleCode.cto else None)
@@ -424,15 +425,43 @@ class OutputTests(BrainstormTestBase):
         llm = self.make_llm(script)
         outcome = await run_brainstorm(self.make_ctx(llm, target="all"))
 
-        self.assertEqual(outcome.status, RunStatus.succeeded)
+        self.assertEqual(outcome.status, RunStatus.partial_succeeded)
         self.assertEqual(len(outcome.messages), len(_ALL_ROLES) - 1)
         self.assertEqual(
             [m.role_code for m in outcome.messages],
             [r for r in _ALL_ROLES if r is not RoleCode.cto],
         )
         assert outcome.product_state is not None
-        self.assertEqual(len(outcome.product_state.claims), len(_ALL_ROLES))
-        self.assertTrue(any("display_text 为空" in warning for warning in outcome.warnings))
+        # 空输出的 cto 的 claims 不得被合并：付费调用不产生「静默成功」的产物。
+        self.assertEqual(len(outcome.product_state.claims), len(_ALL_ROLES) - 1)
+        cto_steps = [s for s in self.probe_steps() if s.logical_key == "brainstorm.role.cto"]
+        self.assertEqual(len(cto_steps), 1)
+        self.assertEqual(cto_steps[0].status, "failed")
+        self.assertEqual(cto_steps[0].error_code, "MODEL_OUTPUT_INVALID")
+        self.assertEqual(
+            len(self.calls()), len(_ALL_ROLES) + 1, "cto 应多消耗 1 次修复调用"
+        )
+        self.assertTrue(
+            any(
+                "修复后仍未通过校验" in warning and "display_text 不能为空" in warning
+                for warning in outcome.warnings
+            ),
+            outcome.warnings,
+        )
+
+    async def test_all_roles_empty_display_text_returns_failed_without_state(self) -> None:
+        """C7：八席全部空输出 → failed(MODEL_OUTPUT_INVALID)，不是「成功但没内容」。"""
+        script = {role.value: [role_payload(role, display="  ")] for role in _ALL_ROLES}
+        llm = self.make_llm(script)
+        outcome = await run_brainstorm(self.make_ctx(llm, target="all"))
+
+        self.assertEqual(outcome.status, RunStatus.failed)
+        self.assertEqual(outcome.error_code, ErrorCode.MODEL_OUTPUT_INVALID)
+        self.assertIsNone(outcome.product_state)
+        self.assertEqual(outcome.messages, [])
+        self.assertEqual(outcome.follow_up, None)
+        # 每席都消耗 1 次首次 + 1 次修复调用
+        self.assertEqual(len(self.calls()), len(_ALL_ROLES) * 2)
 
     async def test_workflow_does_not_commit_product_state(self) -> None:
         llm = self.make_llm(self.script_for_all())

@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createSession } from "@/lib/api";
+import { track } from "@/lib/analytics";
 import { authStatusNow, useAuth } from "@/lib/useAuth";
 import { Chrome } from "@/components/layout/Chrome";
 import { useMagnetic, useRevealOnScroll, useSpotlight, useTilt } from "@/lib/interaction";
@@ -14,13 +14,56 @@ const QUICK_STARTS = [
   "验证一款面向产品经理的 AI 工作台",
 ];
 
-/** 一次真实审计的摘录（会话 9631078A，维度状态未做美化）。
+/** 议题草稿：登录墙前后都不能丢。
  *
- * 这是**固定示例**，不随数据库变化；文案必须说明「摘录」，不能写成「最近一次审计」。
+ * 落地页点「提交问题」时若未登录，会先弹登录；若用户选择「打开完整登录页」，
+ * 页面会卸载重载，所以草稿写 localStorage、待续标志写 sessionStorage，
+ * 登录后回到落地页会自动恢复草稿并续上创建。
+ */
+const DRAFT_KEY = "pm_problem_draft_v1";
+const PENDING_KEY = "pm_pending_create_v1";
+
+function readDraft(): string {
+  try {
+    return window.localStorage.getItem(DRAFT_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+function writeDraft(value: string) {
+  try {
+    if (value) window.localStorage.setItem(DRAFT_KEY, value);
+    else window.localStorage.removeItem(DRAFT_KEY);
+  } catch {
+    /* 隐私模式忽略 */
+  }
+}
+
+function setPendingCreate(on: boolean) {
+  try {
+    if (on) window.sessionStorage.setItem(PENDING_KEY, "1");
+    else window.sessionStorage.removeItem(PENDING_KEY);
+  } catch {
+    /* 隐私模式忽略 */
+  }
+}
+
+function hasPendingCreate(): boolean {
+  try {
+    return window.sessionStorage.getItem(PENDING_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+/** 固定示例（演示数据，非真实会话）：右卡是原型结构示意，不随数据库变化。
+ *
+ * 这是**演示数据**，不能写成「最近一次审计」或「真实审计」；文案必须明确标注「示例」。
  * 真正的最新审计在登录后的工作台里。 */
 // 三个维度、带序号：原型右卡就是这个结构。序号不是装饰，是「审计逐维编号」的证据。
 const EXCERPT = [
-  { id: "01", name: "问题有效性", verdict: "已核实", tone: "teal" },
+  { id: "01", name: "问题真实性", verdict: "已核实", tone: "teal" },
   { id: "02", name: "方案有效性", verdict: "已核实", tone: "teal" },
   { id: "03", name: "技术风险", verdict: "存在缺口", tone: "red" },
 ];
@@ -28,7 +71,7 @@ const EXCERPT = [
 const FLOW = [
   ["01", "写下来", "一句话说清要决定什么"],
   ["02", "澄清", "七个字段补齐范围与验收"],
-  ["03", "八席讨论", "八位角色交叉质询两轮以上"],
+  ["03", "八席讨论", "八席交叉质询两轮以上"],
   ["04", "六维审计", "逐题判定，缺口分开记"],
   ["05", "报告", "结论、证据、下一步"],
 ];
@@ -40,13 +83,26 @@ export default function LandingPage() {
   const [isCreating, setIsCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const pendingCreate = useRef(false);
+  const autoResumed = useRef(false);
+  const createInFlight = useRef(false);
 
   const cardRef = useSpotlight<HTMLDivElement>(0.16);
   const tiltRef = useTilt<HTMLDivElement>(3);
   const magnetRef = useMagnetic<HTMLButtonElement>(6, 64);
   useRevealOnScroll();
 
-  // 登录完成后自动继续被打断的「提交问题」。
+  // 落地页浏览打点（F1）。
+  useEffect(() => {
+    track("landing_view");
+  }, []);
+
+  // 回到落地页时恢复未提交的议题草稿：从完整登录页回来也不会丢。
+  useEffect(() => {
+    const saved = readDraft();
+    if (saved) setProblem((prev) => prev || saved);
+  }, []);
+
+  // 弹窗登录完成后自动继续被打断的「提交问题」。
   useEffect(() => {
     const onResolved = () => {
       if (!pendingCreate.current) return;
@@ -57,59 +113,61 @@ export default function LandingPage() {
     return () => window.removeEventListener("pm:auth-resolved", onResolved);
   });
 
-  // 匿名首次进入主动给登录入口：只弹一次，正在输入时不打扰。
+  // 从完整登录页回到落地页：草稿已恢复、登录态确认、离开前点过提交 → 自动续上。
   useEffect(() => {
-    if (authStatus !== "anonymous") return;
-    try {
-      if (window.sessionStorage.getItem("pm_login_nudge_v2")) return;
-    } catch {
-      return;
-    }
-    const timer = window.setTimeout(() => {
-      const active = document.activeElement;
-      const typing =
-        active instanceof HTMLElement &&
-        (active.tagName === "TEXTAREA" || active.tagName === "INPUT" || active.isContentEditable);
-      if (typing || document.querySelector('[role="dialog"]')) return;
-      try {
-        window.sessionStorage.setItem("pm_login_nudge_v2", "1");
-      } catch {
-        /* 隐私模式忽略 */
-      }
-      window.dispatchEvent(
-        new CustomEvent("pm:auth-required", {
-          detail: { reason: "登录后会保存你的会话、审计报告与闭环记录。" },
-        }),
-      );
-    }, 1600);
-    return () => window.clearTimeout(timer);
-  }, [authStatus]);
+    if (autoResumed.current || authStatus !== "authed" || !problem.trim()) return;
+    if (pendingCreate.current || !hasPendingCreate()) return;
+    autoResumed.current = true;
+    void handleCreate();
+  }, [authStatus, problem]);
+
+  const updateProblem = (value: string) => {
+    setProblem(value);
+    writeDraft(value);
+    if (error) setError(null);
+  };
 
   const handleCreate = async () => {
-    if (!problem.trim()) {
+    const value = problem.trim();
+    if (!value) {
       setError("先写下要在动工之前审清楚的那件事。");
       return;
     }
-    if (isCreating) return;
+    if (isCreating || createInFlight.current) return;
     // 登录成功的同一个事件回合里，渲染快照 authStatus 还没更新，必须再读一次模块级状态，
     // 否则会把自己重新弹回登录框（死循环）。
     if (authStatus !== "authed" && authStatusNow() !== "authed") {
+      // 登录墙不丢议题：草稿落 localStorage、待续标志落 sessionStorage，登录后自动续上。
+      writeDraft(value);
+      setPendingCreate(true);
       pendingCreate.current = true;
+      track("problem_submit", { authed: false });
       window.dispatchEvent(
         new CustomEvent("pm:auth-required", {
-          detail: { reason: "创建会话需要先登录，登录后会自动继续。" },
+          detail: { reason: "创建会话需要先登录，登录后会自动继续，已写的议题不会丢。" },
         }),
       );
       return;
     }
+    createInFlight.current = true;
     setIsCreating(true);
     setError(null);
+    track("problem_submit", { authed: true });
     try {
-      const session = await createSession(problem.trim());
+      const session = await createSession(value);
+      writeDraft("");
+      setPendingCreate(false);
+      pendingCreate.current = false;
+      track("session_created", { session_id: session.id });
       router.push(`/session/${session.id}`);
     } catch (err) {
+      setPendingCreate(false);
+      pendingCreate.current = false;
+      autoResumed.current = false;
       setIsCreating(false);
-      setError(err instanceof Error ? err.message : "创建会话失败，请确认后端服务已启动");
+      setError(err instanceof Error ? err.message : "暂时没能建立决策空间，请稍后重试一次");
+    } finally {
+      createInFlight.current = false;
     }
   };
 
@@ -149,11 +207,11 @@ export default function LandingPage() {
               先审清楚，再动手
             </h1>
             <p className="mt-6 max-w-[460px] text-[17px] leading-[1.75] text-[var(--v-t3)]">
-              八位角色各持立场，审计官逐题要证据。
+              八席各持立场，审计官逐题要证据。
             </p>
             <dl className="mt-10 flex items-stretch gap-10 border-t border-[rgba(255,255,255,0.10)] pt-7">
               {[
-                ["08", "常驻席位"],
+                ["08", "常驻八席"],
                 ["06", "审计维度"],
                 ["01", "份可带走的报告"],
               ].map(([value, label]) => (
@@ -166,7 +224,7 @@ export default function LandingPage() {
 
             <form
               id="start"
-              className="mt-9 scroll-mt-24 lg:absolute lg:left-0 lg:top-[404px] lg:mt-0 lg:w-[588px]"
+              className="mt-9 scroll-mt-24 xl:absolute xl:left-0 xl:top-[404px] xl:mt-0 xl:w-[588px]"
               onSubmit={(event) => {
                 event.preventDefault();
                 void handleCreate();
@@ -178,7 +236,7 @@ export default function LandingPage() {
               <textarea
                 id="problem"
                 value={problem}
-                onChange={(event) => setProblem(event.target.value)}
+                onChange={(event) => updateProblem(event.target.value)}
                 placeholder="例：为连锁门店做一套对账系统"
                 className="v-field min-h-[104px] resize-none px-5 py-5 text-[15px] leading-[1.6]"
                 onKeyDown={(event) => {
@@ -205,6 +263,9 @@ export default function LandingPage() {
               <p className="mt-4 text-[13px] leading-[1.7] text-[color:var(--v-t4)]">
                 全程留痕 · 结论可回溯 · 公开链接 30 天后自动失效
               </p>
+              <p className="mt-1 text-[13px] leading-[1.7] text-[color:var(--v-t4)]">
+                未登录也可以先写；提交时再登录，议题草稿会自动保留，登录后继续。
+              </p>
 
               {error ? (
                 <p role="alert" className="mt-4 text-[13px] text-[var(--v-danger)]">
@@ -215,16 +276,16 @@ export default function LandingPage() {
             </form>
           </div>
 
-          <div className="mt-12 hidden lg:absolute lg:right-0 lg:top-[124px] lg:mt-0 lg:block">
+          <div className="mt-12 hidden w-full max-w-[596px] lg:block xl:absolute xl:right-0 xl:top-[124px] xl:mt-0 xl:w-[596px]">
             <div ref={cardRef} className="spot-card relative">
               <div
                 ref={tiltRef}
                 data-tilt
-                className="glass glass--text relative h-[480px] w-[596px] p-10"
+                className="glass glass--text relative h-[480px] w-full max-w-[596px] p-10 xl:w-[596px]"
                 style={{ ["--ink-deg" as string]: "196deg" }}
               >
                 <span className="mono text-[13px] leading-[1.4] tracking-[0.14em] text-[var(--v-amber)]">
-                  真实审计摘录 · 9631078A
+                  示例摘录 · 演示数据（非真实会话）
                 </span>
 
                 <p className="serif mt-6 text-[20px] leading-[1.42] text-[color:var(--v-t2)]">
@@ -270,7 +331,7 @@ export default function LandingPage() {
                   「对账耗时随门店数线性上升，4 家门店同时铺开后，财务每月多出 11 小时核对。」
                 </blockquote>
                 <p className="mt-4 text-[13px] leading-[1.5] text-[var(--v-t4)]">
-                  引自第 2 轮 · 服务端开发
+                  示例数据 · 引自第 2 轮 · 服务端开发
                 </p>
 
               </div>
@@ -282,7 +343,7 @@ export default function LandingPage() {
       <section data-reveal data-reveal-step={1} className="mx-auto w-full max-w-[1248px] px-6 lg:px-0">
         <div className="grid gap-4 pt-9 lg:grid-cols-[653px_minmax(0,1fr)] lg:items-start lg:gap-0">
           <p className="mono shrink-0 text-[13px] leading-[1.4] tracking-[0.12em] text-[var(--v-amber)]">
-            报告给出的下一步
+            报告给出的下一步（示例）
           </p>
           <dl className="grid gap-4">
             <div>
@@ -290,7 +351,7 @@ export default function LandingPage() {
                 补数据库级租户约束
               </dt>
               <dd className="mt-1 text-[13px] leading-[1.4] text-[var(--v-t4)]">
-                技术风险 · 摘自同一次审计
+                技术风险 · 示例数据
               </dd>
             </div>
             <div>
@@ -298,7 +359,7 @@ export default function LandingPage() {
                 写清对账时长的验收线，再重跑第一题
               </dt>
               <dd className="mt-1 text-[13px] leading-[1.4] text-[var(--v-t4)]">
-                问题有效性 · 同上
+                问题真实性 · 示例数据
               </dd>
             </div>
           </dl>
@@ -308,7 +369,7 @@ export default function LandingPage() {
       <footer data-reveal data-reveal-step={2} className="mx-auto flex w-full max-w-[1248px] shrink-0 items-center justify-between border-t border-[rgba(255,255,255,0.10)] px-6 pb-10 pt-6 lg:h-[94px] lg:px-1 lg:pb-0">
         <span className="text-[13px] leading-[1.4] text-[var(--v-t4)]">产品脑暴工作台</span>
         <span className="text-[13px] leading-[1.4] text-[var(--v-t4)]">
-          六维全部覆盖，才允许结束审计
+          答满 3 题即可生成报告，六维越全结论越稳
         </span>
       </footer>
     </div>

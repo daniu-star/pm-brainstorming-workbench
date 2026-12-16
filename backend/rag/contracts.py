@@ -30,7 +30,9 @@ class RetrievalHit(BaseModel):
     * ``excerpt`` 不超过 :data:`MAX_EXCERPT_CHARS` 字符；
     * ``score`` 归一化到 ``[0, 1]``，同一次结果内按降序排列；
     * ``content_hash`` 为文档内容 sha256，用于检测索引/来源漂移；
-    * ``retrieved_at`` 为检索时刻的 UTC ISO 时间戳。
+    * ``retrieved_at`` 为检索时刻的 UTC ISO 时间戳；
+    * ``provenance`` 为知识切片出处等级（``primary``/``secondary``；空串代表旧索引
+      未声明），明确无出处（``unverified``/``none``）的切片默认不会出现在结果里。
 
     模型禁止额外字段，避免上游把检索结果当自由字典使用。
     """
@@ -47,6 +49,8 @@ class RetrievalHit(BaseModel):
     source_date: str | None = Field(default=None, max_length=64)
     content_hash: str = Field(min_length=64, max_length=64, pattern=CONTENT_HASH_PATTERN)
     retrieved_at: str = Field(min_length=20, max_length=20, pattern=UTC_ISO_PATTERN)
+    #: 出处等级：primary/secondary 可追溯；unverified/none 明确无出处；空串=旧索引未声明。
+    provenance: str = Field(default="", max_length=32)
 
 
 __all__ = [

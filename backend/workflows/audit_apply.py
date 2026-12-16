@@ -108,11 +108,11 @@ from workflows.audit_pure import (  # noqa: F401
     _MODEL_ASSESSMENTS,
     _assessment_value,
     _dimension_label,
-    _end_reason_of,
     _experiment_methods,
     _refs_of,
     build_dimension_states,
     build_fallback_report,
+    end_reason_for_states,
     normalize_assessment,
     plan_next_dimension,
     render_report_message,
@@ -258,9 +258,8 @@ def _apply_open_failure(*, ctx: Any, audit_id: str) -> Any:
 def _apply_closing_failure(*, ctx: Any, audit_id: str, code: Any) -> Any:
     """closing 阶段报告生成失败：closing → failed，并保留待完成的报告草稿。
 
-    与 ``_apply_open_failure`` 的差别：
-    - ``end_reason`` 记录稳定错误码（``ErrorCode`` 全大写），作为「报告可恢复」
-      的判据，``AuditSnapshot`` 侧会降级为 ``failed``；
+    - ``end_reason`` 统一记为 ``EndReason.failed``——错误码只说明失败原因，不是
+      结束方式；具体错误码保存在失败 Run 的 ``error_code`` 上，读侧据此恢复；
     - **不 bump** ``audit_version``：失败没有产出新报告，版本保持不变，
       ``retry_run`` 的 ``base_audit_version`` 校验才能继续复跑；
     - 不清 ``closing_control_id`` / ``report_json``：恢复后仍可生成报告。
@@ -277,7 +276,7 @@ def _apply_closing_failure(*, ctx: Any, audit_id: str, code: Any) -> Any:
             audit,
             now_iso=now,
             status=AuditStatus.failed,
-            end_reason=str(code) if code else EndReason.failed,
+            end_reason=EndReason.failed,
             active_question_id=None,
         )
 
@@ -295,11 +294,22 @@ def _apply_answer(
     next_question: dict[str, Any] | None,
     report: AuditReport | None,
     generated_by: str,
+    finalize: bool = True,
 ) -> Any:
-    """把评估 +（可选）下一问 +（可选）报告写进同一事务。"""
+    """把评估 +（可选）下一问 +（可选）报告写进同一事务。
+
+    结束请求优先：若审计已处于 ``closing``，或已有待完成的 ``end_audit`` 控制
+    意图（用户刚点了结束），本次只写评估与维度状态，不追加下一问、不收尾——
+    收尾由扫描器在 Run 结束后建 closing Run 完成（AC-36：不丢正在评估的回答）。
+    """
 
     def _apply(db: Any) -> None:
-        audit = _guarded_audit(db, ctx=ctx, audit_id=audit_id, expected=(AuditStatus.active,))
+        audit = _guarded_audit(
+            db,
+            ctx=ctx,
+            audit_id=audit_id,
+            expected=(AuditStatus.active, AuditStatus.closing),
+        )
         if audit is None:
             return
         repo = _audit_repo()
@@ -340,6 +350,27 @@ def _apply_answer(
             rationale=rationale,
             now_iso=now,
         )
+
+        current = AuditStatus(str(audit.status))
+        ending = (
+            current is AuditStatus.closing
+            or not finalize
+            or repo.pending_end_intent(db, audit.id) is not None
+        )
+        if ending:
+            # 只落评估：清掉当前问题指针、刷新维度状态、版本 +1；状态保持不变
+            # （active 等待扫描器补推进 closing，closing 等待扫描器建 closing Run）。
+            states = build_dimension_states(_questions(db, audit.id))
+            repo.update_audit(
+                db,
+                audit,
+                now_iso=now,
+                active_question_id=None,
+                dimension_states=states,
+                audit_version=new_version,
+                pending_continuation=0,
+            )
+            return
 
         if next_question is not None:
             row = repo.add_question(
@@ -391,7 +422,7 @@ def _apply_answer(
             audit,
             now_iso=now,
             status=AuditStatus.completed,
-            end_reason=_end_reason_of(audit),
+            end_reason=end_reason_for_states(states),
             active_question_id=None,
             dimension_states=states,
             report=final_report.model_dump(mode="json"),
@@ -406,7 +437,12 @@ def _apply_answer_failure(*, ctx: Any, audit_id: str) -> Any:
     """评估/下一问生成失败：保留已提交回答，标记待继续（PRD 异常映射表）。"""
 
     def _apply(db: Any) -> None:
-        audit = _guarded_audit(db, ctx=ctx, audit_id=audit_id, expected=(AuditStatus.active,))
+        audit = _guarded_audit(
+            db,
+            ctx=ctx,
+            audit_id=audit_id,
+            expected=(AuditStatus.active, AuditStatus.closing),
+        )
         if audit is None:
             return
         _audit_repo().update_audit(
@@ -468,7 +504,9 @@ def _apply_report(
             audit,
             now_iso=now,
             status=AuditStatus.completed,
-            end_reason=_end_reason_of(audit),
+            # 按最终已评估的答题数判定结束原因：正常答满 3 题 = completed，
+            # 提前结束 / 答满但评估未落库 = user_ended，不谎报。
+            end_reason=end_reason_for_states(states),
             active_question_id=None,
             dimension_states=states,
             report=final_report.model_dump(mode="json"),

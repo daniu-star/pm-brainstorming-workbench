@@ -43,6 +43,7 @@ import gzip
 import json
 import logging
 import os
+import shutil
 import sqlite3
 import threading
 import time
@@ -81,6 +82,19 @@ MAX_WRITE_DEBOUNCE_SECONDS = 300
 #: 「有写入待落盘」的标记文件：放在库旁边，跨进程可见（Web 与 Worker 是
 #: 两个进程，Worker 写完没法直接通知 Web 里的上传线程，只能靠这个文件）。
 DIRTY_MARKER_NAME = "db_snapshot.dirty"
+#: 恢复失败标记：跟库放同一目录（跨进程可见）。存在即表示「本地库不可信」，
+#: 上传通道必须保持关闭，否则会用半初始化的空库覆盖远端唯一一份历史数据。
+RESTORE_FAILURE_MARKER_NAME = "db_snapshot.restore_failed"
+#: 覆盖本地库前的安全副本后缀（恢复成功后也保留，供人工回滚）。
+RESTORE_SAFETY_SUFFIX = ".pre-restore.bak"
+#: 判断「本地库是否已有业务数据」的哨兵表；schema-only 空壳库不算有数据。
+BUSINESS_DATA_SENTINEL_TABLES = (
+    "sessions",
+    "login_accounts",
+    "evidence",
+    "runs",
+    "messages",
+)
 
 UrlOpen = Callable[..., object]
 
@@ -175,6 +189,108 @@ def read_dirty_marker(path: Path) -> float | None:
         return float(text)
     except ValueError:
         return None
+
+
+def restore_failure_marker_path(config: dict[str, object]) -> Path:
+    """恢复失败标记的位置：跟库同目录，容器/API/Worker 进程都可见（第 61 批 E1）。"""
+
+    return Path(str(config["local_path"])).parent / RESTORE_FAILURE_MARKER_NAME
+
+
+def restore_safety_copy_path(config: dict[str, object]) -> Path:
+    """覆盖本地库前保留的安全副本路径（``app.db.pre-restore.bak``）。"""
+
+    path = Path(str(config["local_path"]))
+    return path.with_name(path.name + RESTORE_SAFETY_SUFFIX)
+
+
+def mark_restore_failure(config: dict[str, object], reason: str) -> None:
+    """登记「本次启动恢复失败」；上传通道读到标记后会拒绝上传本地库。
+
+    恢复失败发生在 ``scripts/container_start.py`` 的独立子进程里，进程内变量
+    传不出来，所以必须落一个跨进程可见的标记文件（原子替换，避免半截 JSON）。
+    """
+
+    marker = restore_failure_marker_path(config)
+    payload = {
+        "failed_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "reason": str(reason)[:500],
+        "repo": str(config.get("repo") or ""),
+        "local_path": str(config.get("local_path") or ""),
+    }
+    tmp = marker.with_name(marker.name + ".tmp")
+    try:
+        tmp.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+        os.replace(tmp, marker)
+    except OSError:  # noqa: BLE001 - 标记失败也必须让调用方继续启动
+        logger.debug("event=db_snapshot.restore_marker_failed path=%s", marker, exc_info=True)
+
+
+def read_restore_failure(config: dict[str, object]) -> dict[str, object] | None:
+    """读恢复失败标记；不存在/损坏返回 ``None``（当作没有失败记录）。"""
+
+    marker = restore_failure_marker_path(config)
+    try:
+        text = marker.read_text(encoding="utf-8")
+    except OSError:
+        return None
+    try:
+        data = json.loads(text)
+    except ValueError:
+        return {"reason": text.strip()[:500] or "恢复失败标记内容不可解析"}
+    return data if isinstance(data, dict) else {"reason": str(data)[:500]}
+
+
+def clear_restore_failure(config: dict[str, object]) -> None:
+    """清除恢复失败标记（恢复成功 / 远端确实没有快照 / 本地已有业务数据时）。"""
+
+    try:
+        restore_failure_marker_path(config).unlink()
+    except OSError:  # noqa: BLE001 - 清理失败只影响下一次恢复重试
+        logger.debug("event=db_snapshot.restore_marker_clear_failed", exc_info=True)
+
+
+def local_database_has_business_data(path: Path) -> bool:
+    """本地库是否已有业务行（判断 schema-only 空壳 vs 真实数据）。
+
+    只读打开 + 逐表 ``SELECT 1 ... LIMIT 1``；库损坏/不可读一律返回 ``False``
+    （这类库本来就需要被远端快照覆盖，覆盖前另有安全副本兜底）。
+    """
+
+    if not path.exists() or path.stat().st_size == 0:
+        return False
+    try:
+        conn = sqlite3.connect(str(path), timeout=5)
+    except sqlite3.Error:
+        return False
+    try:
+        for table in BUSINESS_DATA_SENTINEL_TABLES:
+            try:
+                row = conn.execute(f"SELECT 1 FROM {table} LIMIT 1").fetchone()
+            except sqlite3.Error:
+                continue
+            if row is not None:
+                return True
+    finally:
+        conn.close()
+    return False
+
+
+def preserve_local_safety_copy(config: dict[str, object]) -> Path | None:
+    """覆盖本地库前先复制一份 ``*.pre-restore.bak``；失败不影响恢复流程。"""
+
+    path = Path(str(config["local_path"]))
+    if not path.exists():
+        return None
+    backup = restore_safety_copy_path(config)
+    try:
+        shutil.copy2(path, backup)
+    except OSError:  # noqa: BLE001 - 备份失败只降级为「无人工回滚副本」
+        logger.warning(
+            "event=db_snapshot.safety_copy_failed path=%s backup=%s", path, backup, exc_info=True
+        )
+        return None
+    return backup
 
 
 def install_write_marker(config: dict[str, object]) -> bool:
@@ -323,10 +439,25 @@ def restore_snapshot(
     if not config.get("enabled"):
         return "skipped: 未配置 DB_SNAPSHOT_REPO / DB_SNAPSHOT_TOKEN / 本地库路径"
     path = Path(str(config["local_path"]))
+    previous_failure = read_restore_failure(config)
     if path.exists() and path.stat().st_size > 0:
-        return f"skipped: 本地库已存在（{path.stat().st_size} 字节），不覆盖"
+        size = path.stat().st_size
+        if previous_failure is None:
+            return f"skipped: 本地库已存在（{size} 字节），不覆盖"
+        if local_database_has_business_data(path):
+            # 上次恢复失败后服务照常启动并产生了真实业务数据：本地才是最新的，
+            # 覆盖会丢数据；解除「禁止上传」让这份本地数据尽快回到远端。
+            clear_restore_failure(config)
+            logger.warning(
+                "event=db_snapshot.restore skipped_local_has_data size=%s path=%s", size, path
+            )
+            return f"skipped: 本地库已有业务数据（{size} 字节），保留本地并解除恢复失败禁上传"
+        # 上次恢复失败后 initialize_database 建出的 schema-only 空壳库：
+        # 必须继续尝试恢复，否则空壳会被当作有效库上传、覆盖远端历史（E1 根因）。
+        logger.warning("event=db_snapshot.restore retry_after_failure size=%s path=%s", size, path)
 
     path.parent.mkdir(parents=True, exist_ok=True)
+    safety_copy = preserve_local_safety_copy(config) if path.exists() else None
     url = snapshot_download_url(str(config["repo"]))
     tmp = path.with_suffix(path.suffix + ".download")
     try:
@@ -335,15 +466,24 @@ def restore_snapshot(
         raw = decode_snapshot(text.strip())
         tmp.write_bytes(raw)
         os.replace(tmp, path)
+        clear_restore_failure(config)
+        if safety_copy is not None:
+            logger.info("event=db_snapshot.restore safety_copy=%s", safety_copy)
         return f"restored: {len(raw)} 字节 -> {path}"
     except urllib.error.HTTPError as exc:
         tmp.unlink(missing_ok=True)
         if exc.code == 404:
+            # 远端确实没有快照（首次部署）：允许上传本地库，不算「恢复失败」。
+            clear_restore_failure(config)
             return "skipped: 远端还没有快照（首次部署）"
-        return f"failed: HTTP {exc.code}"
+        reason = f"HTTP {exc.code}"
+        mark_restore_failure(config, reason)
+        return f"failed: {reason}"
     except Exception as exc:  # noqa: BLE001 - 恢复失败只记日志
         tmp.unlink(missing_ok=True)
-        return f"failed: {type(exc).__name__}: {exc}"
+        reason = f"{type(exc).__name__}: {exc}"
+        mark_restore_failure(config, reason)
+        return f"failed: {reason}"
 
 
 class SnapshotUploader:
@@ -385,10 +525,20 @@ class SnapshotUploader:
         #: 写触发上传的次数与最近一次写触发落盘时刻。
         self.write_uploads = 0
         self.last_write_flush_at: float | None = None
+        #: 第 61 批 E1：启动恢复失败时上传通道必须关闭，避免半初始化空库覆盖远端。
+        self.uploads_blocked = 0
+        self._restore_blocked_logged = False
 
     @property
     def enabled(self) -> bool:
         return bool(self._config.get("enabled"))
+
+    def _restore_failure(self) -> dict[str, object] | None:
+        """恢复失败标记（跨进程可见）；未启用快照时不做任何文件 IO。"""
+
+        if not self.enabled:
+            return None
+        return read_restore_failure(self._config)
 
     def status(self) -> dict[str, object]:
         """快照通道的只读状态（第 47 批：让失败对健康检查可见）。"""
@@ -397,9 +547,15 @@ class SnapshotUploader:
         age: float | None = None
         if self.last_ok_at is not None:
             age = max(0.0, time.time() - self.last_ok_at)
+        #: 恢复失败标记（跨进程）：存在即禁止上传，且健康检查必须报不持久。
+        restore_failure = self._restore_failure()
         stale = bool(
             self.enabled
-            and (self.consecutive_failures >= 2 or (age is not None and age > interval * 3))
+            and (
+                restore_failure is not None
+                or self.consecutive_failures >= 2
+                or (age is not None and age > interval * 3)
+            )
         )
         return {
             "enabled": self.enabled,
@@ -409,6 +565,11 @@ class SnapshotUploader:
             "skipped": self.skipped,
             "failures": self.failures,
             "consecutive_failures": self.consecutive_failures,
+            # 第 61 批 E1：恢复失败时禁止上传，避免空库覆盖远端；健康检查据此报警。
+            "upload_blocked": bool(restore_failure),
+            "uploads_blocked": self.uploads_blocked,
+            "restore_failed": bool(restore_failure),
+            "restore_error": str(restore_failure.get("reason") or "") if restore_failure else None,
             # 距「远端被确认与本地一致」的秒数：真上传和「内容未变化」都会刷新。
             "last_ok_age_seconds": None if age is None else round(age, 1),
             "last_error": self.last_error,
@@ -588,6 +749,22 @@ class SnapshotUploader:
     def flush(self, *, reason: str = "manual") -> str:
         if not self.enabled:
             return "skipped: 未配置"
+        # 第 61 批 E1：启动时恢复失败 → 本地库不可信，禁止上传，直到恢复成功/远端
+        # 确认无快照（首次部署）。否则 initialize_database 出来的 schema-only 空壳
+        # 会被周期快照推上远端，覆盖唯一一份历史数据。
+        restore_failure = self._restore_failure()
+        if restore_failure is not None:
+            self.uploads_blocked += 1
+            detail = str(restore_failure.get("reason") or "未知原因")
+            result = f"blocked: 恢复失败，禁止上传本地库（{detail}）"
+            if not self._restore_blocked_logged:
+                self._restore_blocked_logged = True
+                self.record_failure(result, kind="restore_failed")
+                logger.warning("event=db_snapshot.%s %s", reason, result)
+            else:
+                logger.debug("event=db_snapshot.%s blocked", reason)
+            return result
+        self._restore_blocked_logged = False
         try:
             payload = self._payload()
         except Exception as exc:  # noqa: BLE001 - 读库/编码快照任何一步失败都要记失败并继续服务

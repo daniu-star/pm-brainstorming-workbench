@@ -23,6 +23,7 @@ from api.errors import error_payload, install_error_handlers
 from api.interview_routes import router as interview_router
 from api.session_routes import router as session_router
 from api.v2 import router as v2_router
+from api.v2.events import router as events_router
 from api.voice_routes import router as voice_router
 from core.auth import auth_is_configured, smtp_is_configured, verify_session_token
 from core.config import settings
@@ -115,7 +116,7 @@ app = FastAPI(title="产品脑暴工作台 API", version="0.1.0", lifespan=lifes
 
 # 部署指纹：每次重新构建 Space 时手动递增，`/health` 会带出来。
 # 用途是「运行中的容器到底跑的是哪一版代码」——尤其在 CI 不可观测时。
-BUILD_ID = "2026-12-15-prompt-slim"
+BUILD_ID = "2026-12-16-round154"
 FEATURES = {
     "message_id_hygiene": True,
     "end_reason_answered_count": True,
@@ -165,9 +166,11 @@ async def require_authenticated_api(request: Request, call_next):
     try:
         path = request.url.path
         # 公开报告链接：访客不带 Cookie 也要能读（令牌自带鉴权，见 api/v2/public_reports）。
+        # 匿名埋点：F1 前端行为事件允许访客上报（自身限流+只写本地 jsonl，见 api/v2/events）。
         is_public = (
             path == "/health"
             or path.startswith("/api/auth")
+            or path == "/api/v2/events"
             or path.startswith("/api/v2/public/")
         )
         if path.startswith("/api/") and not is_public:
@@ -195,6 +198,8 @@ async def require_authenticated_api(request: Request, call_next):
 
 # v2 端点（canonical 路径）
 app.include_router(v2_router)
+# F1 匿名埋点：单独 include（自带 /api/v2/events 前缀），不改 api/v2/__init__.py 的聚合列表。
+app.include_router(events_router)
 # 旧 v1 路由（适配器，禁止第二条写路径）
 app.include_router(auth_router)
 app.include_router(session_router)
@@ -822,6 +827,7 @@ def _redact_persistence(persistence: dict) -> dict:
                 "enabled", "uploads", "skipped", "failures", "consecutive_failures",
                 "last_ok_age_seconds", "stale", "write_triggered", "write_debounce_seconds",
                 "write_uploads", "last_write_flush_age_seconds",
+                "upload_blocked", "uploads_blocked", "restore_failed", "restore_error",
             }
         }
     return redacted

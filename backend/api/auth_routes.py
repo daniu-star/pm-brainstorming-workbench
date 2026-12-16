@@ -33,6 +33,25 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
 
+def mask_email(value: str) -> str:
+    """脱敏邮箱（``a***@domain``）。
+
+    用于任何面向未登录调用方或日志的输出：``/api/auth/methods`` 的
+    ``password_emails`` 只用于提示「哪些账号开通了密码登录」，不需要暴露完整
+    地址（完整地址会被用于撞库/钓鱼目标枚举）；日志同理不落明文邮箱。
+    前端 ``LoginForm.maskEmail`` 对已是 ``a***@domain`` 形态的输入是幂等的。
+    """
+
+    name, _, domain = value.strip().partition("@")
+    if not name or not domain:
+        return "***"
+    return f"{name[:1]}***@{domain}"
+
+
+def _mask_email_list(emails: list[str]) -> list[str]:
+    return [mask_email(item) for item in emails]
+
+
 class EmailCodeRequest(BaseModel):
     email: str
 
@@ -91,7 +110,11 @@ async def send_email_code(payload: EmailCodeRequest, request: Request):
         logger.error("SMTP 认证失败，请检查授权码配置：%s", exc.smtp_error)
         raise HTTPException(status_code=503, detail="邮件服务认证失败，请联系管理员") from exc
     except smtplib.SMTPRecipientsRefused as exc:
-        logger.warning("SMTP 收件人被拒收：%s", exc.recipients)
+        # 收件人字典的键是明文邮箱，日志只留脱敏形态。
+        logger.warning(
+            "SMTP 收件人被拒收：%s",
+            "、".join(mask_email(str(item)) for item in exc.recipients.keys()),
+        )
         raise HTTPException(status_code=422, detail="目标邮箱拒收邮件，请确认邮箱地址有效") from exc
     except (socket.timeout, ConnectionError) as exc:
         logger.warning("SMTP 连接超时/失败：%s", type(exc).__name__)
@@ -132,7 +155,10 @@ async def auth_methods():
     return {
         "email_code": True,
         "password": password_login_available(),
-        "password_emails": password_login_emails() if password_login_is_configured() else [],
+        # 安全：未登录接口不返回完整邮箱，只给脱敏形态（a***@domain）；前端再遮一层也是幂等的。
+        "password_emails": (
+            _mask_email_list(password_login_emails()) if password_login_is_configured() else []
+        ),
         "account_login": password_login_available(),
         "smtp_configured": smtp_ready,
         "email_delivery": delivery,
@@ -203,7 +229,7 @@ async def password_login(payload: PasswordLoginRequest, request: Request, respon
         logger.warning("event=auth.password_login_failed ip=%s", client_ip)
         raise HTTPException(status_code=401, detail="邮箱或密码不正确")
 
-    logger.info("event=auth.password_login_succeeded email=%s", email)
+    logger.info("event=auth.password_login_succeeded email=%s", mask_email(email))
     _set_session_cookie(response, email)
     return {"authenticated": True, "email": email, "method": "password"}
 

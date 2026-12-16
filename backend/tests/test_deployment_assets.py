@@ -53,8 +53,21 @@ class DeploymentAssetsTests(unittest.TestCase):
         self.assertIn("frontend", lines)
         self.assertIn("backend/data", lines)
         self.assertIn(".git", lines)
+        # 第 61 批 E5：浏览器 E2E profile、旧 db 目录、任意位置的 SQLite 库/备份
+        # 都不能进镜像（构建上下文是仓库根，生效的是根 .dockerignore）。
+        for pattern in (
+            "backend/browser-e2e-*",
+            "backend/db",
+            "**/*.db",
+            "**/*.sqlite3",
+            "**/*.bak",
+        ):
+            self.assertIn(pattern, lines, f".dockerignore 缺少 {pattern}")
         # 反向保护：knowledge 语料必须留在构建上下文里（被 `*.md` 误伤过一次）。
         self.assertNotIn("**/*.md", lines)
+        # 上游 RAG 语料目录与启动脚本不能被误伤，否则镜像里 build_index 会失败。
+        self.assertNotIn("backend/rag", lines)
+        self.assertNotIn("scripts/container_start.py", lines)
 
     def test_next_config_rewrites_backend_prefix(self) -> None:
         text = NEXT_CONFIG.read_text(encoding="utf-8")

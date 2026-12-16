@@ -1,3 +1,14 @@
+---
+id: kano-model
+title: Kano 模型
+publisher: Wikipedia
+author: 狩野纪昭 Noriaki Kano
+source_type: encyclopedia
+source_url: https://en.wikipedia.org/wiki/Kano_model
+attribution: 框架/方法摘要，非原文转载
+provenance: secondary
+note: 二次整理；原始出处为 Kano 等 1984 年的方法论文献
+---
 # Kano Model（狩野模型）
 
 ## 概述

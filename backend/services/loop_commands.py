@@ -39,6 +39,7 @@ from domain.contracts import (
     DecisionStatus,
     EndReason,
     EventType,
+    EvidenceKind,
     MessageStage,
     MessageStatus,
     ProductBrief,
@@ -53,6 +54,7 @@ from domain.contracts import (
     SessionView,
     StartAuditRecovery,
     StepStatus,
+    VerificationStatus,
     canonical_json,
     input_hash,
     new_id,
@@ -474,7 +476,9 @@ def _submit_async(
         question = audit_repo.get_question(db, audit.id, question_id)
         if question is None:
             raise AppError(ErrorCode.NOT_FOUND, "审计问题不存在")
-        if question.answer_message_id:
+        # 「有回答消息」不等于「答完了」：评估 Run 被取消/失败时，这一题会停在
+        # awaiting_answer 且带 answer_message_id。严格拦住会让用户永远无路可走。
+        if question.answer_message_id and str(question.assessment) != "awaiting_answer":
             raise AppError(ErrorCode.QUESTION_ALREADY_ANSWERED, "该问题已回答")
         if question.assessment not in (Assessment.awaiting_answer, Assessment.needs_clarification):
             raise AppError(ErrorCode.QUESTION_NOT_ACTIVE, "该问题当前不可回答")
@@ -531,6 +535,20 @@ def _submit_async(
             if question is not None:
                 audit_repo.answer_question(
                     db, question, answer_message_id=user_message.id, now_iso=now_iso
+                )
+                # A1：用户的回答本身就是一条「用户证言」证据。评估阶段模型只有
+                # 在 allowed_evidence 里引用了真实存在的证据 id 才能判 supported；
+                # 不落这条证据，六维就永远只有 gap。与回答同事务写入，确保评估
+                # Run 读上下文时已经可见；同内容按哈希去重（H1）。
+                session_repo.add_evidence(
+                    db,
+                    session,
+                    kind=EvidenceKind.user_statement,
+                    title=f"审计第 {int(question.ordinal)} 题回答",
+                    excerpt=content,
+                    verification_status=VerificationStatus.user_confirmed,
+                    created_by=owner_email,
+                    now_iso=now_iso,
                 )
 
     # 2) Run 占位 + 会话占位（同一事务）

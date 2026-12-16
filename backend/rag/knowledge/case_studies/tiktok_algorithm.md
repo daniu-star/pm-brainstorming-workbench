@@ -1,3 +1,13 @@
+---
+id: tiktok-algorithm
+title: TikTok 算法分发的产品取舍
+publisher: Wikipedia / 公开报道
+source_type: encyclopedia+press
+source_url: https://en.wikipedia.org/wiki/TikTok
+attribution: 框架/方法摘要，非原文转载
+provenance: secondary
+note: 依据公开报道与公司史条目整理，算法细节以官方透明度报告为准
+---
 # TikTok 的推荐驱动产品设计
 
 ## 核心创新：内容分发 ≠ 社交分发

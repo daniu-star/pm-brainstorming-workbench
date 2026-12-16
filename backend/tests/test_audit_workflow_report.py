@@ -276,7 +276,8 @@ class AuditReportTests(AuditWorkflowTestCase):
 
         audit = self.reload_audit(audit_id)
         self.assertEqual(audit.status, AuditStatus.completed.value)
-        self.assertEqual(audit.end_reason, EndReason.failed.value)
+        # 只答了 1 题（< 3 题）后失败的审计恢复完成：结束原因按实际答数记 user_ended。
+        self.assertEqual(audit.end_reason, EndReason.user_ended.value)
 
     async def test_report_failure_marks_closing_failure_and_recovers(self) -> None:
         """closing 阶段报告失败：落 failed + 错误码、保留草稿，再 start_audit 可恢复。"""
@@ -300,7 +301,9 @@ class AuditReportTests(AuditWorkflowTestCase):
 
         audit = self.reload_audit(audit_id)
         self.assertEqual(audit.status, AuditStatus.failed.value, "closing 失败应落 failed")
-        self.assertEqual(audit.end_reason, ErrorCode.MODEL_OUTPUT_INVALID)
+        # 错误码不是结束方式：end_reason 统一记 failed，错误码保留在失败 Run 的
+        # error_code 上（恢复判据见 report_retryable_audit_for_session）。
+        self.assertEqual(audit.end_reason, EndReason.failed.value)
         self.assertEqual(int(audit.audit_version), 1, "失败不得 bump audit_version")
         self.assertEqual(
             self.report_revisions(audit_id), [], "失败不得写报告修订"

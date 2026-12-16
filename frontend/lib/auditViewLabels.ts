@@ -8,7 +8,9 @@
 import { AUDIT_DIMENSION_LABELS, AUDIT_DIMENSIONS } from "./contracts.generated";
 import type { Assessment, AuditDimension, AuditStatus, ControlStatus, EndReason } from "./contracts.generated";
 
-export const AUDIT_QUESTION_HARD_LIMIT = 18;
+// 与后端 backend/domain/contracts/constants.py 的 AUDIT_QUESTION_HARD_LIMIT 对齐（12）。
+// 旧值 18 是早期草稿的硬上限，会导致「第 N / 18 问」与实际最多 12 问不一致。
+export const AUDIT_QUESTION_HARD_LIMIT = 12;
 /** 后端常量 MAX_USER_INPUT_CHARS：单条回答上限 */
 export const MAX_ANSWER_CHARS = 8000;
 /** 报告缺字段时的统一占位文案 */
@@ -118,7 +120,7 @@ export function controlStatusLabel(value: string | null | undefined): string {
   return labels[value] ?? value;
 }
 
-/** `第 N / 18 问`；ordinal 非法（<1）时不假装有进度 */
+/** `第 N / 12 问`（硬上限）；ordinal 非法（<1）时不假装有进度 */
 export function questionOrdinalText(ordinal: number, total?: number): string {
   const hardLimit = total && total > 0 ? total : AUDIT_QUESTION_HARD_LIMIT;
   if (!Number.isFinite(ordinal) || ordinal < 1) return `第 — / ${hardLimit} 问`;

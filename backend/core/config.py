@@ -70,13 +70,24 @@ class Settings(BaseSettings):
     llm_api_key: str = ""
     llm_base_url: str = "https://api.openai.com/v1"
     llm_model: str = "gpt-4o"
-    #: 兜底模型（可选）。留空则不启用兜底。
+    #: 兜底模型（第 154 批修 C1）：默认给可用值，不再留空。
     #: 全部动作默认用 ``llm_model``（快模型）；某一步可重试失败后，runner 把这一 Run 的
     #: 客户端模型切到兜底模型再重试一次，用「慢一点但更强」换成功率，而不是一开始就用贵模型。
-    llm_fallback_model: str = ""
+    #: 默认值对应 .env 当前部署（deepseek-flash → deepseek-v4-pro，与设计评审 v10 记录一致）；
+    #: 换供应商/模型时同步改 LLM_FALLBACK_MODEL。BYOK 下只要用户 Key 与平台同供应商
+    #: （base_url 一致）同样会切，且只借用这一次重试，之后立即切回原模型。留空 = 显式关闭兜底。
+    llm_fallback_model: str = "deepseek-v4-pro"
     llm_embedding_model: str = "text-embedding-3-small"
+    #: 单次上游请求的硬超时（秒）。工作流传入的 timeout 是「整个步骤」的上限，
+    #: 每次请求实际超时取二者较小值（见 core.llm_client.LLMClient.complete）。
     llm_timeout_seconds: float = 60.0
-    llm_max_retries: int = 3
+    #: 步骤级显式重试次数（第 154 批修 P1「死配置」）：由执行器统一控制并计数，
+    #: SDK 内部重试恒为 0（PRD FR-08 禁止隐藏重试）。单步骤最多 ``1 + llm_max_retries``
+    #: 次上游尝试；默认 1 = 首次 + 1 次重试 = 2 次尝试，与 MAX_STEP_ATTEMPTS=2、
+    #: MAX_UPSTREAM_CALLS_PER_RUN=32（8 席 × 2 次尝试 × 2 次步骤尝试）对齐。
+    #: 调大它意味着单步骤可能更多次重试：预算闸门照常按实际上游调用计数，超限会显式
+    #: 失败（BUDGET_EXCEEDED），不会静默烧预算。
+    llm_max_retries: int = 1
     # FR-08 预算档位：standard|lean|frugal，只收紧不放宽（见 domain.contracts.BUDGET_PROFILES）
     llm_budget_profile: str = "standard"
     #: BYOK 模式：``byok``（默认）要求每个账户自带模型 Key；``system`` 用 .env 共享 Key
@@ -88,8 +99,12 @@ class Settings(BaseSettings):
 
     # 账户级配额（滚动 24 小时）：同一 owner 的累计模型消耗上限，0 表示不限。
     # 与单 Run 预算互补：单 Run 预算防一次性烧太多，账户配额防一个账号反复烧。
-    account_daily_token_limit: int = 0
-    account_daily_call_limit: int = 0
+    # 第 154 批修 F8：默认不再关闭（0）。实测单轮八席约 5.5 万 token / 16 次调用；在途 Run
+    # 按预算上限预占（7.4 万 token / 32 次调用），单账号最多 3 排队 + 2 运行 = 5 个在途
+    # （≤37 万 token / 160 次调用）。默认值给「一天约 18 轮脑暴」的余量：新账号首轮不会被拦，
+    # 陌生账号也不能无限烧；需要放开时设 0，需要收紧时调小。
+    account_daily_token_limit: int = 1_000_000
+    account_daily_call_limit: int = 200
 
     stt_api_key: str = ""
     stt_base_url: str = "https://api.openai.com/v1"

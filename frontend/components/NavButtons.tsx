@@ -7,7 +7,7 @@ import { useEffect, useRef } from "react";
 import { useHoverIntent } from "@/lib/interaction";
 import { QuotaBadge } from "@/components/quota/QuotaBadge";
 import { api } from "@/lib/api";
-import { useAuth } from "@/lib/useAuth";
+import { markAuthExpired, useAuth } from "@/lib/useAuth";
 import { useSessionStore } from "@/store/sessionStore";
 import { resetAuthVerification } from "@/components/auth/AuthGate";
 
@@ -58,6 +58,8 @@ export function NavButtons({ currentPage, sessionId, onToggleHistory }: NavButto
       await api("/api/auth/logout", { method: "POST" });
     } finally {
       resetAuthVerification();
+      // 退出后把 useAuth 缓存也置为匿名：否则未刷新页面时，落地页仍会显示「已登录」的顶栏（D3）。
+      markAuthExpired();
       router.replace("/login");
       router.refresh();
     }
@@ -125,7 +127,7 @@ export function NavButtons({ currentPage, sessionId, onToggleHistory }: NavButto
         <Link
           href={`/session/${sessionId}/loop`}
           className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs text-[color:var(--v-t3)] transition-all duration-200 hover:bg-[rgba(255,255,255,0.06)] hover:text-[color:var(--v-t2)] min-h-[44px] min-w-[44px] justify-center whitespace-nowrap"
-          aria-label="闭环工作室"
+          aria-label="闭环工作台"
         >
           <LoopIcon size={16} />
           <span className="hidden sm:inline">闭环</span>

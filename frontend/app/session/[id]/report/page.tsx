@@ -7,6 +7,16 @@ import { ReportView } from "@/components/audit/AuditViews";
 import { useSessionStore } from "@/store/sessionStore";
 import { isAuditFinished, normalizeAudit } from "@/lib/auditView";
 import { api, errorMessage } from "@/lib/api";
+import { trackReportShare } from "@/lib/analytics";
+
+/** 刊头日期：只用到日，容忍后端返回空/坏的 ISO 串。 */
+function formatDate(value: string | null | undefined): string {
+  if (!value) return "—";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "—";
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
 
 export default function ReportPage() {
   const params = useParams();
@@ -35,6 +45,7 @@ export default function ReportPage() {
   const [linkBusy, setLinkBusy] = useState(false);
   const [publicUrl, setPublicUrl] = useState<string | null>(null);
   const [linkError, setLinkError] = useState<string | null>(null);
+  const [linkRevoked, setLinkRevoked] = useState(false);
 
   const createPublicLink = useCallback(async () => {
     if (!sessionIdParam) return;
@@ -45,6 +56,25 @@ export default function ReportPage() {
         method: "POST",
       });
       setPublicUrl(`${window.location.origin}${res.path}`);
+      setLinkRevoked(false);
+      trackReportShare("report", sessionIdParam);
+    } catch (err) {
+      setLinkError(errorMessage(err));
+    } finally {
+      setLinkBusy(false);
+    }
+  }, [sessionIdParam]);
+
+  const revokePublicLink = useCallback(async () => {
+    if (!sessionIdParam) return;
+    setLinkBusy(true);
+    setLinkError(null);
+    try {
+      await api<{ revoked: number }>(`/api/v2/sessions/${sessionIdParam}/report-link`, {
+        method: "DELETE",
+      });
+      setPublicUrl(null);
+      setLinkRevoked(true);
     } catch (err) {
       setLinkError(errorMessage(err));
     } finally {
@@ -58,6 +88,24 @@ export default function ReportPage() {
   );
   const auditError = auditId ? auditErrors[auditId] ?? null : null;
   const finished = isAuditFinished(audit);
+
+  // ── 刊头数据：全部来自已有可选字段，缺字段时回落到「—」，不假设后端新字段 ──
+  const report = audit?.report ?? null;
+  const dimensionStates = report?.dimensionStates?.length
+    ? report.dimensionStates
+    : audit?.dimensionStates ?? [];
+  const countAssessment = (names: readonly string[]) =>
+    dimensionStates.filter((state) => names.includes(state.assessment)).length;
+  const supportedCount = countAssessment(["supported"]);
+  const gapCount = countAssessment(["gap"]);
+  const pendingCount = countAssessment(["awaiting_answer", "needs_clarification"]);
+  const idleCount = dimensionStates.filter((state) => state.assessment === "not_discussed").length;
+  const coveredCount = supportedCount + gapCount + countAssessment(["not_applicable"]);
+  const auditNo = audit ? `AUD-${audit.id.slice(0, 8).toUpperCase()}` : "—";
+  const issuedDate = formatDate(audit?.updatedAt ?? audit?.createdAt);
+  const issuedBy = report?.generatedBy?.trim() || "规则兜底";
+  const topic = sessionView?.problem_statement?.trim() ?? "";
+  const railLabel = `六维覆盖刻度：支撑 ${supportedCount}、缺口 ${gapCount}、待答 ${pendingCount}、未讨论 ${idleCount}`;
 
   return (
     <div className="relative isolate min-h-dvh text-[var(--v-t1)]">
@@ -99,22 +147,11 @@ export default function ReportPage() {
                 {`v${audit.productVersion} · ${audit.statusLabel}`}
               </span>
             ) : null}
-            {finished && sessionIdParam ? (
-              <button
-                type="button"
-                onClick={() => void createPublicLink()}
-                disabled={linkBusy}
-                className="v-btn v-btn-line"
-              >
-                {linkBusy ? "生成中…" : publicUrl ? "重新生成链接" : "生成公开链接"}
-              </button>
-            ) : null}
           </div>
         </div>
       </header>
 
-      <main id="main-content" className="mx-auto w-full max-w-[1248px] px-6 pb-28 pt-[40px] lg:px-0">
-        <h1 className="sr-only">审计报告与六维结论</h1>
+      <main id="main-content" className="mx-auto w-full max-w-[1248px] px-6 pb-28 pt-[36px] lg:px-0">
         {auditError ? (
           <p className="mb-6 text-[13px] text-[var(--v-danger)]">
             报告读取失败，请刷新重试：{auditError.message}
@@ -122,27 +159,122 @@ export default function ReportPage() {
         ) : null}
 
         {audit && finished ? (
-          <div className="flex flex-col">
-            <div className="mx-auto min-w-0 w-full max-w-[880px]">
-              <ReportView audit={audit} />
+          <div className="report-mast">
+            {/* 刊头：报告标题 / 审计编号 / 日期 / 签发 / 六维覆盖，与页眉同一条 1248 起线 */}
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <span className="mono text-[13px] tracking-[0.16em] text-[var(--v-amber)]">AUDIT REPORT</span>
+              <span className="mono text-[13px] text-[var(--v-t4)]">{`· ${auditNo}`}</span>
+              <span className="mono text-[13px] text-[var(--v-t4)]">{`· ${issuedDate}`}</span>
+              {report?.endReasonLabel ? (
+                <span className="text-[13px] text-[var(--v-t3)]">{`· ${report.endReasonLabel}`}</span>
+              ) : null}
+            </div>
+            <h1 className="serif mt-5 line-clamp-3 max-w-[980px] text-[40px] leading-[1.16] tracking-[-0.01em] text-[var(--v-t1)]">
+              {topic || "六维审计报告"}
+            </h1>
+            <p className="mt-4 max-w-[820px] text-[15px] leading-[1.78] text-[var(--v-t3)]">
+              {`共 ${audit.questionCount} 个问题收敛成这份结论；每一维的证据、缺口与下一步实验都在正文里，可以直接带进评审会。`}
+            </p>
+
+            <div className="mt-6 flex flex-wrap items-end justify-between gap-x-10 gap-y-5 border-t border-[rgba(240,177,115,0.22)] pt-4">
+              <div className="min-w-0">
+                <p className="mono text-[13px] tracking-[0.12em] text-[var(--v-t4)]">六维覆盖</p>
+                <div className="mt-2 flex items-center gap-3">
+                  <div className="dim-rail" role="img" aria-label={railLabel}>
+                    {Array.from({ length: 6 }).map((_, index) => (
+                      <span
+                        key={index}
+                        className="dim-seg"
+                        data-state={dimensionStates[index]?.assessment ?? "not_discussed"}
+                      />
+                    ))}
+                  </div>
+                  <span className="mono text-[13px] text-[var(--v-t3)]">
+                    {`${coveredCount}/${dimensionStates.length || 6}`}
+                  </span>
+                </div>
+              </div>
+              <dl className="flex flex-wrap items-baseline gap-x-8 gap-y-3">
+                {(
+                  [
+                    ["题数", audit.questionCount],
+                    ["已支撑", supportedCount],
+                    ["缺口", gapCount],
+                    ["待补", pendingCount],
+                  ] as const
+                ).map(([label, value]) => (
+                  <div key={label} className="min-w-0">
+                    <dt className="mono text-[13px] tracking-[0.12em] text-[var(--v-t4)]">{label}</dt>
+                    <dd className="mono mt-1 text-[20px] leading-none text-[var(--v-t1)]">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <div className="min-w-0">
+                <p className="mono text-[13px] tracking-[0.12em] text-[var(--v-t4)]">签发</p>
+                <p className="mt-1 text-[13px] text-[var(--v-t2)]">
+                  {`${issuedBy}${report?.humanRevised ? " · 已人工复核" : ""}`}
+                </p>
+              </div>
             </div>
 
-            <aside className="mx-auto mt-12 w-full max-w-[880px] border-t border-[rgba(255,255,255,0.12)] pt-6">
-              <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
-                <div className="max-w-[420px]">
-                  <p className="mono text-[13px] tracking-[0.14em] text-[var(--v-amber)]">带走这份报告</p>
-                  <p className="mt-3 text-[15px] leading-[1.78] text-[var(--v-t2)]">
-                    链接 30 天有效，知道链接即可只读查看。不含问答原文，也不含内部字段。
-                  </p>
-                  <p className="mt-4 text-[13px] leading-[1.7] text-[var(--v-t4)]">
-                    六维全部覆盖，才允许标记为已审计。缺口会跟着报告一起走。
-                  </p>
+            {/* 正文与右侧签发栏同走 1248 版心（原来正文单独 880 居中，和页眉错位 184px） */}
+            <div className="mt-10 grid gap-x-12 gap-y-12 lg:grid-cols-[minmax(0,880px)_minmax(0,304px)] lg:justify-between">
+              <div className="min-w-0">
+                <ReportView audit={audit} />
+              </div>
+
+              <aside className="min-w-0 lg:sticky lg:top-[96px] lg:self-start">
+                <div className="border-t border-[rgba(255,255,255,0.12)] pt-5">
+                  <p className="mono text-[13px] tracking-[0.14em] text-[var(--v-amber)]">签发信息</p>
+                  <dl className="mt-3 space-y-2 text-[13px]">
+                    {(
+                      [
+                        ["审计编号", auditNo],
+                        ["日期", issuedDate],
+                        ["签发", `${issuedBy}${report?.humanRevised ? " · 复核" : ""}`],
+                        ["覆盖", `${coveredCount}/${dimensionStates.length || 6}`],
+                        ["状态", audit.statusLabel],
+                      ] as const
+                    ).map(([label, value]) => (
+                      <div key={label} className="flex items-baseline justify-between gap-4">
+                        <dt className="text-[color:var(--v-t4)]">{label}</dt>
+                        <dd className="mono text-right text-[color:var(--v-t2)]">{value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  {report?.missingFields?.length ? (
+                    <p className="mt-3 text-[13px] leading-[1.7] text-[var(--v-amber)]">
+                      {`缺 ${report.missingFields.length} 项字段：${report.missingFields.join("、")}`}
+                    </p>
+                  ) : null}
                 </div>
 
-                <div className="w-full shrink-0 sm:w-[300px]">
+                <div className="mt-7 border-t border-[rgba(255,255,255,0.12)] pt-5">
+                  <p className="mono text-[13px] tracking-[0.14em] text-[var(--v-amber)]">带走这份报告</p>
+                  <p className="mt-3 text-[13px] leading-[1.7] text-[var(--v-t2)]">
+                    链接 30 天有效，知道链接即可只读查看；可随时撤销，撤销后旧链接立即失效。不含问答原文，也不含内部字段。
+                  </p>
+                  <p className="mt-2 text-[13px] leading-[1.7] text-[var(--v-t4)]">
+                    至少答满 3 题才能生成报告；没覆盖到的维度会以缺口写进结论。
+                  </p>
+
+                  <button
+                    type="button"
+                    onClick={() => void createPublicLink()}
+                    disabled={linkBusy}
+                    className="v-btn v-btn-amberline mt-4 w-full"
+                  >
+                    {linkBusy ? "处理中…" : publicUrl ? "重新生成链接（旧链接作废）" : "生成公开链接"}
+                  </button>
 
                   {linkError ? (
                     <p className="mt-3 text-[13px] text-[var(--v-danger)]">{linkError}</p>
+                  ) : null}
+
+                  {linkRevoked && !publicUrl ? (
+                    <p className="mt-3 text-[13px] leading-[1.7] text-[var(--v-amber)]" role="status">
+                      链接已撤销，旧链接立即失效。需要分享时重新生成即可。
+                    </p>
                   ) : null}
 
                   {publicUrl ? (
@@ -154,20 +286,34 @@ export default function ReportPage() {
                         aria-label="公开报告链接"
                         className="v-field-line text-[13px]"
                       />
-                      <button
-                        type="button"
-                        onClick={() => {
-                          void navigator.clipboard?.writeText(publicUrl);
-                        }}
-                        className="mt-2 inline-flex min-h-11 items-center text-[13px] text-[var(--v-t3)] underline decoration-[rgba(255,255,255,0.22)] underline-offset-[6px] hover:text-[var(--v-t1)]"
-                      >
-                        复制链接
-                      </button>
+                      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            void navigator.clipboard?.writeText(publicUrl);
+                            trackReportShare("report", sessionIdParam);
+                          }}
+                          className="inline-flex min-h-11 items-center text-[13px] text-[var(--v-t3)] underline decoration-[rgba(255,255,255,0.22)] underline-offset-[6px] hover:text-[var(--v-t1)]"
+                        >
+                          复制链接
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void revokePublicLink()}
+                          disabled={linkBusy}
+                          className="inline-flex min-h-11 items-center text-[13px] text-[var(--v-danger)] underline decoration-[rgba(255,255,255,0.22)] underline-offset-[6px] hover:text-[var(--v-t1)] disabled:opacity-60"
+                        >
+                          撤销公开链接
+                        </button>
+                      </div>
                     </div>
                   ) : null}
+                </div>
 
-                  {sessionIdParam ? (
-                    <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px]">
+                {sessionIdParam ? (
+                  <div className="mt-7 border-t border-[rgba(255,255,255,0.12)] pt-5">
+                    <p className="mono text-[13px] tracking-[0.14em] text-[var(--v-amber)]">继续</p>
+                    <div className="mt-3 flex flex-col items-start gap-1 text-[13px]">
                       <Link
                         href={`/session/${sessionIdParam}/audit`}
                         className="inline-flex min-h-11 items-center text-[var(--v-t3)] underline decoration-[rgba(255,255,255,0.22)] underline-offset-[6px] hover:text-[var(--v-t1)]"
@@ -188,10 +334,19 @@ export default function ReportPage() {
                         面试演练
                       </Link>
                     </div>
-                  ) : null}
-                </div>
+                  </div>
+                ) : null}
+              </aside>
+            </div>
+
+            <footer className="mt-14">
+              <div className="report-folio">
+                <span className="mono text-[13px] tracking-[0.12em] text-[var(--v-t4)]">
+                  {`${auditNo} · 六维审计报告`}
+                </span>
+                <span className="mono text-[13px] text-[var(--v-t4)]">{`第 1 页 · ${issuedDate}`}</span>
               </div>
-            </aside>
+            </footer>
           </div>
         ) : null}
 

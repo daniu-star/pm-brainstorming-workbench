@@ -35,6 +35,17 @@ export function DimensionRail({
       state.assessment === "gap" ||
       state.assessment === "not_applicable"
   ).length;
+  // 刻度轨：六段对应六维，状态只取自后端快照；缺失维度按「未讨论」显示，不编造。
+  const railStates = AUDIT_DIMENSIONS.map(
+    (key) => stateOf(states, key)?.assessment ?? "not_discussed"
+  );
+  const railCount = (names: readonly string[]) =>
+    railStates.filter((state) => names.includes(state)).length;
+  const railLabel = `六维覆盖刻度：支持 ${railCount(["supported"])}、缺口 ${railCount([
+    "gap",
+  ])}、待答 ${railCount(["awaiting_answer", "needs_clarification"])}、未讨论 ${railCount([
+    "not_discussed",
+  ])}、无关 ${railCount(["not_applicable"])}`;
 
   return (
     <section
@@ -46,6 +57,12 @@ export function DimensionRail({
         <span className="text-[13px] tabular-nums text-[color:var(--v-t3)]">
           {`${covered}/${AUDIT_DIMENSIONS.length}`}
         </span>
+      </div>
+      <div className="dim-rail mt-2.5" role="img" aria-label={railLabel}>
+        {AUDIT_DIMENSIONS.map((key) => {
+          const assessment = stateOf(states, key)?.assessment ?? "not_discussed";
+          return <span key={key} className="dim-seg" data-state={assessment} />;
+        })}
       </div>
       <p className="mt-1.5 border-b border-[color:var(--v-line-soft)] pb-3 text-[13px] leading-relaxed text-[color:var(--v-t3)]">
         {audit
@@ -65,6 +82,11 @@ export function DimensionRail({
               className="py-3"
             >
               <div className="flex items-center gap-2">
+                <span
+                  className="dim-seg dim-seg-sm"
+                  data-state={assessment}
+                  aria-hidden="true"
+                />
                 <span className="text-[13px] tabular-nums text-[color:var(--v-t4)]">
                   {String(index + 1).padStart(2, "0")}
                 </span>

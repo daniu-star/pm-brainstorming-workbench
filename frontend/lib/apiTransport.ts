@@ -15,7 +15,13 @@ import type { QueryValue, RetryNotice, V2RequestOptions } from "./apiTypes";
 // 错误
 // --------------------------------------------------------------------------- //
 
-/** 中文错误码文案（与 backend/domain/errors.py 的 ErrorCode 对齐）。 */
+/**
+ * 全站唯一的中文错误码表（与 backend/domain/errors.py 的 ErrorCode 对齐）。
+ *
+ * 审计页（auditViewErrors.ts）与闭环页（loopViewDecisions.ts）不再各自维护第二、第三张表，
+ * 只保留各自场景下更具体的少量覆盖（如「回答过长（最多 8000 字）」），其余统一查这里，
+ * 避免同一错误码在不同页面出现三种说法。
+ */
 export const CODE_MESSAGES: Record<string, string> = {
   UNAUTHENTICATED: "请先登录",
   FORBIDDEN: "没有权限",
@@ -23,10 +29,10 @@ export const CODE_MESSAGES: Record<string, string> = {
   INVALID_REQUEST: "请求参数有误",
   UNKNOWN_ACTION: "不支持的操作",
   INPUT_TOO_LONG: "输入内容过长，请精简后再试",
-  IDEMPOTENCY_KEY_MISMATCH: "请求标识不一致，请重试",
-  IDEMPOTENCY_KEY_REUSED: "重复的请求，已忽略",
+  IDEMPOTENCY_KEY_MISMATCH: "重复提交的请求标识不一致，请刷新后重试",
+  IDEMPOTENCY_KEY_REUSED: "该请求已提交过，请勿重复提交",
   VERSION_CONFLICT: "内容已在别处更新，请刷新后重试",
-  SESSION_BUSY: "当前会话有任务正在运行，请稍后再试",
+  SESSION_BUSY: "已有任务正在执行，请稍候再试",
   QUEUE_LIMIT_EXCEEDED: "任务排队过多，请稍后再试",
   CANVAS_IS_DERIVED: "画布由产品状态自动生成，不能直接修改",
   BUDGET_EXCEEDED: "本次会话额度已用尽",
@@ -37,24 +43,30 @@ export const CODE_MESSAGES: Record<string, string> = {
   CONTEXT_TOO_LARGE: "上下文过长，请精简后再试",
   MODEL_OUTPUT_INVALID: "模型输出异常，请重试",
   LEASE_LOST: "任务执行中断，请重试",
-  AUDIT_CLOSED: "审计已结束",
-  AUDIT_ACTIVE: "已有进行中的审计",
-  LOOP_ACTIVE: "已有进行中的闭环工作室",
-  LOOP_NOT_AWAITING_DECISION: "闭环当前不在决策阶段",
+  AUDIT_CLOSED: "审计已结束，无法继续操作",
+  AUDIT_ACTIVE: "已有进行中的审计，请继续当前审计",
+  AUDIT_NOT_READY: "请先完成澄清或跳过引导，再发起审计",
+  LOOP_ACTIVE: "已有进行中的闭环，正在切换到该闭环",
+  LOOP_NOT_AWAITING_DECISION: "闭环当前不在决策阶段，请刷新后重试",
   LOOP_ROUNDS_EXHAUSTED: "闭环轮次已用尽，只能交付或停止",
   LOOP_CLAIMED: "该轮闭环已被其他任务领取，请稍后刷新",
   LOOP_VERSION_CONFLICT: "闭环状态已在别处更新，请刷新后重试",
-  QUESTION_ALREADY_ANSWERED: "该问题已回答",
-  QUESTION_NOT_ACTIVE: "当前问题已不是最新问题",
+  QUESTION_ALREADY_ANSWERED: "该问题已经回答过了",
+  QUESTION_NOT_ACTIVE: "该问题不是当前待回答的问题",
   CONTROL_SUPERSEDED: "该控制操作已被新的操作取代",
   EVENT_CURSOR_EXPIRED: "事件流已过期，正在重新同步",
   INVALID_EVENT_CURSOR: "事件游标无效，正在重新同步",
   FEATURE_NOT_READY: "该功能尚未开放",
-  INTERNAL: "服务内部错误，请稍后重试",
+  RATE_LIMITED: "操作过于频繁，请稍后再试",
+  INTERNAL: "服务暂时不可用，请稍后重试",
   TIMEOUT: "请求超时，请稍后重试",
+  NETWORK_ERROR: "网络连接失败，请检查网络后重试",
   // 200 但正文不是 JSON（网关错误页 / 代理注入 HTML）：不能静默降级 legacy。
   INVALID_RESPONSE: "服务返回了无法解析的内容，请重试",
 };
+
+/** 无错误码、无后端说明时的统一兜底文案（审计页 / 闭环页 / 接口层共用）。 */
+export const DEFAULT_ERROR_TEXT = "操作失败，请稍后重试";
 
 export class ApiError extends Error {
   /** 后端错误码（ErrorCode），网络错误为 `NETWORK_ERROR` */
@@ -90,6 +102,9 @@ export class ApiError extends Error {
     this.payload = payload;
   }
 }
+
+/** 上一次派发 ``pm:auth-required`` 的时间（模块级，避免 401 并发时连弹多次）。 */
+let lastAuthEventAt = 0;
 
 export function isApiError(error: unknown): error is ApiError {
   return error instanceof ApiError;
@@ -542,6 +557,19 @@ export async function requestV2<T>(
       lastError = error;
       if (!retry || !isTransientFailure(error)) {
         if (retry || attempt > 0) emitRetry(null);
+        // 会话过期：v2 请求原来只在文案里说「请先登录」，页面停在不能操作的状态，
+        // 既没有弹窗也没有入口。这里统一派发登录事件（2 秒内只发一次，避免并发请求刷屏）。
+        if (isApiError(error) && error.status === 401 && typeof window !== "undefined") {
+          const now = Date.now();
+          if (now - lastAuthEventAt > 2_000) {
+            lastAuthEventAt = now;
+            window.dispatchEvent(
+              new CustomEvent("pm:auth-required", {
+                detail: { reason: "登录状态已过期，请重新登录后继续。" },
+              })
+            );
+          }
+        }
         throw error;
       }
     }

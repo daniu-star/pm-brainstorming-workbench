@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { toast } from "@/components/Toast";
 import { errorMessage, isTransientFailure } from "@/lib/api";
+import { clearBootstrapCache } from "@/lib/bootstrap";
 import {
   deleteLlmConfig,
   getLlmConfig,
@@ -102,6 +103,9 @@ export function LlmConfigForm({ onSaved }: LlmConfigFormProps) {
       });
       setView(saved);
       setApiKey("");
+      // 保存成功即已变更服务端配置：先清缓存并通知闸门重新拉取，
+      // 即使后面的连通性测试失败，也不能让闸门继续拿旧结果（评审 D2）。
+      clearBootstrapCache();
       onSaved?.(saved);
       setStatus("已保存，正在用一次极小请求测试连通性…");
       const result = await testLlmConfig();
@@ -110,6 +114,7 @@ export function LlmConfigForm({ onSaved }: LlmConfigFormProps) {
         setStatus(
           `连通性正常：${result.model || saved.model} 回复「${result.reply || "ok"}」，耗时 ${result.elapsed_ms} ms`,
         );
+        clearBootstrapCache();
         toast.success("模型配置已生效");
       } else {
         setStatus(`保存成功，但测试失败：${result.error || "未知错误"}`);
@@ -130,6 +135,8 @@ export function LlmConfigForm({ onSaved }: LlmConfigFormProps) {
       const next = await deleteLlmConfig();
       setView(next);
       setApiKey("");
+      // 清除后配置已变回「未配置」，同样要通知闸门，下一次进入业务页会重新拦截。
+      clearBootstrapCache();
       setStatus("已清除模型配置");
       onSaved?.(next);
     } catch (err) {

@@ -4,6 +4,7 @@
  * 从 `lib/auditView.ts` 抽出；页面只依据这里的结果渲染，不匹配中文文案。
  */
 import { errorMessage } from "./api";
+import { CODE_MESSAGES, DEFAULT_ERROR_TEXT } from "./apiTransport";
 import type { SessionPhase } from "./contracts.generated";
 import { MAX_ANSWER_CHARS } from "./auditViewLabels";
 import type { NormalizedAudit } from "./auditViewNormalize";
@@ -63,28 +64,12 @@ export function resolveAnswerText(
 // 错误码 / 控制回执文案
 // --------------------------------------------------------------------------- //
 
-const AUDIT_ERROR_TEXT: Record<string, string> = {
-  UNAUTHENTICATED: "请先登录后再操作",
-  FORBIDDEN: "没有权限访问该审计",
-  NOT_FOUND: "审计不存在或已被删除",
-  INVALID_REQUEST: "请求参数不合法，请检查后重试",
-  UNKNOWN_ACTION: "后端不支持该操作",
+/**
+ * 审计场景的「更具体」覆盖：只放全站表里没有、且审计页需要更精确表述的错误码。
+ * 其余错误码统一查 apiTransport 的 CODE_MESSAGES（G4：错误文案三表合一，不再各说各话）。
+ */
+const AUDIT_SCENE_TEXT: Record<string, string> = {
   INPUT_TOO_LONG: `回答过长（最多 ${MAX_ANSWER_CHARS} 字）`,
-  IDEMPOTENCY_KEY_MISMATCH: "重复提交的请求标识不一致，请刷新后重试",
-  IDEMPOTENCY_KEY_REUSED: "该请求已提交过，请勿重复提交",
-  VERSION_CONFLICT: "内容已在别处更新，请刷新后重试",
-  SESSION_BUSY: "已有任务正在执行，请稍候再试",
-  RATE_LIMITED: "操作过于频繁，请稍后再试",
-  AUDIT_CLOSED: "审计已结束，无法继续操作",
-  AUDIT_ACTIVE: "已有进行中的审计，请继续当前审计",
-  QUESTION_ALREADY_ANSWERED: "该问题已经回答过了",
-  QUESTION_NOT_ACTIVE: "该问题不是当前待回答的问题",
-  CONTROL_SUPERSEDED: "该请求已被更新的请求取代",
-  FEATURE_NOT_READY: "该功能尚未开放",
-  AUDIT_NOT_READY: "请先完成澄清或跳过引导，再发起审计",
-  INTERNAL: "服务暂时不可用，请稍后重试",
-  NETWORK_ERROR: "网络连接失败，请检查网络后重试",
-  TIMEOUT: "请求超时，请稍后重试",
 };
 
 /**
@@ -95,11 +80,12 @@ export function auditErrorText(
   code: string | null | undefined,
   fallback?: string | null,
 ): string {
-  if (code && AUDIT_ERROR_TEXT[code]) return AUDIT_ERROR_TEXT[code];
+  if (code && AUDIT_SCENE_TEXT[code]) return AUDIT_SCENE_TEXT[code];
+  if (code && CODE_MESSAGES[code]) return CODE_MESSAGES[code];
   const trimmed = (fallback ?? "").trim();
   if (trimmed) return trimmed;
   if (code) return `操作失败（${code}）`;
-  return "操作失败，请稍后重试";
+  return DEFAULT_ERROR_TEXT;
 }
 
 /**

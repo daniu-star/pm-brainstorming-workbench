@@ -190,12 +190,24 @@ def save_usage(
 
     执行器在每个步骤落库后调用，使租约接管/重试后的 ``BudgetTracker``
     能从上一 epoch 的计数继续累计（单 Run 上游调用上限跨进程成立）。
+
+    E2：条件更新（``WHERE lease_owner/lease_epoch``），rowcount 为 0 表示
+    租约在读取之后已被接管，此时不能再往旧 epoch 的行里写账本。
     """
 
-    if run.lease_owner != worker_id or int(run.lease_epoch or 0) != int(lease_epoch):
-        return False
-    run.usage_json = canonical_json(usage or {})
+    result = db.execute(
+        update(RunRow)
+        .where(
+            RunRow.id == run.id,
+            RunRow.lease_owner == worker_id,
+            RunRow.lease_epoch == int(lease_epoch),
+        )
+        .values(usage_json=canonical_json(usage or {}))
+    )
     db.flush()
+    if int(result.rowcount or 0) != 1:
+        return False
+    db.refresh(run)
     return True
 
 
@@ -213,7 +225,10 @@ def release_run(
     usage: dict[str, Any] | None = None,
     now_iso: str | None = None,
 ) -> RunRow:
-    """终结 Run：必须持有当前租约，否则 LEASE_LOST（旧 Worker 的迟到提交）。"""
+    """终结 Run：必须持有当前租约，否则 LEASE_LOST（旧 Worker 的迟到提交）。
+
+    E2：终结字段全部走条件更新，防止「读内存租约 → 被接管 → 仍写终结态」。
+    """
 
     now_iso = now_iso or utc_now_iso()
     if run.lease_owner != worker_id or int(run.lease_epoch or 0) != int(lease_epoch):
@@ -232,21 +247,39 @@ def release_run(
         )
     if current is not target:
         SM.validate_run_transition(current, target)
-    run.status = target.value
-    run.finished_at = now_iso
-    run.lease_owner = None
-    run.lease_expires_at = None
+    values: dict[str, Any] = {
+        "status": target.value,
+        "finished_at": now_iso,
+        "lease_owner": None,
+        "lease_expires_at": None,
+    }
     if error_code is not None:
-        run.error_code = error_code
+        values["error_code"] = error_code
     if error_message is not None:
-        run.error_message = error_message
+        values["error_message"] = error_message
     if result_product_version is not None:
-        run.result_product_version = int(result_product_version)
+        values["result_product_version"] = int(result_product_version)
     if warnings is not None:
-        run.warnings_json = canonical_json(list(warnings))
+        values["warnings_json"] = canonical_json(list(warnings))
     if usage is not None:
-        run.usage_json = canonical_json(usage)
+        values["usage_json"] = canonical_json(usage)
+    result = db.execute(
+        update(RunRow)
+        .where(
+            RunRow.id == run.id,
+            RunRow.lease_owner == worker_id,
+            RunRow.lease_epoch == int(lease_epoch),
+        )
+        .values(**values)
+    )
     db.flush()
+    if int(result.rowcount or 0) != 1:
+        raise AppError(
+            ErrorCode.LEASE_LOST,
+            "执行租约已失效",
+            details={"run_id": run.id, "worker_id": worker_id, "expected_epoch": int(lease_epoch)},
+        )
+    db.refresh(run)
     return run
 
 

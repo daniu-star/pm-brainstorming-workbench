@@ -1,3 +1,15 @@
+---
+id: jtbd
+title: JTBD 待办任务
+publisher: Harvard Business Review
+author: Clayton M. Christensen / Taddy Hall / Karen Dillon / David S. Duncan
+source_type: magazine-article
+source_url: https://hbr.org/2016/09/know-your-customers-jobs-to-be-done
+published: 2016-09
+attribution: 框架/方法摘要，非原文转载
+provenance: secondary
+note: HBR 2016-09 文章摘要，非原文转载
+---
 # Jobs-to-be-Done (JTBD) 框架
 
 ## 核心概念

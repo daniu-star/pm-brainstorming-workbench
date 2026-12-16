@@ -126,6 +126,18 @@ def _role_message(outcome: _RoleRun) -> Any:
     )
 
 
+def _has_display_content(outcome: _RoleRun) -> bool:
+    """C7：角色是否产出了可展示正文。
+
+    ``RoleResult`` 的模型校验已拒绝空 ``display_text``（修复轮重试一次后仍为空即整席
+    失败）；这里再做一次防御性归类：任何没有 display_text 的 run 都按失败处理——不合并
+    其 claims/options、不发对外消息、不计入 succeeded，让重试/失败路径接手，而不是
+    「付费成功但用户什么也看不到」。
+    """
+
+    return outcome.result is not None and bool(outcome.result.display_text.strip())
+
+
 def _id_factory_from(stage_maps: dict[RoleCode, dict[str, dict[str, str]]]):
     """归并时的 ID 工厂：优先复用 staging 已登记的服务器 ID。"""
 
@@ -277,17 +289,18 @@ async def run_brainstorm(ctx: Any):
                 brief_status=None,
             )
 
-    succeeded = [run for run in role_runs if run.result is not None]
-    failed = [run for run in role_runs if run.result is None]
+    succeeded = [run for run in role_runs if _has_display_content(run)]
+    failed = [run for run in role_runs if not _has_display_content(run)]
 
     events: list[dict[str, Any]] = []
     for run in role_runs:
+        ok = _has_display_content(run)
         payload = {
             "role_code": run.role_code.value,
             "step_id": run.step_id,
-            "status": "succeeded" if run.result is not None else "failed",
-            "claim_count": len(run.result.claims) if run.result is not None else 0,
-            "option_count": len(run.result.option_proposals) if run.result is not None else 0,
+            "status": "succeeded" if ok else "failed",
+            "claim_count": len(run.result.claims) if ok and run.result is not None else 0,
+            "option_count": len(run.result.option_proposals) if ok and run.result is not None else 0,
         }
         if run.reused:
             payload["reused"] = True

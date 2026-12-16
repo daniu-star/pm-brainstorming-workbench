@@ -1,3 +1,15 @@
+---
+id: premortem
+title: 事前验尸 Pre-Mortem
+publisher: Harvard Business Review
+author: Gary Klein
+source_type: magazine-article
+source_url: https://hbr.org/2007/09/performing-a-project-premortem
+published: 2007-09
+attribution: 框架/方法摘要，非原文转载
+provenance: secondary
+note: HBR 2007-09 文章摘要，非原文转载
+---
 # 事前验尸（Pre-Mortem）
 
 ## 定义

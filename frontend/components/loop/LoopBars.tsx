@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * 启动表单与决策条：从闭环工作室页面抽出的两块交互区（第 53 批，B 维单文件治理）。
+ * 启动表单与决策条：从闭环工作台页面抽出的两块交互区（第 53 批，B 维单文件治理）。
  * 判断逻辑仍在 `lib/loopView.ts` 的纯函数里，这里只做渲染与本地表单状态。
  */
 
@@ -54,7 +54,7 @@ export function StartLoopBar({
   return (
     <div className="w-full">
     <Section
-      title="启动闭环工作室"
+      title="启动闭环工作台"
       extra={<Badge text="五阶段 × 多轮" />}
     >
       <p className="mb-3 text-[15px] leading-relaxed text-[color:var(--v-t3)]">

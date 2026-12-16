@@ -6,11 +6,23 @@ V1 只返回裸文本，来源信息在 API 层丢失（ARC-11）。V4 升级为
   返回 :class:`~rag.contracts.RetrievalHit` 列表；
 * 中文按双字（bigram）切分，英文/数字保留长度 >= 2 的词项，中英文均过滤停用词；
 * 正文词频（次线性）、标题、小节标题、类别分别加权；
-* ``role_code`` 给出类别偏好加权（如 cto 偏 architecture/security），
-  ``product_context`` 参与打分但不会逐字回显到命中字段；
+* ``role_code`` 给出类别偏好加权（覆盖全部 ``RoleCode``，见
+  :data:`ROLE_CATEGORY_PREFERENCE`），``product_context`` 参与打分但不会逐字
+  回显到命中字段；
 * 同一 ``source_uri`` 只保留得分最高的一条；零相关返回空列表；
 * ``evidence_id`` 由 ``sha256(source_uri + heading)`` 稳定派生，
   ``content_hash`` 为文档内容 sha256，``retrieved_at`` 取 UTC ISO 时间。
+
+出处（provenance）策略（H3）：
+
+* 索引 metadata 可声明 ``provenance: primary|secondary|unverified|none``；
+  ``unverified``/``none`` 视为**无出处**，检索默认过滤，不进入审计上下文，
+  也不会被渲染成 ``kb://`` 伪来源；需要时可显式传 ``allow_unverified=True``。
+* 旧索引（无 provenance 字段）视为 ``unknown``：保留可检索但计入
+  :meth:`RAGRetriever.health` 的 ``unknown_provenance_chunks``，便于灰度重建。
+
+健康信号（P2-3）：索引缺失/损坏/为空、角色偏好类别缺失、无出处切片数量都会
+记录在 :meth:`RAGRetriever.health` 里，不再静默降级；日志同时给出原因。
 
 检索是纯本地、只读、无模型调用的：不写库、不改索引文件、不访问网络。
 旧调用形态保留为 :meth:`RAGRetriever.search_legacy`（async，返回文档文本），
@@ -26,6 +38,7 @@ import math
 import os
 import re
 import threading
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -57,15 +70,29 @@ ROLE_CATEGORY_BOOST = 1.35
 #: 分数饱和归一化常数：``score = raw / (raw + SATURATION)``，恒在 (0, 1)。
 SCORE_SATURATION = 2.0
 
+#: 明确“无出处”的 provenance 取值；默认不参与检索（H3）。
+PROVENANCE_BLOCKED = frozenset({"none", "unverified", "unsourced"})
+
+#: 可追溯的 provenance 取值；其余（含空值 ``unknown``）保留可检索但计入健康信号。
+PROVENANCE_CITED = frozenset({"primary", "secondary"})
+
 #: 角色 -> 偏好类别（小写）。未知角色不产生偏好加权。
+#:
+#: 历史偏好类别（architecture/security/business/pricing）当前知识库尚无对应文档，
+#: 保留用于未来扩充与历史语料兼容；每个角色都至少命中一个**索引内实际存在**的
+#: 类别，避免 7 席偏好大半落空（H2）。
 ROLE_CATEGORY_PREFERENCE: dict[str, frozenset[str]] = {
-    "cto": frozenset({"architecture", "security", "frameworks"}),
-    "designer": frozenset({"ux", "process", "user-research"}),
-    "ops": frozenset({"business", "pricing", "benchmarks"}),
+    "coach": frozenset({"methodologies", "frameworks"}),
+    "cto": frozenset({"architecture", "security", "frameworks", "benchmarks"}),
+    "designer": frozenset({"ux", "process", "user-research", "case_studies"}),
+    "ops": frozenset({"business", "pricing", "benchmarks", "case_studies"}),
     "target_user": frozenset({"user-research", "ux", "case_studies"}),
-    "coach": frozenset({"methodologies", "frameworks", "benchmarks"}),
+    "art": frozenset({"ux", "case_studies", "frameworks"}),
+    "client_dev": frozenset({"frameworks", "case_studies", "benchmarks"}),
+    "algo": frozenset({"benchmarks", "frameworks", "methodologies"}),
+    "qa": frozenset({"process", "frameworks", "benchmarks"}),
     "moderator": frozenset({"methodologies", "case_studies", "benchmarks"}),
-    "interviewer": frozenset({"user-research", "ux"}),
+    "interviewer": frozenset({"user-research", "ux", "process"}),
 }
 
 logger = logging.getLogger(__name__)
@@ -93,6 +120,7 @@ class _Candidate:
     category: str
     content_hash: str
     source_date: str | None
+    provenance: str
 
 
 class RAGRetriever:
@@ -110,6 +138,10 @@ class RAGRetriever:
         self._index_version: int = INDEX_SCHEMA_VERSION
         self._loaded = False
         self._load_lock = threading.Lock()
+        # 降级信号（P2-3）：原因列表 + 最近一次错误文本，供 health() 暴露。
+        self._degraded_reasons: list[str] = []
+        self._last_error: str | None = None
+        self._last_filtered_unverified = 0
 
     # ------------------------------------------------------------------ #
     # 索引加载
@@ -121,7 +153,13 @@ class RAGRetriever:
         with self._load_lock:
             if self._loaded:
                 return
-            if os.path.exists(self._index_path):
+            self._degraded_reasons = []
+            self._last_error = None
+            if not os.path.exists(self._index_path):
+                self._last_error = f"FileNotFoundError: {self._index_path}"
+                self._degraded_reasons.append(f"index_missing: {self._index_path}")
+                logger.warning("RAG 索引文件不存在，检索降级为空结果：%s", self._index_path)
+            else:
                 try:
                     with open(self._index_path, "r", encoding="utf-8") as handle:
                         data = json.load(handle)
@@ -132,12 +170,46 @@ class RAGRetriever:
                     self._documents = [doc for doc in documents if isinstance(doc, str)]
                     self._metadatas = [meta for meta in metadatas if isinstance(meta, dict)]
                     self._index_version = _coerce_index_version(data)
-                except (json.JSONDecodeError, OSError, ValueError):
-                    logger.warning("RAG 索引加载失败：%s", self._index_path)
+                except (json.JSONDecodeError, OSError, ValueError) as exc:
+                    self._last_error = f"{type(exc).__name__}: {exc}"
+                    self._degraded_reasons.append(f"index_unreadable: {self._last_error}")
+                    logger.warning(
+                        "RAG 索引加载失败，检索降级为空结果：%s（%s）",
+                        self._index_path,
+                        self._last_error,
+                    )
                     self._documents = []
                     self._metadatas = []
                     self._index_version = INDEX_SCHEMA_VERSION
+            if not self._documents:
+                self._degraded_reasons.append("index_empty")
+                logger.warning("RAG 索引为空，检索将返回空结果：%s", self._index_path)
             self._loaded = True
+            self._log_coverage_gaps()
+
+    def _log_coverage_gaps(self) -> None:
+        """加载后记录角色偏好类别缺口与无出处切片数量（沉默失败不再沉默）。"""
+        if not self._documents:
+            return
+        gaps = _role_preference_gaps(self._categories())
+        if gaps:
+            logger.warning(
+                "RAG 角色偏好类别在索引中缺失（对应角色偏好仅部分生效）：%s", gaps
+            )
+        unknown = sum(1 for meta in self._metadatas if _provenance(meta) not in PROVENANCE_CITED)
+        if unknown:
+            logger.warning(
+                "RAG 索引有 %d 个切片缺少可追溯出处（provenance），重建索引后按出处过滤",
+                unknown,
+            )
+
+    def _categories(self) -> set[str]:
+        """索引内实际出现的类别集合（小写）。"""
+        return {
+            _as_text(meta.get("category")).lower()
+            for meta in self._metadatas
+            if _as_text(meta.get("category"))
+        }
 
     def is_empty(self) -> bool:
         """索引为空或不可读时返回 True。"""
@@ -154,6 +226,50 @@ class RAGRetriever:
         """索引文件声明的格式版本（缺省为 1）。"""
         self._load()
         return self._index_version
+
+    def health(self) -> dict[str, Any]:
+        """检索层健康信号（P2-3）：降级原因、切片数、出处与角色覆盖度。
+
+        只读、不重建索引；返回值可直接并入 ``/health`` 等观测接口，字段全部
+        为 JSON 可序列化基础类型，不改变既有 ``search()`` 契约。
+        """
+        self._load()
+        provenance_counts = Counter(_provenance(meta) or "unknown" for meta in self._metadatas)
+        categories = Counter(
+            _as_text(meta.get("category")).lower()
+            for meta in self._metadatas
+            if _as_text(meta.get("category"))
+        )
+        coverage = {
+            role: sorted(preferences & set(categories))
+            for role, preferences in ROLE_CATEGORY_PREFERENCE.items()
+        }
+        gaps = _role_preference_gaps(set(categories))
+        if self._degraded_reasons:
+            status = "degraded"
+        elif not self._documents:
+            status = "empty"
+        else:
+            status = "ok"
+        return {
+            "status": status,
+            "degraded": status != "ok",
+            "degraded_reasons": list(self._degraded_reasons),
+            "last_error": self._last_error,
+            "index_path": str(self._index_path),
+            "index_version": self._index_version,
+            "chunks": len(self._documents),
+            "categories": dict(sorted(categories.items())),
+            "provenance": dict(sorted(provenance_counts.items())),
+            "unverified_chunks": sum(
+                count for key, count in provenance_counts.items() if key in PROVENANCE_BLOCKED
+            ),
+            "unknown_provenance_chunks": provenance_counts.get("", 0)
+            + provenance_counts.get("unknown", 0),
+            "role_preference_coverage": coverage,
+            "role_preference_gaps": gaps,
+            "last_search_filtered_unverified": self._last_filtered_unverified,
+        }
 
     def add(self, documents: list[str], metadatas: list[dict[str, Any]]) -> None:
         """向索引追加文档并落盘（保留现有行为，供离线扩充使用）。"""
@@ -185,6 +301,7 @@ class RAGRetriever:
         role_code: str | None = None,
         product_context: str | None = None,
         limit: int = 4,
+        allow_unverified: bool = False,
     ) -> list[RetrievalHit]:
         """按关键词相关度返回结构化命中，按 score 降序且同源去重。
 
@@ -193,6 +310,8 @@ class RAGRetriever:
             role_code: 角色代码（``RoleCode`` 或其字符串值），用于类别偏好加权。
             product_context: 产品上下文文本，只参与打分，不会回显到命中字段。
             limit: 返回条数上限；``<= 0`` 返回空列表。
+            allow_unverified: 为 True 时允许返回 ``provenance`` 明确无出处的切片
+                （默认 False：无出处切片不进入检索结果/审计上下文）。
 
         Returns:
             去重、截断后的 :class:`~rag.contracts.RetrievalHit` 列表；
@@ -200,7 +319,12 @@ class RAGRetriever:
         """
         if limit <= 0:
             return []
-        candidates = self._rank(query, role_code=role_code, product_context=product_context)
+        candidates = self._rank(
+            query,
+            role_code=role_code,
+            product_context=product_context,
+            allow_unverified=allow_unverified,
+        )
         if not candidates:
             return []
 
@@ -223,7 +347,12 @@ class RAGRetriever:
         """
         if n_results <= 0:
             return []
-        candidates = self._rank(query, role_code=None, product_context=None)
+        candidates = self._rank(
+            query,
+            role_code=None,
+            product_context=None,
+            allow_unverified=False,
+        )
         return [candidate.doc for candidate in candidates[: int(n_results)]]
 
     def _rank(
@@ -232,9 +361,15 @@ class RAGRetriever:
         *,
         role_code: str | None,
         product_context: str | None,
+        allow_unverified: bool = False,
     ) -> list[_Candidate]:
-        """打分并排序候选；同分按来源/标题稳定排序，保证结果可复现。"""
+        """打分并排序候选；同分按来源/标题稳定排序，保证结果可复现。
+
+        ``provenance`` 明确无出处的切片默认在此处被过滤（H3），只统计数量、
+        不进入候选池，因此不会出现在任何调用方的上下文里。
+        """
         self._load()
+        self._last_filtered_unverified = 0
         if not self._documents:
             return []
         query_terms = _unique_terms(query, MAX_QUERY_TERMS)
@@ -248,6 +383,10 @@ class RAGRetriever:
             if not doc or not doc.strip():
                 continue
             meta = self._metadata_at(index)
+            provenance = _provenance(meta)
+            if not allow_unverified and provenance in PROVENANCE_BLOCKED:
+                self._last_filtered_unverified += 1
+                continue
             heading = _as_text(meta.get("heading"))
             title = _as_text(meta.get("title")) or _title_from_source(meta)
             category = _as_text(meta.get("category")).lower()
@@ -277,6 +416,7 @@ class RAGRetriever:
                     category=category,
                     content_hash=_content_hash(doc, meta),
                     source_date=_as_optional_text(meta.get("source_date")),
+                    provenance=provenance,
                 )
             )
 
@@ -303,6 +443,7 @@ class RAGRetriever:
             source_date=candidate.source_date,
             content_hash=candidate.content_hash,
             retrieved_at=now_iso,
+            provenance=candidate.provenance,
         )
 
     # ------------------------------------------------------------------ #
@@ -349,6 +490,21 @@ def _as_text(value: Any) -> str:
 def _as_optional_text(value: Any) -> str | None:
     text = _as_text(value)
     return text or None
+
+
+def _provenance(meta: dict[str, Any]) -> str:
+    """文档片段的出处标记（小写）；旧索引未声明时记为 ``unknown``（不过滤、但可观测）。"""
+    return _as_text(meta.get("provenance")).lower() or "unknown"
+
+
+def _role_preference_gaps(categories: set[str]) -> dict[str, list[str]]:
+    """角色偏好中**索引内不存在**的类别（H2 健康信号）。"""
+    gaps: dict[str, list[str]] = {}
+    for role, preferences in ROLE_CATEGORY_PREFERENCE.items():
+        missing = preferences - categories
+        if missing:
+            gaps[role] = sorted(missing)
+    return gaps
 
 
 def _title_from_source(meta: dict[str, Any]) -> str:
@@ -459,6 +615,7 @@ def search(
     role_code: str | None = None,
     product_context: str | None = None,
     limit: int = 4,
+    allow_unverified: bool = False,
 ) -> list[RetrievalHit]:
     """模块级便捷入口，等价于 ``rag_retriever.search(...)``。
 
@@ -470,16 +627,25 @@ def search(
         role_code=role_code,
         product_context=product_context,
         limit=limit,
+        allow_unverified=allow_unverified,
     )
+
+
+def health() -> dict[str, Any]:
+    """模块级健康信号入口，等价于 ``rag_retriever.health()``。"""
+    return rag_retriever.health()
 
 
 __all__ = [
     "INDEX_PATH",
     "INDEX_SCHEMA_VERSION",
+    "PROVENANCE_BLOCKED",
+    "PROVENANCE_CITED",
     "RAGRetriever",
     "ROLE_CATEGORY_PREFERENCE",
     "RetrievalHit",
     "STOP_WORDS",
+    "health",
     "rag_retriever",
     "search",
 ]

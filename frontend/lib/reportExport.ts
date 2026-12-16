@@ -27,9 +27,25 @@ function cell(value: string): string {
   return value.replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
 }
 
+/** 内部主键是 32 位十六进制；导出物面向外部转发，不允许带完整内部 ID。 */
+const INTERNAL_ID_RE = /\b[0-9a-fA-F]{32}\b/g;
+
+function scrubInternalIds(value: string): string {
+  return value.replace(INTERNAL_ID_RE, "[内部标识已省略]");
+}
+
+function scrubList(items: readonly string[]): string[] {
+  return items.map(scrubInternalIds);
+}
+
+/** 导出编号：与文件名一致，只保留前 8 位；不用完整 audit.id/sessionId。 */
+export function exportRef(id: string): string {
+  return id.replace(/[^a-zA-Z0-9]/g, "").slice(0, 8) || "audit";
+}
+
 function list(items: readonly string[], empty: string): string {
   if (items.length === 0) return `- ${empty}`;
-  return items.map((item) => `- ${item}`).join("\n");
+  return items.map((item) => `- ${scrubInternalIds(item)}`).join("\n");
 }
 
 export function buildReportMarkdown(
@@ -45,7 +61,7 @@ export function buildReportMarkdown(
         String(state.askedCount),
         String(state.answeredCount),
         String(state.openIssueIds.length),
-        cell(state.rationale || "—"),
+        cell(scrubInternalIds(state.rationale || "—")),
       ].join(" | ")} |`,
     )
     .join("\n");
@@ -64,8 +80,7 @@ export function buildReportMarkdown(
     "",
     "| 项 | 值 |",
     "| --- | --- |",
-    `| 审计 ID | ${cell(audit.id)} |`,
-    `| 会话 ID | ${cell(audit.sessionId)} |`,
+    `| 审计编号 | ${cell(exportRef(audit.id))} |`,
     `| 产品版本 | v${audit.productVersion} |`,
     `| 审计版本 | ${audit.auditVersion} |`,
     `| 问题数 | ${report.questionCount} |`,
@@ -75,7 +90,7 @@ export function buildReportMarkdown(
     "",
     "## 摘要",
     "",
-    report.summary || "_报告未提供摘要_",
+    scrubInternalIds(report.summary) || "_报告未提供摘要_",
     "",
     "## 六维状态",
     "",
@@ -97,7 +112,7 @@ export function buildReportMarkdown(
     "",
     "## 局限",
     "",
-    report.limitations || "无",
+    scrubInternalIds(report.limitations) || "无",
     "",
     "## 未验证数字",
     "",
@@ -106,7 +121,7 @@ export function buildReportMarkdown(
       "无（报告未标注来源存疑的数字）",
     ),
     ...(report.verificationSuggestion
-      ? ["", "## 数字来源建议", "", report.verificationSuggestion]
+      ? ["", "## 数字来源建议", "", scrubInternalIds(report.verificationSuggestion)]
       : []),
     ...(report.missingFields.length > 0
       ? ["", "## 缺失字段", "", list(report.missingFields, "无")]
@@ -129,8 +144,7 @@ export function buildReportPayload(
     version: REPORT_EXPORT_VERSION,
     exportedAt: isoNow(now),
     audit: {
-      id: audit.id,
-      sessionId: audit.sessionId,
+      ref: exportRef(audit.id),
       productVersion: audit.productVersion,
       auditVersion: audit.auditVersion,
       questionCount: report.questionCount,
@@ -138,7 +152,7 @@ export function buildReportPayload(
       endReasonRaw: report.endReasonRaw,
     },
     report: {
-      summary: report.summary,
+      summary: scrubInternalIds(report.summary),
       dimensions: report.dimensionStates.map((state) => ({
         key: state.key,
         label: state.label,
@@ -147,17 +161,19 @@ export function buildReportPayload(
         askedCount: state.askedCount,
         answeredCount: state.answeredCount,
         openIssueIds: state.openIssueIds,
-        rationale: state.rationale,
+        rationale: scrubInternalIds(state.rationale),
       })),
-      supportedPoints: report.supportedPoints,
-      unresolvedGaps: report.unresolvedGaps,
-      recommendedExperiments: report.recommendedExperiments,
-      limitations: report.limitations,
+      supportedPoints: scrubList(report.supportedPoints),
+      unresolvedGaps: scrubList(report.unresolvedGaps),
+      recommendedExperiments: scrubList(report.recommendedExperiments),
+      limitations: scrubInternalIds(report.limitations),
       unverifiedNumbers: report.unverifiedNumbers,
-      verificationSuggestion: report.verificationSuggestion,
+      verificationSuggestion: report.verificationSuggestion
+        ? scrubInternalIds(report.verificationSuggestion)
+        : report.verificationSuggestion,
       humanRevised: report.humanRevised,
       generatedBy: report.generatedBy,
-      missingFields: report.missingFields,
+      missingFields: scrubList(report.missingFields),
     },
   };
 }
@@ -167,8 +183,7 @@ export function reportExportFilename(
   format: ReportExportFormat,
   now: Date = new Date(),
 ): string {
-  const short = audit.id.slice(0, 8) || "audit";
-  return `audit-report_${short}_${stamp(now)}.${format}`;
+  return `audit-report_${exportRef(audit.id)}_${stamp(now)}.${format}`;
 }
 
 /** 浏览器下载；返回文件名便于界面提示与测试断言。 */

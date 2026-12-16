@@ -203,11 +203,27 @@ def report_retryable_audit_for_session(db: Session, session_id: str) -> AuditRow
         .limit(1)
     )
     audit = db.execute(stmt).scalar_one_or_none()
-    if audit is None or not audit.end_reason:
+    if audit is None:
         return None
-    try:
-        EndReason(str(audit.end_reason))
-    except ValueError:
+    if audit.end_reason:
+        # 旧数据：closing → failed 时曾把稳定错误码写进 end_reason。
+        try:
+            EndReason(str(audit.end_reason))
+        except ValueError:
+            return audit
+    # 新数据：end_reason 统一为 failed（错误码不是结束方式），错误码保留在失败的
+    # closing（end_audit）Run 上；存在这样的 Run 即说明报告草稿还能恢复。
+    failed_closing = db.execute(
+        select(RunRow)
+        .where(
+            RunRow.audit_id == audit.id,
+            RunRow.action == Action.end_audit.value,
+            RunRow.status == RunStatus.failed.value,
+        )
+        .order_by(RunRow.created_at.desc(), RunRow.id.desc())
+        .limit(1)
+    ).scalar_one_or_none()
+    if failed_closing is not None and failed_closing.error_code:
         return audit
     return None
 

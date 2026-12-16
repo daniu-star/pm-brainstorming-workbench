@@ -157,7 +157,7 @@ export default function TeamSettingsPage() {
           className="inline-flex min-h-11 w-fit items-center gap-1 text-[13px] text-[color:var(--v-t3)] transition-colors hover:text-[color:var(--v-t2)]"
         >
           <ArrowRightIcon size={14} className="rotate-180" />
-          返回工作台
+          返回首页
         </Link>
         <div className="flex items-center gap-2">
           <LayersIcon size={22} className="text-[color:var(--v-teal-lit)]" />
