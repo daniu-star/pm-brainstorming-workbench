@@ -14,7 +14,10 @@ const QUICK_STARTS = [
   "验证一款面向产品经理的 AI 工作台",
 ];
 
-/** 一次真实审计的摘录（会话 9631078A，维度状态未做美化）。 */
+/** 一次真实审计的摘录（会话 9631078A，维度状态未做美化）。
+ *
+ * 这是**固定示例**，不随数据库变化；文案必须说明「摘录」，不能写成「最近一次审计」。
+ * 真正的最新审计在登录后的工作台里。 */
 // 三个维度、带序号：原型右卡就是这个结构。序号不是装饰，是「审计逐维编号」的证据。
 const EXCERPT = [
   { id: "01", name: "问题有效性", verdict: "已核实", tone: "teal" },
@@ -221,7 +224,7 @@ export default function LandingPage() {
                 style={{ ["--ink-deg" as string]: "196deg" }}
               >
                 <span className="mono text-[13px] leading-[1.4] tracking-[0.14em] text-[var(--v-amber)]">
-                  最近一次审计 · 9631078A
+                  真实审计摘录 · 9631078A
                 </span>
 
                 <p className="serif mt-6 text-[20px] leading-[1.42] text-[color:var(--v-t2)]">
@@ -287,7 +290,7 @@ export default function LandingPage() {
                 补数据库级租户约束
               </dt>
               <dd className="mt-1 text-[13px] leading-[1.4] text-[var(--v-t4)]">
-                技术风险 · 引自 9631078A 的结论段
+                技术风险 · 摘自同一次审计
               </dd>
             </div>
             <div>
