@@ -72,6 +72,18 @@ export function clearBootstrapCache(): void {
 }
 
 /**
+ * 只清「我是谁」的缓存。
+ *
+ * 登录成功后必须清一次：匿名访问时 `prefetchMe()` 已把
+ * `{authenticated:false}` 永久缓存下来，`useAuth().refresh()` 若直接 `load()`
+ * 会复用到这份旧结果，于是登录态永远停在 anonymous，落地页的「登录后自动继续」
+ * 就会反复弹回登录框（死循环）。
+ */
+export function clearMeCache(): void {
+  meInflight = null;
+}
+
+/**
  * 取当前登录账号：AuthGate 已校验成功后，页面里再问一次「我是谁」不该再走一次网络。
  * 失败不缓存（401 要能被下一次真实调用重新判定）。
  */

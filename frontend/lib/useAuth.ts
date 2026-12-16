@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { prefetchMe } from "@/lib/bootstrap";
+import { clearMeCache, prefetchMe } from "@/lib/bootstrap";
 
 export interface AuthUser {
   email: string;
@@ -45,7 +45,18 @@ async function load(): Promise<void> {
 export function invalidateAuth() {
   cachedStatus = "unknown";
   cachedUser = null;
+  clearMeCache();
   void load();
+}
+
+/**
+ * 同步读取当前登录态。
+ *
+ * `useAuth()` 返回的 `status` 是渲染时的快照，在「刚登录成功 → 立刻派发
+ * `pm:auth-resolved`」这种同一次事件回合里会落后一拍；需要即时判断时必须读这里。
+ */
+export function authStatusNow(): Status {
+  return cachedStatus;
 }
 
 export function useAuth() {
@@ -68,6 +79,8 @@ export function useAuth() {
   }, []);
 
   const refresh = useCallback(async () => {
+    // 登录/登出后必须丢掉旧的 me 预取，否则会复用到上一个身份的结果。
+    clearMeCache();
     cachedStatus = "unknown";
     await load();
   }, []);

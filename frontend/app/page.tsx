@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createSession } from "@/lib/api";
-import { useAuth } from "@/lib/useAuth";
+import { authStatusNow, useAuth } from "@/lib/useAuth";
 import { Chrome } from "@/components/layout/Chrome";
 import { useMagnetic, useRevealOnScroll, useSpotlight, useTilt } from "@/lib/interaction";
 
@@ -88,7 +88,9 @@ export default function LandingPage() {
       return;
     }
     if (isCreating) return;
-    if (authStatus !== "authed") {
+    // 登录成功的同一个事件回合里，渲染快照 authStatus 还没更新，必须再读一次模块级状态，
+    // 否则会把自己重新弹回登录框（死循环）。
+    if (authStatus !== "authed" && authStatusNow() !== "authed") {
       pendingCreate.current = true;
       window.dispatchEvent(
         new CustomEvent("pm:auth-required", {

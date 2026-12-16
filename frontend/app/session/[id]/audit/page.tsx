@@ -387,6 +387,14 @@ function AuditPageContent() {
   }, [audit, handleControl]);
 
   // failed 审计的「重试生成报告」：优先重试已知失败 Run；刷新后没记录时用 start_audit 回执恢复。
+  /** 卡片内的「结束审计并生成报告」：滚到控制条并展开二次确认。 */
+  const requestEndFromCard = useCallback(() => {
+    setConfirmEnd(true);
+    window.setTimeout(() => {
+      document.getElementById("audit-end-controls")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 0);
+  }, []);
+
   const handleRetryFailedAudit = useCallback(async () => {
     setActionError(null);
     setActionErrorCode(null);
@@ -727,6 +735,9 @@ function AuditPageContent() {
                     onSubmit={handleAnswer}
                     onRetry={handleRetryContinuation}
                     onEnd={handleEndAudit}
+                    canEndNow={canEndNow}
+                    minAnswers={minAnswers}
+                    onRequestEnd={requestEndFromCard}
                   />
                 ) : canRetryContinuation(audit, false) ? (
                   <ContinuationNotice
@@ -751,7 +762,10 @@ function AuditPageContent() {
             </div>
 
             {canControlAudit(audit) ? (
-              <div className="mt-2 w-full border-t border-[color:var(--v-line-soft)] pt-5">
+              <div
+                id="audit-end-controls"
+                className="mt-2 w-full scroll-mt-8 border-t border-[color:var(--v-line-soft)] pt-5"
+              >
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <span className="mono text-[13px] tracking-[0.14em] text-[color:var(--v-amber)]">
                   结束与取消

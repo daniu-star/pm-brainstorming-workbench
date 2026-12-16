@@ -476,12 +476,20 @@ export function CurrentQuestionCard({
   onSubmit,
   onRetry,
   onEnd,
+  canEndNow = false,
+  minAnswers = 3,
+  onRequestEnd,
 }: {
   audit: NormalizedAudit;
   submitting: boolean;
   onSubmit: (value: string) => Promise<void>;
   onRetry: () => void;
   onEnd: () => void;
+  /** 已答题数达到生成报告的门槛（默认 3 题）。 */
+  canEndNow?: boolean;
+  minAnswers?: number;
+  /** 达到门槛后点「结束审计并生成报告」时的入口（由页面负责二次确认）。 */
+  onRequestEnd?: () => void;
 }) {
   const questionRef = useRef<HTMLElement | null>(null);
   useSpotlight<HTMLElement>(0.14, questionRef);
@@ -643,6 +651,21 @@ export function CurrentQuestionCard({
         <p id="audit-answer-help" className="mt-4 text-[13px] leading-[1.7] text-[rgba(246,242,234,0.42)]">
           回答会作为审计证据写进报告，按下 Ctrl / ⌘ + Enter 也可以提交。
         </p>
+        {canEndNow && onRequestEnd ? (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[4px] border border-[rgba(224,135,37,0.28)] bg-[rgba(224,135,37,0.08)] px-4 py-3">
+            <p className="min-w-0 text-[13px] leading-[1.7] text-[color:var(--v-t2)]">
+              已答满 {minAnswers} 题，已经够生成报告了。想补充就继续答；不补充可以直接
+            </p>
+            <button
+              type="button"
+              onClick={onRequestEnd}
+              disabled={submitting}
+              className="v-btn v-btn-sm v-btn-paper shrink-0"
+            >
+              结束审计并生成报告
+            </button>
+          </div>
+        ) : null}
         {warning ? (
           <div className="mt-2 text-[13px] text-[var(--v-amber)]">{warning}</div>
         ) : null}

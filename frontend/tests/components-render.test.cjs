@@ -38,6 +38,8 @@ const { renderToStaticMarkup } = require("react-dom/server");
 
 const { MessageList } = require(path.join(BUILD_ROOT, "components/chat/MessageList.js"));
 const { BriefCard } = require(path.join(BUILD_ROOT, "components/brief/BriefCard.js"));
+const { CurrentQuestionCard } = require(path.join(BUILD_ROOT, "components/audit/AuditViews.js"));
+const { normalizeAudit } = require(path.join(BUILD_ROOT, "lib/auditViewNormalize.js"));
 const { useSessionStore } = require(path.join(BUILD_ROOT, "store/sessionStore.js"));
 
 // 渲染前统一把 store 重置成「空会话」，避免用例间状态串味。
@@ -290,4 +292,85 @@ test("BriefCard 已确认且无漂移时不渲染漂移提示", () => {
   });
   const html = render(React.createElement(BriefCard));
   assert.doesNotMatch(html, /简报已确认，但以下字段仍停留在/);
+});
+
+// --------------------------------------------------------------------------- //
+// 澄清「跳过」出口（简报齐全时也必须可达）
+// --------------------------------------------------------------------------- //
+
+test("BriefCard 澄清阶段简报齐全时仍渲染「跳过澄清，直接脑暴」", () => {
+  seedSession({ phase: "clarifying", briefStatus: "draft", productBrief: brief({ status: "draft" }) });
+  const html = render(React.createElement(BriefCard));
+  assert.match(html, /确认简报，进入脑暴/, "齐全时主操作是确认简报");
+  assert.match(html, /跳过澄清，直接脑暴/, "不想等确认的用户必须仍有跳过出口");
+});
+
+test("BriefCard 非澄清阶段不渲染跳过出口", () => {
+  seedSession({
+    phase: "brainstorming",
+    briefStatus: "confirmed",
+    productBrief: brief({ status: "confirmed", allConfirmed: true }),
+  });
+  const html = render(React.createElement(BriefCard));
+  assert.doesNotMatch(html, />跳过澄清，直接脑暴</, "脑暴阶段不能再出现跳过入口");
+  assert.doesNotMatch(html, />带假设进入脑暴</, "脑暴阶段不能再出现跳过入口");
+});
+
+// --------------------------------------------------------------------------- //
+// 审计答满门槛后的结束引导
+// --------------------------------------------------------------------------- //
+
+function auditSnapshot({ answered = 2, total = 3 } = {}) {
+  const questions = Array.from({ length: total }, (_, index) => ({
+    id: `q_${index + 1}`,
+    ordinal: index + 1,
+    dimension: "problem_validity",
+    question_text: `第 ${index + 1} 个问题：证据在哪里`,
+    assessment: index + 1 <= answered ? "supported" : "awaiting_answer",
+    answer_message_id: index + 1 <= answered ? `m_${index + 1}` : null,
+  }));
+  return {
+    id: "aud_1",
+    session_id: "s1",
+    status: "active",
+    product_version: 3,
+    audit_version: 1,
+    question_count: total,
+    active_question_id: `q_${Math.min(answered + 1, total)}`,
+    dimension_states: [],
+    report: null,
+    created_at: "2026-11-19T00:00:00Z",
+    updated_at: "2026-11-19T00:00:00Z",
+    questions,
+  };
+}
+
+function renderQuestionCard(props) {
+  return render(
+    React.createElement(CurrentQuestionCard, {
+      audit: normalizeAudit(auditSnapshot()),
+      submitting: false,
+      onSubmit: async () => {},
+      onRetry: () => {},
+      onEnd: () => {},
+      ...props,
+    }),
+  );
+}
+
+test("CurrentQuestionCard 答满门槛时给出「已答满 N 题」引导与结束入口", () => {
+  const html = renderQuestionCard({ canEndNow: true, minAnswers: 3, onRequestEnd: () => {} });
+  assert.match(html, /已答满 3 题/, "必须提示已经够生成报告");
+  assert.match(html, /结束审计并生成报告/, "引导里必须带可点的结束入口");
+  assert.match(html, /audit-end-controls|提交回答/, "回答提交入口仍应保留");
+});
+
+test("CurrentQuestionCard 未答满门槛时不渲染结束引导", () => {
+  const html = renderQuestionCard({ canEndNow: false, minAnswers: 3, onRequestEnd: () => {} });
+  assert.doesNotMatch(html, /已答满 3 题/);
+});
+
+test("CurrentQuestionCard 未传 onRequestEnd 时不渲染结束引导（避免死按钮）", () => {
+  const html = renderQuestionCard({ canEndNow: true, minAnswers: 3 });
+  assert.doesNotMatch(html, /已答满 3 题/);
 });

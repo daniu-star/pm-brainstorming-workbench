@@ -365,14 +365,23 @@ export function BriefCard() {
             </button>
           ) : null}
 
-          {canConfirmOrSkip && missingRequired.length > 0 ? (
+          {canConfirmOrSkip ? (
             <button
               type="button"
               onClick={handleSkip}
               disabled={locked}
+              title={
+                missingRequired.length > 0
+                  ? "不再等简报补全，带着现有假设直接进入脑暴"
+                  : "简报已经齐全，也可以跳过确认直接进入脑暴"
+              }
               className="inline-flex min-h-[44px] items-center rounded-[4px] px-3 text-[13px] font-medium text-[color:var(--v-amber)] transition-colors hover:bg-[rgba(224,135,37,0.12)] disabled:opacity-60"
             >
-              {pendingAction === "skip_clarification" ? "跳过中…" : "带假设进入脑暴"}
+              {pendingAction === "skip_clarification"
+                ? "跳过中…"
+                : missingRequired.length > 0
+                  ? "带假设进入脑暴"
+                  : "跳过澄清，直接脑暴"}
             </button>
           ) : null}
         </div>
