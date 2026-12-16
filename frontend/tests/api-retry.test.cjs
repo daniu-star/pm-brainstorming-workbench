@@ -85,7 +85,7 @@ test("写请求默认不重试：一次 TypeError 即抛 NETWORK_ERROR", async (
     (error) => {
       assert.ok(error instanceof ApiError);
       assert.equal(error.code, "NETWORK_ERROR");
-      assert.match(errorMessage(error), /网络连接失败/);
+      assert.match(errorMessage(error), /网络中断，这次没有提交成功/);
       return true;
     },
   );

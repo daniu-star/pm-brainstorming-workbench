@@ -114,10 +114,10 @@ test("statusFallbackCode 映射：401/403/404/410/422/429", () => {
 });
 
 test("statusMessage 中文映射保持不变（既有页面依赖）", () => {
-  assert.equal(statusMessage(401), "请先登录");
+  assert.equal(statusMessage(401), "未登录，先登录再继续");
   assert.equal(statusMessage(403), "没有权限");
   assert.equal(statusMessage(404), "资源不存在");
-  assert.equal(statusMessage(500), "服务暂不可用，请稍后重试");
+  assert.equal(statusMessage(500), "服务暂不可用，稍后重试");
   assert.equal(statusMessage(418), "请求失败（418）");
 });
 
@@ -130,7 +130,7 @@ test("errorMessage 优先使用中文错误码文案", () => {
 test("errorMessage 对网络错误给出中文提示（含「已自动重试」说明）", () => {
   const network = new ApiError("NETWORK_ERROR", "Failed to fetch", 0, true);
   assert.equal(errorMessage(network), api.NETWORK_ERROR_MESSAGE);
-  assert.match(errorMessage(network), /网络连接失败/);
+  assert.match(errorMessage(network), /网络不稳定，已自动重试一次/);
   // 浏览器原生的 TypeError 也不再直接透出英文
   assert.equal(errorMessage(new TypeError("Failed to fetch")), api.NETWORK_ERROR_MESSAGE);
 });
@@ -349,7 +349,7 @@ test("网络异常被包装为 NETWORK_ERROR 且 retryable（关闭重试时只�
       assert.equal(error.code, "NETWORK_ERROR");
       assert.equal(error.status, 0);
       assert.equal(error.retryable, true);
-      assert.match(errorMessage(error), /已自动重试|网络连接失败/);
+      assert.match(errorMessage(error), /已自动重试|网络中断/);
       return true;
     },
   );

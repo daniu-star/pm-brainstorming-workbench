@@ -47,12 +47,19 @@ class _QuotaCase(unittest.TestCase):
         database.dispose_engine()
         shutil.rmtree(self._tmpdir, ignore_errors=True)
 
-    def _add_run(self, *, status: str, usage: dict | None = None, budget: dict | None = None) -> str:
+    def _add_run(
+        self,
+        *,
+        status: str,
+        usage: dict | None = None,
+        budget: dict | None = None,
+        owner_email: str | None = None,
+    ) -> str:
         with database.session_scope() as db:
             run = run_repo.create_run(
                 db,
                 session_id=self.session_id,
-                owner_email=self.owner,
+                owner_email=owner_email or self.owner,
                 request_id=f"quota-{uuid.uuid4().hex[:12]}",
                 action=C.Action.clarify.value,
                 input_hash="quota-hash",
@@ -92,9 +99,69 @@ class UsageTests(_QuotaCase):
             )
         self.assertEqual(stats["used_tokens"], 150)
         self.assertEqual(stats["used_calls"], 1)
-        # queued Run 按预算上限预占：1000 + 200 token、2 次调用
+        # Round155：排队且未开始的 Run 只按「一次最小上游调用」预占（4000 token / 1 次），
+        # 不再按整段预算（1200 token / 2 次）预占；这里的预算比预占上限小，取预算值。
+        self.assertEqual(stats["reserved_tokens"], 1200)
+        self.assertEqual(stats["reserved_calls"], 1)
+
+    def test_queued_reservation_is_capped_so_a_queue_cannot_exhaust_quota(self) -> None:
+        """06-data P1-5：若干条排队任务不得凭整段预算把账户额度看起来顶爆。
+
+        旧口径下 2 条排队 Run 各按 60000+14000 预占，直接把 5 万日限打穿；实际它们
+        一次模型调用都没花。新口径只按最小调用预占，同样的排队量远低于上限。
+        """
+
+        queue_budget = {
+            "max_run_input_tokens": 60000,
+            "max_run_output_tokens": 14000,
+            "max_upstream_calls": 8,
+        }
+        self._add_run(status="queued", budget=queue_budget)
+        self._add_run(status="queued", budget=queue_budget)
+        self._limits(tokens=50000, calls=0)
+        with database.session_scope() as db:
+            snap = quota_service.snapshot(db, owner_email=self.owner, now_epoch=int(time.time()))
+        self.assertEqual(snap["reserved_tokens"], 8000)  # 2 * QUEUED_RESERVATION_TOKENS
+        self.assertEqual(snap["reserved_calls"], 2)  # 2 * QUEUED_RESERVATION_CALLS
+        self.assertFalse(snap["exceeded"])
+
+    def test_started_run_reserves_its_full_budget(self) -> None:
+        """已开始（被领取过）的 Run 仍按整段预算预占，在途任务不能越过配额。"""
+
+        run_id = self._add_run(status="running")
+        with database.session_scope() as db:
+            row = db.get(RunRow, run_id)
+            row.started_at = "2026-01-01T00:00:00Z"
+        with database.session_scope() as db:
+            stats = quota_service.usage_since(
+                db, owner_email=self.owner, since_iso="2000-01-01T00:00:00Z"
+            )
         self.assertEqual(stats["reserved_tokens"], 1200)
         self.assertEqual(stats["reserved_calls"], 2)
+
+    def test_usage_is_attributed_to_run_owner_not_session_owner(self) -> None:
+        """06-data P1-5：按 runs.owner_email 归集，共享会话不能把消耗串到会话所有者头上。"""
+
+        other = "shared-collaborator@example.com"
+        self._add_run(
+            status="succeeded", usage={"prompt_tokens": 100, "completion_tokens": 0}
+        )
+        self._add_run(
+            status="succeeded",
+            usage={"prompt_tokens": 200, "completion_tokens": 0},
+            owner_email=other,
+        )
+        with database.session_scope() as db:
+            owner_stats = quota_service.usage_since(
+                db, owner_email=self.owner, since_iso="2000-01-01T00:00:00Z"
+            )
+            other_stats = quota_service.usage_since(
+                db, owner_email=other, since_iso="2000-01-01T00:00:00Z"
+            )
+        self.assertEqual(owner_stats["used_tokens"], 100)
+        self.assertEqual(owner_stats["scanned_runs"], 1)
+        self.assertEqual(other_stats["used_tokens"], 200)
+        self.assertEqual(other_stats["scanned_runs"], 1)
 
     def test_other_owners_are_not_counted(self) -> None:
         self._add_run(status="succeeded", usage={"prompt_tokens": 500, "completion_tokens": 500})
@@ -118,6 +185,50 @@ class GateTests(_QuotaCase):
         self.assertFalse(snap["exceeded"])
         self.assertEqual(snap["window_hours"], 24)
         self.assertTrue(snap["reset_at"].endswith("Z"))
+
+    def test_reset_at_is_a_rolling_window_not_now_plus_24h(self) -> None:
+        """06-data P1-5：reset_at 是「最老消耗离开窗口」的时刻，不是恒定 now+24h。"""
+
+        now = int(time.time())
+        run_id = self._add_run(status="succeeded", usage={"prompt_tokens": 100})
+        created = now - 3600
+        with database.session_scope() as db:
+            db.get(RunRow, run_id).created_at = quota_service._iso(created)
+        with database.session_scope() as db:
+            snap = quota_service.snapshot(db, owner_email=self.owner, now_epoch=now)
+        self.assertEqual(snap["reset_at"], quota_service._iso(created + 86400))
+        self.assertNotEqual(snap["reset_at"], quota_service._iso(now + 86400))
+
+    def test_reset_at_skips_to_the_run_that_brings_usage_back_under_limit(self) -> None:
+        """超额时：从最老一条开始移出窗口，直到回到上限以下——reset_at 是那一刻。"""
+
+        now = int(time.time())
+        self._limits(tokens=100, calls=0)
+        oldest = self._add_run(status="succeeded", usage={"prompt_tokens": 200})
+        newest = self._add_run(status="succeeded", usage={"prompt_tokens": 50})
+        oldest_created = now - 7200
+        newest_created = now - 600
+        with database.session_scope() as db:
+            db.get(RunRow, oldest).created_at = quota_service._iso(oldest_created)
+            db.get(RunRow, newest).created_at = quota_service._iso(newest_created)
+        with database.session_scope() as db:
+            snap = quota_service.snapshot(db, owner_email=self.owner, now_epoch=now)
+        self.assertTrue(snap["exceeded"])
+        self.assertEqual(snap["total_tokens"], 250)
+        # 移出最老那条（200）后仅剩 50 < 100，所以 reset_at = 最老那条过期时刻。
+        self.assertEqual(snap["reset_at"], quota_service._iso(oldest_created + 86400))
+        self.assertNotEqual(snap["reset_at"], quota_service._iso(now + 86400))
+
+    def test_runs_outside_the_window_are_not_counted(self) -> None:
+        now = int(time.time())
+        stale = self._add_run(status="succeeded", usage={"prompt_tokens": 900})
+        with database.session_scope() as db:
+            db.get(RunRow, stale).created_at = quota_service._iso(now - 90000)  # 25h 前
+        self._limits(tokens=1000, calls=0)
+        with database.session_scope() as db:
+            snap = quota_service.snapshot(db, owner_email=self.owner, now_epoch=now)
+        self.assertEqual(snap["used_tokens"], 0)
+        self.assertFalse(snap["exceeded"])
 
     def test_default_limits_are_finite_and_enabled(self) -> None:
         """F8：默认配额必须有合理上限（不能让新账号无限烧，也不能小到拦掉一次 8 席 Run）。"""

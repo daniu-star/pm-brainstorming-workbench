@@ -126,6 +126,13 @@ class AuditReportTests(AuditWorkflowTestCase):
             "整体判断：方向可行，但用户证据仍需补齐。",
             "模型给的摘要必须原样落库（第 18 批：之前被丢弃）",
         )
+        # round155：报告带上生成元数据（提示词版本 / 温度 / 来源摘要），可追溯可复现。
+        meta = report.get("report_meta") or {}
+        self.assertEqual(meta.get("prompt_version"), "audit-report-v1")
+        self.assertEqual(meta.get("temperature"), 0.2)
+        self.assertTrue(meta.get("input_digest"), "必须记录生成时的来源摘要")
+        self.assertEqual(meta.get("annotation_source"), "generation")
+        self.assertTrue(meta.get("generated_at"))
 
         revisions = self.report_revisions(audit_id)
         self.assertEqual(len(revisions), 1)

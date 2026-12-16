@@ -85,6 +85,9 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
     }
 
     let cancelled = false;
+    // 5s 兜底先放行后，prefetchMe() 仍可能在后台返回 401；此时用户很可能已经进了工作台
+    // 甚至开始输入，不能再 router.replace 把整页踢去 /login（评审 P1-4）。
+    let released = false;
     setAuthorized(false);
     // 与登录态校验**并行**预取模型配置：闸门挂载时直接复用，首屏少一段串行等待。
     if (!isGateAllowedPath(pathname)) void prefetchLlmConfig().catch(() => {});
@@ -96,7 +99,8 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
     });
     // 复用 bootstrap 的 me 预取：重复调用同一个 Promise，不会打出第二发请求。
     // 5 秒兜底改为与预取赛跑（预取本身不带 signal，不会因超时被取消，结果会留给后续调用复用）。
-    Promise.race([prefetchMe(), timeout])
+    const mePromise = prefetchMe();
+    Promise.race([mePromise, timeout])
       .then(() => {
         authVerified = true;
         if (!cancelled) setAuthorized(true);
@@ -109,11 +113,17 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
           // 401 已确认失效：清掉登录态与模型配置缓存，避免下一个账号复用旧结果（D3）。
           markAuthExpired();
           toast.error("登录已过期，请重新登录");
+          if (released) {
+            // 已经超时放行：只失效登录态并提示，不整页替换；页面自己的请求若再 401
+            // 会走 pm:auth-required 统一处理，用户已输入的内容不会因这次迟到响应丢失。
+            return;
+          }
           const next = encodeURIComponent(pathname || "/");
           router.replace(`/login?next=${next}`);
         } else {
           // 网络/服务端问题：先放行，让页面自己的请求暴露真实错误；
           // 但要给用户一条明确提示，否则他们不知道「为什么一进页面就报错」。
+          released = true;
           setAuthorized(true);
           toast.error(
             err instanceof Error && err.name === "AbortError"
@@ -123,6 +133,18 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
         }
       })
       .finally(() => clearTimeout(timer));
+
+    // Promise.race 在 5s 超时后已经定格，迟到的拒绝不会进入上面的 catch。
+    // 单独接住预取结果：若此时已经放行且后台才返回 401，只失效登录态并提示，
+    // 不做整页替换（用户可能正在输入）；明确 401（未放行）仍由上面的 catch 跳转。
+    void mePromise.catch((err: unknown) => {
+      if (cancelled || !released) return;
+      if (err instanceof ApiError && err.status === 401) {
+        authVerified = false;
+        markAuthExpired();
+        toast.error("登录已过期，请重新登录");
+      }
+    });
 
     return () => {
       cancelled = true;

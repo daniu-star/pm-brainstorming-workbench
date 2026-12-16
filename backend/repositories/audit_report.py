@@ -11,6 +11,7 @@ from domain.contracts import (
     AuditSnapshot,
     AuditStatus,
     DimensionState,
+    ReportMeta,
     RunStatus,
     canonical_json,
     new_id,
@@ -79,11 +80,16 @@ def list_report_revisions(db: Session, audit_id: str) -> list[AuditReportRevisio
 def _remark_report_numbers(
     db: Session, session_id: str, report: Any
 ) -> Any:
-    """按**当前**消息/证据重新标注报告里的数字（第 29 批）。
+    """按**当前**消息/证据重新标注报告里的数字（第 29 批，第 155 批补可复现快照）。
 
     报告是那一刻的快照，但用户可能在报告生成**之后**补了证据。若只在生成时标注，
-    补完来源徽标也不会消失，闭环断在这里。这里在读取时用同一套确定性规则重算：
+    补完来源徽标也不会消失，闭环断在这里。因此读取时用同一套确定性规则重算：
     不调模型、不改报告文字，只更新 ``unverified_numbers`` / ``verification_suggestion``。
+
+    可复现性：报告落库时在 ``report_meta.input_digest`` 记下来源集合的摘要。
+    若读取时来源集合没变（摘要一致），直接返回落库标注，不重算 —— 同一份报告
+    读多少次结果都一样；只有来源变了才重算，并在返回副本上标 ``annotation_source
+    = "recomputed"`` 与 ``recomputed_against_digest``，让调用方知道这是实时视图。
     兜底报告（``generated_by=fallback``）不参与：其中的计数来自结构化记录。
     """
 
@@ -105,6 +111,11 @@ def _remark_report_numbers(
         )
         return report
     reference = chr(10).join([*message_texts.values(), *evidence_texts.values()])
+    digest = number_guard.reference_digest([*message_texts.values(), *evidence_texts.values()])
+    meta = getattr(report, "report_meta", None)
+    if meta is not None and meta.input_digest and meta.input_digest == digest:
+        # 来源集合与生成时一致：落库标注就是当前有效标注，原样返回（不重算、不漂移）。
+        return report
     numbers, suggestion = number_guard.audit_report_texts(
         texts=[
             *list(report.supported_points),
@@ -115,10 +126,23 @@ def _remark_report_numbers(
         ],
         source_text=reference,
     )
-    if numbers == list(report.unverified_numbers) and suggestion == report.verification_suggestion:
+    new_meta = (meta or ReportMeta()).model_copy(
+        update={"annotation_source": "recomputed", "recomputed_against_digest": digest}
+    )
+    if (
+        numbers == list(report.unverified_numbers)
+        and suggestion == report.verification_suggestion
+        and meta is not None
+        and meta.annotation_source == "recomputed"
+        and meta.recomputed_against_digest == digest
+    ):
         return report
     return report.model_copy(
-        update={"unverified_numbers": numbers, "verification_suggestion": suggestion}
+        update={
+            "unverified_numbers": numbers,
+            "verification_suggestion": suggestion,
+            "report_meta": new_meta,
+        }
     )
 
 

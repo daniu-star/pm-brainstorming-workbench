@@ -21,6 +21,7 @@ import {
   CONTINUATION_NOTICE_TEXT,
   MAX_ANSWER_CHARS,
   NOT_GENERATED,
+  NOT_INCLUDED_TEXT,
   assessmentLabel,
   auditStatusLabel,
   canRetryContinuation,
@@ -279,7 +280,7 @@ export function ReportView({
 
       {!report ? (
         <Section title="审计报告">
-          <div className="text-sm text-[color:var(--v-t3)]">报告{NOT_GENERATED}</div>
+          <div className="text-sm text-[color:var(--v-t3)]">报告还没有生成，完成审计后出现</div>
         </Section>
       ) : (
         <>
@@ -287,7 +288,7 @@ export function ReportView({
             {report.summary.trim().length > 0 ? (
               <div className="text-sm leading-relaxed text-[color:var(--v-t2)]">{report.summary}</div>
             ) : (
-              <div className="text-sm text-[color:var(--v-t3)]">{NOT_GENERATED}</div>
+              <div className="text-sm text-[color:var(--v-t3)]">{NOT_INCLUDED_TEXT}</div>
             )}
           </Section>
           {report.unverifiedNumbers.length > 0 ? (
@@ -296,7 +297,7 @@ export function ReportView({
               className="inline-flex w-fit flex-wrap items-center gap-x-4 gap-y-2 rounded-[4px] border border-[rgba(224,135,37,0.30)] bg-[rgba(224,135,37,0.07)] px-3.5 py-2.5 text-[13px] text-[color:var(--v-amber-lit)]"
               title={
                 report.verificationSuggestion ??
-                "报告里的这些数字在来源消息/证据中找不到，请补充出处与统计日期"
+                "报告里的这些数字在来源消息/证据中找不到，补充出处与统计日期"
               }
             >
               <span className="text-[13px] text-[color:var(--v-t3)]">数字未验证</span>
@@ -345,7 +346,7 @@ export function ReportView({
                 toast.success(
                   refreshed
                     ? "证据已保存，报告已按最新证据重新核对标注"
-                    : "证据已保存，但报告刷新失败；请刷新审计状态后查看最新标注"
+                    : "证据已保存，但报告刷新失败；刷新审计状态后查看最新标注"
                 );
                 setEvidenceOpen(false);
               }}
@@ -353,7 +354,7 @@ export function ReportView({
           ) : null}
           <Section title="维度评估" hint={`${supportedCount} 支撑 · ${gapCount} 缺口${pendingCount > 0 ? ` · ${pendingCount} 待补` : ""}`}>
             {report.dimensionStates.length === 0 ? (
-              <div className="text-sm text-[color:var(--v-t3)]">{NOT_GENERATED}</div>
+              <div className="text-sm text-[color:var(--v-t3)]">{NOT_INCLUDED_TEXT}</div>
             ) : (
               <div className="grid grid-cols-1" data-hover-group>
                 {report.dimensionStates.map((dimension) => (
@@ -396,7 +397,7 @@ export function ReportView({
             {report.limitations.trim().length > 0 ? (
               <div className="text-sm leading-relaxed text-[color:var(--v-t2)]">{report.limitations}</div>
             ) : (
-              <div className="text-sm text-[color:var(--v-t3)]">{NOT_GENERATED}</div>
+              <div className="text-sm text-[color:var(--v-t3)]">{NOT_INCLUDED_TEXT}</div>
             )}
           </Section>
           {report.missingFields.length > 0 ? (

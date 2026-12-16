@@ -133,6 +133,7 @@ from services.command_support import (  # noqa: F401
     _receipt_from_run,
     _replay_record,
     _require_session,
+    _reserve_active_run_slot,
     _session_view,
     _store_idempotent,
     default_budget,
@@ -281,6 +282,9 @@ def submit_command(
 
     _ensure_no_active_run(db, session)
     _ensure_queue_budget(db, owner_email)
+    # Round155（09-server P1）：检查与建行之间用会话行条件 UPDATE 原子占位，
+    # 两个并发提交只有一个能命中，另一个返回 SESSION_BUSY（同一事务内生效）。
+    _reserve_active_run_slot(db, session, request_id=parsed.request_id, now_iso=now_iso)
 
     if command.action is Action.start_loop:
         receipt = _submit_loop_start(

@@ -62,6 +62,7 @@ from domain.contracts import (
     EventType,
     MessageStage,
     MessageStatus,
+    ReportMeta,
     RoleCode,
     RunStatus,
     SenderKind,
@@ -113,6 +114,7 @@ from workflows.audit_pure import (  # noqa: F401
     _end_reason_of,
     _experiment_methods,
     _refs_of,
+    absent_roles_note,
     build_dimension_states,
     build_fallback_report,
     end_reason_for_states,
@@ -122,6 +124,7 @@ from workflows.audit_pure import (  # noqa: F401
     should_close,
 )
 from workflows.audit_prompts import (  # noqa: F401
+    AUDIT_PROMPT_VERSION,
     _answer_instruction,
     _open_instruction,
     _report_instruction,
@@ -167,6 +170,7 @@ def _apply_report_draft(
     warnings: list[str],
     message_texts: dict[str, str] | None = None,
     evidence_texts: dict[str, str] | None = None,
+    report_meta: ReportMeta | None = None,
 ) -> AuditReport:
     """把模型报告与结构化记录对齐：不凭空虚增 supported 结论。"""
 
@@ -186,6 +190,9 @@ def _apply_report_draft(
     if not has_supported:
         extra = "本次审计没有任何维度被评估为 supported，因此不列出已支撑结论。"
         limitations = (limitations + " " + extra).strip() if limitations else extra
+    absent_note = absent_roles_note(product_state)
+    if absent_note:
+        limitations = (limitations + " " + absent_note).strip() if limitations else absent_note
 
     # 摘要必须有内容：模型漏写时用结构化兜底摘要，避免报告页出现一块空白。
     summary = str(draft.summary or "").strip()[:4000] or fallback.summary
@@ -220,6 +227,7 @@ def _apply_report_draft(
         unverified_numbers=unverified,
         verification_suggestion=suggestion,
         generated_by="model",
+        report_meta=report_meta,
     )
 
 
@@ -278,6 +286,13 @@ async def _generate_report(
         return build_fallback_report(audit=audit, states=states, product_state=product_state, note=note), "fallback"
 
     message_texts, evidence_texts = _reference_texts(ctx)
+    report_meta = ReportMeta(
+        model=str(getattr(getattr(ctx, "llm", None), "model", "") or "") or None,
+        prompt_version=AUDIT_PROMPT_VERSION,
+        temperature=0.2,
+        input_digest=number_guard.reference_digest([*message_texts.values(), *evidence_texts.values()]),
+        generated_at=utc_now_iso(),
+    )
     return (
         _apply_report_draft(
             draft,
@@ -287,6 +302,7 @@ async def _generate_report(
             warnings=warnings,
             message_texts=message_texts,
             evidence_texts=evidence_texts,
+            report_meta=report_meta,
         ),
         "model",
     )

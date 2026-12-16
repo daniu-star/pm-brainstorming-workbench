@@ -44,7 +44,7 @@ export function HistoryDrawer({ isOpen, onClose }: HistoryDrawerProps) {
 
   // 删除会话（带确认），完成后刷新列表（B115）。
   const handleDelete = async (id: string) => {
-    if (!window.confirm("确定删除该会话吗？删除后不可恢复。")) return;
+    if (!window.confirm("删除后不可恢复，会话与报告一起消失。")) return;
     setDeletingId(id);
     setDeleteError(null);
     try {

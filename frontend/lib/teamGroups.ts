@@ -77,8 +77,8 @@ export function applyGroupHint(receipt: ApplyGroupReceipt): string {
 export function groupErrorHint(error: unknown): string {
   const message = errorMessage(error);
   // 通用文案保持本页自己的措辞（「操作」而非「请求」），便于用户理解这是组操作失败。
-  const generic = message === "请求失败，请稍后重试" || message === "服务暂不可用，请稍后重试";
-  if (!message || generic) return "操作失败，请稍后重试";
+  const generic = message === "请求失败，稍后重试" || message === "服务暂不可用，稍后重试";
+  if (!message || generic) return "操作失败，稍后重试";
   if (message.includes("同名")) return "已经有同名的成员组，换个名字试试。";
   if (message.includes("最多")) return message;
   return message;

@@ -140,7 +140,7 @@ export function canEndAudit(audit: NormalizedAudit | null): boolean {
 }
 
 /** 审计快照读取失败的统一文案（读取失败不得渲染成「开始审计」，避免误判为还没建审计） */
-export const AUDIT_LOAD_ERROR_TEXT = "审计信息读取失败，请重试";
+export const AUDIT_LOAD_ERROR_TEXT = "审计信息读取失败，点「重试」再试";
 /** 有 auditId 但快照还没回来时的占位文案 */
 export const AUDIT_LOADING_TEXT = "正在读取审计信息…";
 /** 会话还处于 clarifying（或其它不允许阶段）时的入口替代文案 */

@@ -81,15 +81,15 @@ export function LlmConfigForm({ onSaved }: LlmConfigFormProps) {
     const trimmedModel = model.trim();
     // 服务端对空 model 只会回「请求参数有误」这种笼统提示，所以前端先拦住并说清是哪一项。
     if (!trimmedModel) {
-      setStatus("请填写模型名称，例如 deepseek-flash（留空无法保存）");
+      setStatus("模型名称不能为空，例如 deepseek-flash");
       return;
     }
     if (!baseUrl.trim()) {
-      setStatus("请填写接口地址，例如 https://api.deepseek.com/v1");
+      setStatus("接口地址不能为空，例如 https://api.deepseek.com/v1");
       return;
     }
     if (trimmedKey.length < 8) {
-      setStatus("请粘贴完整的 API Key（至少 8 个字符）");
+      setStatus("贴入完整的 API Key（至少 8 个字符）");
       return;
     }
     setBusy(true);
@@ -129,7 +129,7 @@ export function LlmConfigForm({ onSaved }: LlmConfigFormProps) {
 
   const clear = async () => {
     if (busy) return;
-    if (!window.confirm("清除后需要重新填写才能继续使用，确定吗？")) return;
+    if (!window.confirm("清除后需重新填写。")) return;
     setBusy(true);
     try {
       const next = await deleteLlmConfig();
@@ -179,7 +179,7 @@ export function LlmConfigForm({ onSaved }: LlmConfigFormProps) {
     <form onSubmit={submit} className="flex flex-col gap-4">
       <div className="grid gap-5">
         <label className="flex flex-col gap-1.5 text-[13px] text-[color:var(--v-t3)]">
-          <span className="flex items-center gap-2"><span className="mono text-[13px] tabular-nums text-[color:var(--v-amber)]">01</span>接口地址（base_url）</span>
+          <span className="flex items-center gap-2"><span className="mono text-[13px] tabular-nums text-[color:var(--v-amber)]">01</span>接口地址（即 base_url）</span>
           <input
             aria-label="模型接口地址"
             className={INPUT_CLASS}
@@ -212,7 +212,7 @@ export function LlmConfigForm({ onSaved }: LlmConfigFormProps) {
           className={INPUT_CLASS}
           value={apiKey}
           onChange={(event) => setApiKey(event.target.value)}
-          placeholder={configured ? `已保存 ${view?.key_hint ?? ""}，如需更换请重新粘贴` : "sk-…"}
+          placeholder={configured ? `已保存 ${view?.key_hint ?? ""}，如需更换可重新粘贴` : "sk-…"}
           autoComplete="new-password"
           spellCheck={false}
         />

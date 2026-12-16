@@ -99,9 +99,9 @@ test("applyGroupHint 区分空组、已在列表与新增成功", () => {
 test("groupErrorHint 对同名给出换名建议，其余回落到通用文案", () => {
   assert.match(teamGroups.groupErrorHint(new Error("已有同名成员组：评审团")), /换个名字/);
   assert.match(teamGroups.groupErrorHint(new Error("一个成员组最多 50 人")), /最多 50 人/);
-  assert.equal(teamGroups.groupErrorHint(new Error("")), "操作失败，请稍后重试");
-  assert.equal(teamGroups.groupErrorHint(null), "操作失败，请稍后重试");
-  assert.equal(teamGroups.groupErrorHint("boom"), "操作失败，请稍后重试");
+  assert.equal(teamGroups.groupErrorHint(new Error("")), "操作失败，稍后重试");
+  assert.equal(teamGroups.groupErrorHint(null), "操作失败，稍后重试");
+  assert.equal(teamGroups.groupErrorHint("boom"), "操作失败，稍后重试");
 });
 
 test("团队页首屏：标题、建组表单与「正在读取成员组…」加载态", () => {

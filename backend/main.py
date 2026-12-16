@@ -116,7 +116,7 @@ app = FastAPI(title="产品脑暴工作台 API", version="0.1.0", lifespan=lifes
 
 # 部署指纹：每次重新构建 Space 时手动递增，`/health` 会带出来。
 # 用途是「运行中的容器到底跑的是哪一版代码」——尤其在 CI 不可观测时。
-BUILD_ID = "2026-12-16-round154"
+BUILD_ID = "2026-12-16-round155"
 FEATURES = {
     "message_id_hygiene": True,
     "end_reason_answered_count": True,
@@ -745,16 +745,128 @@ def _persistence_mode() -> dict:
     return mode
 
 
+def _health_observability() -> dict:
+    """异常计数器（Round155 / 09-server P1）：领取重试、租约丢失、丢弃事务。
+
+    这些信号原先只写日志，跑完就消失；现在由 ``run_claim`` / ``run_worker``
+    在实际异常点累加计数，并在每次累加后把快照落盘到数据库同目录
+    （``worker_observability.json``）。生产部署里 API 与 Worker 是两个进程，
+    API 进程自己的计数恒为 0，所以这里逐键取「本进程计数」与「落盘计数」的
+    较大值：同进程时两者相等不重复计数，分进程时仍能看到 Worker 侧异常。
+    读取失败一律回 0。
+    """
+
+    counters = {"claim_retry": 0, "claim_failed": 0, "lease_lost": 0, "discarded_tx": 0}
+    try:
+        from repositories import run_claim as _run_claim
+
+        in_process = _run_claim.observability_counters()
+        persisted = _run_claim.persisted_observability()
+        for key in counters:
+            counters[key] = max(
+                int(in_process.get(key, 0) or 0),
+                int(persisted.get(key, 0) or 0),
+            )
+    except Exception:  # noqa: BLE001 - 计数读取失败不能让 /health 崩
+        logger.warning("event=health.observability_failed", exc_info=True)
+    return counters
+
+
+def _health_restore_state() -> dict:
+    """快照恢复失败 / 上传阻断状态（E1 / 09-server P1）。
+
+    有上传器时直接读它的状态；上传器未启动（例如恢复失败后容器降级运行）时
+    读跨进程的恢复失败标记文件，避免「最需要报警的时候反而看不到」。
+    """
+
+    state: dict = {"restore_failed": False, "upload_blocked": False}
+    try:
+        uploader = _SNAPSHOT_UPLOADER
+        if uploader is not None:
+            status = uploader.status() or {}
+            state["restore_failed"] = bool(status.get("restore_failed"))
+            state["upload_blocked"] = bool(status.get("upload_blocked"))
+            return state
+        from core.db_snapshot import read_restore_failure, snapshot_config
+
+        failure = read_restore_failure(snapshot_config())
+        if failure:
+            state["restore_failed"] = True
+            state["upload_blocked"] = True
+    except Exception:  # noqa: BLE001 - 状态读取失败按未阻断处理，不影响健康检查
+        logger.warning("event=health.restore_state_failed", exc_info=True)
+    return state
+
+
+def _health_queue_counts() -> dict:
+    """Run 状态分布：queued / running / interrupted / cancel_requested。"""
+
+    queues = {"queued": 0, "running": 0, "interrupted": 0, "cancel_requested": 0}
+    try:
+        from repositories import database as _database
+
+        with _database.session_scope() as db:
+            rows = db.execute(
+                _select(_database.RunRow.status, _func.count())
+                .where(
+                    _database.RunRow.status.in_(
+                        ["queued", "running", "interrupted", "cancel_requested"]
+                    )
+                )
+                .group_by(_database.RunRow.status)
+            ).all()
+        for status, count in rows:
+            key = str(status)
+            if key in queues:
+                queues[key] = int(count)
+    except Exception:  # noqa: BLE001 - 队列统计失败只影响展示，不阻塞健康检查
+        logger.warning("event=health.queue_failed", exc_info=True)
+    return queues
+
+
+def _health_rag() -> dict:
+    """知识库 / RAG 健康（03-knowledge P2-1 / P2-3）：块数、索引更新时间、自检结果。"""
+
+    result: dict = {"knowledge_chunks": None, "knowledge_index_mtime": None, "rag_health": {}}
+    try:
+        from rag import retriever as _retriever
+
+        health = _retriever.health()
+        if isinstance(health, dict):
+            result["rag_health"] = health
+            chunks = health.get("chunks")
+            result["knowledge_chunks"] = int(chunks) if chunks is not None else None
+        index_path = getattr(_retriever, "INDEX_PATH", None)
+        if index_path is not None:
+            from datetime import datetime, timezone
+            from pathlib import Path
+
+            path = Path(index_path)
+            if path.exists():
+                moment = datetime.fromtimestamp(path.stat().st_mtime, tz=timezone.utc)
+                result["knowledge_index_mtime"] = moment.strftime("%Y-%m-%dT%H:%M:%SZ")
+    except Exception:  # noqa: BLE001 - RAG 状态失败返回空对象，不能让 /health 500
+        logger.warning("event=health.rag_failed", exc_info=True)
+    return result
+
+
 @app.get("/health")
 async def health():
     """公开健康检查：仅返回总体状态，不暴露配置细节（B070）。
 
     保留原语义（进程活着就 200），供老的 keep-warm / 反代探测继续使用；
     需要「能不能干活」请用 ``/health/ready``。
+
+    Round155（09-server P1 / 03-knowledge P2）：追加只读可观测字段——队列深度、
+    快照恢复失败/上传阻断、领取重试/租约丢失/丢弃事务计数、知识库块数与 RAG
+    自检。所有子项各自兜底，任何一项失败都不得让本接口 500 或改变 200 语义。
     """
 
     status = "ok" if all(_service_status().values()) else "degraded"
     warnings = _persistence_warnings()
+    observability = _health_observability()
+    restore_state = _health_restore_state()
+    rag = _health_rag()
     # 模型 id 不敏感（供应商公开型号），但必须能从外部确认「容器到底跑的哪个模型」——
     # deepseek-chat 下线那次就是靠这个才不用翻日志。
     payload: dict = {
@@ -764,6 +876,20 @@ async def health():
         "llm_model": settings.llm_model,
         # 兜底模型留空表示不启用；前端/运维据此确认"失败后是否还有一次更强的重试"。
         "llm_fallback_model": settings.llm_fallback_model or "",
+        # 队列深度：区分排队/运行/中断/取消中，监控据此发现积压与卡死。
+        "queue": _health_queue_counts(),
+        # 持久化异常：恢复失败或上传被阻断时必须一眼可见（不能只看 status=degraded）。
+        "restore_failed": restore_state["restore_failed"],
+        "upload_blocked": restore_state["upload_blocked"],
+        # 异常计数：原先只写日志的领取重试 / 租约丢失 / 领取失败 / 丢弃事务。
+        "claim_retry": observability["claim_retry"],
+        "lease_lost": observability["lease_lost"],
+        "claim_failed": observability["claim_failed"],
+        "discarded_tx": observability["discarded_tx"],
+        # 知识库与 RAG 健康：块数、索引 mtime（UTC ISO）、检索器自检（失败为 {}）。
+        "knowledge_chunks": rag["knowledge_chunks"],
+        "knowledge_index_mtime": rag["knowledge_index_mtime"],
+        "rag_health": rag["rag_health"],
     }
     if warnings:
         payload["warnings"] = warnings

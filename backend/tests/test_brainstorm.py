@@ -407,6 +407,9 @@ class OutputTests(BrainstormTestBase):
             [message.content for message in outcome.messages],
             [f"【{message.role_code.value}】意见正文" for message in outcome.messages],
         )
+        assert outcome.product_state is not None
+        # 八席齐全时没有缺席角色（round155：缺席名单随产品快照落库）。
+        self.assertEqual(outcome.product_state.absent_roles, [])
         for message in outcome.messages:
             self.assertNotIn("local_id", message.content)
             self.assertNotIn("schema_version", message.content)
@@ -434,6 +437,8 @@ class OutputTests(BrainstormTestBase):
         assert outcome.product_state is not None
         # 空输出的 cto 的 claims 不得被合并：付费调用不产生「静默成功」的产物。
         self.assertEqual(len(outcome.product_state.claims), len(_ALL_ROLES) - 1)
+        # round155：缺席角色写进产品快照，供审计/报告如实标注残缺状态。
+        self.assertEqual(outcome.product_state.absent_roles, ["cto"])
         cto_steps = [s for s in self.probe_steps() if s.logical_key == "brainstorm.role.cto"]
         self.assertEqual(len(cto_steps), 1)
         self.assertEqual(cto_steps[0].status, "failed")

@@ -1,5 +1,6 @@
 "use client";
 
+import { memo } from "react";
 import type { Message } from "@/lib/types";
 import { ROLE_MAP } from "@/lib/types";
 import ReactMarkdown from "react-markdown";
@@ -11,7 +12,7 @@ interface Props {
   isStreaming?: boolean;
 }
 
-export function MessageBubble({ message, isStreaming }: Props) {
+function MessageBubbleView({ message, isStreaming }: Props) {
   const isUser = message.role === "user";
   const roleName = message.role_name;
   const roleInfo = roleName ? ROLE_MAP[roleName] : null;
@@ -99,3 +100,10 @@ export function MessageBubble({ message, isStreaming }: Props) {
     </div>
   );
 }
+
+/**
+ * 消息气泡按 props 浅比较记忆化：流式 token 只改变正在生成的那一条的 content，
+ * 其余已定型消息的 message 引用保持不变（MessageList 按 id 复用 DisplayItem），
+ * 避免每个 token 让全部历史消息重新跑 ReactMarkdown。
+ */
+export const MessageBubble = memo(MessageBubbleView);

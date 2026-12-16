@@ -26,13 +26,15 @@ test("hasBriefEdits：只有真正输入过的字段才算草稿", () => {
   assert.equal(draft.hasBriefEdits({ target_user: "独立开发者" }), true);
 });
 
-test("服务端版本更新时：有草稿必须保留并提示「覆盖 / 丢弃」", () => {
+test("服务端版本更新时：有草稿必须保留并提示草稿已保留", () => {
   const decision = draft.decideBriefDraftOnServerVersion({ target_user: "独立开发者" });
   assert.equal(decision.keepEdits, true, "不能静默清空用户输入");
   assert.equal(decision.notice, draft.BRIEF_STALE_NOTICE);
   assert.match(decision.notice, /服务端已更新/);
-  assert.match(decision.notice, /覆盖/);
-  assert.match(decision.notice, /丢弃/);
+  assert.match(decision.notice, /本地草稿已保留/);
+  assert.match(decision.notice, /保存修订时以你的草稿为准/);
+  // 确认弹窗/提示不允许问句：文案必须是陈述句（只允许句末句号，不得出现问号）。
+  assert.doesNotMatch(decision.notice, /[？?]/);
 });
 
 test("服务端版本更新时：没有草稿才允许清空", () => {

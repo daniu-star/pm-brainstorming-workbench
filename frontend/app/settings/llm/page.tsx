@@ -54,11 +54,11 @@ export default function LlmSettingsPage() {
       <section className="max-w-[760px] pt-10 text-[13px] leading-[1.75] text-[color:var(--v-t3)]">
         <p className="text-[color:var(--v-t2)]">怎么拿到 Key</p>
         <p className="mt-1.5">
-          DeepSeek：登录 platform.deepseek.com 创建 API Key，接口地址填 https://api.deepseek.com/v1，模型填
+          DeepSeek：登录 platform.deepseek.com 创建 API Key，接口地址（即 base_url）填 https://api.deepseek.com/v1，模型填
           deepseek-flash。OpenAI 兼容的其它服务同理，只要接口支持 /chat/completions。
         </p>
         <p className="mt-2">
-          如果保存成功但测试提示 401/402，通常是 Key 无效或余额不足；提示 404 一般是 base_url
+          如果保存成功但测试提示 401/402，通常是 Key 无效或余额不足；提示 404 一般是接口地址
           少了 /v1 或模型名写错。
         </p>
       </section>

@@ -1,9 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useState, Suspense } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, Suspense, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useSessionStore } from "@/store/sessionStore";
+import {
+  getMessagesError,
+  retryHydrateMessages,
+  subscribeMessagesError,
+} from "@/store/sessionHydration";
 import { Chrome } from "@/components/layout/Chrome";
 import { ChatPanel } from "@/components/chat/ChatPanel";
 import { CanvasPanel } from "@/components/canvas/CanvasPanel";
@@ -100,6 +105,50 @@ function WorkbenchContent() {
   const [myEmail, setMyEmail] = useState<string | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
   const [canvasOpen, setCanvasOpen] = useState(false);
+  const [messagesRetrying, setMessagesRetrying] = useState(false);
+  const canvasDialogRef = useRef<HTMLDivElement>(null);
+  const canvasReturnFocusRef = useRef<HTMLElement | null>(null);
+
+  const targetId = (params?.id as string) ?? sessionId;
+  // 首屏消息补齐失败：静默空会话会让用户以为「讨论没了」（P1-3），
+  // 这里订阅 store 的失败态并给出「重试」。
+  const messagesError = useSyncExternalStore(
+    subscribeMessagesError,
+    () => getMessagesError(targetId),
+    () => null,
+  );
+
+  const handleRetryMessages = useCallback(async () => {
+    if (!targetId || messagesRetrying) return;
+    setMessagesRetrying(true);
+    try {
+      await retryHydrateMessages(targetId);
+    } finally {
+      setMessagesRetrying(false);
+    }
+  }, [targetId, messagesRetrying]);
+
+  // 画布浮层：Escape 关闭 + 关闭后把焦点还给触发按钮（P1-7）。
+  useEffect(() => {
+    if (!canvasOpen) return;
+    canvasReturnFocusRef.current = document.activeElement as HTMLElement | null;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      setCanvasOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    const timer = window.setTimeout(() => canvasDialogRef.current?.focus(), 0);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("keydown", onKey);
+      const previous = canvasReturnFocusRef.current;
+      if (previous && typeof previous.focus === "function" && previous.isConnected) {
+        previous.focus();
+      }
+      canvasReturnFocusRef.current = null;
+    };
+  }, [canvasOpen]);
 
   useEffect(() => {
     const id = params?.id as string;
@@ -136,7 +185,6 @@ function WorkbenchContent() {
     };
   }, [abortStream, unsubscribe]);
 
-  const targetId = (params?.id as string) ?? sessionId;
   const showAudit = Boolean(
     sessionView &&
       !legacyMode &&
@@ -269,9 +317,28 @@ function WorkbenchContent() {
                     ? "审计完成"
                     : "会话"}
           </span>
-          <span className="mono">本轮 {sessionMessages.length} 条发言</span>
+          <span className="mono">本段讨论 {sessionMessages.length} 条发言</span>
           {streamingRole ? <span className="text-[var(--v-amber)]">正在发言 · {streamingRole}</span> : null}
         </div>
+
+        {messagesError ? (
+          <div
+            role="alert"
+            className="mt-4 flex flex-wrap items-center gap-3 rounded-[4px] border border-[rgba(224,135,37,0.34)] bg-[rgba(224,135,37,0.10)] px-4 py-3 text-[13px] text-[var(--v-t2)]"
+          >
+            <span className="min-w-0 flex-1">
+              讨论消息没加载出来：{messagesError}。已有的讨论仍在服务端，重试即可继续。
+            </span>
+            <button
+              type="button"
+              onClick={() => void handleRetryMessages()}
+              disabled={messagesRetrying}
+              className="v-btn v-btn-line h-11 px-4 text-[13px] disabled:opacity-70"
+            >
+              {messagesRetrying ? "重试中…" : "重试"}
+            </button>
+          </div>
+        ) : null}
 
         {shareOpen && targetId ? (
           <div className="mt-5">
@@ -327,8 +394,17 @@ function WorkbenchContent() {
 
       {/* 画布：桌面用浮层面板，不再挤压讨论列 */}
       {canvasOpen ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(4,6,9,0.72)] p-6 backdrop-blur-sm">
-          <div className="solid relative flex h-[82vh] w-full max-w-[1100px] flex-col overflow-hidden">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(4,6,9,0.72)] p-6 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label="实时画布"
+        >
+          <div
+            ref={canvasDialogRef}
+            tabIndex={-1}
+            className="solid relative flex h-[82vh] w-full max-w-[1100px] flex-col overflow-hidden outline-none"
+          >
             <div className="flex items-center justify-between border-b border-[rgba(255,255,255,0.10)] px-6 py-4">
               <span className="text-[13px] text-[var(--v-t2)]">实时画布</span>
               <button

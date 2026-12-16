@@ -689,7 +689,9 @@ html::before {
   inset: 0;
   pointer-events: none;
   border-radius: inherit;
-  background: radial-gradient(320px 260px at var(--mx, 50%) var(--my, 50%), rgba(245, 169, 82, 0.14), transparent 70%);
+  /* v25 · P2-3：常驻落点从正中心改到左上 38%/26%（像一盏台灯照在卡面上）；
+     V24 段已把 opacity 提到常显 0.30，这里只补「光心位置」。 */
+  background: radial-gradient(320px 260px at var(--mx, 38%) var(--my, 26%), rgba(245, 169, 82, 0.14), transparent 70%);
   opacity: var(--spot-on, 0);
   transition: opacity 180ms var(--ease-out);
 }
@@ -775,12 +777,14 @@ html::before {
   border-radius: 50%;
   background: radial-gradient(circle, #ffffff 0%, #fffdf6 14%, rgba(255, 246, 226, 0.86) 30%, rgba(255, 232, 196, 0.42) 52%, transparent 74%);
   filter: blur(0.4px);
-  opacity: 0.9;
+  /* v25 · P2-1：光点上限压到 0.72（原来 0.9），大光斑 .lg/.xl 见下两行；
+     单页光点数量（landing 7 颗）归 copy 侧，这里只做「亮度天花板」。 */
+  opacity: 0.72;
 }
 .bokeh i.warm { background: radial-gradient(circle, #fff1d6 0%, rgba(255, 214, 160, 0.80) 26%, rgba(240, 177, 115, 0.38) 54%, transparent 76%); }
 .bokeh i.cool { background: radial-gradient(circle, #f2fbff 0%, rgba(196, 228, 240, 0.72) 28%, rgba(127, 179, 201, 0.32) 56%, transparent 78%); }
-.bokeh i.lg { filter: blur(14px); opacity: 0.55; }
-.bokeh i.xl { filter: blur(30px); opacity: 0.40; }
+.bokeh i.lg { filter: blur(14px); opacity: 0.42; }
+.bokeh i.xl { filter: blur(30px); opacity: 0.30; }
 
 /* 中栏读作「同一盏灯下的一块面」：暖暗底 + 一次内收，不用冷灰块 */
 .warm-pane {
@@ -971,7 +975,15 @@ html::before {
   50%      { opacity: 1; }
 }
 
-.plate { animation: v23-plate-drift 52s ease-in-out infinite alternate; will-change: transform; }
+/* v25 · P1-2：漂移只留给「售前两页」——在那里它是气氛；进了正片（工作台/审计/报告）
+   就是 52s 的重采样塑料感。landing 是全站唯一用 absolute 包裹底板的页面
+   （app/page.tsx:176），login 直接挂 data-plate="login"；其余 .plate 一律静止。
+   注意 V24 段在文件末尾没有重设 .plate 的 animation，所以这条就是最终生效规则。 */
+div.pointer-events-none.absolute.inset-0 > .plate,
+.plate[data-plate="login"] {
+  animation: v23-plate-drift 52s ease-in-out infinite alternate;
+  will-change: transform;
+}
 
 .paper-grain {
   background-image:
@@ -991,18 +1003,14 @@ html::before {
     linear-gradient(90deg, rgba(4, 6, 9, 0.30) 0%, rgba(4, 6, 9, 0.10) 34%, transparent 62%);
 }
 
-.plate[data-plate="audit"] {
-  filter: blur(1.2px) saturate(1.22) contrast(1.26) brightness(1.04);
-}
-.plate[data-plate="audit"]::after {
-  background:
-    radial-gradient(820px 560px at 18% 6%, rgba(240, 177, 115, 0.105), transparent 62%),
-    radial-gradient(700px 520px at 88% 98%, rgba(127, 179, 201, 0.16), transparent 64%),
-    linear-gradient(90deg, rgba(4, 6, 9, 0.62) 0%, rgba(4, 6, 9, 0.40) 26%, rgba(4, 6, 9, 0.16) 52%, transparent 74%),
-    linear-gradient(180deg, rgba(4, 6, 9, 0.58) 0%, transparent 28%),
-    linear-gradient(0deg, rgba(4, 6, 9, 0.52) 0%, transparent 34%);
-}
-.plate::after { animation: v23-glow-breathe 17s ease-in-out infinite; }
+/* v25 · P1-2：原来这里有一条 `.plate[data-plate="audit"] { blur(1.2px) contrast(1.26) }`
+   的覆盖，与 :747 的注释「blur 必须 ≥3.5、亮度必须留在 0.84」直接冲突（1.2px 等于没糊，
+   contrast(1.26) 又把底图最黑的一条再压一次）。该覆盖已删除，audit 的最终规则见文件末尾
+   V24 段的 `.plate[data-plate="audit"]`（3.5px / brightness .84）。 */
+/* v25 · P1-2：原来这里把 17s 呼吸挂在 `.plate::after` 上——而 ::after 同时画着全页的压暗渐变，
+   于是每 17s 整页暗部跟着 ±28% 脉动（错误方向：该呼吸的是光，不是暗部）。
+   呼吸已挪到「光层」.plate::before（26s，见文件末尾 V24 段），
+   压暗层 .plate::after 在 V24 段被显式 `animation: none` 固定为静止。 */
 
 .bokeh i {
   animation: v23-float-a 15s ease-in-out infinite;
@@ -1158,10 +1166,13 @@ main:has(.plate[data-plate="settings"]) .plate-scrim::after {
     radial-gradient(760px 460px at 44% 100%, rgba(240, 177, 115, 0.05), transparent 74%);
 }
 
-/* ── 审计现场：底图最黑的一条在底部，之前还被 contrast(1.26) 再压一次 ── */
+/* ── 审计现场：底图最黑的一条在底部，之前还被 contrast(1.26) 再压一次 ──
+   v25 · P1-2：filter 回到与 :747 注释一致的基线（blur ≥3.5、brightness .84）：
+   1.2px 的「清楚」+ contrast(1.26) 会让底图纹理重新变成可辨认的塑料花纹，
+   且亮度 1.04 把整页抬成灰。 */
 .plate[data-plate="audit"] {
   background-position: center 25%;
-  filter: blur(3px) saturate(1.16) contrast(1.04) brightness(0.80);
+  filter: blur(3.5px) saturate(1.16) contrast(1.04) brightness(0.84);
 }
 .plate[data-plate="audit"]::before {
   opacity: 0.45;
@@ -1208,9 +1219,13 @@ div:has(> .plate[data-plate="report"])::after {
     linear-gradient(0deg, rgba(240, 177, 115, 0.05) 0%, transparent 22%);
 }
 
-/* 纸纹在报告/设置页也铺一层（原来只有 landing/audit 有） */
+/* 纸纹在报告/设置页也铺一层（原来只有 landing/audit 有）
+   v25 · P2-2 修正：报告页的 .plate 在 header/main 之外的 fixed 包裹层里，
+   原来写的 `main:has(> div:has(> .plate[data-plate="report"]))` 永远不匹配（空选择器，
+   report 其实没有纸纹）。改成从页面根 div 起跳：root > fixed 包裹层 > .plate，
+   全站只有 report 带 data-plate="report"，所以不会误命中工作台/r/[token]。 */
 main:has(.plate[data-plate="settings"])::before,
-main:has(> div:has(> .plate[data-plate="report"]))::before {
+div:has(> div > .plate[data-plate="report"])::before {
   content: "";
   position: fixed;
   inset: 0;
@@ -1289,4 +1304,26 @@ main:has(> div:has(> .plate[data-plate="report"]))::before {
   gap: 16px;
   border-top: 1px solid rgba(240, 177, 115, 0.22);
   padding-top: 10px;
+}
+
+/* ============================================================
+   V25 — 动效方向收尾（round155 · P1-2 / P2）
+   最终生效关系（都按「后写 > 先写、同权重」看）：
+   · 主光 .plate::before：V24 段（本文件末尾）定义 + 呼吸 26s；V24 在文件末尾，是唯一生效规则。
+   · 压暗 .plate::after：V23 的 17s 呼吸已删除；V24 段 `.plate::after` 的 `animation: none`
+     为最终状态（audit/report 的 ::after 也各自 animation:none）。
+   · 底图漂移 v23-plate-drift：只在 landing（`div.pointer-events-none.absolute.inset-0 > .plate`，
+     全站唯一 absolute 包裹底板的页面）与 login（`[data-plate="login"]`）上；
+     其余 .plate 无 animation。V24 只重写 keyframes 幅度（1.02→1.045），不重设 .plate。
+   · audit 底图：`.plate[data-plate="audit"]`（V24 段）为 blur(3.5px)/saturate(1.16)/
+     contrast(1.04)/brightness(.84)，权重 (0,2,0) > 基础 `.plate` (0,1,0)，且文件内唯一
+     —— 1.2px + contrast(1.26) + brightness(1.04) 的旧覆盖已删除。
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  /* 兜底：V24 段 reduced-motion 里的 `.plate { animation: none !important }` 已覆盖，
+     这里把两个漂移选择器也显式列出，避免以后调整权重时漏掉。 */
+  div.pointer-events-none.absolute.inset-0 > .plate,
+  .plate[data-plate="login"] {
+    animation: none !important;
+  }
 }

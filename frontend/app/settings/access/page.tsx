@@ -85,7 +85,7 @@ export default function AccessSettingsPage() {
       <SettingsTabs current="access" />
 
       <header className="flex flex-col gap-2">
-        <p className="text-[13px] tracking-[0.06em] text-[color:var(--v-t4)]">设定 · 03 · 这份报告现在谁能看</p>
+        <p className="text-[13px] tracking-[0.06em] text-[color:var(--v-t4)]">设定 · 03 · 会话可见范围</p>
         <Link
           href="/"
           className="inline-flex min-h-11 w-fit items-center gap-1 text-[13px] text-[color:var(--v-t3)] transition-colors hover:text-[color:var(--v-t2)]"
@@ -145,7 +145,13 @@ export default function AccessSettingsPage() {
         {overview === null ? (
           <p className="text-[13px] text-[color:var(--v-t3)]">{placeholder}</p>
         ) : overview.owned.length === 0 ? (
-          <p className="text-[13px] text-[color:var(--v-t3)]">还没有创建任何会话。</p>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] text-[color:var(--v-t3)]">
+            <p>还没有创建任何会话。</p>
+            <Link href="/#start" className="inline-flex min-h-11 items-center gap-1 text-[color:var(--v-t2)] underline-offset-4 hover:underline">
+              去工作台创建
+              <ArrowRightIcon size={14} />
+            </Link>
+          </div>
         ) : (
           overview.owned.map((item) => <OwnedCard key={item.session_id} item={item} />)
         )}
@@ -161,7 +167,10 @@ export default function AccessSettingsPage() {
         {overview === null ? (
           <p className="text-[13px] text-[color:var(--v-t3)]">{placeholder}</p>
         ) : overview.incoming.length === 0 ? (
-          <p className="text-[13px] text-[color:var(--v-t3)]">暂时没有别人共享给你的会话。</p>
+          <div className="flex flex-col gap-1 text-[13px] text-[color:var(--v-t3)]">
+            <p>暂时没有别人共享给你的会话。</p>
+            <p>需要协作时，在自己的会话页点「共享」，把成员或成员组加进来。</p>
+          </div>
         ) : (
           overview.incoming.map((item) => {
             const badge = sessionRoleBadge(item.role);
@@ -226,7 +235,7 @@ export default function AccessSettingsPage() {
 
       <footer className="text-[15px] leading-5 text-[color:var(--v-t3)]">
         安全提醒：「可操作」成员能替你提交命令，额度与模型 Key 仍记在会话所有者名下；
-        不再需要的共享请及时移除，退出共享只影响你自己。
+        不再需要的共享及时移除，退出共享只影响你自己。
       </footer>
     </main>
   );

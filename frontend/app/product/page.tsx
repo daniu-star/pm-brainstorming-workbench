@@ -8,7 +8,7 @@ const CAPABILITIES = [
   {
     code: "01",
     title: "产品教练",
-    description: "讨论开始前，把目标用户、核心问题、现有替代、产品形态与成功标准问清楚。",
+    description: "讨论开始前，用七个字段补齐上下文：目标用户、使用场景、核心问题、现有替代方案、产品形态 5 个核心字段，加约束条件与成功标准 2 个验收字段。",
   },
   {
     code: "02",
@@ -28,10 +28,11 @@ const CAPABILITIES = [
 ];
 
 const STEPS = [
-  ["写下议题", "一句话描述你正在推进、怀疑或难以取舍的产品方向。"],
-  ["回答澄清", "产品教练用 3–5 个问题把决策上下文补齐。"],
-  ["交叉推演", "八席轮流出招，你可以追问任一席位，也可以只盯有分歧的那一位。"],
-  ["进入审计", "逐题回答六维质询，拿到一份带证据与缺口的报告。"],
+  ["澄清", "写下议题，产品教练用几个关键问题把决策上下文补齐。"],
+  ["提问", "八席轮流提问，你可以追问任一席位，也可以只盯有分歧的那一位。"],
+  ["推演", "每轮讨论都落到产物上，功能、风险与待验证假设逐轮更新。"],
+  ["审计", "逐题回答六维质询，拿到一份带证据与缺口的报告。"],
+  ["闭环", "按结论继续迭代、上线或停止，每轮产物标注是否需要人工落地。"],
 ];
 
 const DIMENSIONS = [
@@ -66,7 +67,7 @@ export default function ProductPage() {
               结论后落地。
             </h1>
             <p className="mt-6 max-w-[560px] text-[17px] leading-[1.75] text-[color:var(--v-t2)]">
-              八席轮流出招，澄清、冲突、沉淀，最后用六维审计逐题判定你的方案。
+              八席轮流质询，把分歧留在台面上，再由六维审计逐题判定你的方案。
               每条结论都保留出处，缺口不写成「没问题」。
             </p>
             <div className="mt-9 flex flex-wrap items-center gap-4">
@@ -79,9 +80,9 @@ export default function ProductPage() {
             </div>
             <dl className="mt-10 grid grid-cols-3 gap-6 border-t border-[rgba(255,255,255,0.12)] pt-6">
               {[
-                ["08", "常驻八席", "从产品到测试，每个席位带自己的立场与禁区"],
-                ["06", "审计维度", "逐题质询，答不上来的维度如实记为未覆盖"],
-                ["01", "份可带走报告", "结论保留出处，公开链接 30 天后失效"],
+                ["8", "常驻八席", "从产品到测试，每个席位带自己的立场与禁区"],
+                ["6", "审计维度", "逐题质询，答不上来的维度如实记为未覆盖"],
+                ["1", "份可带走报告", "结论保留出处，公开链接 30 天后失效"],
               ].map(([num, label, note]) => (
                 <div key={label}>
                   <dt className="mono text-[24px] leading-none text-[color:var(--v-amber)]">{num}</dt>
@@ -97,7 +98,7 @@ export default function ProductPage() {
               AUDIT EXCERPT · 六维判定
             </p>
             <h2 className="serif mt-4 text-balance text-[24px] leading-[1.34] text-[color:var(--v-t1)]">
-              六维里两维有证据支撑，一维存在缺口。
+              六维里两维有证据，一维缺口，三维待补。
             </h2>
             <p className="mt-3 text-[15px] leading-[1.75] text-[color:var(--v-t2)]">
               可以推进，但不能按原承诺的 40% 提速上线：先补对账实测与多租户约束。
@@ -130,7 +131,7 @@ export default function ProductPage() {
               ))}
             </ol>
             <p className="mt-5 text-[13px] text-[color:var(--v-t3)]">
-              示例审计摘录（演示数据，非真实会话），未做美化。
+              示例审计摘录（演示数据，非真实会话）。
             </p>
           </div>
         </div>
@@ -156,10 +157,10 @@ export default function ProductPage() {
           <div data-reveal>
             <p className="font-mono text-[13px] tracking-[0.02em] text-[color:var(--v-t3)]">FIELD GUIDE</p>
             <h2 className="serif mt-4 text-balance text-[34px] leading-[1.24] text-[color:var(--v-t1)]">
-              四步走完一次决策闭环
+              五步走完一次决策闭环
             </h2>
             <p className="mt-5 text-[15px] leading-[1.8] text-[color:var(--v-t2)]">
-              方法论已经嵌进对话、审计与闭环三段流程，你只需要判断。
+              每一步都按固定流程走，你只需要判断。
             </p>
             <div className="glass mt-8 px-6 py-5">
               <p className="font-mono text-[13px] text-[color:var(--v-amber)]">六个维度</p>
@@ -206,7 +207,7 @@ export default function ProductPage() {
         <div className="v-rule" />
         <div className="flex flex-wrap items-center justify-between gap-3 py-6 text-[13px] text-[color:var(--v-t3)]">
           <span>PM Brainstorm © 2026</span>
-          <span className="font-mono">08 SEATS · 06 DIMENSIONS · 01 REPORT</span>
+          <span className="font-mono">8 SEATS · 6 DIMENSIONS · 1 REPORT</span>
         </div>
       </section>
     </main>

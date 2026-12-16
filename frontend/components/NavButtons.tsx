@@ -47,7 +47,7 @@ export function NavButtons({ currentPage, sessionId, onToggleHistory }: NavButto
 
   const handleNewChat = () => {
     if (isStreaming) {
-      const confirmed = window.confirm("当前回复尚未完成，离开将丢弃，确定吗？");
+      const confirmed = window.confirm("当前回复还在生成，离开会丢弃这次内容。");
       if (!confirmed) return;
     }
     router.push("/");
@@ -73,7 +73,7 @@ export function NavButtons({ currentPage, sessionId, onToggleHistory }: NavButto
           onClick={() =>
             window.dispatchEvent(
               new CustomEvent("pm:auth-required", {
-                detail: { reason: "登录后才能创建会话、查看历史与导出报告。" },
+                detail: { reason: "登录后可以创建会话、查看历史与导出报告。" },
               }),
             )
           }
@@ -107,12 +107,12 @@ export function NavButtons({ currentPage, sessionId, onToggleHistory }: NavButto
           onClick={() => hasSession && !auditBlocked && router.push(`/session/${sessionId}/audit`)}
           disabled={!hasSession || auditBlocked}
           className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs rounded-lg transition-colors duration-150 min-h-[44px] min-w-[44px] justify-center whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed text-[color:var(--v-teal-lit)] hover:text-[color:var(--v-teal-lit)] hover:bg-[rgba(84,217,234,0.5)] disabled:hover:bg-transparent"
-          aria-label="进入专家审计"
+          aria-label="专家审计"
           title={
             !hasSession
-              ? "请先创建会话"
+              ? "先创建会话"
               : auditBlocked
-                ? "请先完成澄清或跳过引导，再进入专家审计"
+                ? "先完成澄清或跳过引导，再进入专家审计"
                 : "进入专家审计"
           }
         >
@@ -127,7 +127,7 @@ export function NavButtons({ currentPage, sessionId, onToggleHistory }: NavButto
         <Link
           href={`/session/${sessionId}/loop`}
           className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs text-[color:var(--v-t3)] transition-all duration-200 hover:bg-[rgba(255,255,255,0.06)] hover:text-[color:var(--v-t2)] min-h-[44px] min-w-[44px] justify-center whitespace-nowrap"
-          aria-label="闭环工作台"
+          aria-label="闭环工作台（闭环）"
         >
           <LoopIcon size={16} />
           <span className="hidden sm:inline">闭环</span>

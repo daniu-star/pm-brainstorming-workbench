@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSessionStore } from "@/store/sessionStore";
 import { MessageBubble } from "./MessageBubble";
 import { DiscussionRound } from "./DiscussionRound";
@@ -9,7 +9,11 @@ import { ROLES } from "@/lib/types";
 import type { Message } from "@/lib/types";
 import type { MessageStage, MessageView } from "@/lib/contracts.generated";
 
-const NEAR_BOTTOM_PX = 80;
+const NEAR_BOTTOM_PX = 120;
+/** 自动跟底的合并间隔：流式 token 再密，也最多每 80ms 滚动一次。 */
+const AUTO_SCROLL_MIN_INTERVAL_MS = 80;
+/** 读屏播报只取最后一条的短文本，避免整段汇报。 */
+const LIVE_ANNOUNCE_MAX_CHARS = 60;
 
 /** v2 MessageStage 的中文标签 */
 const STAGE_LABELS: Record<MessageStage, string> = {
@@ -71,6 +75,31 @@ function viewToMessage(view: MessageView): Message {
   };
 }
 
+interface CachedDisplayItem {
+  signature: string;
+  item: DisplayItem;
+}
+
+/** 只覆盖会改变展示结果的字段：流式 token 只更新正在生成的那条，其余消息的签名不变。 */
+function displaySignature(view: MessageView): string {
+  return [
+    view.id,
+    view.sender_kind,
+    view.role_code ?? "",
+    view.stage ?? "",
+    view.run_id ?? "",
+    view.content,
+    view.status,
+  ].join("\u0000");
+}
+
+/** 读屏播报用的短文本：压掉换行与多余空白，超长截断。 */
+function briefText(content: string, max = LIVE_ANNOUNCE_MAX_CHARS): string {
+  const text = content.replace(/\s+/g, " ").trim();
+  if (text.length <= max) return text;
+  return `${text.slice(0, max)}…`;
+}
+
 export function MessageList() {
   const {
     messages,
@@ -86,8 +115,16 @@ export function MessageList() {
   } = useSessionStore();
 
   const containerRef = useRef<HTMLDivElement>(null);
-  const bottomRef = useRef<HTMLDivElement>(null);
   const isAtBottomRef = useRef(true);
+  // 低噪声读屏播报：只在「新回复落地」时更新一行短文本，流式逐 token 期间不更新。
+  const [liveAnnouncement, setLiveAnnouncement] = useState("");
+  const lastAnnouncedKeyRef = useRef<string | null>(null);
+  const announcedSessionRef = useRef<string | null>(currentSessionId ?? null);
+  // 按 id 复用未变化消息的 DisplayItem / Message 引用，React.memo 才能真正跳过重渲染。
+  const displayCacheRef = useRef(new Map<string, CachedDisplayItem>());
+  const rafIdRef = useRef<number | null>(null);
+  const scrollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastFollowAtRef = useRef(0);
 
   // v2 消息（按 session 隔离）；v2 不可用时回退旧 messages 数组
   const sessionViews = currentSessionId ? messagesBySession[currentSessionId] : undefined;
@@ -100,29 +137,44 @@ export function MessageList() {
   const loadingEarlier = Boolean(currentSessionId && earlierLoading?.[currentSessionId]);
 
   const items = useMemo<DisplayItem[]>(() => {
+    const cache = displayCacheRef.current;
+    const nextCache = new Map<string, CachedDisplayItem>();
+    const keep = (view: MessageView): DisplayItem => {
+      const signature = displaySignature(view);
+      const cached = cache.get(view.id);
+      const item: DisplayItem =
+        cached && cached.signature === signature
+          ? cached.item
+          : {
+              key: view.id,
+              message: viewToMessage(view),
+              stage: view.stage,
+              roleCode: view.role_code,
+              runId: view.run_id,
+              draft: view.status === "draft",
+            };
+      nextCache.set(view.id, { signature, item });
+      return item;
+    };
+    let list: DisplayItem[];
     if (useV2) {
       const seen = new Set<string>();
-      const list: DisplayItem[] = [];
+      list = [];
       for (const view of sessionViews as MessageView[]) {
         // 消息按 message_id 去重（store 已合并，这里做防御性兜底）
         if (!view || !view.id || seen.has(view.id)) continue;
         seen.add(view.id);
         if (view.sender_kind === "system") continue;
-        list.push({
-          key: view.id,
-          message: viewToMessage(view),
-          stage: view.stage,
-          roleCode: view.role_code,
-          runId: view.run_id,
-          draft: view.status === "draft",
-        });
+        list.push(keep(view));
       }
-      return list;
+    } else {
+      list = messages.map((msg, index) => ({
+        key: `legacy-${index}`,
+        message: msg,
+      }));
     }
-    return messages.map((msg, index) => ({
-      key: `legacy-${index}`,
-      message: msg,
-    }));
+    displayCacheRef.current = nextCache;
+    return list;
   }, [useV2, sessionViews, messages]);
 
   // 同一 run 的脑暴消息收成「一轮讨论」，只有一条的仍按单条气泡展示
@@ -161,72 +213,156 @@ export function MessageList() {
     };
   }, [isStreaming, streamingContent, streamingMessageId, streamingRole, items]);
 
+  const rendered = streamingItem ? [...items, streamingItem] : items;
+  const showTyping = isStreaming && !streamingContent;
+  const isLoading = isStreaming && showTyping;
+
   function handleScroll() {
     const el = containerRef.current;
     if (!el) return;
     isAtBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < NEAR_BOTTOM_PX;
   }
 
-  useEffect(() => {
-    if (isAtBottomRef.current) {
-      bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+  const cancelScheduledFollow = useCallback(() => {
+    if (rafIdRef.current !== null) {
+      if (typeof cancelAnimationFrame === "function") cancelAnimationFrame(rafIdRef.current);
+      rafIdRef.current = null;
     }
-  }, [items.length, streamingContent]);
+    if (scrollTimerRef.current !== null) {
+      clearTimeout(scrollTimerRef.current);
+      scrollTimerRef.current = null;
+    }
+  }, []);
 
-  const rendered = streamingItem ? [...items, streamingItem] : items;
-  const showTyping = isStreaming && !streamingContent;
-  const isLoading = isStreaming && showTyping;
+  /**
+   * 自动跟底：rAF + 80ms 合并，流式 token 再密也只滚一次；
+   * 用 `scrollTop = scrollHeight` 直接落底（不用 smooth），避免每个 token 重置动画。
+   */
+  const scheduleFollowBottom = useCallback(() => {
+    if (rafIdRef.current !== null || scrollTimerRef.current !== null) return;
+    const run = () => {
+      rafIdRef.current = null;
+      if (!isAtBottomRef.current) return;
+      const el = containerRef.current;
+      if (!el) return;
+      lastFollowAtRef.current = Date.now();
+      el.scrollTop = el.scrollHeight;
+    };
+    const delay = Math.max(0, AUTO_SCROLL_MIN_INTERVAL_MS - (Date.now() - lastFollowAtRef.current));
+    const scheduleFrame = () => {
+      if (typeof requestAnimationFrame === "function") {
+        rafIdRef.current = requestAnimationFrame(run);
+      } else {
+        run();
+      }
+    };
+    if (delay > 0) {
+      scrollTimerRef.current = setTimeout(() => {
+        scrollTimerRef.current = null;
+        scheduleFrame();
+      }, delay);
+    } else {
+      scheduleFrame();
+    }
+  }, []);
 
-  if (rendered.length === 0 && !isLoading) {
-    return (
-      <div className="flex-1 flex flex-col min-h-0">
-        <div className="flex-1 flex items-center justify-center">
-          <div className="text-center px-8 max-w-md">
-            <div className="mb-5 flex justify-center">
-              <BrainIcon size={56} className="text-[color:var(--v-dim)]" />
-            </div>
-            <h3 className="text-lg font-medium text-[color:var(--v-t2)] mb-1.5">准备开始脑暴</h3>
-            <p className="text-sm text-[color:var(--v-t3)] leading-relaxed">
-              还没有消息。可以先在下方补充想法；简报就绪后，八席会按问题自动分配发言人，在这里依次发言
-            </p>
-            <div className="mt-6 flex items-center justify-center gap-3">
-              {ROLES.map((r) => (
-                <div key={r.id} className="flex flex-col items-center gap-1.5">
-                  <div
-                    className="w-10 h-10 rounded-full overflow-hidden bg-[var(--v-card)]"
-                    style={{ border: "1px solid rgba(206,224,242,0.22)" }}
-                  >
-                    <img
-                      src={getRoleAvatarSrc(r.id)}
-                      alt={r.name}
-                      loading="lazy"
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                  <span className="text-[15px] text-[color:var(--v-t3)]">{r.name}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  // 会话切换：恢复「跟随底部」，避免上一个会话的滚动位置让新会话停在顶部。
+  useEffect(() => {
+    isAtBottomRef.current = true;
+    cancelScheduledFollow();
+    const el = containerRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [currentSessionId, cancelScheduledFollow]);
+
+  // 新消息 / 流式内容更新：只有用户停在底部附近（<120px）才自动跟随。
+  // 依赖完整的 items（而不只是 items.length）：同一条流式草稿的内容增长也会触发跟底。
+  useEffect(() => {
+    if (isAtBottomRef.current) scheduleFollowBottom();
+  }, [items, streamingContent, isLoading, scheduleFollowBottom]);
+
+  useEffect(() => cancelScheduledFollow, [cancelScheduledFollow]);
+
+  // 低噪声读屏播报：流式逐 token 期间不更新 live region；只在一条助手消息落地后播报
+  // 一次「新回复：角色：短文本」。用户自己的消息与「加载更早」不播报。
+  const streamingDraftActive = isStreaming && (streamingContent.length > 0 || isLoading);
+  const lastItem = items.length > 0 ? items[items.length - 1] : null;
+  const lastItemKey = lastItem?.key ?? null;
+  useEffect(() => {
+    const sessionKey = currentSessionId ?? null;
+    if (announcedSessionRef.current !== sessionKey) {
+      // 切会话：先把当前最后一条记为已读，避免把上一个会话的尾巴播报出来。
+      announcedSessionRef.current = sessionKey;
+      lastAnnouncedKeyRef.current = lastItemKey;
+      setLiveAnnouncement("");
+      return;
+    }
+    if (streamingDraftActive) return;
+    if (!lastItemKey) {
+      lastAnnouncedKeyRef.current = null;
+      return;
+    }
+    if (lastAnnouncedKeyRef.current === lastItemKey) return;
+    lastAnnouncedKeyRef.current = lastItemKey;
+    if (!lastItem || lastItem.message.role !== "assistant") return;
+    const brief = briefText(lastItem.message.content ?? "");
+    if (!brief) return;
+    const who = lastItem.message.role_name ? `${lastItem.message.role_name}：` : "";
+    setLiveAnnouncement(`新回复：${who}${brief}`);
+  }, [currentSessionId, streamingDraftActive, lastItem, lastItemKey]);
+
+  const isEmpty = rendered.length === 0 && !isLoading;
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 z-20 h-[30px] bg-[linear-gradient(180deg,rgba(43,36,28,1)_0,rgba(43,36,28,1)_19px,rgba(43,36,28,0.55)_25px,rgba(43,36,28,0)_30px)]"
-      />
-      <div
-        ref={containerRef}
-        onScroll={handleScroll}
-        className="min-h-0 flex-1 overflow-y-auto px-2 pb-3 pt-5"
-        aria-live="polite"
-        aria-busy={isStreaming}
-      >
-      <div className="space-y-1 px-1">
+      {/* 独立 live region：不挂在整个滚动容器上，读屏不会每来一个 token 就重读整段历史 */}
+      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {liveAnnouncement}
+      </div>
+      {isEmpty ? (
+        <div className="flex min-h-0 flex-1 flex-col">
+          <div className="flex flex-1 items-center justify-center">
+            <div className="text-center px-8 max-w-md">
+              <div className="mb-5 flex justify-center">
+                <BrainIcon size={56} className="text-[color:var(--v-dim)]" />
+              </div>
+              <h3 className="text-lg font-medium text-[color:var(--v-t2)] mb-1.5">准备开始脑暴</h3>
+              <p className="text-sm text-[color:var(--v-t3)] leading-relaxed">
+                还没有消息。可以先在下方补充想法；简报就绪后，八席会按问题自动分配发言人，在这里依次发言
+              </p>
+              <div className="mt-6 flex items-center justify-center gap-3">
+                {ROLES.map((r) => (
+                  <div key={r.id} className="flex flex-col items-center gap-1.5">
+                    <div
+                      className="w-10 h-10 rounded-full overflow-hidden bg-[var(--v-card)]"
+                      style={{ border: "1px solid rgba(206,224,242,0.22)" }}
+                    >
+                      <img
+                        src={getRoleAvatarSrc(r.id)}
+                        alt={r.name}
+                        loading="lazy"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    <span className="text-[15px] text-[color:var(--v-t3)]">{r.name}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <>
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 top-0 z-20 h-[30px] bg-[linear-gradient(180deg,rgba(43,36,28,1)_0,rgba(43,36,28,1)_19px,rgba(43,36,28,0.55)_25px,rgba(43,36,28,0)_30px)]"
+          />
+          <div
+            ref={containerRef}
+            onScroll={handleScroll}
+            className="min-h-0 flex-1 overflow-y-auto px-2 pb-3 pt-5"
+            aria-busy={isStreaming}
+          >
+            <div className="space-y-1 px-1">
         {hasEarlier ? (
           <div className="flex justify-center mb-2">
             <button type="button" onClick={() => void loadEarlierMessages()} disabled={loadingEarlier} className="text-xs text-[color:var(--v-t3)] bg-[var(--v-card)] px-3 py-1.5 rounded-full border border-[color:var(--v-line)] hover:text-[color:var(--v-t2)] disabled:opacity-70 disabled:cursor-not-allowed">
@@ -304,9 +440,10 @@ export function MessageList() {
           </div>
         ) : null}
 
-        <div ref={bottomRef} />
         </div>
-      </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }

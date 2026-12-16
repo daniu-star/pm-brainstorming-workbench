@@ -25,7 +25,7 @@ function LoginShell() {
   return (
     <div className="relative isolate min-h-dvh overflow-hidden text-[var(--v-t1)]">
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10">
-        <div className="plate" style={{ backgroundImage: "url('/media/v24/plate-login.jpg')" }} />
+        <div className="plate" data-plate="login" style={{ backgroundImage: "url('/media/v24/plate-login.jpg')" }} />
         <div className="bokeh" style={{ opacity: 0.62 }}>
           <i className="lg warm" style={{ width: 260, height: 260, left: "4%", top: "52%" }} />
           <i style={{ width: 12, height: 12, left: "30%", top: "22%" }} />
@@ -34,14 +34,16 @@ function LoginShell() {
         </div>
       </div>
 
-      {/* G12：顶栏起线与 Chrome 非 bare 态对齐（z-40 / 底边 0.10 / 底色 0.82 / 72px / max-w 1248）。 */}
-      <header className="sticky top-0 z-40 border-b border-[rgba(255,255,255,0.10)] bg-[rgba(6,9,13,0.82)] backdrop-blur-xl">
+      {/* G12 / v25 · P1-4：顶栏与 Chrome 非 bare 态同一规格（z-40 / 底边 0.10 / 底色 0.86 /
+          72px 高 / max-w 1248 / 96 起线 / 品牌 20px）。右侧收益提示原来与卡片下方那句
+          「登录后会保存你的会话、审计报告与闭环记录。未登录也可以先把问题写下来。」
+          重复且口径不一致，已合并为一处，放在卡片下方（见 section 末尾的 p）。 */}
+      <header className="sticky top-0 z-40 border-b border-[rgba(255,255,255,0.10)] bg-[rgba(6,9,13,0.86)] backdrop-blur-xl">
         <div className="mx-auto flex h-[72px] w-full max-w-[1248px] items-center gap-8 px-6 lg:px-0">
           <Link href="/" className="flex min-h-[44px] items-center gap-3" aria-label="返回首页">
             <BrandMark size={20} ink="amber" />
             <span className="text-[15px] font-semibold text-[var(--v-t1)]">产品脑暴工作台</span>
           </Link>
-          <span className="ml-auto text-[13px] text-[var(--v-t3)]">登录后可保存会话与报告</span>
         </div>
       </header>
 
@@ -80,7 +82,7 @@ function LoginShell() {
             <LoginForm next={next} />
           </div>
           <p className="mt-6 text-[13px] leading-[1.7] text-[var(--v-t4)]">
-            登录后会保存你的会话、审计报告与闭环记录。未登录也可以先把问题写下来。
+            登录后会话、报告与闭环记录会跟着账户走；未登录也能先写下问题。
           </p>
         </section>
       </main>

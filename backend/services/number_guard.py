@@ -10,8 +10,9 @@
 
 from __future__ import annotations
 
+import hashlib
 import re
-from typing import Sequence
+from typing import Iterable, Sequence
 
 from domain import contracts as C
 
@@ -78,6 +79,17 @@ def audit_claim(claim: C.Claim, *, source_text: str) -> C.Claim:
     if unverified == list(claim.unverified_numbers):
         return claim
     return claim.model_copy(update={"unverified_numbers": unverified})
+
+
+def reference_digest(texts: Iterable[str]) -> str:
+    """参考文本（消息 + 证据）的稳定摘要：与顺序无关，只反映来源集合是否变化。
+
+    报告落库时存进 ``report_meta.input_digest``；读取时若摘要一致，说明来源没变，
+    直接返回落库时的未验证数字标注，不再重算，避免同一份报告读两次两个样。
+    """
+
+    joined = "\n".join(sorted(str(text) for text in texts if str(text)))
+    return hashlib.sha256(joined.encode("utf-8")).hexdigest()[:32]
 
 
 def audit_report_texts(*, texts: Sequence[str], source_text: str) -> tuple[list[str], str | None]:

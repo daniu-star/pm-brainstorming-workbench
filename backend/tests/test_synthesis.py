@@ -93,9 +93,16 @@ def _moderator_payload() -> dict[str, Any]:
 class _SynthesisLLM:
     """按 ``purpose`` 返回主持人 / 复核 JSON；可令主持人始终非法。"""
 
-    def __init__(self, *, invalid_moderator: bool = False, disagree: tuple[str, ...] = ()) -> None:
+    def __init__(
+        self,
+        *,
+        invalid_moderator: bool = False,
+        disagree: tuple[str, ...] = (),
+        fail_review: tuple[str, ...] = (),
+    ) -> None:
         self.invalid_moderator = invalid_moderator
         self.disagree = set(disagree)
+        self.fail_review = set(fail_review)
         self.calls: list[str] = []
 
     async def complete_json(
@@ -115,6 +122,10 @@ class _SynthesisLLM:
                 return {"schema_version": 1, "conflicts": "not-a-list"}, _llm_result()
             return _moderator_payload(), _llm_result()
         reviewer = purpose.rsplit(".", 1)[-1]
+        if reviewer in self.fail_review:
+            from core.llm_client import LLMError
+
+            raise LLMError(f"{reviewer} 复核调用超时")
         agree = reviewer not in self.disagree
         return {"agree": agree, "concerns": [] if agree else [f"{reviewer} 认为证据不足"]}, _llm_result()
 
@@ -285,6 +296,29 @@ class SynthesisWorkflowTests(RunnerTestCase):
         self.assertTrue(any("降级" in item for item in outcome.warnings), outcome.warnings)
         self.assertEqual(new_state.version, 3)
 
+    def test_review_failure_marks_decisions_needs_review(self) -> None:
+        """复核调用失败不能当成「无需复核」：新决策必须标 needs_review=True。"""
+
+        ctx, _run_id = self._prepare()
+        ctx.llm = _SynthesisLLM(fail_review=("designer",))
+        outcome = asyncio.run(synthesis.run_synthesis(ctx))
+
+        self.assertEqual(outcome.status, RunStatus.succeeded, outcome.error_message)
+        self.assertEqual(
+            ctx.llm.calls,
+            ["synthesis.moderator", "synthesis.review.cto", "synthesis.review.designer"],
+        )
+        new_state = outcome.product_state
+        assert new_state is not None
+        model_decisions = [item for item in new_state.decisions if item.origin.value == "model"]
+        self.assertEqual(len(model_decisions), 1)
+        self.assertTrue(
+            model_decisions[0].needs_review,
+            "复核失败后新决策仍标 needs_review=False，会被当成已确认结论",
+        )
+        self.assertTrue(any("复核失败" in item for item in outcome.warnings), outcome.warnings)
+        self.assertFalse(any("不影响结论" in item for item in outcome.warnings), outcome.warnings)
+
     def test_budget_exceeded_fails_without_product_state(self) -> None:
         ctx, _ = self._prepare(budget=_Budget(max_upstream_calls=2))
         outcome = asyncio.run(synthesis.run_synthesis(ctx))
@@ -338,12 +372,19 @@ class SynthesisHelperTests(unittest.TestCase):
         for issue in issues:
             self.assertEqual(issue.status, IssueStatus.open)
 
-    def test_reviewer_roles_follow_claims_then_fill(self) -> None:
+    def test_reviewer_roles_only_from_present_roles(self) -> None:
         state = _seed_state(new_id())
         self.assertEqual(synthesis._reviewer_roles(state), [RoleCode.cto, RoleCode.designer])
 
+        # 本轮没有任何主张：不允许拿缺席角色补位复核。
         empty = state.model_copy(update={"claims": []})
-        self.assertEqual(synthesis._reviewer_roles(empty), [RoleCode.cto, RoleCode.designer])
+        self.assertEqual(synthesis._reviewer_roles(empty), [])
+
+        # 只有一席产出主张时只由该席复核，不补第二位缺席者。
+        only_cto = state.model_copy(
+            update={"claims": [claim for claim in state.claims if claim.role_code is RoleCode.cto]}
+        )
+        self.assertEqual(synthesis._reviewer_roles(only_cto), [RoleCode.cto])
 
 
 class SynthesisRegistryTests(unittest.TestCase):

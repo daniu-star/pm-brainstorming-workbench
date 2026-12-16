@@ -50,6 +50,7 @@ from repositories.database import (
 from sqlalchemy import (
     func,
     select,
+    update as sa_update,
 )
 
 from repositories.sql_dialect import upsert_insert
@@ -313,6 +314,55 @@ def update_audit(
     audit.updated_at = now_iso
     db.add(audit)
     db.flush()
+    return audit
+
+
+def transition_audit(
+    db: Session,
+    audit: AuditRow,
+    *,
+    expected: Iterable[Any],
+    now_iso: str,
+    status: Any = UNSET,
+    end_reason: Any = UNSET,
+    close_requested: Any = UNSET,
+    closing_control_id: Any = UNSET,
+) -> AuditRow | None:
+    """仅当审计仍处于 ``expected`` 状态时应用状态迁移；已被并发终结时返回 None。
+
+    ``update_audit`` 是读-改-写：取消请求与 closing Run 的完成落库并发时，后写者
+    会把 ``completed`` 覆盖成 ``cancelled``（或反之）。终态只能由条件更新写入
+    一次，这里用 ``UPDATE ... WHERE status IN (...)`` 保证互斥；未命中时刷新
+    会话对象并返回 None，由调用方按最新状态处理。
+    """
+
+    values: dict[str, Any] = {"updated_at": now_iso}
+    if status is not UNSET:
+        value = _value(status)
+        if value not in _enum_values(AuditStatus):
+            raise AppError(ErrorCode.INVALID_REQUEST, f"未知审计状态：{value!r}")
+        values["status"] = str(value)
+    if end_reason is not UNSET:
+        value = _value(end_reason)
+        if value is not None and not _valid_end_reason(str(value)):
+            raise AppError(ErrorCode.INVALID_REQUEST, f"未知结束原因：{value!r}")
+        values["end_reason"] = None if value is None else str(value)
+    if close_requested is not UNSET:
+        values["close_requested"] = 1 if close_requested else 0
+    if closing_control_id is not UNSET:
+        values["closing_control_id"] = (
+            None if closing_control_id is None else str(closing_control_id)
+        )
+
+    expected_values = [str(_value(item)) for item in expected]
+    result = db.execute(
+        sa_update(AuditRow)
+        .where(AuditRow.id == audit.id, AuditRow.status.in_(expected_values))
+        .values(**values)
+    )
+    db.refresh(audit)
+    if result.rowcount != 1:
+        return None
     return audit
 
 

@@ -83,7 +83,7 @@ export default function TeamSettingsPage() {
   const addMember = async (group: TeamGroup) => {
     const email = (memberEmail[group.id] ?? "").trim();
     if (!email) {
-      setNotice((prev) => ({ ...prev, [group.id]: "请输入对方的登录邮箱" }));
+      setNotice((prev) => ({ ...prev, [group.id]: "填写对方的登录邮箱" }));
       return;
     }
     setBusy(true);

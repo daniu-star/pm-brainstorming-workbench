@@ -39,6 +39,25 @@ export function createSessionMessages(deps: SessionMessageDeps) {
     }
   >();
 
+  /**
+   * 每个会话已经分配出去的 seq 高水位。
+   *
+   * 旧实现 `nextSeq = 当前最大 seq + 1`：并发/重试的乐观消息在看到同一条最新消息时
+   * 会拿到同一个 seq（评审 P1-6）。这里记住「已分配上限」，保证同一会话内的 seq
+   * 严格单调递增；服务端回执带来更大的真实 seq 时水位随之抬升。
+   */
+  const lastAllocatedSeq = new Map<string, number>();
+
+  function noteSeqWatermark(sessionId: string, views: readonly MessageView[]): void {
+    let max = lastAllocatedSeq.get(sessionId) ?? 0;
+    for (const view of views) {
+      if (typeof view.seq === "number" && Number.isFinite(view.seq) && view.seq > max) {
+        max = view.seq;
+      }
+    }
+    lastAllocatedSeq.set(sessionId, max);
+  }
+
   // ---- 消息缓存 ---------------------------------------------------------- //
 
   /** 把 v2 MessageView 投影成旧组件消费的 Message[]（只用于当前会话）。 */
@@ -54,13 +73,21 @@ export function createSessionMessages(deps: SessionMessageDeps) {
     // 且同一内容按条数一一对应；其余 local- 消息（发送未确认 / 流式事件先到）保留。
     const cleaned = dropConfirmedLocalMessages(existing, incoming);
     const merged = mergeMessagesById(cleaned, incoming);
+    noteSeqWatermark(sessionId, merged.items);
     set((current) => ({
       messagesBySession: { ...current.messagesBySession, [sessionId]: merged.items },
     }));
     if (get().currentSessionId === sessionId) syncLegacyMessages(sessionId);
   }
 
-  /** 服务端回执里出现同内容 human 消息时，删除对应的本地乐观消息（按内容计数一一匹配） */
+  /**
+   * 服务端回执确认本地乐观消息：每条**新到达**的 human 回执只抵消最早一条同内容、
+   * 尚未确认的本地消息（FIFO 单条），不再按内容计数批量删除（评审 P1-6 / U-4）。
+   *
+   * - 同文连发两条：第一条回执只删第一条 local，第二条仍保留，等同内容的第二条回执到达。
+   * - 已在列表里的同 id 服务端消息（如刷新最新一页/回放快照）不算新确认，
+   *   不能拿来抵消后来才发出的同文本地消息。
+   */
   function dropConfirmedLocalMessages(
     existing: readonly MessageView[],
     incoming: readonly MessageView[]
@@ -68,27 +95,27 @@ export function createSessionMessages(deps: SessionMessageDeps) {
     const hasLocal = existing.some((item) => item.id.startsWith(LOCAL_MESSAGE_PREFIX));
     if (!hasLocal) return existing.slice();
 
-    const confirmed = new Map<string, number>();
+    const knownServerIds = new Set(
+      existing.filter((item) => !item.id.startsWith(LOCAL_MESSAGE_PREFIX)).map((item) => item.id)
+    );
+    const dropped = new Set<string>();
     for (const view of incoming) {
       if (view.sender_kind !== "human" || view.id.startsWith(LOCAL_MESSAGE_PREFIX)) continue;
-      confirmed.set(view.content, (confirmed.get(view.content) ?? 0) + 1);
+      if (knownServerIds.has(view.id)) continue;
+      knownServerIds.add(view.id);
+      // 严格 FIFO：按 existing 中的先后顺序，找最早一条尚未抵消的同内容本地消息。
+      const match = existing.find(
+        (item) =>
+          item.id.startsWith(LOCAL_MESSAGE_PREFIX) &&
+          !dropped.has(item.id) &&
+          item.content === view.content
+      );
+      if (!match) continue;
+      dropped.add(match.id);
+      pendingOptimistic.delete(match.id);
     }
-
-    const kept: MessageView[] = [];
-    for (const view of existing) {
-      if (!view.id.startsWith(LOCAL_MESSAGE_PREFIX)) {
-        kept.push(view);
-        continue;
-      }
-      const count = confirmed.get(view.content) ?? 0;
-      if (count <= 0) {
-        kept.push(view);
-        continue;
-      }
-      confirmed.set(view.content, count - 1);
-      pendingOptimistic.delete(view.id);
-    }
-    return kept;
+    if (dropped.size === 0) return existing.slice();
+    return existing.filter((item) => !dropped.has(item.id));
   }
 
   /**
@@ -146,14 +173,23 @@ export function createSessionMessages(deps: SessionMessageDeps) {
     if (entry) pendingOptimistic.set(localId, { ...entry, runId });
   }
 
+  /**
+   * 取下一个 seq：`max(已加载消息, 已分配上限) + 1`，并立刻把本次分配记入上限。
+   *
+   * 旧实现只看「当前消息里的最大 seq」，两条乐观消息在乱序/并发（以及 Retry 复用
+   * requestId）时可能拿到同一个 seq，排序后位置互换（评审 P1-6）。
+   */
   function nextSeq(sessionId: string): number {
     const views = get().messagesBySession[sessionId] ?? [];
-    return (
-      views.reduce(
-        (max, view) => (typeof view.seq === "number" && view.seq > max ? view.seq : max),
-        0
-      ) + 1
-    );
+    let max = lastAllocatedSeq.get(sessionId) ?? 0;
+    for (const view of views) {
+      if (typeof view.seq === "number" && Number.isFinite(view.seq) && view.seq > max) {
+        max = view.seq;
+      }
+    }
+    const next = Math.floor(max) + 1;
+    lastAllocatedSeq.set(sessionId, next);
+    return next;
   }
 
   /** 已加载消息里的最小 seq（忽略缺失 seq 的本地消息） */

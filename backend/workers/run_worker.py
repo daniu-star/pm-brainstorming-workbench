@@ -61,6 +61,12 @@ def _command_service():
     return command_service
 
 
+def _run_claim():
+    from repositories import run_claim
+
+    return run_claim
+
+
 def default_worker_id() -> str:
     """默认 worker id：``hostname-pid``（同一主机多进程可区分）。"""
     return f"{socket.gethostname()}-{os.getpid()}"
@@ -280,6 +286,14 @@ class RunWorker:
                         lease_seconds=C.LEASE_SECONDS,
                     )
                 except Exception:  # noqa: BLE001 - 单个 claim 失败不能拖累整轮维护
+                    # Round155 / 09-server P1：claim 失败原先只写日志，/health 不可见；
+                    # 这里回滚也会丢弃当前领取事务，一并计入 discarded_tx。
+                    try:
+                        _claim = _run_claim()
+                        _claim.record_observability("claim_failed")
+                        _claim.record_observability("discarded_tx")
+                    except Exception:  # noqa: BLE001 - 计数失败不得影响主流程
+                        logger.debug("event=worker.claim_counter_failed worker=%s", self.worker_id, exc_info=True)
                     logger.exception("event=worker.claim_failed worker=%s", self.worker_id)
                     db.rollback()
                 else:
@@ -327,6 +341,14 @@ class RunWorker:
                 elapsed_ms,
             )
         except Exception as exc:  # noqa: BLE001 - execute_run 理论上自兜底
+            # Round155 / 09-server P1：租约丢失原先只写日志，/health 不可见。
+            try:
+                from domain.errors import AppError, ErrorCode
+
+                if isinstance(exc, AppError) and exc.code == ErrorCode.LEASE_LOST:
+                    _run_claim().record_observability("lease_lost")
+            except Exception:  # noqa: BLE001 - 计数失败不得影响主流程
+                logger.debug("event=worker.lease_counter_failed worker=%s", self.worker_id, exc_info=True)
             logger.exception("event=run.execute_failed worker=%s run=%s", self.worker_id, run_id)
             try:
                 handle_run_exception(

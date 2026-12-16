@@ -22,8 +22,10 @@ from domain.contracts import (
     AuditReport,
     DimensionState,
     EndReason,
+    ReportMeta,
     StrictModel,
     canonical_json,
+    utc_now_iso,
 )
 
 
@@ -359,6 +361,22 @@ def _experiment_methods(product_state: Any) -> list[str]:
     return methods
 
 
+def absent_roles_note(product_state: Any) -> str:
+    """本轮脑暴有专家缺席时给报告局限补一句如实说明；全员产出时返回空串。"""
+
+    absent = [
+        str(code).strip()
+        for code in (getattr(product_state, "absent_roles", None) or [])
+        if str(code).strip()
+    ]
+    if not absent:
+        return ""
+    return (
+        f"本轮脑暴有 {len(absent)} 席未产出（{'、'.join(absent[:8])}），"
+        "相关维度的结论可能缺少证据支撑。"
+    )
+
+
 def build_fallback_report(
     *,
     audit: Any,
@@ -393,6 +411,9 @@ def build_fallback_report(
             "模型报告不可用，本报告由结构化审计记录生成的有限总结："
             "只包含已被评估的维度，未讨论的维度不做推断。"
         )
+    absent_note = absent_roles_note(product_state)
+    if absent_note:
+        limitations = (limitations + " " + absent_note).strip()
 
     question_count = int(getattr(audit, "question_count", 0) or 0)
     question_count = max(0, min(question_count, AUDIT_QUESTION_HARD_LIMIT))
@@ -431,6 +452,10 @@ def build_fallback_report(
         limitations=limitations[:2000],
         summary=summary[:4000],
         generated_by="fallback",
+        report_meta=ReportMeta(
+            prompt_version="deterministic-fallback-v1",
+            generated_at=utc_now_iso(),
+        ),
     )
 
 

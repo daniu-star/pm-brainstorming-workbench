@@ -69,11 +69,11 @@ const EXCERPT = [
 ];
 
 const FLOW = [
-  ["01", "写下来", "一句话说清要决定什么"],
-  ["02", "澄清", "七个字段补齐范围与验收"],
-  ["03", "八席讨论", "八席交叉质询两轮以上"],
-  ["04", "六维审计", "逐题判定，缺口分开记"],
-  ["05", "报告", "结论、证据、下一步"],
+  ["01", "澄清", "七个字段补齐范围与验收"],
+  ["02", "提问", "八席轮流质询，把分歧留在台面上"],
+  ["03", "推演", "按轮次把方案推到可判定"],
+  ["04", "审计", "六维逐题判定，缺口分开记"],
+  ["05", "闭环", "结论、证据与下一步"],
 ];
 
 export default function LandingPage() {
@@ -165,7 +165,7 @@ export default function LandingPage() {
       pendingCreate.current = false;
       autoResumed.current = false;
       setIsCreating(false);
-      setError(err instanceof Error ? err.message : "暂时没能建立决策空间，请稍后重试一次");
+      setError(err instanceof Error ? err.message : "暂时没能建立决策空间，已记录，点一次重试");
     } finally {
       createInFlight.current = false;
     }
@@ -211,9 +211,9 @@ export default function LandingPage() {
             </p>
             <dl className="mt-10 flex items-stretch gap-10 border-t border-[rgba(255,255,255,0.10)] pt-7">
               {[
-                ["08", "常驻八席"],
-                ["06", "审计维度"],
-                ["01", "份可带走的报告"],
+                ["8", "常驻八席"],
+                ["6", "审计维度"],
+                ["1", "份可带走的报告"],
               ].map(([value, label]) => (
                 <div key={label} className="min-w-0">
                   <dt className="mono text-[24px] leading-[1.1] text-[var(--v-amber)]">{value}</dt>

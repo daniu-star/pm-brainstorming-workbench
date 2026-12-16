@@ -150,6 +150,45 @@ def invalidate_codes(db: Session, *, email: str, now_epoch: int) -> int:
     return int(result.rowcount or 0)
 
 
+def verify_code_detail(
+    db: Session,
+    *,
+    email: str,
+    code_hash: str,
+    now_epoch: int,
+    max_attempts: int = MAX_CODE_ATTEMPTS,
+) -> tuple[str, int]:
+    """校验验证码并返回 ``(状态, 剩余可试次数)``。
+
+    状态取值：
+    - ``ok``：校验通过并已消费；
+    - ``expired``：没有有效验证码（过期、已使用或从未签发）；
+    - ``mismatch``：验证码错误，但仍有剩余尝试次数；
+    - ``too_many``：错误次数已达上限，本次一并失效。
+
+    第 155 批：登录接口需要区分「输错 / 过期 / 次数用尽」，而不是把所有失败都
+    压成同一句 401；这里在同一事务里返回精确状态，``verify_code`` 仍保留布尔语义。
+    """
+
+    row = get_active_code(db, email, now_epoch)
+    if row is None:
+        return "expired", 0
+    attempts = int(row.attempts or 0)
+    if attempts >= int(max_attempts):
+        consume_code(db, row, now_epoch)
+        return "too_many", 0
+    matched = bool(code_hash) and hmac.compare_digest(str(row.code_hash), str(code_hash))
+    if matched:
+        consume_code(db, row, now_epoch)
+        return "ok", 0
+    new_attempts = record_attempt(db, row, now_epoch)
+    remaining = max(0, int(max_attempts) - int(new_attempts))
+    if remaining <= 0:
+        consume_code(db, row, now_epoch)
+        return "too_many", 0
+    return "mismatch", remaining
+
+
 def verify_code(
     db: Session,
     *,
@@ -158,24 +197,20 @@ def verify_code(
     now_epoch: int,
     max_attempts: int = MAX_CODE_ATTEMPTS,
 ) -> bool:
-    """校验验证码：成功即消费；超过 ``max_attempts`` 次错误后一律拒绝并失效。
+    """校验验证码：成功即消费；达到 ``max_attempts`` 次错误后失效。
 
-    这是 ``get_active_code``/``record_attempt``/``consume_code`` 的组合便捷函数，
-    便于上层服务与测试复用“5 次错码上限”的语义。
+    这是 ``verify_code_detail`` 的布尔封装，保留给旧调用方与测试；需要错误原因时
+    直接调用 ``verify_code_detail``。
     """
 
-    row = get_active_code(db, email, now_epoch)
-    if row is None:
-        return False
-    if int(row.attempts or 0) >= int(max_attempts):
-        consume_code(db, row, now_epoch)
-        return False
-    matched = bool(code_hash) and hmac.compare_digest(str(row.code_hash), str(code_hash))
-    if matched:
-        consume_code(db, row, now_epoch)
-        return True
-    record_attempt(db, row, now_epoch)
-    return False
+    status, _remaining = verify_code_detail(
+        db,
+        email=email,
+        code_hash=code_hash,
+        now_epoch=now_epoch,
+        max_attempts=max_attempts,
+    )
+    return status == "ok"
 
 
 def hit_rate_limit(

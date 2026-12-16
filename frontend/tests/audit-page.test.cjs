@@ -333,25 +333,25 @@ test("resolveAnswerText 找不到回答消息时返回 null（不编造）", () 
 // 6. 错误码与控制回执文案（不得静默）
 // ---------------------------------------------------------------------------
 test("auditErrorText 覆盖后端审计相关错误码的中文文案", () => {
-  assert.equal(view.auditErrorText("VERSION_CONFLICT"), "内容已在别处更新，请刷新后重试");
-  assert.equal(view.auditErrorText("SESSION_BUSY"), "已有任务正在执行，请稍候再试");
+  assert.equal(view.auditErrorText("VERSION_CONFLICT"), "内容已在别处更新，刷新后重试");
+  assert.equal(view.auditErrorText("SESSION_BUSY"), "已有任务正在执行，稍候再试");
   assert.equal(view.auditErrorText("AUDIT_CLOSED"), "审计已结束，无法继续操作");
-  assert.equal(view.auditErrorText("AUDIT_ACTIVE"), "已有进行中的审计，请继续当前审计");
+  assert.equal(view.auditErrorText("AUDIT_ACTIVE"), "已有进行中的审计，继续当前审计");
   assert.equal(view.auditErrorText("QUESTION_ALREADY_ANSWERED"), "该问题已经回答过了");
   assert.equal(view.auditErrorText("QUESTION_NOT_ACTIVE"), "该问题不是当前待回答的问题");
-  assert.equal(view.auditErrorText("RATE_LIMITED"), "操作过于频繁，请稍后再试");
+  assert.equal(view.auditErrorText("RATE_LIMITED"), "操作过于频繁，稍后再试");
   assert.equal(view.auditErrorText("INPUT_TOO_LONG"), "回答过长（最多 8000 字）");
-  assert.equal(view.auditErrorText("NETWORK_ERROR"), "网络连接失败，请检查网络后重试");
+  assert.equal(view.auditErrorText("NETWORK_ERROR"), "网络连接失败，检查网络后重试");
   // DX-02：超时与网络失败区分开，页面错误条能显示具体原因
-  assert.equal(view.auditErrorText("TIMEOUT"), "请求超时，请稍后重试");
+  assert.equal(view.auditErrorText("TIMEOUT"), "请求超时，稍后重试");
 });
 
 test("auditErrorText 对未知错误码回退到后端 message，再回退通用文案", () => {
   assert.equal(view.auditErrorText("WEIRD_CODE", "后端自定义说明"), "后端自定义说明");
   assert.equal(view.auditErrorText("WEIRD_CODE"), "操作失败（WEIRD_CODE）");
-  assert.equal(view.auditErrorText(null, null), "操作失败，请稍后重试");
-  assert.equal(view.auditErrorText(undefined), "操作失败，请稍后重试");
-  assert.equal(view.auditErrorText("VERSION_CONFLICT", "后端原始英文"), "内容已在别处更新，请刷新后重试");
+  assert.equal(view.auditErrorText(null, null), "操作失败，稍后重试");
+  assert.equal(view.auditErrorText(undefined), "操作失败，稍后重试");
+  assert.equal(view.auditErrorText("VERSION_CONFLICT", "后端原始英文"), "内容已在别处更新，刷新后重试");
 });
 
 test("controlStatusHint：scheduled 必须提示「当前生成结束后处理」", () => {

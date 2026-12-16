@@ -57,12 +57,50 @@ export function AuthDialogHost() {
     document.body.style.overflow = "hidden";
     const timer = window.setTimeout(() => {
       const first = dialogRef.current?.querySelector<HTMLElement>(
-        "input, button, a[href]",
+        'input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), a[href]',
       );
       first?.focus();
     }, 30);
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") close();
+      if (event.key === "Escape") {
+        event.preventDefault();
+        close();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      // 焦点陷阱：Tab / Shift+Tab 只在弹窗内循环，不能跑到弹窗背后的页面（评审 P1-7）。
+      const dialog = dialogRef.current;
+      if (!dialog) return;
+      const focusables = Array.from(
+        dialog.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((el) => el.getAttribute("aria-hidden") !== "true");
+      if (focusables.length === 0) {
+        event.preventDefault();
+        dialog.focus();
+        return;
+      }
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const active = document.activeElement as HTMLElement | null;
+      const inside = Boolean(active && dialog.contains(active));
+      if (!inside) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+        return;
+      }
+      if (event.shiftKey) {
+        if (active === first || active === dialog) {
+          event.preventDefault();
+          last.focus();
+        }
+        return;
+      }
+      if (active === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => {
@@ -94,6 +132,7 @@ export function AuthDialogHost() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="login-dialog-title"
+        tabIndex={-1}
         className="relative z-10 w-full max-w-[440px] overflow-hidden rounded-[12px] border border-[color:var(--v-line)] bg-[var(--v-card)] px-7 py-7 shadow-[0_40px_120px_rgba(0,0,0,0.55)]"
       >
         <button

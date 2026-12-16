@@ -5,6 +5,7 @@ from fastapi import APIRouter, Request
 
 from api.v2 import common
 from domain.contracts import AuditQuestion
+from domain.errors import AppError, ErrorCode
 
 router = APIRouter(tags=["v2-audits"])
 
@@ -17,10 +18,16 @@ def _question_model(row) -> AuditQuestion:
 
 @router.get("/audits/{audit_id}")
 def get_audit(audit_id: str, request: Request):
-    owner_email = common.require_user(request)
+    user_email = common.require_user(request)
     audit_repo = common.repo("audit_repo")
     with common.open_db() as db:
-        audit = audit_repo.require_audit(db, audit_id, owner_email=owner_email)
+        # Round155（09-server P1）：先按审计取行（不校验 owner），再按「会话读权限」
+        # 校验。原来的 require_audit(owner_email=...) 只认会话所有者，共享会话里的
+        # editor/viewer 读审计/报告会 403。权限口径与其它会话读端点保持一致。
+        audit = audit_repo.get_audit(db, audit_id)
+        if audit is None:
+            raise AppError(ErrorCode.NOT_FOUND, "审计不存在", details={"audit_id": audit_id})
+        common.require_session_read(db, audit.session_id, user_email)
         questions = audit_repo.questions_for_audit(db, audit.id)
         snapshot = audit_repo.audit_to_snapshot(db, audit).model_copy(
             update={"questions": [_question_model(row) for row in questions]}

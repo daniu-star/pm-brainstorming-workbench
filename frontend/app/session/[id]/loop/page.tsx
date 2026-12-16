@@ -82,6 +82,15 @@ function readErrorLoopId(error: unknown): string | null {
   return typeof value === "string" && value ? value : null;
 }
 
+/**
+ * store 操作返回 false 时的提示：store 已把真实原因写进 error（并弹了 toast），
+ * 这里直接把原因带出来，不再让用户去「查看错误提示」；拿不到原因时只给结论。
+ */
+function actionFailureText(prefix: string): string {
+  const reason = useSessionStore.getState().error;
+  return reason ? `${prefix}：${reason}` : prefix;
+}
+
 function LoopPageContent() {
   const params = useParams<{ id: string }>();
   const sessionId = params?.id ?? null;
@@ -284,7 +293,7 @@ function LoopPageContent() {
           setActionError(text);
           toast.error(text);
         } else {
-          setActionError(isApiError(error) ? loopErrorText(error.code, error.message) : "启动闭环失败，请稍后重试");
+          setActionError(isApiError(error) ? loopErrorText(error.code, error.message) : "启动闭环失败，稍后重试");
         }
       } finally {
         setStartBusy(false);
@@ -310,7 +319,7 @@ function LoopPageContent() {
               : "已切换到历史闭环（只读回看，产物与评分均为该闭环记录）"
           );
         } else {
-          setActionError("读取该闭环失败，请重试。");
+          setActionError("读取该闭环失败，重试即可。");
         }
       } finally {
         setHistoryBusy(false);
@@ -355,7 +364,7 @@ function LoopPageContent() {
             toast.error(text);
           }
         } else {
-          setActionError(isApiError(error) ? loopErrorText(error.code, error.message) : "提交决策失败，请稍后重试");
+          setActionError(isApiError(error) ? loopErrorText(error.code, error.message) : "提交决策失败，稍后重试");
         }
       } finally {
         setDecideBusy(null);
@@ -380,7 +389,7 @@ function LoopPageContent() {
       setActionError("当前没有可中止的运行");
       return;
     }
-    if (typeof window !== "undefined" && !window.confirm("确定中止本轮？已生成的部分产物会保留。")) return;
+    if (typeof window !== "undefined" && !window.confirm("中止后已生成的部分产物会保留。")) return;
     setAbortBusy(true);
     setActionError(null);
     setNotice(null);
@@ -388,7 +397,7 @@ function LoopPageContent() {
       // cancelRun 返回 false 表示请求失败（store 已写 error）：不能提示成功（FE-DX-01）
       const ok = await cancelRun(runId);
       if (!ok) {
-        setActionError("中止请求未成功，请查看错误提示后重试");
+        setActionError(actionFailureText("中止请求未成功"));
         return;
       }
       setNotice("已请求中止本轮，正在刷新状态…");
@@ -410,7 +419,7 @@ function LoopPageContent() {
     try {
       const ok = await retryFailedRun(currentLoop.latest_run_id);
       if (!ok) {
-        setActionError("重试本轮失败，请查看错误提示后重试");
+        setActionError(actionFailureText("重试本轮失败"));
         return;
       }
       setNotice("已重新提交本轮，正在刷新状态…");
@@ -573,7 +582,7 @@ function LoopPageContent() {
             ) : (
               <Section title="本轮决策" extra={<Badge text="历史闭环 · 只读" tone="amber" />}>
                 <p className="text-[15px] leading-relaxed text-[color:var(--v-t3)]">
-                  历史闭环只读回看；需要继续迭代 / 交付，请先在「历史闭环」里切回当前闭环。
+                  历史闭环只读回看；要继续迭代或交付，先在「历史闭环」里切回当前闭环。
                 </p>
               </Section>
             )}

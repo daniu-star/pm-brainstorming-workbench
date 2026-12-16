@@ -152,11 +152,10 @@ class AuthRepoTestCase(unittest.TestCase):
                     auth_repo.verify_code(db, email=EMAIL, code_hash=CODE_HASH_BAD, now_epoch=NOW + 1)
                 )
 
-            row = auth_repo.get_active_code(db, EMAIL, NOW + 2)
-            assert row is not None
-            self.assertEqual(row.attempts, auth_repo.MAX_CODE_ATTEMPTS)
+            # 第 155 批：第 5 次输错即判定 too_many 并消费该码（不再多留一条可被探测的有效记录）。
+            self.assertIsNone(auth_repo.get_active_code(db, EMAIL, NOW + 2))
 
-            # 超过上限后即使提供正确码也拒绝，并失效该码。
+            # 达到上限后即使提供正确码也拒绝（码已失效）。
             self.assertFalse(
                 auth_repo.verify_code(db, email=EMAIL, code_hash=CODE_HASH_OK, now_epoch=NOW + 3)
             )

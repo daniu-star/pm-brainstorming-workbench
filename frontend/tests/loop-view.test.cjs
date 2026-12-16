@@ -59,8 +59,8 @@ function round(ordinal, overrides = {}) {
 // --------------------------------------------------------------------------- //
 
 test("五阶段与状态标签是中文，且未知值原样回退不显示 undefined", () => {
-  assert.equal(view.stageLabel("ideate"), "创意发散");
-  assert.equal(view.stageLabel("evaluate"), "评分复盘");
+  assert.equal(view.stageLabel("ideate"), "澄清");
+  assert.equal(view.stageLabel("evaluate"), "闭环");
   assert.ok(view.STAGE_HINTS.evaluate.includes("七维"));
   assert.deepEqual(
     view.stageProgress(null).map((item) => item.stage),
@@ -290,9 +290,9 @@ test("loopErrorText 覆盖闭环错误码，未知码回退后端 message", () =
   assert.ok(view.loopErrorText("LOOP_ACTIVE").includes("已有进行中的闭环"));
   assert.equal(view.loopErrorText("NOT_FOUND"), "闭环不存在或已删除");
   // DX-02：请求超时要有独立中文文案，不能只显示通用「操作失败」
-  assert.equal(view.loopErrorText("TIMEOUT"), "请求超时，请稍后重试");
+  assert.equal(view.loopErrorText("TIMEOUT"), "请求超时，稍后重试");
   assert.equal(view.loopErrorText("SOMETHING_ELSE", "后端原话"), "后端原话");
-  assert.equal(view.loopErrorText(null), "操作失败，请稍后重试");
+  assert.equal(view.loopErrorText(null), "操作失败，稍后重试");
 });
 
 // --------------------------------------------------------------------------- //

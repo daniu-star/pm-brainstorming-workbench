@@ -473,6 +473,10 @@ def _submit_async(
             raise AppError(ErrorCode.AUDIT_CLOSED, "审计已结束，不能再回答")
         if not SM.audit_accepts_answers(AuditStatus(audit.status)):
             raise AppError(ErrorCode.INVALID_REQUEST, "审计当前不接受回答")
+        # 延迟收尾窗口（结束意图已登记、评估 Run 仍在途）里审计状态还是 active：
+        # 此时再提交新回答会与收尾报告抢同一审计，直接拒绝。
+        if audit_repo.pending_end_intent(db, audit.id) is not None:
+            raise AppError(ErrorCode.INVALID_REQUEST, "审计正在结束，不能再提交回答")
         question = audit_repo.get_question(db, audit.id, question_id)
         if question is None:
             raise AppError(ErrorCode.NOT_FOUND, "审计问题不存在")

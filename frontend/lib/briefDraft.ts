@@ -67,8 +67,8 @@ export function briefPhaseNotice(input: PhaseInput): string | null {
   return "当前阶段不允许确认或修订简报。";
 }
 
-/** 服务端版本更新、本地仍有草稿时的提示文案 */
-export const BRIEF_STALE_NOTICE = "服务端已更新，是否覆盖或丢弃本地草稿？";
+/** 服务端版本更新、本地仍有草稿时的提示文案（陈述句；页面只显示「服务端已更新」标记，保存修订时以本地草稿为准） */
+export const BRIEF_STALE_NOTICE = "服务端已更新，本地草稿已保留；保存修订时以你的草稿为准。";
 
 /**
  * 已确认简报里仍停留在「待确认」的字段。

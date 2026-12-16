@@ -3,7 +3,8 @@
 设计取舍（第 41 批 + 第 157 批 A7）：
 
 * **令牌无状态 + 登记可撤销**：令牌 = HMAC 签名（session_id + audit_id + 过期时间），
-  签名密钥复用 ``AUTH_SECRET_KEY``；另在 ``report_links`` 表登记 token_hash 与撤销时间。
+  签名密钥用独立的 ``PUBLIC_REPORT_SECRET``，未配置时从 ``AUTH_SECRET_KEY`` 派生报告专用
+  子密钥（域分离，不复用登录 Cookie 的原始密钥）；另在 ``report_links`` 表登记 token_hash 与撤销时间。
   生成新链接时旧的未撤销链接自动失效；所有者可显式撤销。本表上线前签发的历史令牌
   没有登记行，保持兼容（仍靠 30 天过期兜底）。
 * **只读、最小暴露**：返回的审计快照剔除 ``questions``（含提问/回答/推理）、
@@ -50,11 +51,13 @@ _PUBLIC_FIELDS = (
     "updated_at",
 )
 
-_FINISHED_STATUSES = {
-    AuditStatus.completed.value,
-    AuditStatus.failed.value,
-    AuditStatus.cancelled.value,
-}
+#: 只有「已完成」的审计才有可公开的结论。失败 / 取消的审计没有报告可读，
+#: 给它们签链接只会把内部失败现场暴露给访客。
+_FINISHED_STATUSES = {AuditStatus.completed.value}
+
+#: 未配置独立密钥时的域分离标签：即使登录密钥（AUTH_SECRET_KEY）被复用，
+#: 也不能直接拿它伪造公开报告链接。
+_PUBLIC_REPORT_KEY_DOMAIN = b"pm-brainstorm:public-report-token:v1"
 
 
 _MIN_SIGNING_KEY_LEN = 32
@@ -82,17 +85,33 @@ def _scrub_ids(value):
     return value
 
 
-def _signing_key() -> bytes:
-    """公开报告令牌的签名密钥。
+def _signing_keys() -> list[bytes]:
+    """按优先级返回可用于校验的签名密钥列表（首个为签发密钥）。
 
-    优先用独立的 ``PUBLIC_REPORT_SECRET``（与登录 Cookie 的 AUTH_SECRET_KEY 域分离），
-    未配置时回退 AUTH_SECRET_KEY。**绝不使用内置兜底串**：``/api/v2/public/`` 是免登录
-    前缀，只要漏配密钥，任何人都能用公开硬编码串签出合法令牌、读取任意报告。
+    1. 显式配置 ``PUBLIC_REPORT_SECRET`` 时**只用它**，与登录 Cookie 的
+       ``AUTH_SECRET_KEY`` 完全隔离；
+    2. 未配置时从 ``AUTH_SECRET_KEY`` 派生报告专用子密钥（HMAC 域分离），
+       不直接拿登录密钥签报告链接；
+    3. 兼容历史：未配独立密钥时，旧链接是用原始 ``AUTH_SECRET_KEY`` 签的，
+       验证时额外接受它（不会用于签发新链接）。
+    **绝不使用内置兜底串**：``/api/v2/public/`` 是免登录前缀，只要漏配密钥，
+    任何人都能用公开硬编码串签出合法令牌、读取任意报告。
     """
-    secret = (settings.public_report_secret or settings.auth_secret_key or "").strip()
-    if len(secret) < _MIN_SIGNING_KEY_LEN:
+    explicit = (settings.public_report_secret or "").strip()
+    if len(explicit) >= _MIN_SIGNING_KEY_LEN:
+        return [explicit.encode("utf-8")]
+    fallback = (settings.auth_secret_key or "").strip()
+    if len(fallback) < _MIN_SIGNING_KEY_LEN:
         raise AppError(ErrorCode.INTERNAL, "公开报告链接未配置签名密钥，请联系管理员")
-    return secret.encode("utf-8")
+    raw = fallback.encode("utf-8")
+    derived = hmac.new(raw, _PUBLIC_REPORT_KEY_DOMAIN, hashlib.sha256).digest()
+    return [derived, raw]
+
+
+def _signing_key() -> bytes:
+    """签发新令牌使用的密钥（列表中的首个）。"""
+
+    return _signing_keys()[0]
 
 
 def _b64encode(raw: bytes) -> str:
@@ -130,8 +149,10 @@ def verify_token(token: str) -> tuple[str, str, int]:
     except (ValueError, binascii.Error):
         raise AppError(ErrorCode.NOT_FOUND, "分享链接无效") from None
 
-    expected = hmac.new(_signing_key(), payload, hashlib.sha256).digest()
-    if not hmac.compare_digest(expected, supplied):
+    if not any(
+        hmac.compare_digest(hmac.new(key, payload, hashlib.sha256).digest(), supplied)
+        for key in _signing_keys()
+    ):
         raise AppError(ErrorCode.NOT_FOUND, "分享链接无效")
 
     try:

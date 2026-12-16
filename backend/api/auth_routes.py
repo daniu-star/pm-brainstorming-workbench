@@ -22,7 +22,7 @@ from core.auth import (
     read_login_channel_state,
     resolve_password_login_email,
     verify_admin_password,
-    verify_email_code,
+    verify_email_code_detail,
     verify_session_token,
 )
 from core.config import settings
@@ -241,8 +241,19 @@ async def verify_code(payload: EmailCodeVerifyRequest, response: Response):
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
-    if not verify_email_code(email, payload.code):
-        raise HTTPException(status_code=401, detail="验证码错误或已过期")
+    # 第 155 批：区分「输错 / 过期或已用 / 次数用尽」，让用户知道下一步该做什么；
+    # 旧逻辑把三种情况压成同一句「验证码错误或已过期」，连错 5 次也不知道还剩几次。
+    status, remaining = verify_email_code_detail(email, payload.code)
+    if status != "ok":
+        if status == "malformed":
+            detail = "验证码为 6 位数字"
+        elif status == "expired":
+            detail = "验证码已过期或已使用，请重新获取"
+        elif status == "too_many":
+            detail = "验证码错误次数过多，已失效，请重新获取"
+        else:
+            detail = f"验证码错误，还可尝试 {remaining} 次"
+        raise HTTPException(status_code=401, detail=detail)
 
     _set_session_cookie(response, email)
     return {"authenticated": True, "email": email, "method": "email_code"}

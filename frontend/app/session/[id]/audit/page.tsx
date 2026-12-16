@@ -72,6 +72,17 @@ function endGate(totalQuestions: number): number {
   return Math.min(MIN_ANSWERS_TO_END, totalQuestions);
 }
 
+/**
+ * 重试请求没有把任务重新排队时的提示（P0-7）：
+ * store 已把真实失败原因写进 error（并弹了 toast），这里直接把原因带出来，
+ * 不再让用户去「看上方提示」；拿不到原因时只给结论与下一步，不编造原因。
+ */
+function notRequeuedText(subject: "任务" | "该步骤" = "任务"): string {
+  const reason = useSessionStore.getState().error;
+  if (reason) return `${subject}没有重新排队：${reason}`;
+  return `${subject}没有重新排队：这次重试没有生效，稍后再点一次。`;
+}
+
 function AuditPageContent() {
   const params = useParams();
   const searchParams = useSearchParams();
@@ -194,7 +205,7 @@ function AuditPageContent() {
   const handleStartAudit = useCallback(async () => {
     // UX-D3：会话快照未加载时 start_audit 缺少 expected_product_version 依据，直接拦住并给可见提示
     if (!sessionView) {
-      setActionError("会话状态尚未加载，请先点「重新加载会话」再试。");
+      setActionError("会话状态尚未加载，点「重新加载会话」再试。");
       setActionErrorCode(null);
       return;
     }
@@ -325,8 +336,8 @@ function AuditPageContent() {
       try {
         const ok = await retryFailedRun(lastFailedRunId);
         if (!ok) {
-          // store 已把真实错误写进 error/toast；这里不能提示成功（FE-DX-01），也不让用户「看完提示再重试」空转
-          setActionError("任务没有重新排队：这次重试没有生效，具体原因见上方提示。");
+          // store 已把真实错误写进 error/toast；这里不能提示成功（FE-DX-01），直接把原因带出来，不复述「见上方提示」
+          setActionError(notRequeuedText());
           return;
         }
         setActionNotice("已重新排队重试该任务");
@@ -341,7 +352,7 @@ function AuditPageContent() {
       return;
     }
     if (!sessionView) {
-      setActionError("会话状态尚未加载，请点「刷新审计状态」后重试。");
+      setActionError("会话状态尚未加载，点「刷新审计状态」再试。");
       return;
     }
     try {
@@ -355,13 +366,13 @@ function AuditPageContent() {
         await hydrateAuditById(receipt.audit_id);
         if (recoverRunId) {
           const ok = await retryFailedRun(recoverRunId);
-          if (!ok) setActionError("任务没有重新排队：这次重试没有生效，具体原因见上方提示。");
+          if (!ok) setActionError(notRequeuedText());
           return;
         }
       } else if (receipt.audit_id) {
         await hydrateAuditById(receipt.audit_id);
       }
-      setActionNotice("已重新发起审计，请查看最新进度");
+      setActionNotice("已重新发起审计，最新进度见下方。");
     } catch (error) {
       setActionErrorCode(isApiError(error) ? error.code : null);
       setActionError(
@@ -471,13 +482,13 @@ function AuditPageContent() {
     setActionError(null);
     setActionErrorCode(null);
     if (!lastFailedRunId) {
-      setActionError("没有可重试的失败任务，请重新开始审计。");
+      setActionError("没有待重试的失败步骤，点「刷新审计状态」看看当前进度。");
       return;
     }
     try {
       const ok = await retryFailedRun(lastFailedRunId);
       if (!ok) {
-        setActionError("该步骤没有重新排队，具体原因见上方提示。");
+        setActionError(notRequeuedText("该步骤"));
         return;
       }
       setActionNotice("已重新排队重试该步骤");

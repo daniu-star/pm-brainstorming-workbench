@@ -153,7 +153,7 @@ export function formatUpdated(iso: string | null | undefined): string {
 export function accessErrorHint(error: unknown): string {
   if (!error) return "";
   const message = errorMessage(error);
-  if (message.includes("401") || message.includes("请先登录")) {
+  if (message.includes("401") || message.includes("未登录") || message.includes("请先登录")) {
     return "请先登录再打开权限页。";
   }
   return message || "读取权限信息失败，请稍后重试。";

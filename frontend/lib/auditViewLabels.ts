@@ -13,8 +13,10 @@ import type { Assessment, AuditDimension, AuditStatus, ControlStatus, EndReason 
 export const AUDIT_QUESTION_HARD_LIMIT = 12;
 /** 后端常量 MAX_USER_INPUT_CHARS：单条回答上限 */
 export const MAX_ANSWER_CHARS = 8000;
-/** 报告缺字段时的统一占位文案 */
+/** 报告缺字段时的统一占位文案（字段级：该字段确实缺失） */
 export const NOT_GENERATED = "未生成";
+/** 报告尚未产出的区块占位：不是「没写」，而是「本轮还没走到」 */
+export const NOT_INCLUDED_TEXT = "本轮未涉及，补充审计后出现";
 
 // --------------------------------------------------------------------------- //
 // 中文标签

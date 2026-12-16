@@ -30,7 +30,22 @@ import sys
 import time
 
 #: 收到终止信号后等待子进程退出的秒数；超时直接 kill -9。
-SHUTDOWN_GRACE_SECONDS = 15.0
+#: 第 155 批把 15s 调到 30s：Worker 收尾时可能正处在一次模型调用 / 写库 / 快照上传
+#: 的中途，15s 常在落盘前被硬杀（下次启动要重跑或留下 interrupted）；平台通常给
+#: 30s 左右宽限，这里对齐平台，仍给 `_terminate` 的 finally 兜底强杀留出余量。
+SHUTDOWN_GRACE_SECONDS = 30.0
+
+#: 默认信任的代理来源（第 155 批 / 09-server P1）：原默认 ``*`` 会信任任意
+#: ``X-Forwarded-For``，端口可直连时伪造 XFF 即可绕过登录/验证码限流并污染审计
+#: 日志；改为只信任回环 + 私网网段（容器平台前置代理都落在这些网段），需要时用
+#: 环境变量 ``FORWARDED_ALLOW_IPS`` 或 ``--forwarded-allow-ips`` 显式覆盖。
+DEFAULT_FORWARDED_ALLOW_IPS = "127.0.0.1,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"
+
+
+def _default_forwarded_allow_ips() -> str:
+    """``--forwarded-allow-ips`` 的默认值：环境变量可覆盖，空值回落安全默认。"""
+
+    return (os.environ.get("FORWARDED_ALLOW_IPS") or "").strip() or DEFAULT_FORWARDED_ALLOW_IPS
 
 
 def _prepare_database(*, app_dir: str) -> int:
@@ -95,8 +110,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--no-worker", action="store_true", help="只起 API（调试用）")
     parser.add_argument(
         "--forwarded-allow-ips",
-        default=os.environ.get("FORWARDED_ALLOW_IPS", "*"),
-        help="信任哪些代理的 X-Forwarded-For（容器平台前置代理必须信任，否则限流按同一个 IP 计数）",
+        default=_default_forwarded_allow_ips(),
+        help=(
+            "信任哪些代理的 X-Forwarded-For（默认只信任回环 + 私网网段；"
+            "容器平台前置代理不在私网时用 FORWARDED_ALLOW_IPS 或本参数覆盖）"
+        ),
     )
     parser.add_argument(
         "--app-dir",

@@ -276,7 +276,7 @@ test("发送失败回滚乐观消息；重试复用同一 Idempotency-Key，成�
       });
       if (commandCount === 1) {
         return jsonRes(
-          { error: { code: "VERSION_CONFLICT", message: "内容已在别处更新，请刷新后重试", retryable: false } },
+          { error: { code: "VERSION_CONFLICT", message: "内容已在别处更新，刷新后重试", retryable: false } },
           409,
         );
       }
@@ -330,7 +330,7 @@ test("发送失败回滚乐观消息；重试复用同一 Idempotency-Key，成�
       [],
       "发送失败后必须立刻回滚乐观用户气泡（不能留到下一个 Run 收尾再删）",
     );
-    assert.equal(afterFailure.error, "内容已在别处更新，请刷新后重试");
+    assert.equal(afterFailure.error, "内容已在别处更新，刷新后重试");
     assert.equal(afterFailure.lastFailedSend.targetRole, "designer", "定向消息不能被降级成群发");
     assert.equal(typeof afterFailure.lastFailedSend.requestId, "string", "失败条必须保存首次 request_id 供重试复用");
 

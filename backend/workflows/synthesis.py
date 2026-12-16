@@ -324,31 +324,31 @@ async def _review(
         )
         return ReviewVerdict.model_validate(parsed), llm_result
     except LLMError as exc:
-        warnings.append(f"{reviewer.value} 复核失败（不影响结论）：{str(exc)[:200]}")
+        warnings.append(f"{reviewer.value} 复核失败，本轮新决策已标记需复核：{str(exc)[:200]}")
         return None, None
     except AppError:
         raise
     except (KeyError, TypeError, ValueError) as exc:  # 评审输出解析/校验失败（结构不符）
-        warnings.append(f"{reviewer.value} 复核输出不合法（不影响结论）：{str(exc)[:200]}")
+        warnings.append(f"{reviewer.value} 复核输出不合法，本轮新决策已标记需复核：{str(exc)[:200]}")
         return None, None
 
 
 def _reviewer_roles(state: ProductState) -> list[RoleCode]:
-    """从本轮实际产出的角色中挑两位复核人；不足两位时按固定顺序补齐。"""
+    """只从本轮实际产出过主张的角色里挑复核人；不让缺席者复核在场者。
+
+    人数不足两位时宁可少复核，也不从本轮没产出主张的角色里补位（补位者的
+    复核意见没有本轮证据支撑，等于假复核）。
+    """
 
     preferred = (RoleCode.cto, RoleCode.designer, RoleCode.ops, RoleCode.target_user)
-    present = [
-        role
-        for role in preferred
-        if any(claim.role_code is role for claim in state.claims)
-    ]
-    chosen = present[:MAX_REVIEWERS]
-    for role in preferred:
-        if len(chosen) >= MAX_REVIEWERS:
-            break
-        if role not in chosen:
-            chosen.append(role)
-    return chosen
+    present: list[RoleCode] = []
+    for claim in state.claims:
+        role = claim.role_code
+        if role not in present:
+            present.append(role)
+    ordered = [role for role in preferred if role in present]
+    ordered.extend(role for role in present if role not in ordered)
+    return ordered[:MAX_REVIEWERS]
 
 
 # --------------------------------------------------------------------------- #
@@ -588,14 +588,19 @@ async def run_synthesis(ctx: Any) -> Any:
         synthesis, llm_result, degraded = await _moderate(ctx, state, warnings)
         usage = _merge_usage(usage, llm_result)
 
+        reviewers = [] if degraded else _reviewer_roles(state)[:MAX_REVIEWERS]
         verdicts: list[tuple[RoleCode, ReviewVerdict]] = []
-        if not degraded:
-            for reviewer in _reviewer_roles(state)[:MAX_REVIEWERS]:
-                verdict, review_result = await _review(ctx, state, synthesis, reviewer, warnings)
-                usage = _merge_usage(usage, review_result)
-                if verdict is not None:
-                    verdicts.append((reviewer, verdict))
-        needs_review = any(not verdict.agree for _, verdict in verdicts) or degraded
+        for reviewer in reviewers:
+            verdict, review_result = await _review(ctx, state, synthesis, reviewer, warnings)
+            usage = _merge_usage(usage, review_result)
+            if verdict is not None:
+                verdicts.append((reviewer, verdict))
+        # 复核失败/缺席不能当成「无需复核」：本轮拿不到全部复核意见时，新决策
+        # 一律标 needs_review=True，避免未复核的结论被当成已确认。
+        review_incomplete = not degraded and len(verdicts) < max(len(reviewers), 1)
+        needs_review = (
+            any(not verdict.agree for _, verdict in verdicts) or degraded or review_incomplete
+        )
 
         existing_issue_ids = {item.id for item in state.unresolved_issues}
         decisions = _decisions_from(state, synthesis, needs_review=needs_review, warnings=warnings)

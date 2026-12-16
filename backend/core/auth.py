@@ -16,6 +16,7 @@ import hashlib
 import hmac
 import json
 import logging
+import os
 import re
 import secrets
 import smtplib
@@ -35,6 +36,25 @@ logger = logging.getLogger(__name__)
 
 EMAIL_PATTERN = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 MAX_VERIFY_ATTEMPTS = 5
+
+#: 邮件里「回到站点」链接的默认地址；部署时可用环境变量 PUBLIC_SITE_URL 覆盖。
+DEFAULT_PUBLIC_SITE_URL = "https://www.brainstorming.top"
+
+
+def mask_email(value: str) -> str:
+    """脱敏邮箱（``a***@domain``）；日志与对外提示不得出现完整地址。"""
+
+    name, _, domain = value.strip().partition("@")
+    if not name or not domain:
+        return "***"
+    return f"{name[:1]}***@{domain}"
+
+
+def public_site_url() -> str:
+    """站点对外地址（用于验证码邮件里的回站链接），不带结尾斜杠。"""
+
+    raw = (os.environ.get("PUBLIC_SITE_URL") or "").strip()
+    return (raw or DEFAULT_PUBLIC_SITE_URL).rstrip("/")
 
 # 限流阈值（B035）：每 IP 每小时最多发送 10 次，全局每分钟最多 30 次。
 # 第 42 批：容器平台前置代理下所有请求共享同一个 client IP，单靠 IP 桶会退化成
@@ -554,12 +574,15 @@ def _deliver_code_via_log(email: str, code: str) -> str:
 
 def _send_verification_email(email: str, code: str) -> str:  # pragma: no cover - 网络
     sender = settings.smtp_from or settings.smtp_username
+    login_url = f"{public_site_url()}/login"
     message = EmailMessage()
     message["Subject"] = "PM Brainstorm 登录验证码"
     message["From"] = sender
     message["To"] = email
     message.set_content(
-        f"你的登录验证码是：{code}\n\n验证码在 {settings.auth_code_expire_minutes} 分钟内有效。"
+        f"你的登录验证码是：{code}\n\n"
+        f"回到站点登录：{login_url}\n\n"
+        f"验证码在 {settings.auth_code_expire_minutes} 分钟内有效。"
         "如非本人操作，请忽略此邮件。"
     )
     message.add_alternative(
@@ -569,6 +592,7 @@ def _send_verification_email(email: str, code: str) -> str:  # pragma: no cover 
           <h1 style="font-size:22px;margin:12px 0">邮箱登录验证码</h1>
           <p style="color:#475569">请在登录页面输入以下验证码：</p>
           <p style="font-size:32px;font-weight:700;letter-spacing:.28em;color:#0891b2;margin:24px 0">{code}</p>
+          <p style="font-size:13px;margin:0 0 8px"><a href="{login_url}" style="color:#0891b2">回到 PM Brainstorm 登录</a></p>
           <p style="font-size:13px;color:#64748b">验证码在 {settings.auth_code_expire_minutes} 分钟内有效。如非本人操作，请忽略此邮件。</p>
         </div>
         """,
@@ -666,7 +690,7 @@ def _deliver_code(normalized: str, code: str, issued_at: int) -> str:
             with database_module.session_scope() as db:
                 auth_repo.invalidate_codes(db, email=normalized, now_epoch=issued_at)
         except Exception:  # noqa: BLE001 - 撤销失败不应盖住原始错误
-            logger.exception("撤销验证码失败 email=%s", _mask_email(normalized))
+            logger.exception("撤销验证码失败 email=%s", mask_email(normalized))
         _record_channel_state("unavailable", type(error).__name__)
         raise
     _record_channel_state(delivery, "投递成功")
@@ -699,7 +723,7 @@ def issue_verification_code_async_delivery(email: str) -> tuple[int, str]:
         try:
             _deliver_code(normalized, code, issued_at)
         except Exception:  # noqa: BLE001 - 后台线程里失败只能记日志
-            logger.warning("异步投递验证码失败 email=%s", _mask_email(normalized))
+            logger.warning("异步投递验证码失败 email=%s", mask_email(normalized))
 
     Thread(target=_worker, name="verify-code-delivery", daemon=True).start()
     return retry_after, "queued"
@@ -711,11 +735,18 @@ def issue_verification_code(email: str) -> int:
     return retry_after
 
 
-def verify_email_code(email: str, code: str) -> bool:
+def verify_email_code_detail(email: str, code: str) -> tuple[str, int]:
+    """校验验证码并返回 ``(状态, 剩余可试次数)``。
+
+    状态：``ok`` / ``malformed``（不是 6 位数字）/ ``expired``（过期、已使用或未签发）/
+    ``mismatch``（输错，仍可再试）/ ``too_many``（错误次数用尽，码已失效）。
+    登录接口据此给出可行动的提示，而不是把所有失败压成同一句「错误或已过期」。
+    """
+
     normalized = normalize_email(email)
     normalized_code = code.strip()
     if not re.fullmatch(r"\d{6}", normalized_code):
-        return False
+        return "malformed", 0
 
     from repositories import auth_repo, database as database_module
 
@@ -723,15 +754,18 @@ def verify_email_code(email: str, code: str) -> bool:
     now = _now_epoch()
     code_hash = _hash_code(normalized, normalized_code)
     with database_module.session_scope() as db:
-        return bool(
-            auth_repo.verify_code(
-                db,
-                email=normalized,
-                code_hash=code_hash,
-                now_epoch=now,
-                max_attempts=MAX_VERIFY_ATTEMPTS,
-            )
+        return auth_repo.verify_code_detail(
+            db,
+            email=normalized,
+            code_hash=code_hash,
+            now_epoch=now,
+            max_attempts=MAX_VERIFY_ATTEMPTS,
         )
+
+
+def verify_email_code(email: str, code: str) -> bool:
+    status, _remaining = verify_email_code_detail(email, code)
+    return status == "ok"
 
 
 # --------------------------------------------------------------------------- #

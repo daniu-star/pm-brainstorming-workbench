@@ -23,20 +23,21 @@ export const LOOP_PHASES = ["brainstorming", "audit_completed"] as const;
 // 文案表（全部中文；未知 key 一律回退原值，绝不显示 undefined）
 // --------------------------------------------------------------------------- //
 
+/** 闭环五阶段名与全站统一为「澄清 → 提问 → 推演 → 审计 → 闭环」（旧名「创意发散/假设验证/方案开发/测试验证/评分复盘」已废弃）。 */
 export const STAGE_LABELS: Record<LoopStage, string> = {
-  ideate: "创意发散",
-  validate: "假设验证",
-  develop: "方案开发",
-  test: "测试验证",
-  evaluate: "评分复盘",
+  ideate: "澄清",
+  validate: "提问",
+  develop: "推演",
+  test: "审计",
+  evaluate: "闭环",
 };
 
 export const STAGE_HINTS: Record<LoopStage, string> = {
-  ideate: "把目标拆成可交付的功能清单",
-  validate: "用证据检验关键假设与风险",
-  develop: "产出可运行的原型代码",
-  test: "按用例执行并记录证据",
-  evaluate: "七维评分并给出下一步建议",
+  ideate: "澄清目标，拆出可交付的功能清单",
+  validate: "围绕关键假设与风险提问、找证据",
+  develop: "推演方案，产出可运行的原型代码",
+  test: "按用例执行审计并记录证据",
+  evaluate: "七维评分并给出下一步闭环建议",
 };
 
 export const STAGE_STATUS_LABELS: Record<LoopStageStatus, string> = {

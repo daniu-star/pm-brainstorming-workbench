@@ -5,6 +5,10 @@
  * 右边是「产品全景」下拉与登录按钮；窄屏（<1024px）收进右侧菜单，补
  * 「产品全景 / 历史会话 / 设置 / 退出」入口（评审 D4）。
  *
+ * v25 · P1-4：五段名与全站统一为「澄清 → 提问 → 推演 → 审计 → 闭环」
+ * （id 与 href 是锚点/顺序，保持 01–05 不变）；底色提 .82 → .86，
+ * 与 login / report / audit 的顶栏同一条 72px / 1248 / 96 起线。
+ *
  * 下拉按动效规格：打开无延迟（hover 即刻、click 亦可），移开后停留 500ms 再收起，
  * 收起 140ms。用 useHoverIntent 的 closeDelay 参数，不要自己写 setTimeout。
  */
@@ -19,11 +23,11 @@ import { authStatusNow, useAuth } from "@/lib/useAuth";
 import { resetAuthVerification } from "@/components/auth/AuthGate";
 
 const STAGES = [
-  { id: "01", label: "写下", href: "/#start" },
-  { id: "02", label: "澄清", href: "/product#brief" },
-  { id: "03", label: "八席讨论", href: "/product#seats" },
-  { id: "04", label: "六维审计", href: "/product#audit" },
-  { id: "05", label: "报告", href: "/product#report" },
+  { id: "01", label: "澄清", href: "/#start" },
+  { id: "02", label: "提问", href: "/product#brief" },
+  { id: "03", label: "推演", href: "/product#seats" },
+  { id: "04", label: "审计", href: "/product#audit" },
+  { id: "05", label: "闭环", href: "/product#report" },
 ];
 
 export function Chrome({
@@ -135,7 +139,7 @@ export function Chrome({
         className={
         bare
           ? "sticky top-0 z-40"
-          : "sticky top-0 z-40 border-b border-[rgba(255,255,255,0.10)] bg-[rgba(6,9,13,0.82)] backdrop-blur-xl"
+          : "sticky top-0 z-40 border-b border-[rgba(255,255,255,0.10)] bg-[rgba(6,9,13,0.86)] backdrop-blur-xl"
       }
     >
       <div className="mx-auto flex h-[72px] w-full max-w-[1248px] items-center gap-8 px-6 lg:px-0">

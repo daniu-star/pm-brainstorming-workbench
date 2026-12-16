@@ -23,7 +23,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Any, Callable, Iterable
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select, update
 from sqlalchemy.exc import OperationalError
 
 from domain import contracts as C
@@ -294,6 +294,56 @@ def _ensure_no_active_run(db, session: SessionRow) -> None:
             "当前会话有正在执行的任务，请稍后再试",
             details={"active_run_id": active.id},
         )
+
+
+def _active_run_token(request_id: str) -> str:
+    """会话行占位值：提交期间先占住 ``sessions.active_run_id``，提交成功后换成真实 Run ID。"""
+
+    return f"pending:{request_id}"
+
+
+def _reserve_active_run_slot(
+    db, session: SessionRow, *, request_id: str, now_iso: str
+) -> str:
+    """原子占位：保证「单会话至多一个活动 Run」（09-server P1）。
+
+    ``_ensure_no_active_run`` 是「检查后建行」，两个并发提交可以在都通过检查后各
+    建一个 Run。这里改成在同一事务内对 ``sessions`` 行做**条件 UPDATE**：
+
+    * ``WHERE id=:sid AND (active_run_id IS NULL OR active_run_id=:token)``
+    * 只有命中一行（rowcount==1）才算拿到 slot；占位值先写成
+      ``pending:<request_id>``，随后由 ``_submit_*`` 里的 ``touch_session`` 覆盖成
+      真实 Run ID（同一事务提交）；
+    * 冲突（rowcount==0）时读取当前 ``active_run_id`` 并抛 ``SESSION_BUSY``，
+      API 契约与错误码保持不变（409 + 现有回执里的 ``active_run_id``）。
+
+    提交失败/异常回滚时占位值随事务一起消失，不会留下假的「活动 Run」。
+    """
+
+    token = _active_run_token(request_id)
+    result = db.execute(
+        update(SessionRow)
+        .where(
+            SessionRow.id == session.id,
+            or_(
+                SessionRow.active_run_id.is_(None),
+                SessionRow.active_run_id == token,
+            ),
+        )
+        .values(active_run_id=token, updated_at=now_iso)
+    )
+    if int(result.rowcount or 0) == 1:
+        # 同步身份映射里的值，避免后续代码读到旧的 None 再走“检查”逻辑。
+        session.active_run_id = token
+        return token
+    current_id = db.execute(
+        select(SessionRow.active_run_id).where(SessionRow.id == session.id)
+    ).scalar_one_or_none()
+    raise AppError(
+        ErrorCode.SESSION_BUSY,
+        "当前会话有正在执行的任务，请稍后再试",
+        details={"active_run_id": current_id},
+    )
 
 
 def _ensure_queue_budget(db, owner_email: str) -> None:

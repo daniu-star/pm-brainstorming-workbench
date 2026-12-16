@@ -23,50 +23,50 @@ import type { QueryValue, RetryNotice, V2RequestOptions } from "./apiTypes";
  * 避免同一错误码在不同页面出现三种说法。
  */
 export const CODE_MESSAGES: Record<string, string> = {
-  UNAUTHENTICATED: "请先登录",
+  UNAUTHENTICATED: "未登录，先登录再继续",
   FORBIDDEN: "没有权限",
   NOT_FOUND: "资源不存在",
   INVALID_REQUEST: "请求参数有误",
   UNKNOWN_ACTION: "不支持的操作",
-  INPUT_TOO_LONG: "输入内容过长，请精简后再试",
-  IDEMPOTENCY_KEY_MISMATCH: "重复提交的请求标识不一致，请刷新后重试",
-  IDEMPOTENCY_KEY_REUSED: "该请求已提交过，请勿重复提交",
-  VERSION_CONFLICT: "内容已在别处更新，请刷新后重试",
-  SESSION_BUSY: "已有任务正在执行，请稍候再试",
-  QUEUE_LIMIT_EXCEEDED: "任务排队过多，请稍后再试",
+  INPUT_TOO_LONG: "输入内容过长，精简后再试",
+  IDEMPOTENCY_KEY_MISMATCH: "重复提交的请求标识不一致，刷新后重试",
+  IDEMPOTENCY_KEY_REUSED: "该请求已提交过，不要重复提交",
+  VERSION_CONFLICT: "内容已在别处更新，刷新后重试",
+  SESSION_BUSY: "已有任务正在执行，稍候再试",
+  QUEUE_LIMIT_EXCEEDED: "任务排队过多，稍后再试",
   CANVAS_IS_DERIVED: "画布由产品状态自动生成，不能直接修改",
   BUDGET_EXCEEDED: "本次会话额度已用尽",
   RUN_DEADLINE_EXCEEDED: "任务执行超时",
-  QUEUE_WAIT_EXCEEDED: "任务排队超时，请重试",
+  QUEUE_WAIT_EXCEEDED: "任务排队超时，重试即可",
   RETRY_CONTEXT_CHANGED: "会话内容已变化，无法按原上下文重试",
   RETRY_AUDIT_CONTEXT_CHANGED: "审计内容已变化，无法按原上下文重试",
-  CONTEXT_TOO_LARGE: "上下文过长，请精简后再试",
-  MODEL_OUTPUT_INVALID: "模型输出异常，请重试",
-  LEASE_LOST: "任务执行中断，请重试",
+  CONTEXT_TOO_LARGE: "上下文过长，精简后再试",
+  MODEL_OUTPUT_INVALID: "模型输出异常，重试即可",
+  LEASE_LOST: "任务执行中断，重试即可",
   AUDIT_CLOSED: "审计已结束，无法继续操作",
-  AUDIT_ACTIVE: "已有进行中的审计，请继续当前审计",
-  AUDIT_NOT_READY: "请先完成澄清或跳过引导，再发起审计",
+  AUDIT_ACTIVE: "已有进行中的审计，继续当前审计",
+  AUDIT_NOT_READY: "先完成澄清或跳过引导，再发起审计",
   LOOP_ACTIVE: "已有进行中的闭环，正在切换到该闭环",
-  LOOP_NOT_AWAITING_DECISION: "闭环当前不在决策阶段，请刷新后重试",
+  LOOP_NOT_AWAITING_DECISION: "闭环当前不在决策阶段，刷新后重试",
   LOOP_ROUNDS_EXHAUSTED: "闭环轮次已用尽，只能交付或停止",
-  LOOP_CLAIMED: "该轮闭环已被其他任务领取，请稍后刷新",
-  LOOP_VERSION_CONFLICT: "闭环状态已在别处更新，请刷新后重试",
+  LOOP_CLAIMED: "该轮闭环已被其他任务领取，稍后刷新",
+  LOOP_VERSION_CONFLICT: "闭环状态已在别处更新，刷新后重试",
   QUESTION_ALREADY_ANSWERED: "该问题已经回答过了",
   QUESTION_NOT_ACTIVE: "该问题不是当前待回答的问题",
   CONTROL_SUPERSEDED: "该控制操作已被新的操作取代",
   EVENT_CURSOR_EXPIRED: "事件流已过期，正在重新同步",
   INVALID_EVENT_CURSOR: "事件游标无效，正在重新同步",
   FEATURE_NOT_READY: "该功能尚未开放",
-  RATE_LIMITED: "操作过于频繁，请稍后再试",
-  INTERNAL: "服务暂时不可用，请稍后重试",
-  TIMEOUT: "请求超时，请稍后重试",
-  NETWORK_ERROR: "网络连接失败，请检查网络后重试",
+  RATE_LIMITED: "操作过于频繁，稍后再试",
+  INTERNAL: "服务暂时不可用，稍后重试",
+  TIMEOUT: "请求超时，稍后重试",
+  NETWORK_ERROR: "网络连接失败，检查网络后重试",
   // 200 但正文不是 JSON（网关错误页 / 代理注入 HTML）：不能静默降级 legacy。
-  INVALID_RESPONSE: "服务返回了无法解析的内容，请重试",
+  INVALID_RESPONSE: "服务返回了无法解析的内容，重试即可",
 };
 
 /** 无错误码、无后端说明时的统一兜底文案（审计页 / 闭环页 / 接口层共用）。 */
-export const DEFAULT_ERROR_TEXT = "操作失败，请稍后重试";
+export const DEFAULT_ERROR_TEXT = "操作失败，稍后重试";
 
 export class ApiError extends Error {
   /** 后端错误码（ErrorCode），网络错误为 `NETWORK_ERROR` */
@@ -112,16 +112,16 @@ export function isApiError(error: unknown): error is ApiError {
 
 /** Map HTTP status codes to friendly Chinese messages. */
 export function statusMessage(status: number): string {
-  if (status === 401) return "请先登录";
+  if (status === 401) return "未登录，先登录再继续";
   if (status === 403) return "没有权限";
   if (status === 404) return "资源不存在";
-  if (status >= 500) return "服务暂不可用，请稍后重试";
+  if (status >= 500) return "服务暂不可用，稍后重试";
   return `请求失败（${status}）`;
 }
 
 /** 网络层失败的统一文案（后端在唤醒、网关抖动、离线都走这里）。 */
 export const NETWORK_ERROR_MESSAGE =
-  "网络连接失败：服务端可能正在唤醒或网络抖动，已自动重试，请稍后再试一次";
+  "网络不稳定，已自动重试一次，仍未成功，稍后再点一次。";
 
 /**
  * 不会自动重放的请求（写操作、真实计费调用、长任务）失败时的文案。
@@ -130,7 +130,7 @@ export const NETWORK_ERROR_MESSAGE =
  * 「已自动重试」——否则用户会以为系统已经处理过了（线上出现过的误解）。
  */
 export const NETWORK_ERROR_UNRETRIED_MESSAGE =
-  "网络连接失败，请检查网络后重试（这类操作不会自动重放，避免重复提交或重复计费）";
+  "网络中断，这次没有提交成功，重试即可";
 
 type RetryListener = (notice: RetryNotice | null) => void;
 
@@ -204,7 +204,7 @@ export function errorMessage(error: unknown): string {
   ) {
     return (error as { message: string }).message;
   }
-  return "请求失败，请稍后重试";
+  return "请求失败，稍后重试";
 }
 
 /**
@@ -565,7 +565,7 @@ export async function requestV2<T>(
             lastAuthEventAt = now;
             window.dispatchEvent(
               new CustomEvent("pm:auth-required", {
-                detail: { reason: "登录状态已过期，请重新登录后继续。" },
+                detail: { reason: "登录状态已过期，重新登录后继续。" },
               })
             );
           }

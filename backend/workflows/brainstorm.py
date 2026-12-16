@@ -367,6 +367,9 @@ async def run_brainstorm(ctx: Any):
             "created_at": utc_now_iso(),
             "source_run_id": run_id,
             "schema_version": SCHEMA_VERSION,
+            # 本轮缺席的专家角色随快照落库：后续审计与报告都会据此标注
+            # 「产物是在部分专家缺席下合并的」，避免残缺状态被当成完整讨论。
+            "absent_roles": [run.role_code.value for run in failed],
         }
     )
     new_state = ProductState.model_validate(payload)

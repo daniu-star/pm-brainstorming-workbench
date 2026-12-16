@@ -1,4 +1,4 @@
-import { NextRequest } from "next/server";
+import type { NextRequest } from "next/server";
 import crypto from "node:crypto";
 import tls from "node:tls";
 import net from "node:net";
@@ -11,6 +11,14 @@ import net from "node:net";
  *
  * 鉴权：请求头 `x-api-key` 必须等于 `EMAIL_PROXY_KEY`；未配置则直接 500（fail-closed，
  * 避免成为公开的开放中继）。
+ *
+ * Round155（09-server P1）加固：
+ * 1. SMTP 凭据只来自代理侧环境变量；未配置时直接 503，不再回退请求体里的 smtp_*；
+ * 2. `SMTP_HOST` 必须命中白名单（`EMAIL_SMTP_ALLOWED_HOSTS`，默认 smtp.qq.com /
+ *    smtp.163.com / smtp.exmail.qq.com）；`SMTP_PORT` 只允许 25/465/587；
+ * 3. 每 IP 10 次/分钟 + 全局 60 次/分钟（内存滑动窗口），请求体上限 64KB；
+ * 4. 主题/发件人/收件人清洗 CRLF 与控制字符，杜绝邮件头注入；
+ * 5. 保持 `x-api-key` 常量时间比较。
  */
 
 export const runtime = "nodejs";
@@ -21,14 +29,36 @@ type ProxyPayload = {
   subject?: string;
   text?: string;
   html?: string;
+  /** @deprecated Round155 起代理侧忽略请求体凭据，仅兼容旧版后端请求体。 */
   smtp_host?: string;
+  /** @deprecated 端口只由代理侧 `SMTP_PORT` 决定。 */
   smtp_port?: string | number;
+  /** @deprecated 由代理侧 `SMTP_USERNAME` 决定。 */
   smtp_user?: string;
+  /** @deprecated 由代理侧 `SMTP_PASSWORD` 决定，不再接受请求体传递。 */
   smtp_password?: string;
   smtp_from_name?: string;
 };
 
 const SMTP_TIMEOUT_MS = 20_000;
+
+/** 请求体上限（字节）：验证码邮件正文远小于此，防止超大 body 打满内存/带宽。 */
+const MAX_BODY_BYTES = 64 * 1024;
+
+/** 限流窗口与配额（内存滑动窗口；Serverless 单实例内足够兜底，跨实例由平台/API key 兜底）。 */
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const RATE_LIMIT_PER_IP = 10;
+const RATE_LIMIT_GLOBAL = 60;
+const RATE_LIMIT_MAX_TRACKED_IPS = 2048;
+
+/** 允许的 SMTP 主机白名单默认值（仓库实际使用 smtp.163.com；另含 QQ 邮箱常用主机）。 */
+const DEFAULT_ALLOWED_SMTP_HOSTS = ["smtp.qq.com", "smtp.163.com", "smtp.exmail.qq.com"];
+
+/** 允许的 SMTP 端口：25/465/587；极简客户端仅支持 465 隐式 TLS（25/587 需 STARTTLS，下面拒绝）。 */
+const ALLOWED_SMTP_PORTS = new Set([25, 465, 587]);
+
+const ipRequestLog = new Map<string, number[]>();
+let globalRequestLog: number[] = [];
 
 /** 定长摘要后再比较：避免按字符提前返回带来的时序侧信道，也兼容长度不同的输入。 */
 function keyMatches(provided: string, expected: string): boolean {
@@ -38,10 +68,99 @@ function keyMatches(provided: string, expected: string): boolean {
 }
 const EMAIL_RE = /^[^\s@,;:<>]+@[^\s@,;:<>]+\.[^\s@,;:<>]+$/;
 
+/** 折叠 CR/LF 与控制字符：这是邮件头注入（伪造 Bcc/额外收件人）的载体。 */
+function sanitizeHeaderValue(value: string): string {
+  return value.replace(/[\r\n\x00-\x1f\x7f]+/g, " ").trim();
+}
+
+function readString(value: unknown): string {
+  return typeof value === "string" ? value : "";
+}
+
+function allowedSmtpHosts(): Set<string> {
+  const configured = (process.env.EMAIL_SMTP_ALLOWED_HOSTS || "").trim();
+  const source = configured ? configured.split(",") : DEFAULT_ALLOWED_SMTP_HOSTS;
+  return new Set(
+    source
+      .map((host) => host.trim().toLowerCase().replace(/\.$/, ""))
+      .filter((host) => host.length > 0 && host !== "*"),
+  );
+}
+
+function isAllowedSmtpHost(host: string): boolean {
+  const normalized = host.trim().toLowerCase().replace(/\.$/, "");
+  return normalized.length > 0 && allowedSmtpHosts().has(normalized);
+}
+
+/** 代理侧真实客户端 IP：优先 `x-real-ip`（平台写入），其次 `x-forwarded-for` 首项。 */
+function clientIp(request: NextRequest): string {
+  const realIp = (request.headers.get("x-real-ip") || "").trim();
+  if (realIp) return realIp.slice(0, 64);
+  const forwarded = (request.headers.get("x-forwarded-for") || "").split(",")[0]?.trim() || "";
+  return (forwarded || "unknown").slice(0, 64);
+}
+
+function pruneTimestamps(log: number[], now: number): number[] {
+  const cutoff = now - RATE_LIMIT_WINDOW_MS;
+  let index = 0;
+  while (index < log.length && log[index] <= cutoff) index += 1;
+  return index > 0 ? log.slice(index) : log;
+}
+
+function retryAfterSecondsFor(log: number[], now: number): number {
+  if (log.length === 0) return 1;
+  return Math.max(1, Math.ceil((log[0] + RATE_LIMIT_WINDOW_MS - now) / 1000));
+}
+
+function pruneTrackedIps(now: number): void {
+  if (ipRequestLog.size <= RATE_LIMIT_MAX_TRACKED_IPS) return;
+  for (const [key, log] of ipRequestLog) {
+    const kept = pruneTimestamps(log, now);
+    if (kept.length === 0) ipRequestLog.delete(key);
+    else ipRequestLog.set(key, kept);
+  }
+}
+
+/** 每 IP 滑动窗口；放在鉴权之前，顺带限制 API key 的暴力尝试。 */
+function takeIpRateLimit(ip: string, now = Date.now()): { ok: boolean; retryAfterSeconds: number } {
+  pruneTrackedIps(now);
+  const log = pruneTimestamps(ipRequestLog.get(ip) || [], now);
+  if (log.length >= RATE_LIMIT_PER_IP) {
+    ipRequestLog.set(ip, log);
+    return { ok: false, retryAfterSeconds: retryAfterSecondsFor(log, now) };
+  }
+  log.push(now);
+  ipRequestLog.set(ip, log);
+  return { ok: true, retryAfterSeconds: 0 };
+}
+
+/** 全局限流；只统计已通过鉴权的请求，未授权流量无法打满全局额度误伤正常用户。 */
+function takeGlobalRateLimit(now = Date.now()): { ok: boolean; retryAfterSeconds: number } {
+  globalRequestLog = pruneTimestamps(globalRequestLog, now);
+  if (globalRequestLog.length >= RATE_LIMIT_GLOBAL) {
+    return { ok: false, retryAfterSeconds: retryAfterSecondsFor(globalRequestLog, now) };
+  }
+  globalRequestLog.push(now);
+  return { ok: true, retryAfterSeconds: 0 };
+}
+
+function rateLimited(scope: "ip" | "global", retryAfterSeconds: number): Response {
+  const detail =
+    scope === "ip"
+      ? `请求过于频繁：每个 IP 每分钟最多 ${RATE_LIMIT_PER_IP} 次，请 ${retryAfterSeconds} 秒后再试`
+      : `邮件代理繁忙：全局每分钟最多 ${RATE_LIMIT_GLOBAL} 次，请 ${retryAfterSeconds} 秒后再试`;
+  return Response.json(
+    { success: false, error: detail },
+    { status: 429, headers: { "Retry-After": String(retryAfterSeconds) } },
+  );
+}
+
 function encodeWord(value: string): string {
   // RFC 2047：中文主题必须编码，否则多数邮件客户端会乱码。
-  if (/^[\x20-\x7E]*$/.test(value)) return value;
-  return `=?UTF-8?B?${Buffer.from(value, "utf-8").toString("base64")}?=`;
+  // 先折叠 CR/LF/控制字符，保证可打印 ASCII 分支永远不会把换行带进邮件头。
+  const safe = sanitizeHeaderValue(value);
+  if (/^[\x20-\x7E]*$/.test(safe)) return safe;
+  return `=?UTF-8?B?${Buffer.from(safe, "utf-8").toString("base64")}?=`;
 }
 
 function dotStuff(body: string): string {
@@ -217,30 +336,83 @@ export async function POST(request: NextRequest) {
       { status: 500 },
     );
   }
+
+  // 先按 IP 限流（鉴权之前）：限制 API key 暴力尝试与单 IP 刷量。
+  const ipLimit = takeIpRateLimit(clientIp(request));
+  if (!ipLimit.ok) return rateLimited("ip", ipLimit.retryAfterSeconds);
+
   const provided = request.headers.get("x-api-key") || "";
   if (!keyMatches(provided, expected)) {
     return Response.json({ success: false, error: "Unauthorized" }, { status: 401 });
   }
 
+  // 全局桶只统计已通过鉴权的请求：未授权流量不能把全局额度打满、误伤正常发信。
+  const globalLimit = takeGlobalRateLimit();
+  if (!globalLimit.ok) return rateLimited("global", globalLimit.retryAfterSeconds);
+
+  // body 上限 64KB：先看 Content-Length 快速拒绝，再按实际读到的字节数兜底（chunked/伪造头）。
+  const declared = Number(request.headers.get("content-length") || "0");
+  if (Number.isFinite(declared) && declared > MAX_BODY_BYTES) {
+    return Response.json(
+      { success: false, error: `请求体过大（上限 ${MAX_BODY_BYTES} 字节）` },
+      { status: 413 },
+    );
+  }
+  let raw: string;
+  try {
+    raw = await request.text();
+  } catch {
+    return Response.json({ success: false, error: "invalid request body" }, { status: 400 });
+  }
+  if (Buffer.byteLength(raw, "utf-8") > MAX_BODY_BYTES) {
+    return Response.json(
+      { success: false, error: `请求体过大（上限 ${MAX_BODY_BYTES} 字节）` },
+      { status: 413 },
+    );
+  }
+
   let payload: ProxyPayload;
   try {
-    payload = (await request.json()) as ProxyPayload;
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return Response.json({ success: false, error: "invalid json body" }, { status: 400 });
+    }
+    payload = parsed as ProxyPayload;
   } catch {
     return Response.json({ success: false, error: "invalid json body" }, { status: 400 });
   }
 
-  const to = (payload.to_email || "").trim();
-  // 凭据优先留在代理侧（Vercel 环境变量）：这样 SMTP 授权码不必随请求体穿过第三方。
-  // 未配置代理侧凭据时，才兼容旧行为由调用方在 body 里携带。
+  // 凭据只来自代理侧环境变量：未配置直接 503，绝不回退请求体里的 smtp_*。
+  // 这样即使代理 URL 泄露，攻击者也无法指定任意 SMTP 主机/凭据把代理当中继。
+  // body 里的旧字段为兼容旧版后端而静默忽略（后端仍会附带它们）。
   const envHost = (process.env.SMTP_HOST || "").trim();
   const envUser = (process.env.SMTP_USERNAME || "").trim();
   const envPassword = process.env.SMTP_PASSWORD || "";
-  const useEnvCreds = Boolean(envHost && envUser && envPassword);
-  const host = useEnvCreds ? envHost : (payload.smtp_host || "").trim();
-  const user = useEnvCreds ? envUser : (payload.smtp_user || "").trim();
-  const password = useEnvCreds ? envPassword : payload.smtp_password || "";
-  const port = Number(useEnvCreds ? process.env.SMTP_PORT || 465 : payload.smtp_port || 465);
-  if (!EMAIL_RE.test(to)) return Response.json({ success: false, error: `invalid to_email: ${to}` }, { status: 400 });
+  if (!envHost || !envUser || !envPassword) {
+    return Response.json(
+      {
+        success: false,
+        error: "邮件代理未配置 SMTP 凭据（SMTP_HOST/SMTP_USERNAME/SMTP_PASSWORD），拒绝回退请求体凭据",
+      },
+      { status: 503 },
+    );
+  }
+  if (!isAllowedSmtpHost(envHost)) {
+    return Response.json(
+      { success: false, error: `SMTP_HOST ${envHost} 不在允许的主机白名单内` },
+      { status: 503 },
+    );
+  }
+  if (/[\r\n\x00-\x1f\x7f<>]/.test(envUser)) {
+    return Response.json({ success: false, error: "SMTP_USERNAME 配置非法" }, { status: 503 });
+  }
+  const port = Number((process.env.SMTP_PORT || "465").trim());
+  if (!Number.isInteger(port) || !ALLOWED_SMTP_PORTS.has(port)) {
+    return Response.json(
+      { success: false, error: "SMTP_PORT 不在允许的端口白名单（25/465/587）内" },
+      { status: 503 },
+    );
+  }
   if (port === 587 || port === 25) {
     // 这两个端口需要 STARTTLS 才能安全提交口令；极简客户端不支持，直接拒绝而非明文发 AUTH。
     return Response.json(
@@ -248,21 +420,45 @@ export async function POST(request: NextRequest) {
       { status: 400 },
     );
   }
-  if (!host || !user || !password) {
-    return Response.json({ success: false, error: "smtp_host/smtp_user/smtp_password 必填" }, { status: 400 });
-  }
 
-  const message = buildMessage({ ...payload, to_email: to, subject: payload.subject || "验证码" });
-  const secure = port !== 25 && port !== 587;
+  // 收件人/主题/发件人清洗：拒绝含 CR/LF 的收件人（先于 trim 检查，尾随换行也拒绝），
+  // 主题与显示名折叠换行（防头注入）。
+  const rawToInput = readString(payload.to_email);
+  if (/[\r\n\x00-\x1f\x7f]/.test(rawToInput)) {
+    return Response.json(
+      { success: false, error: `invalid to_email: ${sanitizeHeaderValue(rawToInput).slice(0, 120)}` },
+      { status: 400 },
+    );
+  }
+  const to = rawToInput.trim();
+  if (!EMAIL_RE.test(to)) {
+    return Response.json(
+      { success: false, error: `invalid to_email: ${sanitizeHeaderValue(rawToInput).slice(0, 120)}` },
+      { status: 400 },
+    );
+  }
+  const subject = sanitizeHeaderValue(readString(payload.subject)) || "验证码";
+  const fromName = sanitizeHeaderValue(readString(payload.smtp_from_name)) || "PM Brainstorm";
+  const text = readString(payload.text);
+  const html = readString(payload.html);
+
+  const message = buildMessage({
+    to_email: to,
+    subject,
+    smtp_user: envUser,
+    smtp_from_name: fromName,
+    text,
+    html,
+  });
 
   try {
     const result = await sendMail({
-      host,
+      host: envHost,
       port,
-      secure,
-      user,
-      password,
-      from: user,
+      secure: port === 465,
+      user: envUser,
+      password: envPassword,
+      from: envUser,
       to,
       message,
     });

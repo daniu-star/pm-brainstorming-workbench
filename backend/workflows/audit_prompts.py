@@ -29,6 +29,10 @@ from domain.contracts import (
 from workflows.audit_pure import _dimension_label, _end_reason_of  # noqa: F401
 
 
+#: 审计提示词版本：随报告 ``report_meta`` 落库，用于追溯「这版报告出自哪版指令」。
+AUDIT_PROMPT_VERSION = "audit-report-v1"
+
+
 # --------------------------------------------------------------------------- #
 # 指令文本
 # --------------------------------------------------------------------------- #

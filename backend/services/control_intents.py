@@ -21,7 +21,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Any, Callable, Iterable
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update as sa_update
 from sqlalchemy.exc import OperationalError
 
 from domain import contracts as C
@@ -73,6 +73,15 @@ from repositories.database import (
 )
 
 logger = logging.getLogger(__name__)
+
+# 取消审计允许从这些非终态迁出（与 state_machine.AUDIT_TRANSITIONS 一致）。
+_NON_TERMINAL_AUDIT_STATUSES = (
+    AuditStatus.created,
+    AuditStatus.opening,
+    AuditStatus.active,
+    AuditStatus.closing,
+    AuditStatus.failed,
+)
 
 #: 不调用模型、可在命令事务内直接完成的动作（PRD FR-01 / 团队约定）。
 SYNC_ACTIONS: frozenset[Action] = frozenset(
@@ -185,15 +194,21 @@ def _submit_control(
             target_run_id=active_run.id if active_run else None,
             now_iso=now_iso,
         )
-        audit_repo.update_audit(
+        # 条件迁移：若 closing Run 刚把审计写成 completed（并发），不得把
+        # completed 覆盖成 cancelled。未命中则抛错回滚本次控制意图。
+        cancelled_audit = audit_repo.transition_audit(
             db,
             audit,
+            expected=_NON_TERMINAL_AUDIT_STATUSES,
             now_iso=now_iso,
             status=AuditStatus.cancelled,
             end_reason=EndReason.cancelled,
             close_requested=1,
             closing_control_id=control.id,
         )
+        if cancelled_audit is None:
+            raise AppError(ErrorCode.AUDIT_CLOSED, "审计已结束，无法取消")
+        audit = cancelled_audit
         if active_run is not None:
             _request_cancel(db, active_run, now_iso=now_iso, audit=cancel_audit_event(audit))
             audit_repo.update_control(
@@ -367,6 +382,31 @@ def _request_cancel(db, run: RunRow, *, now_iso: str, audit: dict[str, Any] | No
     )
 
 
+def _claim_control_for_closing(
+    db, control: ControlIntentRow, *, run_id: str, now_iso: str
+) -> bool:
+    """原子认领「为该控制意图建 closing Run」的资格。
+
+    多 Worker 并发对账时，两个事务可能同时读到「无在途 Run」并各建一个 closing
+    Run。先把 ``related_run_id`` 写成预分配的 Run id（条件：仍为 accepted/scheduled
+    且未关联 Run），只有命中的 Worker 才继续建 Run；其余 Worker 的 UPDATE 命中 0 行，
+    直接跳过。SQLite 单写者与 Postgres 行锁下该条件更新都能保证互斥。
+    """
+
+    result = db.execute(
+        sa_update(ControlIntentRow)
+        .where(
+            ControlIntentRow.id == control.id,
+            ControlIntentRow.status.in_(
+                [ControlStatus.accepted.value, ControlStatus.scheduled.value]
+            ),
+            ControlIntentRow.related_run_id.is_(None),
+        )
+        .values(related_run_id=run_id, updated_at=now_iso)
+    )
+    return result.rowcount == 1
+
+
 def _create_closing_run(
     db,
     *,
@@ -376,12 +416,19 @@ def _create_closing_run(
     owner_email: str,
     now_iso: str,
     now_epoch: int,
+    run_id: str | None = None,
 ) -> RunRow:
+    """为结束控制意图建唯一 closing Run。
+
+    ``request_id`` 用确定性的 ``control:{control.id}``（不再拼随机后缀）：
+    同一控制意图只应有一个 closing Run，重试/并发都不该产生第二个。
+    """
+
     run = run_repo.create_run(
         db,
         session_id=session.id,
         owner_email=owner_email,
-        request_id=f"control:{control.id}:{new_id()[:8]}",
+        request_id=f"control:{control.id}",
         action=Action.end_audit.value,
         input_hash=input_hash(Action.end_audit.value, f"audit:{audit.id}", {}, audit.product_version),
         base_session_version=session.session_version,
@@ -392,7 +439,7 @@ def _create_closing_run(
         queue_deadline_at=now_epoch + C.QUEUE_WAIT_LIMIT_SECONDS,
         audit_id=audit.id,
         base_audit_version=audit.audit_version,
-        run_id=new_id(),
+        run_id=run_id or new_id(),
     )
     session_repo.touch_session(db, session, now_iso=now_iso, active_run_id=run.id)
     return run
@@ -430,25 +477,32 @@ def reconcile_control_intents(db, *, now_iso: str | None = None, now_epoch: int 
             continue
 
         if control.action == Action.cancel_audit.value:
-            if AuditStatus(audit.status) not in (AuditStatus.cancelled, AuditStatus.completed):
-                try:
-                    audit_repo.update_audit(
-                        db,
-                        audit,
-                        now_iso=now_iso,
-                        status=AuditStatus.cancelled,
-                        end_reason=EndReason.cancelled,
-                    )
-                except AppError:  # pragma: no cover - 已终态
-                    pass
+            current = AuditStatus(audit.status)
+            if current not in (AuditStatus.cancelled, AuditStatus.completed):
+                changed = audit_repo.transition_audit(
+                    db,
+                    audit,
+                    expected=_NON_TERMINAL_AUDIT_STATUSES,
+                    now_iso=now_iso,
+                    status=AuditStatus.cancelled,
+                    end_reason=EndReason.cancelled,
+                )
+                if changed is None:
+                    # 并发终结：closing Run 刚把审计写成 completed。取消不能覆盖
+                    # completed，按实际终态收口（会话阶段保持 completed 对应值）。
+                    refreshed = audit_repo.get_audit(db, audit.id)
+                    if refreshed is not None:
+                        audit = refreshed
+                else:
+                    audit = changed
             audit_repo.update_control(db, control, status=ControlStatus.applied, now_iso=now_iso)
-            session_repo.touch_session(
-                db,
-                session,
-                now_iso=now_iso,
-                phase=SM.phase_after_audit_end(EndReason.cancelled),
-                active_run_id=None,
-            )
+            final_status = AuditStatus(audit.status)
+            touch_kwargs: dict[str, Any] = {"now_iso": now_iso, "active_run_id": None}
+            if final_status is AuditStatus.completed:
+                touch_kwargs["phase"] = SM.phase_after_audit_end(EndReason.completed)
+            elif final_status is AuditStatus.cancelled:
+                touch_kwargs["phase"] = SM.phase_after_audit_end(EndReason.cancelled)
+            session_repo.touch_session(db, session, **touch_kwargs)
             touched.append(control.id)
             continue
 
@@ -519,6 +573,13 @@ def reconcile_control_intents(db, *, now_iso: str | None = None, now_epoch: int 
                 close_requested=1,
                 closing_control_id=control.id,
             )
+        closing_run_id = new_id()
+        if not _claim_control_for_closing(
+            db, control, run_id=closing_run_id, now_iso=now_iso
+        ):
+            # 另一个 Worker 已认领（或控制意图刚被收口）：本轮跳过，避免重复建
+            # closing Run；重复 Run 会各自生成一份报告并互相撞版本。
+            continue
         closing = _create_closing_run(
             db,
             session=session,
@@ -527,6 +588,7 @@ def reconcile_control_intents(db, *, now_iso: str | None = None, now_epoch: int 
             owner_email=control.owner_email,
             now_iso=now_iso,
             now_epoch=now_epoch,
+            run_id=closing_run_id,
         )
         audit_repo.update_control(
             db,

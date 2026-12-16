@@ -38,6 +38,58 @@ export interface SessionHydrationDeps {
   minMessageSeq: (views: readonly MessageView[]) => number | null;
 }
 
+// ---- 消息补齐失败态（P1-3） -------------------------------------------------- //
+//
+// 旧实现 `catch {}` 把首屏消息拉取失败吞掉：弱网时用户看到的是「空会话」，
+// 没有任何提示，也不会重试。会话页通过下面这组模块级订阅读到失败态并渲染错误条。
+// 选择模块级而不是给 SessionState 加字段：sessionModel/sessionStore 不在本轮文件
+// 范围内，且失败态只需会话页这一处消费。
+
+type MessagesErrorListener = () => void;
+
+const messagesErrors = new Map<string, string>();
+const messagesErrorListeners = new Set<MessagesErrorListener>();
+/** 当前 store 实例的「重试」入口（createSessionHydration 时注册）。 */
+let activeRetryHandler: ((sessionId: string) => Promise<boolean>) | null = null;
+
+function emitMessagesError(): void {
+  messagesErrorListeners.forEach((listener) => listener());
+}
+
+function setMessagesError(sessionId: string, message: string): void {
+  if (messagesErrors.get(sessionId) === message) return;
+  messagesErrors.set(sessionId, message);
+  emitMessagesError();
+}
+
+function clearMessagesError(sessionId: string): void {
+  if (!messagesErrors.has(sessionId)) return;
+  messagesErrors.delete(sessionId);
+  emitMessagesError();
+}
+
+/** 某会话首屏消息是否补齐失败；失败时返回给用户看的文案。 */
+export function getMessagesError(sessionId: string | null | undefined): string | null {
+  if (!sessionId) return null;
+  return messagesErrors.get(sessionId) ?? null;
+}
+
+export function subscribeMessagesError(listener: MessagesErrorListener): () => void {
+  messagesErrorListeners.add(listener);
+  return () => {
+    messagesErrorListeners.delete(listener);
+  };
+}
+
+/**
+ * 重新拉取当前会话最新一页消息（首屏失败后的「重试」按钮）。
+ * 返回是否成功；失败文案会重新写入 getMessagesError。
+ */
+export async function retryHydrateMessages(sessionId: string): Promise<boolean> {
+  if (!activeRetryHandler) return false;
+  return activeRetryHandler(sessionId);
+}
+
 export function createSessionHydration(deps: SessionHydrationDeps) {
   const {
     set,
@@ -51,6 +103,12 @@ export function createSessionHydration(deps: SessionHydrationDeps) {
   } = deps;
   void capture;
 
+  // ---- 画布请求序号（P1-8） ---------------------------------------------- //
+  // 版本单调只处理「响应比当前画布旧」；两个同版本请求乱序返回时，先到的旧响应
+  // 仍可能把 canvasLoading 提前置 false / 覆盖投影。这里给每次 refreshCanvas 编号，
+  // 只有最新一次请求有权写回画布与加载态。
+  let latestCanvasRequestId = 0;
+
   // ---- 产品状态 / 画布 ---------------------------------------------------- //
 
   async function refreshCanvas(productVersion?: number): Promise<boolean> {
@@ -58,6 +116,8 @@ export function createSessionHydration(deps: SessionHydrationDeps) {
     const sessionId = state.currentSessionId;
     if (!sessionId) return false;
     const captured: SessionGuard = { sessionId, generation: state.generation };
+    const requestId = ++latestCanvasRequestId;
+    const isLatestRequest = () => requestId === latestCanvasRequestId;
     // 版本 0 不是合法产品版本（服务端从 1 起），当成「未知」处理：否则会拼出
     // product_version=0 触发后端 400，画布重试永久失败（QA 第 5 轮 P1）。
     const pickVersion = (...candidates: Array<number | null | undefined>): number | undefined => {
@@ -87,9 +147,10 @@ export function createSessionHydration(deps: SessionHydrationDeps) {
 
     try {
       const projection = await getCanvas(sessionId, version);
+      if (!isLatestRequest()) return false;
       if (!assertCurrent(captured)) {
         // 过期请求：同会话（generation 变化）时复位加载态；跨会话交给新会话自己的加载流程
-        if (get().currentSessionId === captured.sessionId) {
+        if (get().currentSessionId === captured.sessionId && isLatestRequest()) {
           set({ canvasLoading: false, isGeneratingCanvas: false });
         }
         return false;
@@ -131,9 +192,10 @@ export function createSessionHydration(deps: SessionHydrationDeps) {
       );
       return true;
     } catch (error) {
+      if (!isLatestRequest()) return false;
       if (!assertCurrent(captured)) {
         // 过期请求：同会话时复位加载态，避免 loading 卡死
-        if (get().currentSessionId === captured.sessionId) {
+        if (get().currentSessionId === captured.sessionId && isLatestRequest()) {
           set({ canvasLoading: false, isGeneratingCanvas: false });
         }
         return false;
@@ -244,8 +306,13 @@ export function createSessionHydration(deps: SessionHydrationDeps) {
           },
         };
       });
-    } catch {
-      // 消息补齐失败不阻塞会话加载（首屏仍可交互）
+      clearMessagesError(sessionId);
+    } catch (error) {
+      // 首屏消息拉取失败不再是静默空会话：记录可重试的失败态（P1-3），
+      // 由会话页渲染错误条 + 「重试」，成功路径完全不变。
+      if (get().currentSessionId === sessionId) {
+        setMessagesError(sessionId, errorMessage(error) || "消息加载失败，请重试");
+      }
     }
   }
 
@@ -317,6 +384,13 @@ export function createSessionHydration(deps: SessionHydrationDeps) {
     }
   }
 
+  // 把本实例的「重试首屏消息」入口注册给会话页使用（模块级，避免改 store 类型）。
+  registerMessagesRetryHandler(async (sessionId: string) => {
+    if (!sessionId || get().currentSessionId !== sessionId) return false;
+    await hydrateMessages(sessionId, capture());
+    return getMessagesError(sessionId) === null;
+  });
+
   return {
     refreshCanvas,
     hydrateProductAndCanvas,
@@ -326,4 +400,11 @@ export function createSessionHydration(deps: SessionHydrationDeps) {
     fetchLoop,
     refreshMessage,
   };
+}
+
+/** 注册当前 store 实例的「重试首屏消息」入口（createSessionHydration 内自动调用一次）。 */
+export function registerMessagesRetryHandler(
+  handler: ((sessionId: string) => Promise<boolean>) | null
+): void {
+  activeRetryHandler = handler;
 }

@@ -168,6 +168,9 @@ class ProductState(StrictModel):
     experiments: list[ExperimentItem] = Field(default_factory=list)
     unresolved_issues: list[UnresolvedIssue] = Field(default_factory=list)
     source_run_id: str | None = None
+    #: 本轮脑暴未产出内容的专家角色（如 ["cto", "designer"]）；空表示八席齐全。
+    #: 供审计/报告如实标注「本版产物是在部分专家缺席下合并的」。
+    absent_roles: list[str] = Field(default_factory=list, max_length=8)
     created_at: str = Field(default_factory=utc_now_iso)
 
     @field_validator("session_id")
@@ -472,6 +475,24 @@ class AuditQuestion(StrictModel):
     evidence_refs: list[str] = Field(default_factory=list, max_length=MAX_REFS_PER_ITEM)
 
 
+class ReportMeta(StrictModel):
+    """报告生成元数据：让「这份报告当时是怎么来的」可追溯、可复现。
+
+    落库时随报告 JSON 一起保存；读取时若参考文本（消息 + 证据）未变化则原样返回，
+    变化后才重算未验证数字，并把 ``annotation_source`` 标为 ``recomputed``。
+    """
+
+    model: str | None = None
+    prompt_version: str | None = None
+    temperature: float | None = None
+    #: 生成时参考文本（消息 + 证据）的 sha256 摘要，用于判断读取时是否需要重算。
+    input_digest: str = ""
+    generated_at: str = ""
+    annotation_source: Literal["generation", "recomputed"] = "generation"
+    #: 读取时按最新来源重算所用的摘要（未重算为空串），用来区分「落库标注」与「实时重算」。
+    recomputed_against_digest: str = ""
+
+
 class AuditReport(StrictModel):
     audit_id: str
     product_version: int
@@ -492,6 +513,8 @@ class AuditReport(StrictModel):
     verification_suggestion: str | None = Field(default=None, max_length=600)
     human_revised: bool = False
     generated_by: Literal["model", "fallback"] = "model"
+    #: 生成元数据（模型 / 提示词版本 / 输入摘要 / 标注来源）；旧报告为空。
+    report_meta: ReportMeta | None = None
 
 
 class AuditSnapshot(StrictModel):

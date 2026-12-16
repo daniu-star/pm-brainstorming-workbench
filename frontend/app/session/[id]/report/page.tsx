@@ -18,6 +18,12 @@ function formatDate(value: string | null | undefined): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
+/** 链接到期日：后端给 epoch 秒，展示到日即可。 */
+function formatEpochDay(value: number | null | undefined): string {
+  if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) return "—";
+  return formatDate(new Date(value * 1000).toISOString());
+}
+
 export default function ReportPage() {
   const params = useParams();
   const sessionIdParam = params?.id as string | undefined;
@@ -46,16 +52,25 @@ export default function ReportPage() {
   const [publicUrl, setPublicUrl] = useState<string | null>(null);
   const [linkError, setLinkError] = useState<string | null>(null);
   const [linkRevoked, setLinkRevoked] = useState(false);
+  // 后端 report-link 响应带 expires_at（epoch 秒）：把到期日显示出来，
+  // 否则用户不知道分享出去的链接哪天会失效（07-growth P2）。
+  const [linkExpiresAt, setLinkExpiresAt] = useState<number | null>(null);
 
   const createPublicLink = useCallback(async () => {
     if (!sessionIdParam) return;
     setLinkBusy(true);
     setLinkError(null);
     try {
-      const res = await api<{ path: string }>(`/api/v2/sessions/${sessionIdParam}/report-link`, {
-        method: "POST",
-      });
+      const res = await api<{ path: string; expires_at?: number }>(
+        `/api/v2/sessions/${sessionIdParam}/report-link`,
+        { method: "POST" },
+      );
       setPublicUrl(`${window.location.origin}${res.path}`);
+      setLinkExpiresAt(
+        typeof res.expires_at === "number" && Number.isFinite(res.expires_at)
+          ? res.expires_at
+          : null,
+      );
       setLinkRevoked(false);
       trackReportShare("report", sessionIdParam);
     } catch (err) {
@@ -74,6 +89,7 @@ export default function ReportPage() {
         method: "DELETE",
       });
       setPublicUrl(null);
+      setLinkExpiresAt(null);
       setLinkRevoked(true);
     } catch (err) {
       setLinkError(errorMessage(err));
@@ -306,6 +322,11 @@ export default function ReportPage() {
                           撤销公开链接
                         </button>
                       </div>
+                      {linkExpiresAt ? (
+                        <p className="mt-2 text-[13px] leading-[1.7] text-[var(--v-t4)]" role="status">
+                          {`链接有效期至 ${formatEpochDay(linkExpiresAt)}，到期后需要重新生成。`}
+                        </p>
+                      ) : null}
                     </div>
                   ) : null}
                 </div>
@@ -313,6 +334,12 @@ export default function ReportPage() {
                 {sessionIdParam ? (
                   <div className="mt-7 border-t border-[rgba(255,255,255,0.12)] pt-5">
                     <p className="mono text-[13px] tracking-[0.14em] text-[var(--v-amber)]">继续</p>
+                    <Link
+                      href="/?from=report"
+                      className="v-btn v-btn-solid mt-3 w-full justify-center"
+                    >
+                      审一个新议题
+                    </Link>
                     <div className="mt-3 flex flex-col items-start gap-1 text-[13px]">
                       <Link
                         href={`/session/${sessionIdParam}/audit`}
