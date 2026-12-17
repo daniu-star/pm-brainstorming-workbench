@@ -59,6 +59,11 @@ export function LeadBar({
   const next = lead.next;
   const showNext = Boolean(next) && !quiet;
   const hasRight = Boolean(extra) || Boolean(secondary) || showNext;
+  // 跨页推进（审计 / 闭环 / 交付）渲染成真实链接：可中键新开、可键盘、可被读屏当导航；
+  // 页内动作（完成澄清 / 继续讨论 / 查看画布）才走 onNext 按钮。
+  const nextIsLink =
+    Boolean(next?.href) &&
+    (next?.intent === "audit" || next?.intent === "loop" || next?.intent === "deliver");
 
   return (
     <nav
@@ -133,26 +138,33 @@ export function LeadBar({
                   )
               : null}
             {showNext && next
-              ? onNext
+              ? nextIsLink
                 ? (
-                    <button type="button" onClick={onNext} className={NEXT_CLASS}>
+                    <Link href={next.href as string} className={NEXT_CLASS}>
                       {`下一步：${next.label}`}
                       <span aria-hidden="true">→</span>
-                    </button>
+                    </Link>
                   )
-                : next.href
+                : onNext
                   ? (
-                      <Link href={next.href} className={NEXT_CLASS}>
-                        {`下一步：${next.label}`}
-                        <span aria-hidden="true">→</span>
-                      </Link>
-                    )
-                  : (
-                      <button type="button" className={`${NEXT_CLASS} opacity-60`} disabled>
+                      <button type="button" onClick={onNext} className={NEXT_CLASS}>
                         {`下一步：${next.label}`}
                         <span aria-hidden="true">→</span>
                       </button>
                     )
+                  : next.href
+                    ? (
+                        <Link href={next.href} className={NEXT_CLASS}>
+                          {`下一步：${next.label}`}
+                          <span aria-hidden="true">→</span>
+                        </Link>
+                      )
+                    : (
+                        <button type="button" className={`${NEXT_CLASS} opacity-60`} disabled>
+                          {`下一步：${next.label}`}
+                          <span aria-hidden="true">→</span>
+                        </button>
+                      )
               : null}
           </div>
         ) : null}

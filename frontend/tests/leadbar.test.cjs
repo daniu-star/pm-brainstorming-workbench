@@ -65,6 +65,19 @@ test("有 href 的下一步渲染成链接：第 4/7 步、画布步、指向审
   assert.ok(!html.includes("disabled"), "有 href 时不应禁用");
 });
 
+test("跨页意图（闭环）即使传了 onNext 也渲染成链接：可新开、可键盘", () => {
+  const loopLead = makeLead({
+    v2Phase: "audit_completed",
+    hasProduct: true,
+    pathname: "/session/s1",
+  });
+  const html = renderToStaticMarkup(
+    React.createElement(LeadBar, { lead: loopLead, onNext: () => {} })
+  );
+  assert.match(html, /<a href="\/session\/s1\/loop"[^>]*>下一步：进入闭环工作台/);
+  assert.ok(!html.includes("<button type=\"button\""));
+});
+
 test("传 onNext 时下一步是按钮（工作台内动作，不跳页）", () => {
   const clarify = makeLead({ v2Phase: "clarifying", hasProduct: false });
   const html = renderToStaticMarkup(
