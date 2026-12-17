@@ -459,7 +459,7 @@ function CanvasLegacy({ onCollapse }: { onCollapse?: () => void }) {
                       生成中...
                     </>
                   ) : (
-                    "生成画布"
+                    "刷新画布"
                   )}
                 </button>
               </div>

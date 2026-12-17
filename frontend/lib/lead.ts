@@ -54,8 +54,9 @@ export interface LeadStep {
  * - audit  去六维审计页
  * - loop   去闭环工作台
  * - deliver 去闭环工作台看交付物
+ * - loop-start 停在闭环启动页时，把「下一步」落在启动面板上（工作台内滚动）
  */
-export type LeadIntent = "brief" | "input" | "canvas" | "audit" | "loop" | "deliver";
+export type LeadIntent = "brief" | "input" | "canvas" | "audit" | "loop" | "deliver" | "loop-start";
 
 export interface LeadNext {
   label: string;
@@ -88,6 +89,8 @@ export interface LeadInput {
   pathname: string;
   /** legacy 会话（旧四阶段）不趟这条线 */
   legacy: boolean;
+  /** 当前在闭环启动页（尚未启动闭环）：下一步改为滚动到启动面板 */
+  atLoopStart?: boolean;
 }
 
 function buildSteps(stage: LeadStage): LeadStep[] {
@@ -117,7 +120,13 @@ export function leadForLanding(): Lead {
   };
 }
 
-function nextFor(stage: LeadStage, base: string, hasLoop: boolean): LeadNext | null {
+function nextFor(
+  stage: LeadStage,
+  base: string,
+  hasLoop: boolean,
+  loopStatus: LoopStatus | null,
+  atLoopStart: boolean
+): LeadNext | null {
   switch (stage) {
     case "input":
       return null;
@@ -129,10 +138,18 @@ function nextFor(stage: LeadStage, base: string, hasLoop: boolean): LeadNext | n
       return { label: "进入六维审计", href: `${base}/audit`, intent: "audit" };
     case "audit":
       return { label: "继续答题", href: `${base}/audit`, intent: "audit" };
-    case "loop":
+    case "loop": {
+      // 终态闭环不再劝「继续迭代」，改为回看记录。
+      if (loopStatus === "failed" || loopStatus === "stopped") {
+        return { label: "查看闭环记录", href: `${base}/loop`, intent: "deliver" };
+      }
+      if (!hasLoop && atLoopStart) {
+        return { label: "启动闭环", intent: "loop-start" };
+      }
       return hasLoop
         ? { label: "继续闭环迭代", href: `${base}/loop`, intent: "loop" }
         : { label: "进入闭环工作台", href: `${base}/loop`, intent: "loop" };
+    }
     case "ship":
       return { label: "查看交付物", href: `${base}/loop`, intent: "deliver" };
     default:
@@ -156,7 +173,10 @@ export function leadFromSession(input: LeadInput): Lead | null {
       stage = "clarify";
       break;
     case "brainstorming":
-      stage = input.hasProduct ? "canvas" : "brainstorm";
+      // 闭环可以在讨论过程中启动；一旦有闭环，就停在闭环步，不再假装还在讨论/画布。
+      if (shipped) stage = "ship";
+      else if (hasLoop) stage = "loop";
+      else stage = input.hasProduct ? "canvas" : "brainstorm";
       break;
     case "auditing":
       stage = "audit";
@@ -181,7 +201,7 @@ export function leadFromSession(input: LeadInput): Lead | null {
     stage,
     steps: buildSteps(stage),
     live,
-    next: nextFor(stage, base, hasLoop),
+    next: nextFor(stage, base, hasLoop, input.loopStatus, Boolean(input.atLoopStart)),
     shipped,
     hasLoop,
   };

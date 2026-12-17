@@ -151,6 +151,8 @@ function LoopPageContent() {
     hasProduct: true,
     pathname: `/session/${sessionId ?? ""}/loop`,
     legacy: legacyMode,
+    // 还没有闭环时，顶部「下一步」落在启动面板上（而不是空喊一句「进入闭环工作台」）。
+    atLoopStart: !currentLoopId,
   });
   const shipped = currentLoop?.status === "shipped";
   // ---- 历史轮次回看 / 多轮对比 / 历史闭环切换（R4 ③） ----

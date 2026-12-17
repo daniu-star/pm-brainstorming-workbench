@@ -142,6 +142,36 @@ test("shipped → 产品落地（最后一步）；下一步查看交付物", ()
   assert.equal(result.next.href, "/session/s1/loop");
 });
 
+test("闭环启动页（无闭环）→ 下一步启动闭环：页内滚动，不给空跳转", () => {
+  const result = lead.leadFromSession(
+    input({
+      v2Phase: "audit_completed",
+      pathname: "/session/s1/loop",
+      hasProduct: true,
+      atLoopStart: true,
+    })
+  );
+  assert.equal(result.stage, "loop");
+  assert.equal(result.next.label, "启动闭环");
+  assert.equal(result.next.intent, "loop-start");
+  assert.equal(result.next.href, undefined);
+});
+
+test("闭环终态（failed/stopped）→ 回看记录，不再劝继续迭代", () => {
+  const stopped = lead.leadFromSession(
+    input({
+      v2Phase: "audit_completed",
+      currentLoopId: "loop_1",
+      loopStatus: "stopped",
+      pathname: "/session/s1",
+      hasProduct: true,
+    })
+  );
+  assert.equal(stopped.next.label, "查看闭环记录");
+  assert.equal(stopped.next.intent, "deliver");
+  assert.equal(stopped.next.href, "/session/s1/loop");
+});
+
 test("legacy 会话 / 缺 phase / 缺 sessionId → 不渲染进度条（null），不给假导航", () => {
   assert.equal(lead.leadFromSession(input({ legacy: true })), null);
   assert.equal(lead.leadFromSession(input({ v2Phase: null })), null);
@@ -198,4 +228,31 @@ test("LEAD_LABELS 与 LEAD_STAGES 一一对应，七个阶段名固定", () => {
     "闭环迭代",
     "产品落地",
   ]);
+});
+
+test("存在闭环但仍是 brainstorming：停在闭环步，不假装在讨论", () => {
+  const running = lead.leadFromSession(
+    input({
+      v2Phase: "brainstorming",
+      currentLoopId: "loop_1",
+      loopStatus: "awaiting_decision",
+      pathname: "/session/s1",
+      hasProduct: true,
+    })
+  );
+  assert.equal(running.stage, "loop");
+  assert.equal(running.next.label, "继续闭环迭代");
+  assert.equal(running.next.href, "/session/s1/loop");
+
+  const shipped = lead.leadFromSession(
+    input({
+      v2Phase: "brainstorming",
+      currentLoopId: "loop_1",
+      loopStatus: "shipped",
+      pathname: "/session/s1/loop",
+      hasProduct: true,
+    })
+  );
+  assert.equal(shipped.stage, "ship");
+  assert.equal(shipped.next.label, "查看交付物");
 });

@@ -385,7 +385,7 @@ export const useSessionStore = create<SessionState>((set, get) => {
           set({ canvasTree: tree });
           toast.success("画布已更新");
         } catch (error) {
-          toast.error(errorMessage(error) || "生成画布失败，请稍后重试");
+          toast.error(errorMessage(error) || "刷新画布失败，请稍后重试");
         } finally {
           set({ isGeneratingCanvas: false });
         }

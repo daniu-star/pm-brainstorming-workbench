@@ -68,6 +68,14 @@ test("session 工作台：挂 LeadBar；<xl 也有简报/画布 tab；监听 pm:
   assert.ok(src.includes("查看画布") || src.includes("leadSecondary"), "画布步有次要入口");
 });
 
+test("画布空态按钮是「刷新画布」：画布是确定性投影，语义不再叫「生成」", () => {
+  const src = readSource("components", "canvas", "CanvasPanel.tsx");
+  assert.ok(src.includes("刷新画布"), "空态按钮叫刷新");
+  assert.ok(!src.includes('"生成画布"'), "不再出现生成话术");
+  const store = readSource("store", "sessionStore.ts");
+  assert.ok(store.includes("刷新画布失败"), "失败提示同名");
+});
+
 test("InputBox：按钮改「查看画布」；audit_completed 引导进入闭环（不再同时出现审计入口）", () => {
   const src = readSource("components", "chat", "InputBox.tsx");
   assert.ok(src.includes("查看画布"));
@@ -106,7 +114,8 @@ test("loop 页：挂 LeadBar；决策区/启动区有锚点；shipped 显示产�
   const src = readSource("app", "session", "[id]", "loop", "page.tsx");
   assert.ok(src.includes("LeadBar"));
   assert.ok(src.includes('id="loop-start"'));
-  assert.ok(src.includes('id="loop-decision"'));
+  assert.ok(src.includes('id="loop-decision"'))
+  assert.ok(src.includes("atLoopStart: !currentLoopId"), "闭环启动页的下一步落在启动面板");
   assert.ok(src.includes("产品已落地"));
   assert.ok(src.includes("交付完成"));
   assert.ok(src.includes("/session/${sessionId}/report"));
