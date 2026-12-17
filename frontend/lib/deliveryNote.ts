@@ -3,6 +3,10 @@
  *
  * 只读取闭环快照里已经存在的数据（mvp_spec / validation / prototype / test_report / scorecard），
  * 不调用后端、不臆造内容；缺失的产物会在交付单里标「未生成」，而不是用模板话术补齐。
+ *
+ * Round160：交付单从「只能下载的文件」变成「可预览、可复制、可打印」的交付物——
+ * 同一份 Markdown 既能被剪贴板带走，也能被浏览器打印成 PDF；来源链接补上站点域名，
+ * 导出后在飞书/Notion/邮件里仍然可点。
  */
 
 import type { LoopSnapshot } from "@/lib/contracts.loop.generated";
@@ -11,6 +15,45 @@ export interface DeliveryNoteInput {
   sessionId: string;
   problemStatement: string;
   loop: LoopSnapshot;
+  /** 站点根地址（如 https://www.brainstorming.top）；缺省时来源链接保持相对路径 */
+  origin?: string;
+}
+
+/** 交付单的五个验收项：和闭环五类产物一一对应，只按快照里是否真的存在判定。 */
+export type DeliveryChecklistId = "mvp" | "validation" | "prototype" | "test" | "scorecard";
+
+export interface DeliveryChecklistItem {
+  id: DeliveryChecklistId;
+  label: string;
+  ready: boolean;
+}
+
+const CHECKLIST_LABELS: Record<DeliveryChecklistId, string> = {
+  mvp: "MVP 方案",
+  validation: "验证结论",
+  prototype: "原型",
+  test: "测试报告",
+  scorecard: "评分卡",
+};
+
+/** 交付验收清单：`ready=false` 表示该产物本轮没有产出，交付单里会写「未生成」。 */
+export function deliveryChecklist(loop: LoopSnapshot): DeliveryChecklistItem[] {
+  return [
+    { id: "mvp", label: CHECKLIST_LABELS.mvp, ready: Boolean(loop.mvp_spec) },
+    { id: "validation", label: CHECKLIST_LABELS.validation, ready: Boolean(loop.validation) },
+    { id: "prototype", label: CHECKLIST_LABELS.prototype, ready: Boolean(loop.prototype) },
+    { id: "test", label: CHECKLIST_LABELS.test, ready: Boolean(loop.test_report) },
+    { id: "scorecard", label: CHECKLIST_LABELS.scorecard, ready: Boolean(loop.scorecard) },
+  ];
+}
+
+export function deliveryReadiness(loop: LoopSnapshot): string {
+  const items = deliveryChecklist(loop);
+  const ready = items.filter((item) => item.ready).length;
+  const missing = items.filter((item) => !item.ready).map((item) => item.label);
+  return missing.length
+    ? `${ready}/${items.length} 已生成（缺失：${missing.join("、")}）`
+    : `${ready}/${items.length} 已生成`;
 }
 
 /** 文件名里不能出现路径分隔符、控制字符与 Windows 保留字符。 */
@@ -151,9 +194,20 @@ function sectionScorecard(loop: LoopSnapshot): string {
   ].join("\n");
 }
 
+/** 来源链接：带上站点域名后，导出的文件在别处打开仍然可点。 */
+function sourceLinks(input: DeliveryNoteInput): string[] {
+  const base = input.sessionId ? `/session/${input.sessionId}` : "";
+  const origin = (input.origin ?? "").replace(/\/+$/, "");
+  const prefix = origin && base ? `${origin}${base}` : base;
+  return [
+    prefix ? `- 六维审计报告：${prefix}/report` : "",
+    prefix ? `- 审计现场：${prefix}/audit` : "",
+    prefix ? `- 闭环产物：${prefix}/loop` : "",
+  ].filter((line) => line !== "");
+}
+
 export function buildDeliveryNoteMarkdown(input: DeliveryNoteInput): string {
   const { loop } = input;
-  const base = input.sessionId ? `/session/${input.sessionId}` : "";
   const topic = input.problemStatement.trim() || "未命名议题";
   const digest = deliveryDigest(loop);
   const verdict = loop.scorecard?.total != null ? `${loop.scorecard.total}/100` : "未评分";
@@ -164,15 +218,12 @@ export function buildDeliveryNoteMarkdown(input: DeliveryNoteInput): string {
     `- 会话：${input.sessionId || "—"}`,
     `- 闭环：${loop.loop_id.slice(0, 8)}（第 ${loop.current_round}/${loop.max_rounds} 轮，状态：${loop.status}）`,
     `- 评分：${verdict}`,
+    `- 交付就绪：${deliveryReadiness(loop)}`,
     `- 交付时间：${loop.updated_at || "—"}`,
     ...(digest.length ? [`- 摘要：${digest.join(" · ")}`] : []),
   ];
 
-  const sources = [
-    base ? `- 六维审计报告：${base}/report` : "",
-    base ? `- 审计现场：${base}/audit` : "",
-    base ? `- 闭环产物：${base}/loop` : "",
-  ].filter((line) => line !== "");
+  const sources = sourceLinks(input);
 
   const parts: string[] = [
     header.join("\n"),
@@ -188,4 +239,44 @@ export function buildDeliveryNoteMarkdown(input: DeliveryNoteInput): string {
   ];
 
   return `${parts.join("\n\n")}\n`;
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+/**
+ * 打印版交付单：一个独立的 HTML 文档（在新窗口打开后直接打印/另存为 PDF）。
+ * 只做排版，不改内容；Markdown 原文整体放进 `<pre>`，中文换行与缩进都保留。
+ */
+export function buildDeliveryNotePrintHtml(title: string, markdown: string): string {
+  const safeTitle = escapeHtml(title || "交付单");
+  const safeBody = escapeHtml(markdown);
+  return [
+    "<!doctype html>",
+    '<html lang="zh-CN">',
+    "<head>",
+    '<meta charset="utf-8">',
+    "<title>" + safeTitle + "</title>",
+    "<style>",
+    ":root { color-scheme: light; }",
+    "@page { margin: 18mm 16mm; }",
+    "body { margin: 0; padding: 0; color: #1d1a16; background: #fff; font-family: 'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif SC', serif; }",
+    "h1 { margin: 0 0 14px; font-size: 20px; font-weight: 600; letter-spacing: .02em; }",
+    "pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; font-family: 'SF Mono', 'Cascadia Mono', 'Consolas', monospace; font-size: 11.5px; line-height: 1.7; }",
+    "footer { margin-top: 18px; padding-top: 8px; border-top: 1px solid #d8d2c8; color: #6b6459; font-size: 10.5px; }",
+    "</style>",
+    "</head>",
+    "<body>",
+    "<h1>" + safeTitle + "</h1>",
+    "<pre>" + safeBody + "</pre>",
+    "<footer>生成自产品共创工作台 · 交付单内容以闭环快照为准</footer>",
+    "</body>",
+    "</html>",
+  ].join("\n");
 }

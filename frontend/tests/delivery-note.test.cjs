@@ -160,3 +160,51 @@ test("版式：标题/小节之间有空行，原型标题与正文不粘连", (
   assert.ok(md.includes("## 交付内容\n\n### 1."), md);
   assert.ok(!/\n{3,}/.test(md.replace(/\n$/, "")), "不出现连续空行，也不丢失空行");
 });
+
+/* ---------- Round160：交付单 2.0（验收清单 / 就绪度 / 绝对来源 / 打印版） ---------- */
+
+test("交付验收清单按快照判定，缺哪项就标未生成", () => {
+  assert.deepEqual(note.deliveryChecklist(loop()), [
+    { id: "mvp", label: "MVP 方案", ready: true },
+    { id: "validation", label: "验证结论", ready: true },
+    { id: "prototype", label: "原型", ready: true },
+    { id: "test", label: "测试报告", ready: true },
+    { id: "scorecard", label: "评分卡", ready: true },
+  ]);
+  const partial = note.deliveryChecklist(loop({ prototype: null, scorecard: null }));
+  assert.equal(partial.filter((item) => item.ready).length, 3);
+  assert.deepEqual(partial.filter((item) => !item.ready).map((item) => item.label), ["原型", "评分卡"]);
+  assert.equal(note.deliveryReadiness(loop()), "5/5 已生成");
+  assert.equal(note.deliveryReadiness(loop({ prototype: null, scorecard: null })), "3/5 已生成（缺失：原型、评分卡）");
+});
+
+test("交付单头部写交付就绪度：缺项一眼可见", () => {
+  const md = note.buildDeliveryNoteMarkdown({ sessionId: "s1", problemStatement: "就绪", loop: loop({ prototype: null }) });
+  assert.ok(md.includes("- 交付就绪：4/5 已生成（缺失：原型）"), md);
+  assert.ok(md.includes("- 结果：通过 5 / 失败 1 / 跳过 0 / 共 6"), "就绪度行不挤掉原有元信息");
+});
+
+test("带 origin 时来源链接是绝对地址，不带时保持相对路径", () => {
+  const input = { sessionId: "s1", problemStatement: "链接", loop: loop() };
+  const abs = note.buildDeliveryNoteMarkdown({ ...input, origin: "https://www.brainstorming.top/" });
+  assert.ok(abs.includes("https://www.brainstorming.top/session/s1/report"), abs);
+  assert.ok(abs.includes("https://www.brainstorming.top/session/s1/audit"));
+  assert.ok(abs.includes("https://www.brainstorming.top/session/s1/loop"));
+  assert.ok(!abs.includes("https://www.brainstorming.top//session"), "多余斜杠要去掉");
+
+  const rel = note.buildDeliveryNoteMarkdown(input);
+  assert.ok(rel.includes("/session/s1/report"));
+  assert.ok(!rel.includes("http"), "没有 origin 时不编造域名");
+});
+
+test("打印版 HTML 转义标题与正文，并带打印样式", () => {
+  const html = note.buildDeliveryNotePrintHtml("交付单 <x> & 'y'", "# 标题\n<script>alert(1)</script>");
+  assert.ok(html.startsWith("<!doctype html>"), html.slice(0, 30));
+  assert.ok(html.includes('lang="zh-CN"'));
+  assert.ok(html.includes("@page"), "打印版要有页边距设置");
+  assert.ok(html.includes("pre-wrap"), "正文保留换行，打印时不丢版式");
+  assert.ok(html.includes("交付单 &lt;x&gt; &amp; &#39;y&#39;"), "标题 HTML 转义");
+  assert.ok(html.includes("&lt;script&gt;alert(1)&lt;/script&gt;"), "正文 HTML 转义");
+  assert.ok(!html.includes("<script>"), "正文不能注入标签");
+  assert.ok(html.includes("交付单内容以闭环快照为准"));
+});

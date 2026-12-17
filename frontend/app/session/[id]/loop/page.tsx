@@ -70,7 +70,13 @@ import {
   StageTimeline,
 } from "@/components/loop/LoopViews";
 import { LeadBar } from "@/components/nav/LeadBar";
-import { buildDeliveryNoteMarkdown, deliveryDigest, deliveryNoteFileName } from "@/lib/deliveryNote";
+import { DeliveryNotePreview } from "@/components/loop/DeliveryNotePreview";
+import {
+  buildDeliveryNoteMarkdown,
+  deliveryChecklist,
+  deliveryDigest,
+  deliveryNoteFileName,
+} from "@/lib/deliveryNote";
 import { leadFromSession } from "@/lib/lead";
 
 // --------------------------------------------------------------------------- //
@@ -157,19 +163,35 @@ function LoopPageContent() {
   });
   const shipped = currentLoop?.status === "shipped";
   const deliverySummary = currentLoop ? deliveryDigest(currentLoop) : [];
+  const deliveryChecklistItems = currentLoop ? deliveryChecklist(currentLoop) : [];
+  // Round160：交付单从「只能下载的文件」升级为可预览 / 可复制 / 可打印——
+  // 同一份 Markdown 既用于导出，也用于预览浮层与打印版；来源链接带上站点域名，
+  // 导出后在飞书/Notion/邮件里仍然可点。
+  const deliveryMarkdown = useMemo(
+    () =>
+      currentLoop && shipped
+        ? buildDeliveryNoteMarkdown({
+            sessionId: sessionId ?? "",
+            problemStatement: sessionView?.problem_statement ?? "",
+            loop: currentLoop,
+            origin: typeof window !== "undefined" ? window.location.origin : "",
+          })
+        : "",
+    [currentLoop, shipped, sessionId, sessionView?.problem_statement],
+  );
+  const deliveryFileName = useMemo(
+    () => deliveryNoteFileName(sessionView?.problem_statement ?? "", new Date()),
+    [sessionView?.problem_statement],
+  );
+  const [deliveryPreviewOpen, setDeliveryPreviewOpen] = useState(false);
   // Round159：交付单导出完全在前端拼装（数据都来自已加载的闭环快照），不新增后端接口。
   const handleExportDelivery = () => {
-    if (!currentLoop || !shipped) return;
-    const markdown = buildDeliveryNoteMarkdown({
-      sessionId: sessionId ?? "",
-      problemStatement: sessionView?.problem_statement ?? "",
-      loop: currentLoop,
-    });
-    const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8" });
+    if (!deliveryMarkdown) return;
+    const blob = new Blob([deliveryMarkdown], { type: "text/markdown;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = deliveryNoteFileName(sessionView?.problem_statement ?? "", new Date());
+    anchor.download = deliveryFileName;
     document.body.appendChild(anchor);
     anchor.click();
     anchor.remove();
@@ -650,8 +672,24 @@ function LoopPageContent() {
                     {deliverySummary.join(" · ")}
                   </p>
                 ) : null}
+                {deliveryChecklistItems.length ? (
+                  <ul className="mt-4 grid gap-1.5 sm:grid-cols-2" aria-label="交付验收清单">
+                    {deliveryChecklistItems.map((item) => (
+                      <li key={item.id} className="flex items-center gap-2 text-[15px] text-[color:var(--v-t2)]">
+                        <span aria-hidden="true" className={item.ready ? "text-[color:var(--v-sage)]" : "text-[color:var(--v-t4)]"}>
+                          {item.ready ? "●" : "○"}
+                        </span>
+                        <span>{item.label}</span>
+                        <span className="text-[13px] text-[color:var(--v-t4)]">{item.ready ? "已生成" : "未生成"}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
                 <div className="mt-4 flex flex-wrap gap-2">
-                  <button type="button" className={BTN_PRIMARY} onClick={handleExportDelivery}>
+                  <button type="button" className={BTN_PRIMARY} onClick={() => setDeliveryPreviewOpen(true)}>
+                    预览交付单
+                  </button>
+                  <button type="button" className={BTN_SECONDARY} onClick={handleExportDelivery}>
                     导出交付单（Markdown）
                   </button>
                   <Link href={sessionId ? `/session/${sessionId}/report` : "/"} className={BTN_SECONDARY}>
@@ -709,6 +747,13 @@ function LoopPageContent() {
           闭环工作台 · 五阶段推进 · 每轮产物均标注是否需人工落地
         </p>
       </main>
+      <DeliveryNotePreview
+        open={deliveryPreviewOpen && deliveryMarkdown !== ""}
+        title={sessionView?.problem_statement ?? "交付单"}
+        markdown={deliveryMarkdown}
+        fileName={deliveryFileName}
+        onClose={() => setDeliveryPreviewOpen(false)}
+      />
     </div>
   );
 }

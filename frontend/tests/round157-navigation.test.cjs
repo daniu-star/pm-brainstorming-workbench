@@ -150,11 +150,38 @@ test("Round159 交付单：shipped 终局区提供导出按钮，数据由闭环
   assert.ok(src.includes("handleExportDelivery"));
   assert.ok(src.includes("deliverySummary.join"));
   // 只在 shipped 状态允许导出：非交付态没有这份产物
-  assert.ok(src.includes("if (!currentLoop || !shipped) return;"));
+  assert.ok(src.includes("currentLoop && shipped"), "只有 shipped 才拼交付单");
+  assert.ok(src.includes("if (!deliveryMarkdown) return;"), "没有交付单就不下载");
   assert.ok(!src.includes("fetch("), "交付单导出不依赖新接口");
   // 交付终局卡有锚点，顶部「下一步：查看交付物」在闭环页滚到这里
   assert.ok(src.includes('id="delivery-note"'));
   assert.ok(src.includes('shippedNow'));
   const bar = readSource("components", "nav", "LeadBar.tsx");
   assert.ok(bar.includes("!lead.live &&"), "当前页即目标页时不再渲染 self-link");
+});
+
+test("Round160 交付单 2.0：可预览/复制/打印，落地页承接 from=ship", () => {
+  const src = readSource("app", "session", "[id]", "loop", "page.tsx");
+  assert.ok(src.includes("DeliveryNotePreview"), "闭环页要挂交付单预览浮层");
+  assert.ok(src.includes("预览交付单"), "shipped 终局卡主按钮是预览");
+  assert.ok(src.includes("deliveryChecklistItems"), "交付验收清单来自快照");
+  assert.ok(src.includes("交付验收清单"));
+  const preview = readSource("components", "loop", "DeliveryNotePreview.tsx");
+  assert.ok(preview.includes("buildDeliveryNotePrintHtml"));
+  assert.ok(preview.includes("打印 / 另存为 PDF"));
+  assert.ok(preview.includes("复制 Markdown"));
+  assert.ok(preview.includes('role="dialog"'));
+  assert.ok(preview.includes("aria-modal"));
+  assert.ok(preview.includes("window.open"), "打印版走独立窗口，不在当前页重渲染");
+  const landing = readSource("app", "page.tsx");
+  assert.ok(landing.includes('from === "ship"'), "落地页承接 from=ship");
+  assert.ok(landing.includes("交付单在闭环工作台里"), "承接文案要说清交付单在哪");
+});
+
+test("Round160 交付验收清单：五项按快照判定，缺项明确写未生成", () => {
+  const note = require("../node_modules/.cache/test-build/lib/deliveryNote.js");
+  const list = note.deliveryChecklist({ mvp_spec: { title: "x" }, validation: null, prototype: { title: "p" }, test_report: null, scorecard: { total: 80 } });
+  assert.equal(list.length, 5);
+  assert.deepEqual(list.filter((item) => !item.ready).map((item) => item.label), ["验证结论", "测试报告"]);
+  assert.equal(note.deliveryReadiness({ mvp_spec: { title: "x" }, validation: null, prototype: { title: "p" }, test_report: null, scorecard: { total: 80 } }), "3/5 已生成（缺失：验证结论、测试报告）");
 });

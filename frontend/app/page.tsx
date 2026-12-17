@@ -85,6 +85,9 @@ export default function LandingPage() {
   const { status: authStatus } = useAuth();
   const [problem, setProblem] = useState("");
   const [recent, setRecent] = useState<SessionSummary[]>([]);
+  // Round160：从报告页 / 交付终局「再启新议题」回到首页时，说明上一个议题的状态，
+  // 避免用户以为跳回首页是「丢了刚才的东西」。
+  const [fromPrev, setFromPrev] = useState<"ship" | "report" | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const pendingCreate = useRef(false);
@@ -99,6 +102,16 @@ export default function LandingPage() {
   // 落地页浏览打点（F1）。
   useEffect(() => {
     track("landing_view");
+  }, []);
+
+  // 「再启新议题」回来时带 from=ship / from=report：只做一句上下文说明，不拦表单。
+  useEffect(() => {
+    try {
+      const from = new URLSearchParams(window.location.search).get("from");
+      if (from === "ship" || from === "report") setFromPrev(from);
+    } catch {
+      /* 隐私模式/异常 URL 忽略 */
+    }
   }, []);
 
   // 已登录时把最近会话放到顶部：从工作台/报告页回到这里不用重写议题，
@@ -292,6 +305,14 @@ export default function LandingPage() {
                 </div>
               ))}
             </dl>
+
+            {fromPrev ? (
+              <p className="mt-6 rounded-[4px] border border-[rgba(224,135,37,0.26)] bg-[rgba(224,135,37,0.08)] px-3.5 py-2.5 text-[13px] leading-[1.7] text-[color:var(--v-amber)]" role="status">
+                {fromPrev === "ship"
+                  ? "上一个议题已交付：交付单在闭环工作台里，可以预览、复制或打印成 PDF。"
+                  : "上一个议题已出审计报告：可以回报告页继续，或在这里开一个新议题。"}
+              </p>
+            ) : null}
 
             <form
               id="start"
