@@ -193,8 +193,9 @@ test("安全不变量：默认白名单/端口/限流/body 上限/常量时间�
   assert.match(source, /RATE_LIMIT_PER_IP = 10/);
   assert.match(source, /RATE_LIMIT_GLOBAL = 60/);
   assert.match(source, /timingSafeEqual/);
-  // 不再有「代理侧没配凭据就回退请求体凭据」的分支。
-  assert.doesNotMatch(source, /useEnvCreds/);
+  // Round156：代理侧凭据优先；只有完全未配置时才走受控回退（白名单主机 + 465）。
+  assert.match(source, /resolveSmtpCredentials/);
+  assert.match(source, /受控回退/);
   assert.match(source, /EMAIL_SMTP_ALLOWED_HOSTS/);
 });
 
@@ -229,27 +230,110 @@ test("缺少/错误 x-api-key 返回 401；正确 key 才进入业务校验", as
   });
 });
 
-test("代理侧未配置 SMTP 凭据时返回 503，不回退请求体里的 smtp_*", async () => {
+test("代理侧未配置 SMTP 凭据时，受控回退请求体凭据（白名单主机 + 465）", async () => {
   const transport = createFakeTransport();
   const route = loadRoute(transport);
-  // 请求体带了完整可用的旧式凭据；旧实现会拿它去发信，现在必须拒绝。
+  // 生产现状：Vercel 只配 EMAIL_PROXY_KEY，SMTP 凭据在 HF Space，由后端随请求体带来。
+  // Round155 曾改为直接 503，导致验证码全量发不出（Round156 恢复受控回退）。
   const body = {
     ...GOOD_BODY,
     smtp_host: "smtp.163.com",
     smtp_port: 465,
-    smtp_user: "attacker@163.com",
-    smtp_password: "attacker-auth-code",
+    smtp_user: "sender@163.com",
+    smtp_password: "auth-code-from-space",
   };
   await withEnv({ EMAIL_PROXY_KEY: "test-proxy-key" }, async () => {
     const resp = await route.POST(
       makeRequest({ body, headers: { "x-api-key": "test-proxy-key", "x-forwarded-for": "198.51.100.3" } }),
     );
-    assert.equal(resp.status, 503);
+    assert.equal(resp.status, 200);
     const json = await resp.json();
-    assert.match(json.error, /未配置 SMTP 凭据/);
-    assert.doesNotMatch(json.error, /smtp_host\/smtp_user\/smtp_password 必填/);
+    assert.equal(json.success, true);
+    assert.equal(JSON.stringify(json).includes("auth-code-from-space"), false, "响应不得回显 SMTP 密码");
   });
-  assert.equal(transport.state.connects.length, 0, "未配置凭据时不得发起任何 SMTP 连接");
+  assert.equal(transport.state.connects.length, 1);
+  assert.equal(transport.state.connects[0].host, "smtp.163.com");
+  assert.equal(transport.state.connects[0].port, 465);
+  assert.equal(transport.state.user, "sender@163.com");
+  assert.equal(transport.state.password, "auth-code-from-space");
+});
+
+test("回退路径仍受白名单/端口/字段校验约束，非法请求不会发起 SMTP 连接", async () => {
+  const cases = [
+    { label: "缺凭据", body: { ...GOOD_BODY }, status: 400, pattern: /缺少 smtp_host\/smtp_user\/smtp_password/ },
+    {
+      label: "主机不在白名单",
+      body: { ...GOOD_BODY, smtp_host: "evil.example.com", smtp_user: "u@163.com", smtp_password: "x" },
+      status: 400,
+      pattern: /不在允许的主机白名单内/,
+    },
+    {
+      label: "端口不是 465",
+      body: { ...GOOD_BODY, smtp_host: "smtp.163.com", smtp_port: 587, smtp_user: "u@163.com", smtp_password: "x" },
+      status: 400,
+      pattern: /不支持的 SMTP 端口/,
+    },
+    {
+      label: "端口非法",
+      body: { ...GOOD_BODY, smtp_host: "smtp.163.com", smtp_port: 2525, smtp_user: "u@163.com", smtp_password: "x" },
+      status: 400,
+      pattern: /端口白名单/,
+    },
+    {
+      label: "用户含 CRLF",
+      body: { ...GOOD_BODY, smtp_host: "smtp.163.com", smtp_user: "u@163.com\r\nBcc: x@y.com", smtp_password: "x" },
+      status: 400,
+      pattern: /smtp_user 配置非法/,
+    },
+  ];
+  for (const [index, item] of cases.entries()) {
+    const transport = createFakeTransport();
+    const route = loadRoute(transport);
+    await withEnv({ EMAIL_PROXY_KEY: "test-proxy-key" }, async () => {
+      const resp = await route.POST(
+        makeRequest({
+          body: item.body,
+          headers: { "x-api-key": "test-proxy-key", "x-forwarded-for": `198.51.100.${20 + index}` },
+        }),
+      );
+      assert.equal(resp.status, item.status, item.label);
+      assert.match((await resp.json()).error, item.pattern, item.label);
+    });
+    assert.equal(transport.state.connects.length, 0, `${item.label} 时不得发起 SMTP 连接`);
+  }
+});
+
+test("代理侧已配置凭据时请求体 smtp_* 不生效（环境变量优先）", async () => {
+  const transport = createFakeTransport();
+  const route = loadRoute(transport);
+  await withEnv(BASE_ENV, async () => {
+    const resp = await route.POST(
+      makeRequest({
+        body: { ...GOOD_BODY, smtp_host: "smtp.qq.com", smtp_user: "attacker@qq.com", smtp_password: "attacker" },
+        headers: { "x-api-key": "test-proxy-key", "x-forwarded-for": "198.51.100.40" },
+      }),
+    );
+    assert.equal(resp.status, 200);
+  });
+  assert.equal(transport.state.connects[0].host, "smtp.163.com");
+  assert.equal(transport.state.user, "sender@163.com");
+  assert.equal(transport.state.password, "auth-code");
+});
+
+test("代理侧凭据不完整（只配了一部分）时返回 503，不静默回退请求体", async () => {
+  const transport = createFakeTransport();
+  const route = loadRoute(transport);
+  await withEnv({ EMAIL_PROXY_KEY: "test-proxy-key", SMTP_HOST: "smtp.163.com" }, async () => {
+    const resp = await route.POST(
+      makeRequest({
+        body: { ...GOOD_BODY, smtp_host: "smtp.163.com", smtp_user: "u@163.com", smtp_password: "x" },
+        headers: { "x-api-key": "test-proxy-key", "x-forwarded-for": "198.51.100.41" },
+      }),
+    );
+    assert.equal(resp.status, 503);
+    assert.match((await resp.json()).error, /配置不完整/);
+  });
+  assert.equal(transport.state.connects.length, 0);
 });
 
 test("SMTP_HOST 白名单：请求体 host 不能绕过；EMAIL_SMTP_ALLOWED_HOSTS 可覆盖", async () => {

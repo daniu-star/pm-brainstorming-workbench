@@ -13,9 +13,12 @@ import net from "node:net";
  * 避免成为公开的开放中继）。
  *
  * Round155（09-server P1）加固：
- * 1. SMTP 凭据只来自代理侧环境变量；未配置时直接 503，不再回退请求体里的 smtp_*；
+ * 1. SMTP 凭据优先来自代理侧环境变量（`SMTP_HOST/SMTP_USERNAME/SMTP_PASSWORD/SMTP_PORT`）；
+ *    仅当代理侧**完全未配置**凭据时，才在「x-api-key 已校验 + 主机白名单 + 465 端口」的
+ *    前提下受控回退到请求体里的 `smtp_*`（兼容 Vercel 未单独配置 SMTP 变量的部署，
+ *    Round156 修复线上 503：Vercel 侧只有 EMAIL_PROXY_KEY，凭据实际都在 HF Space）；
  * 2. `SMTP_HOST` 必须命中白名单（`EMAIL_SMTP_ALLOWED_HOSTS`，默认 smtp.qq.com /
- *    smtp.163.com / smtp.exmail.qq.com）；`SMTP_PORT` 只允许 25/465/587；
+ *    smtp.163.com / smtp.exmail.qq.com）；`SMTP_PORT` 只允许 25/465/587，且仅支持 465；
  * 3. 每 IP 10 次/分钟 + 全局 60 次/分钟（内存滑动窗口），请求体上限 64KB；
  * 4. 主题/发件人/收件人清洗 CRLF 与控制字符，杜绝邮件头注入；
  * 5. 保持 `x-api-key` 常量时间比较。
@@ -29,13 +32,13 @@ type ProxyPayload = {
   subject?: string;
   text?: string;
   html?: string;
-  /** @deprecated Round155 起代理侧忽略请求体凭据，仅兼容旧版后端请求体。 */
+  /** 请求体凭据：仅当代理侧未配置 SMTP_* 时受控回退使用（主机白名单 + 465 端口）。 */
   smtp_host?: string;
-  /** @deprecated 端口只由代理侧 `SMTP_PORT` 决定。 */
+  /** 仅回退路径使用；代理侧 `SMTP_PORT` 优先。 */
   smtp_port?: string | number;
-  /** @deprecated 由代理侧 `SMTP_USERNAME` 决定。 */
+  /** 仅回退路径使用；代理侧 `SMTP_USERNAME` 优先。 */
   smtp_user?: string;
-  /** @deprecated 由代理侧 `SMTP_PASSWORD` 决定，不再接受请求体传递。 */
+  /** 仅回退路径使用；代理侧 `SMTP_PASSWORD` 优先，绝不回显。 */
   smtp_password?: string;
   smtp_from_name?: string;
 };
@@ -328,6 +331,89 @@ function sendMail(options: {
   });
 }
 
+type SmtpCredentials = {
+  source: "env" | "payload";
+  host: string;
+  port: number;
+  user: string;
+  password: string;
+};
+
+type CredentialResolution = {
+  ok: boolean;
+  creds?: SmtpCredentials;
+  status?: number;
+  error?: string;
+};
+
+/**
+ * 解析 SMTP 凭据：代理侧环境变量优先；完全未配置时才受控回退请求体。
+ *
+ * 为什么保留回退：生产 Vercel 侧只配了 `EMAIL_PROXY_KEY`，SMTP 凭据都在 HF Space
+ * 的 `SMTP_*` 里（Round155 改成「无代理侧凭据即 503」后验证码全量失败，日志见
+ * `event=auth.email_proxy_http_error status=503`）。回退路径仍要求：
+ * 调用方通过 x-api-key 校验、主机命中白名单、端口只能是 465（隐式 TLS）；
+ * 凭据不进入响应/日志。
+ */
+function resolveSmtpCredentials(payload: ProxyPayload): CredentialResolution {
+  const envHost = (process.env.SMTP_HOST || "").trim();
+  const envUser = (process.env.SMTP_USERNAME || "").trim();
+  const envPassword = process.env.SMTP_PASSWORD || "";
+  if (envHost || envUser || envPassword) {
+    if (!envHost || !envUser || !envPassword) {
+      return {
+        ok: false,
+        status: 503,
+        error: "邮件代理 SMTP 凭据配置不完整（SMTP_HOST/SMTP_USERNAME/SMTP_PASSWORD）",
+      };
+    }
+    if (!isAllowedSmtpHost(envHost)) {
+      return { ok: false, status: 503, error: `SMTP_HOST ${envHost} 不在允许的主机白名单内` };
+    }
+    if (/[\r\n\x00-\x1f\x7f<>]/.test(envUser)) {
+      return { ok: false, status: 503, error: "SMTP_USERNAME 配置非法" };
+    }
+    const port = Number((process.env.SMTP_PORT || "465").trim());
+    if (!Number.isInteger(port) || !ALLOWED_SMTP_PORTS.has(port)) {
+      return { ok: false, status: 503, error: "SMTP_PORT 不在允许的端口白名单（25/465/587）内" };
+    }
+    if (port !== 465) {
+      // 25/587 需要 STARTTLS 才能安全提交口令；极简客户端不支持，直接拒绝而非明文发 AUTH。
+      return { ok: false, status: 400, error: `不支持的 SMTP 端口 ${port}：请使用 465（SSL），或为 587 配置 STARTTLS` };
+    }
+    return { ok: true, creds: { source: "env", host: envHost, port, user: envUser, password: envPassword } };
+  }
+
+  // 受控回退：仅当代理侧完全未配置 SMTP_* 时使用请求体凭据（主机白名单 + 465）。
+  const host = readString(payload.smtp_host).trim().toLowerCase().replace(/\.$/, "");
+  const user = readString(payload.smtp_user).trim();
+  const password = readString(payload.smtp_password);
+  if (!host || !user || !password) {
+    return {
+      ok: false,
+      status: 400,
+      error: "代理未配置 SMTP 凭据，且请求体缺少 smtp_host/smtp_user/smtp_password",
+    };
+  }
+  if (!isAllowedSmtpHost(host)) {
+    return { ok: false, status: 400, error: `smtp_host ${host} 不在允许的主机白名单内` };
+  }
+  if (/[\r\n\x00-\x1f\x7f<>]/.test(user)) {
+    return { ok: false, status: 400, error: "smtp_user 配置非法" };
+  }
+  if (password.length > 512 || /[\r\n\x00-\x1f\x7f]/.test(password)) {
+    return { ok: false, status: 400, error: "smtp_password 配置非法" };
+  }
+  const port = Number(String(payload.smtp_port ?? "465").trim() || "465");
+  if (!Number.isInteger(port) || !ALLOWED_SMTP_PORTS.has(port)) {
+    return { ok: false, status: 400, error: "smtp_port 不在允许的端口白名单（25/465/587）内" };
+  }
+  if (port !== 465) {
+    return { ok: false, status: 400, error: `不支持的 SMTP 端口 ${port}：请使用 465（SSL），或为 587 配置 STARTTLS` };
+  }
+  return { ok: true, creds: { source: "payload", host, port, user, password } };
+}
+
 export async function POST(request: NextRequest) {
   const expected = process.env.EMAIL_PROXY_KEY || "";
   if (!expected) {
@@ -382,44 +468,15 @@ export async function POST(request: NextRequest) {
     return Response.json({ success: false, error: "invalid json body" }, { status: 400 });
   }
 
-  // 凭据只来自代理侧环境变量：未配置直接 503，绝不回退请求体里的 smtp_*。
-  // 这样即使代理 URL 泄露，攻击者也无法指定任意 SMTP 主机/凭据把代理当中继。
-  // body 里的旧字段为兼容旧版后端而静默忽略（后端仍会附带它们）。
-  const envHost = (process.env.SMTP_HOST || "").trim();
-  const envUser = (process.env.SMTP_USERNAME || "").trim();
-  const envPassword = process.env.SMTP_PASSWORD || "";
-  if (!envHost || !envUser || !envPassword) {
+  // 凭据：代理侧环境变量优先；完全未配置时受控回退请求体（白名单主机 + 465）。
+  const resolved = resolveSmtpCredentials(payload);
+  if (!resolved.ok || !resolved.creds) {
     return Response.json(
-      {
-        success: false,
-        error: "邮件代理未配置 SMTP 凭据（SMTP_HOST/SMTP_USERNAME/SMTP_PASSWORD），拒绝回退请求体凭据",
-      },
-      { status: 503 },
+      { success: false, error: resolved.error || "SMTP 凭据不可用" },
+      { status: resolved.status ?? 503 },
     );
   }
-  if (!isAllowedSmtpHost(envHost)) {
-    return Response.json(
-      { success: false, error: `SMTP_HOST ${envHost} 不在允许的主机白名单内` },
-      { status: 503 },
-    );
-  }
-  if (/[\r\n\x00-\x1f\x7f<>]/.test(envUser)) {
-    return Response.json({ success: false, error: "SMTP_USERNAME 配置非法" }, { status: 503 });
-  }
-  const port = Number((process.env.SMTP_PORT || "465").trim());
-  if (!Number.isInteger(port) || !ALLOWED_SMTP_PORTS.has(port)) {
-    return Response.json(
-      { success: false, error: "SMTP_PORT 不在允许的端口白名单（25/465/587）内" },
-      { status: 503 },
-    );
-  }
-  if (port === 587 || port === 25) {
-    // 这两个端口需要 STARTTLS 才能安全提交口令；极简客户端不支持，直接拒绝而非明文发 AUTH。
-    return Response.json(
-      { success: false, error: `不支持的 SMTP 端口 ${port}：请使用 465（SSL），或为 587 配置 STARTTLS` },
-      { status: 400 },
-    );
-  }
+  const creds = resolved.creds;
 
   // 收件人/主题/发件人清洗：拒绝含 CR/LF 的收件人（先于 trim 检查，尾随换行也拒绝），
   // 主题与显示名折叠换行（防头注入）。
@@ -445,7 +502,7 @@ export async function POST(request: NextRequest) {
   const message = buildMessage({
     to_email: to,
     subject,
-    smtp_user: envUser,
+    smtp_user: creds.user,
     smtp_from_name: fromName,
     text,
     html,
@@ -453,12 +510,12 @@ export async function POST(request: NextRequest) {
 
   try {
     const result = await sendMail({
-      host: envHost,
-      port,
-      secure: port === 465,
-      user: envUser,
-      password: envPassword,
-      from: envUser,
+      host: creds.host,
+      port: creds.port,
+      secure: creds.port === 465,
+      user: creds.user,
+      password: creds.password,
+      from: creds.user,
       to,
       message,
     });
@@ -470,6 +527,7 @@ export async function POST(request: NextRequest) {
 }
 
 export async function GET() {
-  // 不暴露任何配置状态（是否配了 KEY / SMTP），减少攻击面探测。
-  return Response.json({ ok: true });
+  // 不暴露任何配置状态（是否配了 KEY / SMTP），减少攻击面探测；只返回无敏感的版本标记，
+  // 便于部署后确认线上路由已切到带受控回退的版本。
+  return Response.json({ ok: true, revision: "r156-email-fallback" });
 }
