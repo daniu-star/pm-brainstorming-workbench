@@ -60,9 +60,10 @@ export function LeadBar({
   const showNext = Boolean(next) && !quiet;
   const hasRight = Boolean(extra) || Boolean(secondary) || showNext;
   // 跨页推进（审计 / 闭环 / 交付）渲染成真实链接：可中键新开、可键盘、可被读屏当导航；
-  // 页内动作（完成澄清 / 继续讨论 / 查看画布）才走 onNext 按钮。
+  // 当前页就是目标页（live）时是页内滚动，页内动作（完成澄清 / 继续讨论 / 查看画布）才走 onNext 按钮。
   const nextIsLink =
     Boolean(next?.href) &&
+    !lead.live &&
     (next?.intent === "audit" || next?.intent === "loop" || next?.intent === "deliver");
 
   return (

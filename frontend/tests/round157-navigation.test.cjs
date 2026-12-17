@@ -140,3 +140,21 @@ test("AuthGate：登录回跳保留 query（loginNext），不再只带 pathname
   assert.equal((src.match(/loginNext\(pathname\)/g) || []).length, 2, "两个 401 跳转点都走 loginNext");
   assert.ok(!src.includes('const next = encodeURIComponent(pathname || "/")'));
 });
+
+test("Round159 交付单：shipped 终局区提供导出按钮，数据由闭环快照前端拼装", () => {
+  const src = readSource("app", "session", "[id]", "loop", "page.tsx");
+  assert.ok(src.includes("buildDeliveryNoteMarkdown"));
+  assert.ok(src.includes("deliveryDigest"));
+  assert.ok(src.includes("deliveryNoteFileName"));
+  assert.ok(src.includes("导出交付单（Markdown）"));
+  assert.ok(src.includes("handleExportDelivery"));
+  assert.ok(src.includes("deliverySummary.join"));
+  // 只在 shipped 状态允许导出：非交付态没有这份产物
+  assert.ok(src.includes("if (!currentLoop || !shipped) return;"));
+  assert.ok(!src.includes("fetch("), "交付单导出不依赖新接口");
+  // 交付终局卡有锚点，顶部「下一步：查看交付物」在闭环页滚到这里
+  assert.ok(src.includes('id="delivery-note"'));
+  assert.ok(src.includes('shippedNow'));
+  const bar = readSource("components", "nav", "LeadBar.tsx");
+  assert.ok(bar.includes("!lead.live &&"), "当前页即目标页时不再渲染 self-link");
+});

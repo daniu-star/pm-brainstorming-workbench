@@ -126,6 +126,12 @@ function AuditPageContent() {
     pathname: `/session/${sessionIdParam ?? ""}/audit`,
     legacy: legacyMode,
   });
+  // Round159：答题页就是审计步的落点（live）——「下一步：继续答题」是页内滚动到当前题，
+  // 不再给一个指向本页的链接。
+  const handleLeadNext = useCallback(() => {
+    const target = document.getElementById("audit-current") ?? document.getElementById("audit-end-controls");
+    target?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, []);
 
   const [starting, setStarting] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -653,7 +659,7 @@ function AuditPageContent() {
       </details>
 
       <div className="mx-auto w-full max-w-[1248px] px-6 pt-4 lg:px-0">
-        {lead ? <LeadBar lead={lead} /> : null}
+        {lead ? <LeadBar lead={lead} onNext={handleLeadNext} /> : null}
       </div>
 
       <main className="mx-auto flex w-full max-w-[1248px] items-start gap-10 px-6 py-[32px] lg:px-0">
@@ -766,6 +772,7 @@ function AuditPageContent() {
                   disabled={isStreaming}
                 />
                 {canSubmitAnswer(audit) ? (
+                  <div id="audit-current" className="scroll-mt-24">
                   <CurrentQuestionCard
                     audit={audit}
                     submitting={submitting || isStreaming}
@@ -776,6 +783,7 @@ function AuditPageContent() {
                     minAnswers={minAnswers}
                     onRequestEnd={requestEndFromCard}
                   />
+                  </div>
                 ) : canRetryContinuation(audit, false) ? (
                   <ContinuationNotice
                     busy={submitting || isStreaming}

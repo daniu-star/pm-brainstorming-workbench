@@ -70,6 +70,7 @@ import {
   StageTimeline,
 } from "@/components/loop/LoopViews";
 import { LeadBar } from "@/components/nav/LeadBar";
+import { buildDeliveryNoteMarkdown, deliveryDigest, deliveryNoteFileName } from "@/lib/deliveryNote";
 import { leadFromSession } from "@/lib/lead";
 
 // --------------------------------------------------------------------------- //
@@ -155,6 +156,25 @@ function LoopPageContent() {
     atLoopStart: !currentLoopId,
   });
   const shipped = currentLoop?.status === "shipped";
+  const deliverySummary = currentLoop ? deliveryDigest(currentLoop) : [];
+  // Round159：交付单导出完全在前端拼装（数据都来自已加载的闭环快照），不新增后端接口。
+  const handleExportDelivery = () => {
+    if (!currentLoop || !shipped) return;
+    const markdown = buildDeliveryNoteMarkdown({
+      sessionId: sessionId ?? "",
+      problemStatement: sessionView?.problem_statement ?? "",
+      loop: currentLoop,
+    });
+    const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = deliveryNoteFileName(sessionView?.problem_statement ?? "", new Date());
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+  };
   // ---- 历史轮次回看 / 多轮对比 / 历史闭环切换（R4 ③） ----
   const [selectedOrdinal, setSelectedOrdinal] = useState<number | null>(null);
   const [historyLoops, setHistoryLoops] = useState<LoopSnapshot[] | null>(null);
@@ -269,8 +289,13 @@ function LoopPageContent() {
 
   // 下一步：loop/ship 步都停在本页，滚动到决策区（未起闭环时滚到启动表单）。
   const handleLeadNext = useCallback(() => {
+    const shippedNow = currentLoop?.status === "shipped";
     const target = document.getElementById(
-      entry.showStartPanel && !currentLoop ? "loop-start" : "loop-decision",
+      shippedNow
+        ? "delivery-note"
+        : entry.showStartPanel && !currentLoop
+          ? "loop-start"
+          : "loop-decision",
     );
     target?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [entry.showStartPanel, currentLoop]);
@@ -615,11 +640,20 @@ function LoopPageContent() {
               </Section>
             )}
             {isCurrentLoop && shipped ? (
+              <div id="delivery-note" className="scroll-mt-24">
               <Section title="产品已落地" extra={<Badge text="交付完成" tone="emerald" />}>
                 <p className="text-[15px] leading-relaxed text-[color:var(--v-t3)]">
-                  本轮闭环已交付：上面的产物面板是本轮交付单，含需求、方案、原型与验证结论。可以回看报告与审计现场，也可以直接开下一个议题。
+                  本轮闭环已交付：上面的产物面板是本轮交付单，含需求、方案、原型与验证结论。导出后是一份可以直接转发的 Markdown 交付单。
                 </p>
+                {deliverySummary.length ? (
+                  <p className="mt-2 text-[15px] leading-relaxed text-[color:var(--v-t2)]">
+                    {deliverySummary.join(" · ")}
+                  </p>
+                ) : null}
                 <div className="mt-4 flex flex-wrap gap-2">
+                  <button type="button" className={BTN_PRIMARY} onClick={handleExportDelivery}>
+                    导出交付单（Markdown）
+                  </button>
                   <Link href={sessionId ? `/session/${sessionId}/report` : "/"} className={BTN_SECONDARY}>
                     看交付报告
                   </Link>
@@ -631,6 +665,7 @@ function LoopPageContent() {
                   </Link>
                 </div>
               </Section>
+              </div>
             ) : null}
             {isCurrentLoop && canRetryLoopRound(currentLoop) ? (
               <Section title="本轮失败" extra={<Badge text="可恢复" />}>

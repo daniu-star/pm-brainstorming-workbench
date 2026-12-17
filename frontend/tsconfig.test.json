@@ -38,6 +38,7 @@
     "lib/auditViewLabels.ts",
     "lib/reportExport.ts",
     "lib/accounts.ts",
-    "lib/lead.ts"
+    "lib/lead.ts",
+    "lib/deliveryNote.ts"
   ]
 }

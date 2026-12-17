@@ -141,3 +141,21 @@ test("extra 内容渲染在右侧；已交付时 landed 的下一步是「查看
   assert.ok(html.includes("交付完成"));
   assert.ok(html.includes("下一步：查看交付物"));
 });
+
+test("当前页就是目标页（live）：即使有 href 也走 onNext 页内滚动，不再 self-link", () => {
+  const shipped = makeLead({
+    v2Phase: "audit_completed",
+    currentLoopId: "loop_1",
+    loopStatus: "shipped",
+    pathname: "/session/s1/loop",
+  });
+  assert.equal(shipped.live, true);
+  const html = renderToStaticMarkup(
+    React.createElement(LeadBar, { lead: shipped, onNext: () => {} })
+  );
+  assert.match(html, /<button type="button"[^>]*>下一步：查看交付物/);
+  assert.ok(!html.includes('href="/session/s1/loop"'), "当前页不应再给自己一个链接");
+  // 没有 onNext 时仍保留链接，保证可键盘访问
+  const noHandler = renderToStaticMarkup(React.createElement(LeadBar, { lead: shipped }));
+  assert.match(noHandler, /<a href="\/session\/s1\/loop"[^>]*>下一步：查看交付物/);
+});

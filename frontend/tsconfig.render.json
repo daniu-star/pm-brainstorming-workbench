@@ -49,6 +49,7 @@
     "app/ops/page.tsx",
     "components/system/ConnectionBanner.tsx",
     "lib/lead.ts",
+    "lib/deliveryNote.ts",
     "components/nav/LeadBar.tsx"
   ]
 }
