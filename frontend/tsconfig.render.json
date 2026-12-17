@@ -47,6 +47,8 @@
     "components/loop/SandboxPanel.tsx",
     "components/llm/LlmConfigGate.tsx",
     "app/ops/page.tsx",
-    "components/system/ConnectionBanner.tsx"
+    "components/system/ConnectionBanner.tsx",
+    "lib/lead.ts",
+    "components/nav/LeadBar.tsx"
   ]
 }

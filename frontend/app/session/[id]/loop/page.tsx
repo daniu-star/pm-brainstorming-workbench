@@ -69,6 +69,8 @@ import {
   RoundSwitcher,
   StageTimeline,
 } from "@/components/loop/LoopViews";
+import { LeadBar } from "@/components/nav/LeadBar";
+import { leadFromSession } from "@/lib/lead";
 
 // --------------------------------------------------------------------------- //
 // 启动表单
@@ -140,6 +142,17 @@ function LoopPageContent() {
 
   const currentLoopId = loopId ?? sessionView?.current_loop_id ?? null;
   const currentLoop = currentLoopId ? loops[currentLoopId] ?? null : null;
+  // Round157：闭环页的顶部七步进度条（闭环/交付步 live，下一步在本页内滚动到决策区）。
+  const lead = leadFromSession({
+    sessionId: sessionId ?? "",
+    v2Phase,
+    currentLoopId,
+    loopStatus: currentLoop?.status ?? null,
+    hasProduct: true,
+    pathname: `/session/${sessionId ?? ""}/loop`,
+    legacy: legacyMode,
+  });
+  const shipped = currentLoop?.status === "shipped";
   // ---- 历史轮次回看 / 多轮对比 / 历史闭环切换（R4 ③） ----
   const [selectedOrdinal, setSelectedOrdinal] = useState<number | null>(null);
   const [historyLoops, setHistoryLoops] = useState<LoopSnapshot[] | null>(null);
@@ -251,6 +264,14 @@ function LoopPageContent() {
     loopLoading,
     loopError: currentLoopError,
   });
+
+  // 下一步：loop/ship 步都停在本页，滚动到决策区（未起闭环时滚到启动表单）。
+  const handleLeadNext = useCallback(() => {
+    const target = document.getElementById(
+      entry.showStartPanel && !currentLoop ? "loop-start" : "loop-decision",
+    );
+    target?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [entry.showStartPanel, currentLoop]);
 
   const refresh = useCallback(async () => {
     setRefreshing(true);
@@ -473,9 +494,10 @@ function LoopPageContent() {
           aria-hidden
           className="pointer-events-none absolute inset-x-0 -inset-y-10 -z-10 bg-[linear-gradient(180deg,rgba(6,9,13,0.86),rgba(6,9,13,0.70)_46%,rgba(6,9,13,0.84))] [mask-image:radial-gradient(130%_100%_at_50%_50%,#000_58%,transparent_100%)]"
         />
+        {lead ? <LeadBar lead={lead} onNext={handleLeadNext} /> : null}
         <div>
           <span className="mono text-[13px] tracking-[0.14em] text-[var(--v-amber)]">CLOSED LOOP · 05</span>
-          <h2 className="serif mt-3 text-[34px] leading-[1.24]">五阶段推进，产物逐轮落地</h2>
+          <h2 className="serif mt-3 text-[34px] leading-[1.24]">逐轮迭代，产物落成</h2>
           <p className="mt-3 text-[15px] leading-[1.78] text-[var(--v-t3)]">
             每轮产物标注是否需要人工落地；分数与上线判定由六维审计结论驱动。
           </p>
@@ -526,7 +548,9 @@ function LoopPageContent() {
         ) : null}
 
         {entry.showStartPanel && !currentLoop ? (
-          <StartLoopBar busy={startBusy} error={entry.loadErrorText || actionError} onSubmit={(values) => void handleStart(values)} />
+          <div id="loop-start" className="scroll-mt-24">
+            <StartLoopBar busy={startBusy} error={entry.loadErrorText || actionError} onSubmit={(values) => void handleStart(values)} />
+          </div>
         ) : null}
 
         {entry.showLoop && currentLoop ? (
@@ -568,17 +592,19 @@ function LoopPageContent() {
             <RoundComparisonBar comparison={comparison} />
             <SandboxPanel loopId={currentLoop.loop_id} readOnly={!isCurrentLoop} />
             {isCurrentLoop ? (
-              <DecisionBar
-                snapshot={currentLoop}
-                phase={v2Phase ?? sessionView?.phase ?? null}
-                sessionId={sessionId ?? ""}
-                busy={decideBusy}
-                abortBusy={abortBusy}
-                note={decisionNote}
-                onNoteChange={setDecisionNote}
-                onDecide={(decision) => void handleDecide(decision)}
-                onAbort={() => void handleAbort()}
-              />
+              <div id="loop-decision" className="scroll-mt-24">
+                <DecisionBar
+                  snapshot={currentLoop}
+                  phase={v2Phase ?? sessionView?.phase ?? null}
+                  sessionId={sessionId ?? ""}
+                  busy={decideBusy}
+                  abortBusy={abortBusy}
+                  note={decisionNote}
+                  onNoteChange={setDecisionNote}
+                  onDecide={(decision) => void handleDecide(decision)}
+                  onAbort={() => void handleAbort()}
+                />
+              </div>
             ) : (
               <Section title="本轮决策" extra={<Badge text="历史闭环 · 只读" tone="amber" />}>
                 <p className="text-[15px] leading-relaxed text-[color:var(--v-t3)]">
@@ -586,6 +612,24 @@ function LoopPageContent() {
                 </p>
               </Section>
             )}
+            {isCurrentLoop && shipped ? (
+              <Section title="产品已落地" extra={<Badge text="交付完成" tone="emerald" />}>
+                <p className="text-[15px] leading-relaxed text-[color:var(--v-t3)]">
+                  本轮闭环已交付：上面的产物面板是本轮交付单，含需求、方案、原型与验证结论。可以回看报告与审计现场，也可以直接开下一个议题。
+                </p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <Link href={sessionId ? `/session/${sessionId}/report` : "/"} className={BTN_SECONDARY}>
+                    看交付报告
+                  </Link>
+                  <Link href={sessionId ? `/session/${sessionId}/audit` : "/"} className={BTN_SECONDARY}>
+                    回看审计
+                  </Link>
+                  <Link href="/?from=ship" className={BTN_SECONDARY}>
+                    再启新议题
+                  </Link>
+                </div>
+              </Section>
+            ) : null}
             {isCurrentLoop && canRetryLoopRound(currentLoop) ? (
               <Section title="本轮失败" extra={<Badge text="可恢复" />}>
                 <p className="mb-3 text-[15px] leading-relaxed text-[color:var(--v-danger)]">

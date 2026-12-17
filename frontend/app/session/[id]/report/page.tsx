@@ -8,6 +8,8 @@ import { useSessionStore } from "@/store/sessionStore";
 import { isAuditFinished, normalizeAudit } from "@/lib/auditView";
 import { api, errorMessage } from "@/lib/api";
 import { trackReportShare } from "@/lib/analytics";
+import { LeadBar } from "@/components/nav/LeadBar";
+import { leadFromSession } from "@/lib/lead";
 
 /** 刊头日期：只用到日，容忍后端返回空/坏的 ISO 串。 */
 function formatDate(value: string | null | undefined): string {
@@ -34,6 +36,9 @@ export default function ReportPage() {
   const auditErrors = useSessionStore((state) => state.auditErrors);
   const loadSession = useSessionStore((state) => state.loadSession);
   const hydrateAuditById = useSessionStore((state) => state.hydrateAuditById);
+  const v2Phase = useSessionStore((state) => state.v2Phase);
+  const legacyMode = useSessionStore((state) => state.legacyMode);
+  const loops = useSessionStore((state) => state.loops);
 
   useEffect(() => {
     if (!sessionIdParam) return;
@@ -122,6 +127,18 @@ export default function ReportPage() {
   const issuedBy = report?.generatedBy?.trim() || "规则兜底";
   const topic = sessionView?.problem_statement?.trim() ?? "";
   const railLabel = `六维覆盖刻度：支撑 ${supportedCount}、缺口 ${gapCount}、待答 ${pendingCount}、未讨论 ${idleCount}`;
+  const currentLoopId = sessionView?.current_loop_id ?? null;
+  const currentLoopStatus = currentLoopId ? (loops[currentLoopId]?.status ?? null) : null;
+  // Round157：报告是审计完成的落点，进度条停在第 5 步，主 CTA 直接推进入闭环。
+  const lead = leadFromSession({
+    sessionId: sessionIdParam ?? "",
+    v2Phase,
+    currentLoopId,
+    loopStatus: currentLoopStatus,
+    hasProduct: true,
+    pathname: `/session/${sessionIdParam ?? ""}/report`,
+    legacy: legacyMode,
+  });
 
   return (
     <div className="relative isolate min-h-dvh text-[var(--v-t1)]">
@@ -166,6 +183,10 @@ export default function ReportPage() {
           </div>
         </div>
       </header>
+
+      <div className="mx-auto w-full max-w-[1248px] px-6 pt-4 lg:px-0">
+        {lead ? <LeadBar lead={lead} /> : null}
+      </div>
 
       <main id="main-content" className="mx-auto w-full max-w-[1248px] px-6 pb-28 pt-[36px] lg:px-0">
         {auditError ? (
@@ -335,10 +356,10 @@ export default function ReportPage() {
                   <div className="mt-7 border-t border-[rgba(255,255,255,0.12)] pt-5">
                     <p className="mono text-[13px] tracking-[0.14em] text-[var(--v-amber)]">继续</p>
                     <Link
-                      href="/?from=report"
+                      href={`/session/${sessionIdParam}/loop`}
                       className="v-btn v-btn-solid mt-3 w-full justify-center"
                     >
-                      审一个新议题
+                      {currentLoopId ? "查看闭环进度" : "进入闭环工作台"}
                     </Link>
                     <div className="mt-3 flex flex-col items-start gap-1 text-[13px]">
                       <Link
@@ -348,10 +369,10 @@ export default function ReportPage() {
                         回到审计
                       </Link>
                       <Link
-                        href={`/session/${sessionIdParam}/loop`}
+                        href="/?from=report"
                         className="inline-flex min-h-11 items-center text-[var(--v-t3)] underline decoration-[rgba(255,255,255,0.22)] underline-offset-[6px] hover:text-[var(--v-t1)]"
                       >
-                        闭环工作台
+                        审一个新议题
                       </Link>
                       <Link
                         href={`/session/${sessionIdParam}/interview`}

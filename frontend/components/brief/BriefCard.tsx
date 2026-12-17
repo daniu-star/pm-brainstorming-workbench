@@ -251,6 +251,7 @@ export function BriefCard() {
     <div className="shrink-0 px-4 pt-5">
       <section
         ref={surfaceRef}
+        id="brief-card"
         data-tilt
         className="spot-card rounded-[12px] px-6 py-6"
         style={{

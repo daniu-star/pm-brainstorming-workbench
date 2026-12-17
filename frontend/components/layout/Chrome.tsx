@@ -1,13 +1,12 @@
 "use client";
 
 /**
- * V22 顶栏：一条 72px 的墨条，左边是 20px 琥珀方块与品牌，中间是 01–05 五段，
- * 右边是「产品全景」下拉与登录按钮；窄屏（<1024px）收进右侧菜单，补
- * 「产品全景 / 历史会话 / 设置 / 退出」入口（评审 D4）。
+ * 顶栏：一条 72px 的墨条，左边是 20px 琥珀方块与品牌，右边是「历史会话」「产品全景」、
+ * 登录/设置/退出；窄屏（<1024px）收进右侧菜单（产品全景 / 历史会话 / 设置 / 退出）。
  *
- * v25 · P1-4：五段名与全站统一为「澄清 → 提问 → 推演 → 审计 → 闭环」
- * （id 与 href 是锚点/顺序，保持 01–05 不变）；底色提 .82 → .86，
- * 与 login / report / audit 的顶栏同一条 72px / 1248 / 96 起线。
+ * Round157（线性流程）：不再放「澄清/提问/推演/审计/闭环」五个营销锚点——它们在任何页面
+ * 点击都会把人带去 landing / product，是「动不动跳回首页」的根源。应用内进度改由各页顶部
+ * 的 LeadBar 承担；这里的品牌在会话内回工作台，不再回首页。
  *
  * 下拉按动效规格：打开无延迟（hover 即刻、click 亦可），移开后停留 500ms 再收起，
  * 收起 140ms。用 useHoverIntent 的 closeDelay 参数，不要自己写 setTimeout。
@@ -22,22 +21,12 @@ import { api } from "@/lib/api";
 import { authStatusNow, useAuth } from "@/lib/useAuth";
 import { resetAuthVerification } from "@/components/auth/AuthGate";
 
-const STAGES = [
-  { id: "01", label: "澄清", href: "/#start" },
-  { id: "02", label: "提问", href: "/product#brief" },
-  { id: "03", label: "推演", href: "/product#seats" },
-  { id: "04", label: "审计", href: "/product#audit" },
-  { id: "05", label: "闭环", href: "/product#report" },
-];
-
 export function Chrome({
-  current = "01",
   sessionId,
   right,
   loginTone = "solid",
   bare = false,
 }: {
-  current?: string;
   sessionId?: string | null;
   right?: React.ReactNode;
   loginTone?: "solid" | "line";
@@ -50,6 +39,15 @@ export function Chrome({
   const pathname = usePathname();
   const { status: authStatus, refresh: refreshAuth } = useAuth();
   const authed = authStatus === "authed";
+  // 会话内品牌回工作台，不再把人送回 landing（Round157）。
+  const brandHref = sessionId ? `/session/${sessionId}` : "/";
+  const brandLabel = sessionId ? "返回当前会话工作台" : "产品脑暴工作台 首页";
+  // 登录后回到当前页（保留 query）；landing 上不需要 next。
+  const loginHref =
+    pathname && pathname !== "/" ? `/login?next=${encodeURIComponent(pathname)}` : "/login";
+  // 「使用记录」：会话内回当前会话；否则去 landing 的「继续上次会话」（#resume）。
+  const resumeHref = sessionId ? `/session/${sessionId}` : "/#resume";
+  const resumeNote = sessionId ? "回到最近一次会话" : "继续上次会话";
   // 窄屏收纳菜单（<1024px）：375 宽下补「历史会话 / 设置 / 退出 / 产品全景」入口，
   // 桌面（lg+）继续用原有的一级导航与产品全景下拉，布局不变（评审 D4）。
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -144,9 +142,9 @@ export function Chrome({
     >
       <div className="mx-auto flex h-[72px] w-full max-w-[1248px] items-center gap-8 px-6 lg:px-0">
         <Link
-          href="/"
+          href={brandHref}
           className="flex min-h-[44px] items-center gap-3"
-          aria-label="产品脑暴工作台 首页"
+          aria-label={brandLabel}
         >
           <BrandMark size={20} ink="amber" />
           <span className="text-[15px] font-semibold tracking-[0.01em] text-[var(--v-t1)]">
@@ -154,31 +152,15 @@ export function Chrome({
           </span>
         </Link>
 
-        <nav aria-label="阶段" className="hidden items-center gap-1 lg:flex">
-          {STAGES.map((stage) => {
-            const active = stage.id === current;
-            return (
-              <Link
-                key={stage.id}
-                href={stage.href}
-                aria-current={active ? "step" : undefined}
-                className="group inline-flex min-h-[44px] items-center gap-2 rounded-[4px] px-2.5 text-[13px] transition-colors duration-150 hover:text-[var(--v-t1)]"
-                style={{ color: active ? "var(--v-t1)" : "var(--v-t4)" }}
-              >
-                <span
-                  className="mono tabular-nums"
-                  style={{ color: active ? "var(--v-amber)" : "inherit" }}
-                >
-                  {stage.id}
-                </span>
-                <span>{stage.label}</span>
-              </Link>
-            );
-          })}
-        </nav>
-
         <div className="ml-auto flex items-center gap-2">
           {right}
+          <button
+            type="button"
+            onClick={openHistory}
+            className="hidden min-h-11 items-center rounded-[4px] px-3 text-[13px] text-[var(--v-t3)] transition-colors duration-150 hover:text-[var(--v-t1)] lg:inline-flex"
+          >
+            历史会话
+          </button>
           <div ref={wrapRef} className="relative hidden md:block">
             <button
               type="button"
@@ -201,10 +183,8 @@ export function Chrome({
                 className="menu-panel absolute right-0 top-[calc(100%+8px)] w-[240px] rounded-[4px] border border-[rgba(255,255,255,0.12)] bg-[rgba(9,13,18,0.97)] p-1.5 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.7)]"
               >
                 {[
-                  ["产品全景", "/product", "一条流水线，五个阶段"],
-                  ["八席讨论", "/product#seats", "谁在场，谁负责什么"],
-                  ["六维审计", "/product#audit", "判定标准与证据要求"],
-                  ["使用记录", sessionId ? `/session/${sessionId}` : "/", "回到最近一次会话"],
+                  ["产品全景", "/product", "一条流水线，七个步骤"],
+                  ["使用记录", resumeHref, resumeNote],
                 ].map(([label, href, note]) => (
                   <Link
                     key={label}
@@ -237,7 +217,7 @@ export function Chrome({
             </div>
           ) : (
           <Link
-            href="/login"
+            href={loginHref}
             className={
               loginTone === "solid"
                 ? "inline-flex min-h-11 items-center rounded-[4px] bg-[var(--v-amber-2)] px-4 text-[13px] font-semibold text-[#1a1206] transition-colors duration-150 hover:bg-[#f2a852]"
@@ -275,9 +255,7 @@ export function Chrome({
                 className="menu-panel absolute right-0 top-[calc(100%+8px)] z-50 w-[264px] max-w-[calc(100vw-48px)] rounded-[4px] border border-[rgba(255,255,255,0.12)] bg-[rgba(9,13,18,0.97)] p-1.5 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.7)]"
               >
                 {[
-                  ["产品全景", "/product", "一条流水线，五个阶段"],
-                  ["八席讨论", "/product#seats", "谁在场，谁负责什么"],
-                  ["六维审计", "/product#audit", "判定标准与证据要求"],
+                  ["产品全景", "/product", "一条流水线，七个步骤"],
                 ].map(([label, href, note]) => (
                   <Link
                     key={label}

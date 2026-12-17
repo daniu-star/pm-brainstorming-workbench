@@ -35,6 +35,8 @@ import {
   shouldResyncAuditAfterError,
 } from "@/lib/auditView";
 import { canStartAuditPhase } from "@/lib/phaseRouter";
+import { LeadBar } from "@/components/nav/LeadBar";
+import { leadFromSession } from "@/lib/lead";
 import { ShieldIcon } from "@/components/icons";
 import {
   BTN_AMBER,
@@ -104,12 +106,26 @@ function AuditPageContent() {
   const hydrateAuditById = useSessionStore((state) => state.hydrateAuditById);
   const reloadSession = useSessionStore((state) => state.reloadSession);
   const v2Phase = useSessionStore((state) => state.v2Phase);
+  const loops = useSessionStore((state) => state.loops);
   const lastFailedRunId = useSessionStore((state) => state.lastFailedRunId);
   const retryFailedRun = useSessionStore((state) => state.retryFailedRun);
   const runs = useSessionStore((state) => state.runs);
   // 失败 Run 的 audit_id 只能从 RunSnapshot 取（store 的 RunState 没有该字段），
   // 用来判定失败是否属于当前审计，避免把别的审计/会话的失败误显示到这里。
   const runSnapshots = useSessionStore((state) => state.runSnapshots);
+
+  const currentLoopId = sessionView?.current_loop_id ?? null;
+  const currentLoopStatus = currentLoopId ? (loops[currentLoopId]?.status ?? null) : null;
+  // Round157：审计页也挂同一条七步进度条，用户从讨论进审计后仍有「下一步」。
+  const lead = leadFromSession({
+    sessionId: sessionIdParam ?? "",
+    v2Phase,
+    currentLoopId,
+    loopStatus: currentLoopStatus,
+    hasProduct: true,
+    pathname: `/session/${sessionIdParam ?? ""}/audit`,
+    legacy: legacyMode,
+  });
 
   const [starting, setStarting] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -635,6 +651,10 @@ function AuditPageContent() {
           <DimensionRail audit={audit} />
         </div>
       </details>
+
+      <div className="mx-auto w-full max-w-[1248px] px-6 pt-4 lg:px-0">
+        {lead ? <LeadBar lead={lead} /> : null}
+      </div>
 
       <main className="mx-auto flex w-full max-w-[1248px] items-start gap-10 px-6 py-[32px] lg:px-0">
         <div className="flex min-h-[calc(100vh-136px)] w-full min-w-0 flex-1 flex-col gap-6">

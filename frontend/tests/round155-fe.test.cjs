@@ -355,7 +355,7 @@ test("P1-4 AuthGate：超时放行后的迟到 401 只失效登录态，不再�
   assert.ok(src.includes("!released"), "迟到 401 只在已放行时处理");
   assert.ok(src.includes("markAuthExpired()"));
   // 明确 401（未超时）的跳转逻辑保留
-  assert.ok(src.includes("const next = encodeURIComponent(pathname || \"/\")"));
+  assert.ok(src.includes("loginNext(pathname)"), "back target keeps pathname and query");
 });
 
 test("P1-7 AuthDialogHost：Tab/Shift+Tab 焦点陷阱 + 初始聚焦 + 关闭还原", () => {

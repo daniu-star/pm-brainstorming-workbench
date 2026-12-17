@@ -86,16 +86,20 @@ export function InputBox() {
             </button>
           </>
         )}
-        {(v2Phase
-          ? v2Phase === "brainstorming" || v2Phase === "audit_completed"
-          : phase === "brainstorm") && (
+        {(v2Phase ? v2Phase === "brainstorming" : phase === "brainstorm") && (
           <>
             <button type="button"
-              onClick={() => void generateCanvas()}
+              onClick={() => {
+                void generateCanvas();
+                // Round157：画布是讨论产物的实时投影，按钮语义改为「查看」而不是「生成」。
+                if (typeof window !== "undefined") {
+                  window.dispatchEvent(new CustomEvent("pm:open-canvas"));
+                }
+              }}
               disabled={isStreaming}
               className="text-xs text-[color:var(--v-t3)] hover:text-[color:var(--v-sage)] transition-colors duration-200 disabled:opacity-60 flex items-center gap-1.5 min-h-[44px] min-w-[44px] justify-center"
             >
-              <BrainIcon size={14} /> 生成画布
+              <BrainIcon size={14} /> 查看画布
             </button>
             <span className="text-[color:var(--v-t3)]">|</span>
             <button type="button"
@@ -114,9 +118,20 @@ export function InputBox() {
           </span>
         )}
         {v2Phase === "audit_completed" && (
-          <span className="text-xs text-[color:var(--v-sage)] flex items-center gap-1">
-            <span className="w-1.5 h-1.5 bg-[rgba(127,169,140,1)] rounded-full" />
-            审计已完成 — 可继续讨论或重新审计
+          <span className="flex items-center gap-2 text-xs text-[color:var(--v-sage)]">
+            <span className="flex items-center gap-1">
+              <span className="h-1.5 w-1.5 rounded-full bg-[rgba(127,169,140,1)]" />
+              审计已完成 — 下一步进入闭环工作台
+            </span>
+            {sessionId ? (
+              <button
+                type="button"
+                onClick={() => router.push(`/session/${sessionId}/loop`)}
+                className="inline-flex min-h-[44px] items-center gap-1 text-[color:var(--v-amber)] transition-colors duration-150 hover:text-[color:var(--v-amber-lit)]"
+              >
+                进入闭环 <ArrowRightIcon size={14} />
+              </button>
+            ) : null}
           </span>
         )}
       </div>

@@ -16,6 +16,13 @@ const PUBLIC_PATHS = new Set(["/", "/login", "/product"]);
 
 // 公开分享页 /r/<token> 也是免登录的：拿链接的人本来就没有账号。
 // 用前缀匹配而不是枚举，避免每个 token 都进白名单。
+/** 登录后回跳地址：保留 pathname 与 query（如 /?from=report、?tab=audit），不丢用户所在位置。 */
+function loginNext(pathname: string | null): string {
+  const base = pathname || "/";
+  if (typeof window === "undefined") return encodeURIComponent(base);
+  return encodeURIComponent(`${base}${window.location.search || ""}`);
+}
+
 function isPublicPath(pathname: string | null): boolean {
   if (!pathname) return false;
   if (PUBLIC_PATHS.has(pathname)) return true;
@@ -56,7 +63,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
       markAuthExpired();
       if (isPublicPath(pathname)) return;
       setAuthorized(false);
-      const next = encodeURIComponent(pathname || "/");
+      const next = loginNext(pathname);
       router.replace(`/login?next=${next}`);
     };
     window.addEventListener("pm:auth-required", onAuthRequired);
@@ -118,7 +125,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
             // 会走 pm:auth-required 统一处理，用户已输入的内容不会因这次迟到响应丢失。
             return;
           }
-          const next = encodeURIComponent(pathname || "/");
+          const next = loginNext(pathname);
           router.replace(`/login?next=${next}`);
         } else {
           // 网络/服务端问题：先放行，让页面自己的请求暴露真实错误；

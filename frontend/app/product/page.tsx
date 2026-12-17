@@ -53,7 +53,7 @@ export default function ProductPage() {
       <div className="bokeh" style={{ opacity: 0.4 }}>
         <i className="lg warm" style={{ width: 200, height: 200, left: "2%", top: "10%" }} />
       </div>
-      <Chrome current="01" loginTone="line" />
+      <Chrome loginTone="line" />
 
       <section className="relative mx-auto w-full max-w-[1248px] px-6 pb-16 pt-14 lg:px-0">
         <div className="grid gap-12 lg:grid-cols-[612px_612px] lg:gap-6">

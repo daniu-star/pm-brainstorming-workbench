@@ -2,7 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { createSession } from "@/lib/api";
+import Link from "next/link";
+import { createSession, listSessions } from "@/lib/api";
+import type { SessionSummary } from "@/lib/types";
+import { LEAD_LABELS, leadForLanding, leadForSummary, summaryStageText } from "@/lib/lead";
+import { LeadBar } from "@/components/nav/LeadBar";
 import { track } from "@/lib/analytics";
 import { authStatusNow, useAuth } from "@/lib/useAuth";
 import { Chrome } from "@/components/layout/Chrome";
@@ -80,6 +84,7 @@ export default function LandingPage() {
   const router = useRouter();
   const { status: authStatus } = useAuth();
   const [problem, setProblem] = useState("");
+  const [recent, setRecent] = useState<SessionSummary[]>([]);
   const [isCreating, setIsCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const pendingCreate = useRef(false);
@@ -95,6 +100,27 @@ export default function LandingPage() {
   useEffect(() => {
     track("landing_view");
   }, []);
+
+  // 已登录时把最近会话放到顶部：从工作台/报告页回到这里不用重写议题，
+  // 点一下就能回到离开的地方（Round157）。
+  useEffect(() => {
+    if (authStatus !== "authed") {
+      setRecent([]);
+      return;
+    }
+    let cancelled = false;
+    void listSessions({ limit: 3 })
+      .then((page) => {
+        if (!cancelled) setRecent(page.items ?? []);
+      })
+      .catch(() => {
+        // 历史会话拉取失败不打扰落地页：表单照常可用
+        if (!cancelled) setRecent([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [authStatus]);
 
   // 回到落地页时恢复未提交的议题草稿：从完整登录页回来也不会丢。
   useEffect(() => {
@@ -155,7 +181,7 @@ export default function LandingPage() {
     track("problem_submit", { authed: true });
     try {
       const session = await createSession(value);
-      writeDraft("");
+      // Round157：建会话后保留草稿——回到落地页还能看到上次输入，不用重敲一遍。
       setPendingCreate(false);
       pendingCreate.current = false;
       track("session_created", { session_id: session.id });
@@ -195,12 +221,57 @@ export default function LandingPage() {
         </div>
       </div>
 
-      <Chrome current="01" loginTone="solid" bare />
+      <Chrome loginTone="solid" bare />
 
       <main
         id="main-content"
         className="mx-auto flex w-full max-w-[1248px] flex-1 flex-col px-6 lg:px-0"
       >
+        <div className="pt-5">
+          <LeadBar lead={leadForLanding()} quiet />
+        </div>
+
+        {authStatus === "authed" && recent.length > 0 ? (
+          <section id="resume" aria-label="继续上次会话" className="scroll-mt-24 pt-5">
+            <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+              <p className="mono text-[13px] tracking-[0.14em] text-[var(--v-amber)]">继续上次会话</p>
+              <p className="text-[13px] text-[color:var(--v-t4)]">不用重写议题，点一下回到离开的地方</p>
+            </div>
+            <ul className="grid gap-3 md:grid-cols-3">
+              {recent.map((item) => {
+                const itemLead = leadForSummary(item);
+                const stageText = itemLead ? LEAD_LABELS[itemLead.stage] : summaryStageText(item.phase);
+                const nextText = itemLead?.next?.label ?? "继续";
+                return (
+                  <li key={item.id}>
+                    <Link
+                      href={`/session/${item.id}`}
+                      className="group flex min-h-[72px] items-center gap-3 rounded-xl border border-[rgba(255,255,255,0.10)] bg-[rgba(14,19,25,0.62)] px-4 py-3 transition-colors duration-150 hover:border-[rgba(240,177,115,0.42)] hover:bg-[rgba(20,26,33,0.78)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v-amber)]"
+                    >
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[15px] leading-[1.5] text-[var(--v-t1)]">
+                          {item.problem_statement?.trim() || "未命名议题"}
+                        </span>
+                        <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] leading-[1.5] text-[color:var(--v-t4)]">
+                          <span className="text-[var(--v-amber)]">{stageText}</span>
+                          <span aria-hidden="true">·</span>
+                          <span>{`下一步：${nextText}`}</span>
+                        </span>
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className="shrink-0 text-[15px] text-[color:var(--v-t4)] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[var(--v-amber)]"
+                      >
+                        →
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ) : null}
+
         <section className="relative pt-[56px] lg:pt-[104px]">
           <div className="w-full max-w-[588px]">
             <h1 className="serif text-[44px] leading-[1.12] tracking-[-0.01em] text-[var(--v-t1)] lg:text-[56px]">

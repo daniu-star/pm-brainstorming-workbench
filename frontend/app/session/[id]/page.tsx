@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, Suspense, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useSessionStore } from "@/store/sessionStore";
 import {
   getMessagesError,
@@ -10,6 +10,7 @@ import {
   subscribeMessagesError,
 } from "@/store/sessionHydration";
 import { Chrome } from "@/components/layout/Chrome";
+import { LeadBar } from "@/components/nav/LeadBar";
 import { ChatPanel } from "@/components/chat/ChatPanel";
 import { CanvasPanel } from "@/components/canvas/CanvasPanel";
 import { BriefCard } from "@/components/brief/BriefCard";
@@ -17,10 +18,10 @@ import { SharePanel } from "@/components/share/SharePanel";
 import { ROLES } from "@/lib/types";
 import { getRoleAvatarSrc } from "@/components/icons";
 import { useRevealOnScroll } from "@/lib/interaction";
-import { shouldShowLoopEntry } from "@/lib/loopView";
+import { leadFromSession } from "@/lib/lead";
 import { canManageShares, getCurrentEmail } from "@/lib/shares";
 
-type MobileTab = "canvas" | "chat";
+type MobileTab = "chat" | "brief" | "canvas";
 
 /** 左轨八席：谁在讲就把谁放大到 54px，其余停在 42px。 */
 function SeatRail({
@@ -85,6 +86,7 @@ function SeatRail({
 function WorkbenchContent() {
   useRevealOnScroll();
   const params = useParams();
+  const router = useRouter();
   const {
     sessionId,
     loadSession,
@@ -98,6 +100,9 @@ function WorkbenchContent() {
     messages,
     streamingRole,
   } = useSessionStore();
+  const v2Phase = useSessionStore((state) => state.v2Phase);
+  const productState = useSessionStore((state) => state.productState);
+  const loops = useSessionStore((state) => state.loops);
 
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -150,6 +155,13 @@ function WorkbenchContent() {
     };
   }, [canvasOpen]);
 
+  // Round157：输入框的「查看画布」通过自定义事件打开浮层，避免把画布状态塞进全局 store。
+  useEffect(() => {
+    const open = () => setCanvasOpen(true);
+    window.addEventListener("pm:open-canvas", open);
+    return () => window.removeEventListener("pm:open-canvas", open);
+  }, []);
+
   useEffect(() => {
     const id = params?.id as string;
     if (!id) return;
@@ -192,10 +204,64 @@ function WorkbenchContent() {
         sessionView.phase === "auditing" ||
         sessionView.phase === "audit_completed"),
   );
-  const showLoop = Boolean(
-    sessionView && shouldShowLoopEntry({ v2Phase: sessionView.phase, legacyMode }),
-  );
   const canShare = Boolean(sessionView && canManageShares(sessionView.owner_email, myEmail));
+
+  // Round157：顶部七步进度 + 下一步，一条线走到底，不再从顶栏跳 marketing 锚点。
+  const hasProduct = Boolean(
+    productState &&
+      (productState.claims.length > 0 ||
+        productState.options.length > 0 ||
+        productState.decisions.length > 0 ||
+        productState.experiments.length > 0 ||
+        productState.unresolved_issues.length > 0),
+  );
+  const currentLoopId = sessionView?.current_loop_id ?? null;
+  const loopStatus = currentLoopId ? loops[currentLoopId]?.status ?? null : null;
+  const lead = leadFromSession({
+    sessionId: targetId ?? "",
+    v2Phase,
+    currentLoopId,
+    loopStatus,
+    hasProduct,
+    pathname: `/session/${targetId ?? ""}`,
+    legacy: legacyMode,
+  });
+  const leadSecondary =
+    lead?.stage === "canvas"
+      ? { label: "查看画布", onClick: () => setCanvasOpen(true) }
+      : lead?.stage === "loop" && !lead.live
+        ? { label: "看报告", href: `/session/${targetId ?? ""}/report` }
+        : null;
+
+  const handleLeadNext = useCallback(() => {
+    const next = lead?.next;
+    if (!next) return;
+    switch (next.intent) {
+      case "brief": {
+        // 澄清阶段的工作在简报卡里：窄屏切到「简报」tab，宽屏直接滚到右栏。
+        const wide = window.matchMedia("(min-width: 1280px)").matches;
+        if (!wide) setMobileTab("brief");
+        window.setTimeout(() => {
+          document.getElementById(wide ? "brief-desktop" : "brief-mobile")?.scrollIntoView({
+            behavior: "smooth",
+            block: "start",
+          });
+        }, wide ? 0 : 80);
+        break;
+      }
+      case "input": {
+        const input = document.querySelector<HTMLTextAreaElement>("textarea");
+        input?.focus();
+        input?.scrollIntoView({ behavior: "smooth", block: "center" });
+        break;
+      }
+      case "canvas":
+        setCanvasOpen(true);
+        break;
+      default:
+        if (next.href) router.push(next.href);
+    }
+  }, [lead, router]);
 
   if (loading) {
     return (
@@ -250,7 +316,6 @@ function WorkbenchContent() {
       </div>
 
       <Chrome
-        current="03"
         loginTone="line"
         sessionId={targetId}
         right={
@@ -272,14 +337,6 @@ function WorkbenchContent() {
             >
               画布
             </button>
-            {showLoop && targetId ? (
-              <Link
-                href={`/session/${targetId}/loop`}
-                className="hidden min-h-11 items-center rounded-[4px] px-3 text-[13px] text-[var(--v-t3)] transition-colors duration-150 hover:text-[var(--v-t1)] lg:inline-flex"
-              >
-                闭环
-              </Link>
-            ) : null}
             {showAudit && targetId ? (
               <Link href={`/session/${targetId}/audit`} className="v-btn v-btn-line h-11 px-4 text-[13px]">
                 {sessionView?.phase === "auditing"
@@ -302,6 +359,14 @@ function WorkbenchContent() {
       />
 
       <main id="main-content" className="mx-auto flex min-h-0 w-full max-w-[1248px] flex-1 flex-col overflow-hidden px-6 pb-6 pt-[24px] lg:px-0">
+        {lead ? (
+          <LeadBar
+            lead={lead}
+            onNext={handleLeadNext}
+            secondary={leadSecondary}
+            className="mb-5 shrink-0"
+          />
+        ) : null}
         <h1 className="serif max-w-[820px] text-[24px] leading-[1.34] text-[var(--v-t1)] sm:text-[34px]">
           {sessionView?.problem_statement ?? "未命名会话"}
         </h1>
@@ -346,9 +411,9 @@ function WorkbenchContent() {
           </div>
         ) : null}
 
-        {/* 移动端视图切换 */}
-        <div className="mt-6 flex gap-1 border-b border-[rgba(255,255,255,0.10)] md:hidden" role="tablist" aria-label="视图切换">
-          {(["chat", "canvas"] as MobileTab[]).map((tab) => (
+        {/* 窄屏视图切换：讨论 / 简报 / 画布（<xl 时简报卡不在右栏，必须给入口，否则澄清阶段无确认/跳过按钮） */}
+        <div className="mt-6 flex gap-1 border-b border-[rgba(255,255,255,0.10)] xl:hidden" role="tablist" aria-label="视图切换">
+          {(["chat", "brief", "canvas"] as MobileTab[]).map((tab) => (
             <button
               key={tab}
               type="button"
@@ -358,7 +423,7 @@ function WorkbenchContent() {
               className="min-h-[44px] px-4 text-[13px] transition-colors duration-150"
               style={{ color: mobileTab === tab ? "var(--v-t1)" : "var(--v-t4)" }}
             >
-              {tab === "chat" ? "讨论" : "画布"}
+              {tab === "chat" ? "讨论" : tab === "brief" ? "简报" : "画布"}
             </button>
           ))}
         </div>
@@ -367,25 +432,30 @@ function WorkbenchContent() {
           <SeatRail speakingRole={streamingRole} messages={sessionMessages} />
 
           <div
-            className={`flex min-h-0 min-w-0 flex-1 flex-col pt-5 md:max-w-[622px] ${
-              mobileTab === "chat" ? "flex" : "hidden md:flex"
+            className={`min-h-0 min-w-0 flex-1 flex-col pt-5 md:max-w-[622px] ${
+              mobileTab === "chat" ? "flex" : "hidden xl:flex"
             }`}
           >
             <ChatPanel isWorkbenchSide />
           </div>
 
           <div
+            id="brief-desktop"
             data-reveal
             data-reveal-step={2}
-            className={`hidden min-h-0 w-[392px] shrink-0 flex-col xl:flex ${
-              mobileTab === "canvas" ? "" : ""
-            }`}
+            className="hidden min-h-0 w-[392px] shrink-0 flex-col xl:flex"
           >
             <BriefCard />
           </div>
 
+          {mobileTab === "brief" ? (
+            <div id="brief-mobile" className="flex min-h-0 flex-1 flex-col xl:hidden">
+              <BriefCard />
+            </div>
+          ) : null}
+
           {mobileTab === "canvas" ? (
-            <div className="flex min-h-0 flex-1 flex-col md:hidden">
+            <div className="flex min-h-0 flex-1 flex-col xl:hidden">
               <CanvasPanel onCollapse={() => setMobileTab("chat")} />
             </div>
           ) : null}

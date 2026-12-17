@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useSessionStore } from "@/store/sessionStore";
 import { deleteSession, errorMessage } from "@/lib/api";
 import { sessionRoleBadge } from "@/lib/access";
+import { leadForSummary, summaryStageText } from "@/lib/lead";
 
 interface HistoryDrawerProps {
   isOpen: boolean;
@@ -12,6 +13,11 @@ interface HistoryDrawerProps {
 }
 
 const PHASE_BADGES: Record<string, { label: string; color: string }> = {
+  // v2 四阶段（Round157）：徽标与七步进度条同一套阶段名，列表里能一眼看出走到哪。
+  clarifying: { label: "澄清简报", color: "bg-[rgba(224,135,37,0.20)] text-[color:var(--v-amber)] border-[rgba(224,135,37,0.3)]" },
+  brainstorming: { label: "八席讨论", color: "bg-[rgba(78,143,168,0.20)] text-[color:var(--v-teal-lit)] border-[rgba(78,143,168,0.30)]" },
+  auditing: { label: "六维审计", color: "bg-[rgba(196,87,74,0.20)] text-[color:var(--v-danger)] border-[rgba(196,87,74,0.3)]" },
+  audit_completed: { label: "闭环迭代", color: "bg-[rgba(84,122,95,0.24)] text-[color:var(--v-sage)] border-[rgba(84,122,95,0.46)]" },
   brainstorm: { label: "脑暴", color: "bg-[rgba(78,143,168,0.20)] text-[color:var(--v-teal-lit)] border-[rgba(78,143,168,0.30)]" },
   interview: { label: "面试", color: "bg-[rgba(196,87,74,0.20)] text-[color:var(--v-danger)] border-[rgba(196,87,74,0.3)]" },
   coach: { label: "梳理", color: "bg-[rgba(224,135,37,0.20)] text-[color:var(--v-amber)] border-[rgba(224,135,37,0.3)]" },
@@ -169,7 +175,12 @@ export function HistoryDrawer({ isOpen, onClose }: HistoryDrawerProps) {
           {!historyLoading && !historyError && historySessions.length > 0 && (
             <div className="p-3 space-y-2">
               {historySessions.map((s, rowIndex) => {
-                const badge = PHASE_BADGES[s.phase] || PHASE_BADGES.define;
+                const itemLead = leadForSummary(s);
+                const nextLabel = itemLead?.next?.label ?? null;
+                const badge = PHASE_BADGES[s.phase] || {
+                  label: summaryStageText(s.phase),
+                  color: PHASE_BADGES.define.color,
+                };
                 // 第 39 批：共享给我的会话显示角色徽标；只有所有者能删除，
                 // 否则点了只会静默 403，看起来像「按钮坏了」。
                 const sharedBadge = sessionRoleBadge(s.my_role);
@@ -209,6 +220,11 @@ export function HistoryDrawer({ isOpen, onClose }: HistoryDrawerProps) {
                           {formatTime(s.created_at)}
                         </span>
                       </div>
+                      {nextLabel ? (
+                        <p className="mt-1.5 truncate text-[13px] leading-[1.5] text-[color:var(--v-t3)]">
+                          {`下一步：${nextLabel}`}
+                        </p>
+                      ) : null}
                       </div>
                     </button>
                     {isOwner ? (
